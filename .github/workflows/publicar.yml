@@ -1,11 +1,9 @@
 name: Publicar en Vercel
 # Vercel solo publica los commits de main con [publicar] en el mensaje (tools/vercel_publicar.mjs).
-# Este flujo deja ese commit una vez al día (para la cartelera) o cuando lo lances a mano:
+# Este flujo deja ese commit SOLO cuando lo lanzas a mano (los cambios se prueban antes en el PC):
 # pestaña Actions → «Publicar en Vercel» → Run workflow.
 on:
   workflow_dispatch:
-  schedule:
-    - cron: "30 6 * * *"   # 07:30 en España (invierno) / 08:30 (verano)
 permissions:
   contents: write
 concurrency: publicar

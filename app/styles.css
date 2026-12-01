@@ -31,7 +31,7 @@
   --red: var(--telon-2); --green: var(--salida);
   --serif: var(--display); --sans: var(--texto);
   --ancho: 1320px;
-  --margen: clamp(16px, 2.4vw, 40px);
+  --margen: clamp(14px, 1.8vw, 30px);
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -1587,7 +1587,7 @@ kbd { display: inline-block; min-width: 30px; padding: 4px 8px; border: 1.5px so
 @media (max-width: 640px) { .pd3-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 12px; } .pd3-orden .select { min-width: 0; } }
 
 /* ---------- Página de película (pg): compacta, con menos aire a los lados y lo importante arriba ---------- */
-.pg { max-width: 1180px; margin: 0 auto; }
+.pg { max-width: 1240px; margin: 0 auto; }
 .pg .pe-hero { margin-top: 0; border-radius: 6px; }
 .pg .pe-hero-in { grid-template-columns: 200px minmax(0, 1fr); gap: 30px; align-items: center; padding: 26px 28px; }
 .pg .pe-cartel { border-radius: 4px; }
@@ -1688,3 +1688,4 @@ kbd { display: inline-block; min-width: 30px; padding: 4px 8px; border: 1.5px so
   .fc-pagina { height: 34px; padding: 0 10px; }
 }
 @media (max-width: 420px) { .fc-pagina { font-size: 0; gap: 0; width: 36px; justify-content: center; } .fc-pagina .i { margin: 0; } }
+.settings .acts .input { flex: 1 1 240px; min-width: 0; }

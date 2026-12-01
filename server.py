@@ -474,7 +474,12 @@ class Handler(BaseHTTPRequestHandler):
     def static(self, parts):
         rel = "/".join(parts) or "index.html"
         f = (APP / rel).resolve()
-        if not str(f).startswith(str(APP.resolve())) or not f.is_file():
+        # la historia de los premios vive en data/premios (en Vercel se copia a app/ al publicar); solo esa carpeta
+        if parts[:2] == ["data", "premios"] and not f.is_file():
+            f = (DATA / "premios" / "/".join(parts[2:])).resolve()
+            if not str(f).startswith(str((DATA / "premios").resolve())):
+                f = APP / "index.html"
+        elif not str(f).startswith(str(APP.resolve())) or not f.is_file():
             f = APP / "index.html"
         data = f.read_bytes()
         # tipos fijos: en Windows mimetypes lee el registro y a veces da .js como text/plain y el navegador no lo ejecuta
