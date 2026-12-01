@@ -531,7 +531,7 @@ VIEWS.pendientes = (v) => {
     const fut = w.estreno && w.estreno > todayISO();
     const i = notaImdb(w);
     const aviso = av[0] ? `<span class="pd3-aviso aviso-${av[0].tipo}">${icon(av[0].tipo === "cine" ? "ticket" : av[0].tipo === "estreno" ? "calendar" : "tv")}${esc(av[0].txt)}</span>`
-      : fut ? `<span class="pd3-aviso aviso-estreno">${icon("calendar")}${esc(faltaPara(w.estreno))}</span>` : "";
+      : fut ? `<span class="pd3-aviso aviso-estreno">${icon("calendar")}${esc(faltaPara(w.estreno).replace(/^./, (c) => c.toUpperCase()))}</span>` : "";
     const motivo = w.motivo && !/^(se estrena|estreno en cines|próximamente|recomendada ·)/i.test(w.motivo) ? w.motivo : "";
     return `<article class="pd3 ${String(w.id).startsWith("tmp") ? "guardando" : ""} ${w.id === S.pend_.nueva ? "nueva" : ""}" data-pend="${w.id}">
     <a class="pd3-cartel" href="${enlace(w)}" data-pq-pend="${w.id}">${posterHTML(w)}${i ? `<span class="pd3-imdb" title="Nota en IMDb">${fmt1(i[0])}</span>` : ""}${aviso}</a>

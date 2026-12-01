@@ -82,17 +82,18 @@ function paginaProxima(v, f) {
   const peli = { titulo: f.titulo, tituloOriginal: f.original || f.titulo, anio: f.anio || (fecha ? +fecha.slice(0, 4) : null), director: f.director || "", pais: f.pais || "", generos: f.generos || [], duracion: f.duracion || null, poster: f.poster || null, ids: f.ids || {} };
   const m = S.db.peliculas.length ? predict({ ...peli, reparto: reparto.join(", "), fecha: fecha || "" }) : null;
   const credito = (l, val) => (val ? `<div><dt>${l}</dt><dd>${val}</dd></div>` : "");
-  v.innerHTML = `
+  v.innerHTML = `<div class="pg">
   <section class="pe-hero">
     ${peli.poster ? `<div class="ps-fondo" style="background-image:url('${esc(peli.poster)}')"></div>` : ""}
     <div class="pe-hero-in">
       <div class="pe-cartel">${posterHTML(peli)}</div>
-      <div>
-        <div class="eyebrow">${estrenada ? (f.enCines && f.enCines.length ? "En cines" : "Estrenada") : "Próximamente"}${peli.pais ? ` · ${esc(peli.pais)}` : ""}</div>
+      <div class="pg-cab">
+        <div class="eyebrow">${estrenada ? (f.enCines && f.enCines.length ? "En cines" : "Estrenada") : "Próximamente"}</div>
         <h1 class="ps-nombre">${esc(peli.titulo)}</h1>
-        ${f.original && norm(f.original) !== norm(f.titulo) ? `<div class="orig" style="margin:-8px 0 12px">${esc(f.original)}</div>` : ""}
+        ${f.original && norm(f.original) !== norm(f.titulo) ? `<div class="orig">${esc(f.original)}</div>` : ""}
+        <div class="pg-meta">${[peli.anio, peli.duracion ? durTxt(peli.duracion) : "", esc(peli.pais), peli.director ? `de ${splitDir(peli.director).map((d) => `<a href="#/persona?n=${encodeURIComponent(d)}">${esc(d)}</a>`).join(" y ")}` : ""].filter(Boolean).join("<i>·</i>")}</div>
         ${estrenada ? (f.enCines && f.enCines.length ? `<div class="px-cuenta en-cines"><b>En cartelera</b><span>${esc(f.enCines.slice(0, 3).join(" · "))} · <a href="#/cartelera">ver sesiones</a></span></div>` : "") : `<div class="px-cuenta"><b>${fecha ? `${fechaLarga(fecha)} ${fecha.slice(0, 4)}` : peli.anio ? `En ${peli.anio}` : "Sin fecha"}</b><span>${fecha ? `Estreno en cines en España · ${faltaPara(fecha)}` : "Fecha de estreno aún sin confirmar"}</span></div>`}
-        ${peli.generos.length ? `<div class="chips" style="margin:6px 0 16px">${peli.generos.map((g) => `<span class="chip">${esc(g)}</span>`).join("")}</div>` : ""}
+        ${peli.generos.length ? `<div class="pg-gen">${peli.generos.map((g) => `<span>${esc(g)}</span>`).join("")}</div>` : ""}
         <div class="pe-acciones">${ro() ? "" : `${estrenada ? `<button class="btn btn-primary" id="pxVista">${icon("plus")}La he visto</button>` : ""}${yaPend ? `<a class="btn" href="#/pendientes">${icon("bookmark")}Ya está en tus pendientes</a>` : `<button class="btn ${estrenada ? "" : "btn-primary"}" id="pxPend">${icon("bookmark")}Guardar en pendientes</button>`}`}</div>
         ${m ? `<div class="pe-pred">${matchTag(m.pct)}<div><div class="lbl">Te encajaría</div><div>Predicción: <b>${fmt1(m.nota)}</b>${m.why.length ? ` · ${esc(m.why[0])}` : ""}</div></div></div>` : ""}
       </div>
@@ -100,9 +101,9 @@ function paginaProxima(v, f) {
   </section>
   <div class="pe-cuerpo">
     <div class="pe-main">
+      ${estrenada ? `<div id="fExtras" class="extras-ficha"><div class="dim cargando-mini">Consultando notas de IMDb, FilmAffinity, Letterboxd y SensaCine…</div></div>` : ""}
       ${f.sinopsis ? `<section><div class="sub">Sinopsis</div><p class="ps-bio pe-sin">${esc(f.sinopsis)}</p></section>` : ""}
       <section>${trailerHTML(peli)}</section>
-      ${estrenada ? `<div id="fExtras" class="extras-ficha"><div class="sub">Notas en otras webs</div><div class="dim cargando-mini">Consultando…</div></div>` : ""}
       ${reparto.length ? `<section><div class="sub">Reparto</div><div class="fx-reparto">${reparto.slice(0, 12).map((n) => `<a class="pe-pers" href="#/persona?n=${encodeURIComponent(n)}"><span class="pe-foto"><b>${esc(n.split(" ").map((w) => w[0]).slice(0, 2).join(""))}</b></span><span class="pe-n">${esc(n)}</span></a>`).join("")}</div></section>` : ""}
     </div>
     <aside class="pe-aside">
@@ -113,7 +114,7 @@ function paginaProxima(v, f) {
       </dl>
       <div class="sub">Ver en</div>${linksHTML(peli)}
     </aside>
-  </div>`;
+  </div></div>`;
   if (estrenada) cargarExtras(peli);
   const vb = $("#pxVista");
   if (vb) vb.onclick = () => openForm(null, { ...peli });
@@ -180,19 +181,17 @@ VIEWS.pelicula = async (v, qs) => {
   const credito = (l, val) => (val ? `<div><dt>${l}</dt><dd>${val}</dd></div>` : "");
   const gente = (L) => L.map((x) => refs[x] ? `<a href="#/persona?q=${x}">${esc(etiqueta(refs[x]))}</a>` : "").filter(Boolean).join("<br>");
   const idiomas = idsDe(e, "P364").map((x) => etiqueta(refs[x])).filter(Boolean);
-  v.innerHTML = `
+  v.innerHTML = `<div class="pg">
   <section class="pe-hero">
     ${peli.poster ? `<div class="ps-fondo" style="background-image:url('${esc(peli.poster)}')"></div>` : ""}
     <div class="pe-hero-in">
       <div class="pe-cartel">${posterHTML(peli)}</div>
-      <div>
-        <div class="eyebrow">${esc([anio, pais.join(" · ")].filter(Boolean).join(" · "))}</div>
+      <div class="pg-cab">
         <h1 class="ps-nombre">${esc(titulo)}</h1>
-        ${original && norm(original) !== norm(titulo) ? `<div class="orig" style="margin:-8px 0 12px">${esc(original)}</div>` : ""}
-        <div class="facts">${peli.duracion ? `<span>${icon("clock")}${Math.floor(peli.duracion / 60)} h ${String(peli.duracion % 60).padStart(2, "0")} min</span>` : ""}
-          ${dirs.length ? `<span>${icon("user")}${dirs.map((x) => `<a href="#/persona?q=${x}" class="pr-persona">${esc(etiqueta(refs[x]))}</a>`).join(", ")}</span>` : ""}</div>
+        ${original && norm(original) !== norm(titulo) ? `<div class="orig">${esc(original)}</div>` : ""}
+        <div class="pg-meta">${[anio, peli.duracion ? durTxt(peli.duracion) : "", esc(pais.join(", ")), dirs.length ? `de ${dirs.map((x) => `<a href="#/persona?q=${x}">${esc(etiqueta(refs[x]))}</a>`).join(" y ")}` : ""].filter(Boolean).join("<i>·</i>")}</div>
         ${futura ? `<div class="px-cuenta"><b>${fechas[0] && fechas[0] > todayISO() ? `${fechaLarga(fechas[0])} ${fechas[0].slice(0, 4)}` : anio ? `En ${anio}` : "Sin fecha"}</b><span>${fechas[0] && fechas[0] > todayISO() ? `Estreno · ${faltaPara(fechas[0])}` : "Fecha de estreno aún sin confirmar"}</span></div>` : ""}
-        ${peli.generos.length ? `<div class="chips" style="margin:6px 0 16px">${peli.generos.map((g) => `<span class="chip">${esc(g)}</span>`).join("")}</div>` : ""}
+        ${peli.generos.length ? `<div class="pg-gen">${peli.generos.map((g) => `<span>${esc(g)}</span>`).join("")}</div>` : ""}
         <div class="pe-acciones">
           ${mia ? `<button class="btn btn-primary" data-open="${mia.id}">${icon("check")}La has visto · ${fmt1(mia.nota)} · abrir tu ficha</button>`
             : ro() ? "" : futura ? `<button class="btn btn-primary" id="pePend">${icon("bookmark")}Guardar en pendientes</button>` : `<button class="btn btn-primary" id="peVista">${icon("plus")}La he visto</button><button class="btn" id="pePend">${icon("bookmark")}A pendientes</button>`}
@@ -203,10 +202,10 @@ VIEWS.pelicula = async (v, qs) => {
   </section>
   <div class="pe-cuerpo">
     <div class="pe-main">
+      <div id="fExtras" class="extras-ficha"><div class="dim cargando-mini">Consultando notas de IMDb, FilmAffinity, Letterboxd y SensaCine…</div></div>
       <section id="peTrama"><div class="sub">Sobre la película</div><p class="ps-bio pe-sin">${esc((e.descriptions && (e.descriptions.es || e.descriptions.en || {}).value) || "")}</p></section>
-      <section>${trailerHTML(peli, valores(e, "P1651")[0])}</section>
-      <div id="fExtras" class="extras-ficha"><div class="sub">Notas en otras webs</div><div class="dim cargando-mini">Consultando…</div></div>
       ${reparto.length ? `<section><div class="sub">Reparto</div><div class="fx-reparto">${R.map((r) => persona(r.q, esc(r.ps || (r.pq ? etiqueta(refs[r.pq]) : "")))).join("")}</div></section>` : ""}
+      <section>${trailerHTML(peli, valores(e, "P1651")[0])}</section>
     </div>
     <aside class="pe-aside">
       <dl class="fx-cred">
@@ -218,7 +217,7 @@ VIEWS.pelicula = async (v, qs) => {
       <section id="peTaquilla"></section>
       <div class="sub">Ver en</div>${linksHTML(peli)}
     </aside>
-  </div>`;
+  </div></div>`;
   if (ids.imdb) fetch(`${API_WEB}/api/taquilla?imdb=${ids.imdb}`).then((r) => r.json()).then((r) => {
     const { presupuesto, ...t } = r || {}; const box = $("#peTaquilla");
     if (box && (t.mundial || presupuesto)) box.innerHTML = taquillaHTML({ ids, taquilla: t, presupuesto });
