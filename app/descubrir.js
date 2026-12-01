@@ -670,15 +670,14 @@ VIEWS.personalizar = (v) => {
   const P = prefs();
   const tema = document.documentElement.dataset.theme || "";
   const seg = (id, ops, actual) => `<div class="seg" id="${id}">${ops.map(([k, l]) => `<button type="button" data-v="${k}" class="${String(actual) === String(k) ? "on" : ""}">${l}</button>`).join("")}</div>`;
-  const orden = [...P.inicio, ...SECCIONES_INICIO.map(([k]) => k).filter((k) => !P.inicio.includes(k))];
+  const orden = [...P.inicio2.filter((k) => SECCIONES_INICIO.some(([x]) => x === k)), ...SECCIONES_INICIO.map(([k]) => k).filter((k) => !P.inicio2.includes(k))];
   const nombre = Object.fromEntries(SECCIONES_INICIO);
   v.innerHTML = `
   <div class="page-head"><div><h1 class="h1">Personalizar</h1><p>Cómo quieres ver Filora en este dispositivo. Los cambios se aplican al momento.</p></div>
     <button class="btn btn-ghost" id="prReset">${icon("refresh")}Volver a lo de siempre</button></div>
   <div class="pr-grid">
     <section class="pr-card"><h3>Inicio</h3><p class="dim">Elige qué secciones ves y en qué orden.</p>
-      <label class="pr-check"><input type="checkbox" id="prPortada" ${P.portada ? "checked" : ""}><span>Portada con el nombre y tus cifras</span></label>
-      <ol class="pr-secs">${orden.map((k, i) => `<li data-k="${k}"><label class="pr-check"><input type="checkbox" data-sec="${k}" ${P.inicio.includes(k) ? "checked" : ""}><span>${esc(nombre[k])}</span></label>
+      <ol class="pr-secs">${orden.map((k, i) => `<li data-k="${k}"><label class="pr-check"><input type="checkbox" data-sec="${k}" ${P.inicio2.includes(k) ? "checked" : ""}><span>${esc(nombre[k])}</span></label>
         <span class="pr-mover"><button type="button" class="icon-btn" data-sube="${k}" title="Subir" aria-label="Subir" ${i === 0 ? "disabled" : ""}>${icon("chevup")}</button><button type="button" class="icon-btn" data-baja="${k}" title="Bajar" aria-label="Bajar" ${i === orden.length - 1 ? "disabled" : ""}>${icon("chevdown")}</button></span></li>`).join("")}</ol></section>
     <section class="pr-card"><h3>Aspecto</h3>
       <div class="pr-fila"><span>Tema</span>${seg("prTema", [["", "Automático"], ["dark", "Oscuro"], ["light", "Claro"]], tema)}</div>
@@ -690,9 +689,8 @@ VIEWS.personalizar = (v) => {
       <p class="dim">La nota final es la mitad tu nota y la mitad la media de las webs (IMDb, FilmAffinity, Letterboxd, SensaCine).</p></section>
   </div>`;
   const repinta = () => { renderChrome(); VIEWS.personalizar(v); };
-  $("#prPortada").onchange = (e) => guardarPrefs({ portada: e.target.checked });
-  $$("[data-sec]", v).forEach((c) => (c.onchange = () => { const L = orden.filter((k) => (k === c.dataset.sec ? c.checked : prefs().inicio.includes(k))); guardarPrefs({ inicio: L }); }));
-  const mover = (k, d) => { const L = [...orden], i = L.indexOf(k), j = i + d; if (j < 0 || j >= L.length) return; [L[i], L[j]] = [L[j], L[i]]; guardarPrefs({ inicio: L.filter((x) => prefs().inicio.includes(x)) }); VIEWS.personalizar(v); };
+  $$("[data-sec]", v).forEach((c) => (c.onchange = () => { const L = orden.filter((k) => (k === c.dataset.sec ? c.checked : prefs().inicio2.includes(k))); guardarPrefs({ inicio2: L }); }));
+  const mover = (k, d) => { const L = [...orden], i = L.indexOf(k), j = i + d; if (j < 0 || j >= L.length) return; [L[i], L[j]] = [L[j], L[i]]; guardarPrefs({ inicio2: L.filter((x) => prefs().inicio2.includes(x)) }); VIEWS.personalizar(v); };
   $$("[data-sube]", v).forEach((b) => (b.onclick = () => mover(b.dataset.sube, -1)));
   $$("[data-baja]", v).forEach((b) => (b.onclick = () => mover(b.dataset.baja, 1)));
   $$("[data-acento]", v).forEach((b) => (b.onclick = () => { guardarPrefs({ acento: b.dataset.acento }); repinta(); }));

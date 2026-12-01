@@ -37,6 +37,8 @@ const ICONS = {
   chart: '<path d="M3 3v18h18"/><path d="M7 16v-5M12 16V8M17 16V7"/>',
   chevup: '<path d="M6 15l6-6 6 6"/>',
   chevdown: '<path d="M6 9l6 6 6-6"/>',
+  chevleft: '<path d="M15 6l-6 6 6 6"/>',
+  chevright: '<path d="M9 6l6 6-6 6"/>',
   spark: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/>',
   target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/>',
   calendar: '<rect x="3" y="4.5" width="18" height="16.5" rx="2"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/>',
@@ -592,12 +594,13 @@ function notaFinal(p) {
 const desgloseFinal = (p) => [`Tú ${fmt1(p.nota)}`, ...notasWebDe(p).map(([n, v]) => `${n} ${fmt1(v)}`)].join(" · ");
 
 // ---------------------------------------------------------------- personalización (se guarda en este navegador)
+// filas de Inicio (inicio.js); prefs().inicio2 guarda las elegidas y su orden
 const SECCIONES_INICIO = [
-  ["hoy", "Tu película para hoy"], ["avisos", "Pendientes que ya puedes ver"], ["cines", "Hoy en tus cines"], ["olimpo", "El Olimpo (tus 10 mejores)"],
-  ["ultimas", "Lo último que has visto"], ["estrenos", "Próximos estrenos"], ["gustos", "Cómo ves el cine"], ["recs", "Podrían gustarte"],
+  ["hoy", "Tus 3 películas para hoy"], ["cines", "Hoy en tus cines"], ["avisos", "Pendientes que ya puedes ver"], ["encantar", "Te van a encantar"],
+  ["ultimas", "Lo último que has visto"], ["estrenos", "Próximos estrenos"],
 ];
 const ACENTOS = { coral: "#ff6b4a", rojo: "#e5383b", ambar: "#f2a33a", verde: "#2fa36b", azul: "#3d7ff5", violeta: "#8f7cff", rosa: "#e75fa0" };
-const PREF_BASE = { inicio: ["hoy", "avisos", "cines", "olimpo", "ultimas", "estrenos", "gustos"], acento: "coral", texto: 100, densidad: "comoda", notaTarjeta: "final", portada: true };
+const PREF_BASE = { inicio2: ["hoy", "cines", "avisos", "encantar", "ultimas"], acento: "coral", texto: 100, densidad: "comoda", notaTarjeta: "final" };
 function prefs() {
   if (!prefs.v) { try { prefs.v = { ...PREF_BASE, ...JSON.parse(localStorage.getItem("filora.prefs") || "{}") }; } catch (e) { prefs.v = { ...PREF_BASE }; } }
   return prefs.v;

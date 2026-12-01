@@ -472,7 +472,7 @@ await prueba("Para ti: filmografías por completar (has visto 3 de 5 de Bayona)"
   e.db.peliculas = [mk("b1", "El orfanato", 2007, 8.6, "J. A. Bayona"), mk("b2", "Lo imposible", 2012, 8.8, "J. A. Bayona"), mk("b3", "Un monstruo viene a verme", 2016, 8.4, "J. A. Bayona"),
     mk("o1", "Otra 1", 2010, 5.5, "Otro"), mk("o2", "Otra 2", 2011, 6, "Otro"), mk("o3", "Otra 3", 2013, 5, "Otra")];
   await ir(p, "#/inicio");
-  await p.waitForSelector(".hero", { timeout: 8000 });
+  await p.waitForSelector(".hero, .ini-sala", { timeout: 8000 });
   await p.evaluate(() => {
     window.resolverPersona = async () => "Q1";
     window.filmografiaRapida = async () => [["El orfanato", 2007], ["Lo imposible", 2012], ["Un monstruo viene a verme", 2016], ["Jurassic World: El reino caído", 2018], ["La sociedad de la nieve", 2023]]
@@ -490,7 +490,7 @@ await prueba("Para ti: filmografías por completar (has visto 3 de 5 de Bayona)"
 
 await prueba("Atajos de teclado: / busca, n añade, ? enseña la ayuda y Esc cierra", async (p) => {
   await ir(p, "#/inicio");
-  await p.waitForSelector(".hero", { timeout: 8000 });
+  await p.waitForSelector(".hero, .ini-sala", { timeout: 8000 });
   await p.keyboard.press("/");
   await p.waitForFunction(() => location.hash === "#/buscar" && document.activeElement?.id === "bq", null, { timeout: 5000 });
   await p.keyboard.press("Escape");
@@ -559,20 +559,38 @@ await prueba("Ficha pequeña: «Página completa» abre la página grande de la 
 await prueba("Personalizar: secciones de Inicio, acento, tamaño de texto y nota de las carátulas", async (p) => {
   await ir(p, "#/personalizar");
   await p.waitForSelector(".pr-grid", { timeout: 8000 });
-  await p.uncheck('[data-sec="olimpo"]');
-  await p.click('[data-sube="gustos"]');
+  await p.uncheck('[data-sec="ultimas"]');
+  await p.click('[data-sube="estrenos"]');
   await p.click('[data-acento="azul"]');
   await p.click('#prTexto [data-v="110"]');
   await p.click('#prNota [data-v="tuya"]');
   const pr = await p.evaluate(() => JSON.parse(localStorage.getItem("filora.prefs")));
-  assert.ok(!pr.inicio.includes("olimpo"));
-  assert.ok(pr.inicio.indexOf("gustos") < pr.inicio.indexOf("estrenos"), "sube un puesto");
+  assert.ok(!pr.inicio2.includes("ultimas"));
+  assert.ok(!pr.inicio2.includes("estrenos"), "subir no la activa");
   assert.equal(pr.acento, "azul"); assert.equal(pr.texto, 110); assert.equal(pr.notaTarjeta, "tuya");
   assert.equal(await p.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--telon").trim()), "#3d7ff5");
   await ir(p, "#/inicio");
-  await p.waitForSelector("#iniSecciones", { timeout: 8000 });
-  assert.equal(await p.$(".olimpo2"), null, "sin El Olimpo");
+  await p.waitForSelector(".ini-sala", { timeout: 8000 });
+  assert.doesNotMatch(await p.textContent(".ini-sala"), /Lo último que has visto|Olimpo/);
   await p.click("#prReset").catch(() => {});
+});
+
+await prueba("Inicio: tus 3 películas para hoy se cambian con las flechas y no hay Olimpo", async (p, e) => {
+  coleccionGrande(e);
+  await ir(p, "#/inicio");
+  await p.waitForSelector("#iaHoy .ia-t", { timeout: 8000 });
+  assert.match(await p.textContent("#iaHoy .eyebrow"), /Tus películas para hoy · 1 de 3/);
+  const t1 = await p.textContent("#iaHoy .ia-t");
+  await p.click("#iaHoy .ia-sig");
+  assert.match(await p.textContent("#iaHoy .eyebrow"), /2 de 3/);
+  assert.notEqual(await p.textContent("#iaHoy .ia-t"), t1);
+  await p.click("#iaHoy .ia-ant"); await p.click("#iaHoy .ia-ant");
+  assert.match(await p.textContent("#iaHoy .eyebrow"), /3 de 3/);
+  await p.click('#iaHoy [data-hoyn="0"]');
+  assert.equal(await p.textContent("#iaHoy .ia-t"), t1);
+  assert.doesNotMatch(await p.textContent(".ini-sala"), /Olimpo/);
+  await p.setViewportSize({ width: 400, height: 860 });
+  assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= 400), "no se sale en el móvil");
 });
 
 // Una colección del tamaño de la real (650 películas, la mitad este año) para ver que nada se rompe ni va lento

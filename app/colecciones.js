@@ -1,25 +1,19 @@
 // Filora · Inicio, colección, ficha, avisos de pendientes, tu año en cine, completar y formulario de película. Comparte el ámbito global con app.js (se cargan en orden desde index.html).
 // ---------------------------------------------------------------- Inicio
 VIEWS.inicio = (v, qs) => {
-  // propuestas de diseño para elegir (inicio.js): #/inicio?v=a | b | c
-  const dis = qs && qs.get && qs.get("v");
-  if (["a", "b", "c"].includes(dis) && S.db.peliculas.length && typeof datosInicio === "function") { const D = datosInicio(); return ({ a: inicioA, b: inicioB, c: inicioC })[dis](v, D); }
+  // con películas: la «sala de cine» (inicio.js); vacía o sin cuenta, la portada de bienvenida
+  if (S.db.peliculas.length) return inicioSala(v);
   const pr = profile();
   const pelis = S.db.peliculas;
   const horas = pelis.reduce((a, p) => a + (p.duracion || 0), 0) / 60;
   const vacia = pelis.length === 0;
   const conPoster = vacia ? S.cat.filter((c) => c.poster).slice(0, 45)
-    : pelis.filter((p) => p.poster && p.nota != null).sort((a, b) => b.nota - a.nota).slice(0, 45);
+    : pelis.filter((p) => p.poster).slice(0, 45);
   const tiras = [0, 1, 2].map((r) => conPoster.filter((_, k) => k % 3 === r));
-  const olimpo = [...pr.P].sort((a, b) => b.nota - a.nota || (a.anio || 0) - (b.anio || 0)).slice(0, 10);
-  const recientes = [...pelis].filter((p) => ["app", "web"].includes(p.origen)).sort((a, b) => String(b.añadido || "").localeCompare(String(a.añadido || ""))).slice(0, 14);
-  const ultimas = recientes.length >= 4 ? recientes : [...pelis].sort((a, b) => (b.anio || 0) - (a.anio || 0) || (b.nota || 0) - (a.nota || 0)).slice(0, 14);
-  const recs = topRecs(14, { variedad: 1 });
-  const prox = upcoming().filter((e) => e.fecha >= todayISO() && e.fecha <= addDays(todayISO(), 30)).map((e) => ({ ...e, m: predict(e) })).sort((a, b) => b.m.pct - a.m.pct).slice(0, 4);
   const tira = (L) => { const h = L.map((p) => `<img src="${esc(p.poster)}" alt="" loading="eager" referrerpolicy="no-referrer">`).join(""); return `<div class="reel"><div class="reel-track">${h}${h}</div></div>`; };
 
   v.innerHTML = `
-  <section class="hero ${vacia || ro() ? "" : "hero-corto"} ${!vacia && !ro() && !prefs().portada ? "hero-oculta" : ""}">
+  <section class="hero ${vacia || ro() ? "" : "hero-corto"}">
     <div class="reels" aria-hidden="true">${tiras.map(tira).join("")}</div>
     <div class="hero-content">
       <h1><span>Filora</span></h1>
@@ -39,26 +33,8 @@ VIEWS.inicio = (v, qs) => {
     </div>
   </section>
 
-  ${vacia ? "" : `<div id="iniSecciones"></div>`}`;
-  if (!vacia && qs && qs.has && qs.has("v") && typeof selectorInicio === "function") v.insertAdjacentHTML("afterbegin", selectorInicio(""));
-  if (vacia) { v.insertAdjacentHTML("beforeend", hoyHTML()); return; }
-  // cada sección se puede quitar u ordenar en Personalizar
-  const SEC = {
-    hoy: () => (ro() ? "" : peliHoyHTML(recs)),
-    avisos: () => `<div id="avisosInicio">${avisosInicioHTML()}</div>`,
-    cines: () => hoyHTML(),
-    olimpo: () => `<section class="section">${sectionHead("El Olimpo", "#/coleccion?min=9", ((n) => n ? `${n === 1 ? "La única" : `Las ${n}`} con un 9 o más` : "Tus mejores notas")(pr.P.filter((p) => p.nota >= 9).length))}
-      <ol class="olimpo2">${olimpo.map((p) => `<li data-open="${p.id}"><div class="ol-cartel">${posterHTML(p)}${scoreBadge(p.nota)}</div><div class="ol-t">${esc(p.titulo)}</div><div class="ol-s">${esc([p.anio, splitDir(p.director)[0]].filter(Boolean).join(" · "))}</div></li>`).join("")}</ol></section>`,
-    ultimas: () => `<section class="section">${sectionHead(recientes.length >= 4 ? "Lo último que has añadido" : "Lo último que has visto", "#/coleccion", "Toda la colección")}
-      <div class="strip">${ultimas.map((p) => pcard(p)).join("")}</div></section>`,
-    estrenos: () => (prox.length ? `<section class="section">${sectionHead("Próximos estrenos", "#/cartelera?t=estrenos", "Calendario completo")}
-      <div class="rels">${prox.slice(0, 2).map(relCard).join("")}</div></section>` : ""),
-    gustos: () => `<section class="section">${sectionHead("Cómo ves el cine", "#/estadisticas?t=gustos", "Tu perfil completo")}
-      <div class="insights">${insights().slice(0, 4).map(insightCard).join("")}</div></section>`,
-    recs: () => `<section class="section">${sectionHead("Podrían gustarte", "#/recomendaciones", "Todas las recomendaciones")}
-      <div class="strip">${recs.filter((r) => r !== (recs.find((x) => !x.pend) || recs[0])).map((r) => pcard(r, { match: r.m.pct, cat: r._i })).join("")}</div></section>`,
-  };
-  $("#iniSecciones").innerHTML = prefs().inicio.filter((k) => SEC[k]).map((k) => SEC[k]()).join("");
+`;
+  v.insertAdjacentHTML("beforeend", hoyHTML());
 };
 
 // ---------------------------------------------------------------- Colección (películas y series, con panel lateral)
@@ -321,14 +297,6 @@ function avisarNovedades() {
   toast(ahora.length === 1 && w ? `«${w.titulo}» de tus pendientes: ${ahora[0][1].txt.toLowerCase()}` : `${ahora.length} pendientes ya se pueden ver`, "bookmark", "#/pendientes");
 }
 const avisoChip = (a) => `<span class="aviso aviso-${a.tipo}">${icon(a.tipo === "cine" ? "ticket" : a.tipo === "estreno" ? "calendar" : "tv")}${esc(a.txt)}</span>`;
-function avisosInicioHTML() {
-  if (!S.avisos || !S.avisos.size) return "";
-  const L = [...S.avisos].map(([id, a]) => [S.db.pendientes.find((w) => w.id === id), a]).filter(([w]) => w);
-  const ya = L.filter(([, a]) => a.some((x) => x.tipo !== "estreno"));
-  if (!L.length) return "";
-  return `<section class="section avisos-ini">${sectionHead(ya.length ? `${ya.length} ${ya.length === 1 ? "pendiente ya se puede ver" : "pendientes ya se pueden ver"}` : "Tus pendientes llegan pronto", "#/pendientes", "Ver pendientes")}
-    <div class="avisos-l2">${L.slice(0, 6).map(([w, a]) => `<a class="av2" href="#/pendientes"><span class="av2-cartel">${posterHTML(w)}</span><span class="av2-info"><b>${esc(w.titulo)}</b>${a.map(avisoChip).join("")}</span></a>`).join("")}</div></section>`;
-}
 function pintarAvisos() {
   const escribiendo = document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
   if (route().name === "pendientes" && $("#modal").hidden && !escribiendo) { render._keep = true; render(); return; } // recuenta filtros y ordena
