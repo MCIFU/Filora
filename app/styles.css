@@ -31,7 +31,7 @@
   --red: var(--telon-2); --green: var(--salida);
   --serif: var(--display); --sans: var(--texto);
   --ancho: 1320px;
-  --margen: clamp(14px, 1.8vw, 30px);
+  --margen: clamp(14px, 1.2vw, 22px);
 }
 
 *, *::before, *::after { box-sizing: border-box; }
@@ -1587,7 +1587,7 @@ kbd { display: inline-block; min-width: 30px; padding: 4px 8px; border: 1.5px so
 @media (max-width: 640px) { .pd3-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 12px; } .pd3-orden .select { min-width: 0; } }
 
 /* ---------- Página de película (pg): compacta, con menos aire a los lados y lo importante arriba ---------- */
-.pg { max-width: 1240px; margin: 0 auto; }
+.pg { max-width: 1440px; margin: 0 auto; }
 .pg .pe-hero { margin-top: 0; border-radius: 6px; }
 .pg .pe-hero-in { grid-template-columns: 200px minmax(0, 1fr); gap: 30px; align-items: center; padding: 26px 28px; }
 .pg .pe-cartel { border-radius: 4px; }
@@ -1785,7 +1785,7 @@ html.denso .strip, html.denso .posters { gap: 14px; }
 .ia-hero { position: relative; overflow: hidden; width: 100vw; margin: -56px 0 0 calc(50% - 50vw); padding: 56px calc(var(--margen) + 64px) 46px; isolation: isolate; touch-action: pan-y; }
 .ia-fondo { position: absolute; inset: -60px; z-index: -2; background-size: cover; background-position: 50% 25%; filter: blur(46px) saturate(1.3) brightness(.55); }
 .ia-hero::after { content: ""; position: absolute; inset: 0; z-index: -1; background: linear-gradient(90deg, rgba(var(--bg-rgb), .92) 0%, rgba(var(--bg-rgb), .55) 60%, rgba(var(--bg-rgb), .3)); }
-.ia-hero-in { max-width: 1240px; min-height: 360px; margin: 0 auto; display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 40px; align-items: center; animation: ia-entra .35s ease; }
+.ia-hero-in { max-width: 1440px; min-height: 360px; margin: 0 auto; display: grid; grid-template-columns: 240px minmax(0, 1fr); gap: 40px; align-items: center; animation: ia-entra .35s ease; }
 @keyframes ia-entra { from { opacity: 0; transform: translateX(12px); } }
 .ia-cartel { aspect-ratio: 2 / 3; border-radius: 4px; overflow: hidden; box-shadow: 0 30px 60px -24px #000; background: var(--butaca); }
 .ia-cartel img, .ia-cartel .ph { width: 100%; height: 100%; object-fit: cover; }
