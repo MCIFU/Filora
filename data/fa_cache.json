@@ -498,7 +498,16 @@
 "Aventura",
 "Comedia"
 ],
-"poster": "https://pics.filmaffinity.com/monster_mia-511572125-mmed.jpg"
+"poster": "https://pics.filmaffinity.com/monster_mia-511572125-mmed.jpg",
+"crit": [
+2,
+0,
+0
+],
+"premios": [
+"2026: Festival de Sitges: Nominada a Mejor largometraje de animación."
+],
+"nota_t": "2026-12-01"
 },
 "312633": {
 "director": "Kim Dong-Chul",
@@ -864,7 +873,17 @@
 "Thriller",
 "Acción"
 ],
-"poster": "https://pics.filmaffinity.com/runner-592918297-mmed.jpg"
+"poster": "https://pics.filmaffinity.com/runner-592918297-mmed.jpg",
+"nota": [
+5.5,
+221
+],
+"crit": [
+4,
+3,
+0
+],
+"nota_t": "2026-12-01"
 },
 "624236": {
 "director": "Takashi Yamazaki",
@@ -1275,7 +1294,17 @@
 "generos": [
 "Terror"
 ],
-"poster": "https://pics.filmaffinity.com/pinocchio_unstrung-692994041-mmed.jpg"
+"poster": "https://pics.filmaffinity.com/pinocchio_unstrung-443299427-mmed.jpg",
+"nota": [
+5.6,
+157
+],
+"crit": [
+3,
+2,
+2
+],
+"nota_t": "2026-12-01"
 },
 "991503": {
 "director": "Jon Erwin",
@@ -2486,7 +2515,8 @@
 "generos": [
 "Thriller"
 ],
-"poster": "https://pics.filmaffinity.com/november_1963-351003108-mmed.jpg"
+"poster": "https://pics.filmaffinity.com/november_1963-351003108-mmed.jpg",
+"nota_t": "2026-12-01"
 },
 "610926": {
 "director": "J.J. Abrams",
@@ -2496,7 +2526,8 @@
 "generos": [
 "Drama"
 ],
-"poster": "https://pics.filmaffinity.com/the_great_beyond-845722316-mmed.jpg"
+"poster": "https://pics.filmaffinity.com/the_great_beyond-845722316-mmed.jpg",
+"nota_t": "2026-12-01"
 },
 "372937": {
 "director": "Jean-Pierre Jeunet",
@@ -2516,7 +2547,8 @@
 "generos": [
 "Terror"
 ],
-"poster": "https://pics.filmaffinity.com/werwulf-276949698-mmed.jpg"
+"poster": "https://pics.filmaffinity.com/werwulf-552595351-mmed.jpg",
+"nota_t": "2026-12-01"
 },
 "845337": {
 "director": "Tony Gilroy",
@@ -2526,7 +2558,13 @@
 "generos": [
 "Drama"
 ],
-"poster": "https://pics.filmaffinity.com/behemoth-336337801-mmed.jpg"
+"poster": "https://pics.filmaffinity.com/behemoth-336337801-mmed.jpg",
+"crit": [
+5,
+1,
+1
+],
+"nota_t": "2026-12-01"
 },
 "740724": {
 "director": "James Gray",
@@ -2549,7 +2587,8 @@
 "Drama",
 "Bélico"
 ],
-"poster": "https://pics.filmaffinity.com/carta_blanca-927161589-mmed.jpg"
+"poster": "https://pics.filmaffinity.com/carta_blanca-927161589-mmed.jpg",
+"nota_t": "2026-12-01"
 },
 "847055": {
 "director": "Denis Villeneuve",
@@ -2672,7 +2711,22 @@
 "Thriller",
 "Drama"
 ],
-"poster": "https://pics.filmaffinity.com/minotaur-228478526-mmed.jpg"
+"poster": "https://pics.filmaffinity.com/minotaur-228478526-mmed.jpg",
+"nota": [
+7.3,
+362
+],
+"crit": [
+7,
+0,
+0
+],
+"premios": [
+"2026: Festival de Cannes: Gran Premio del Jurado. 2 nominaciones",
+"2026: Premios del Cine Europeo (EFA): 2 nominaciones",
+"2026: Premios Gotham: Mejor dirección. 3 nominaciones"
+],
+"nota_t": "2026-12-01"
 },
 "885884": {
 "director": "Jon Lucas / Scott Moore",
@@ -2692,7 +2746,23 @@
 "generos": [
 "Drama"
 ],
-"poster": "https://pics.filmaffinity.com/notre_salut-800402615-mmed.jpg"
+"poster": "https://pics.filmaffinity.com/notre_salut-800402615-mmed.jpg",
+"nota": [
+6.1,
+97
+],
+"crit": [
+4,
+2,
+1
+],
+"premios": [
+"2026: Festival de Cannes: Mejor guion",
+"2026: Premios del Cine Europeo (EFA): Nominada a Mejor actor.",
+"2026: Festival de Valladolid - Seminci: 2 premios. 3 nominaciones",
+"2026: Festival de Roma: Premio Gillo Pontecorvo."
+],
+"nota_t": "2026-12-01"
 },
 "941506": {
 "director": "Gina Prince-Bythewood",
@@ -2704,7 +2774,8 @@
 "Aventura",
 "Fantasía"
 ],
-"poster": "https://pics.filmaffinity.com/children_of_blood_and_bone-133498525-mmed.jpg"
+"poster": "https://pics.filmaffinity.com/children_of_blood_and_bone-133498525-mmed.jpg",
+"nota_t": "2026-12-01"
 },
 "430889": {
 "director": "Timo Tjahjanto",
@@ -2715,29 +2786,45 @@
 "Acción",
 "Thriller"
 ],
-"poster": "https://pics.filmaffinity.com/the_beekeeper_2-440801157-mmed.jpg"
+"poster": "https://pics.filmaffinity.com/the_beekeeper_2-353936620-mmed.jpg",
+"nota_t": "2026-12-01"
 },
 "986738": {
 "director": "Cristian Mungiu",
 "pais": "Rumanía",
-"sinopsis": "Los Gheorghiu, una pareja rumano-noruega muy religiosa, se instalan en un pueblo situado en un remoto fiordo, donde entablan una estrecha relación con sus vecinos, los Halberg. Sus hijos se hacen amigos a pesar de las diferencias en su educación. Cuando la…",
+"sinopsis": "Los Gheorghiu, una familia rumano-noruega muy religiosa, se instala en un pueblo situado en un remoto fiordo noruego, donde entablan una estrecha relación con sus vecinos, los Halberg. Sus hijos se hacen amigos a pesar de las diferencias en su educación.…",
 "original": "Fjord",
 "generos": [
 "Drama"
 ],
-"poster": "https://pics.filmaffinity.com/fjord-460195010-mmed.jpg"
+"poster": "https://pics.filmaffinity.com/fjord-460195010-mmed.jpg",
+"nota": [
+7.0,
+479
+],
+"crit": [
+2,
+3,
+2
+],
+"premios": [
+"2026: Festival de Cannes: 3 premios.",
+"2026: Premios del Cine Europeo (EFA): 5 nominaciones"
+],
+"nota_t": "2026-12-01"
 },
 "626700": {
 "director": "Alexandre Heboyan",
 "pais": "Francia",
 "sinopsis": "Astérix y los habitantes de la aldea se convierten en niños después de que un extraño elixir de la juventud caiga accidentalmente en la poción mágica. Para encontrar el antídoto y salvar la aldea de los ataques romanos, Astérix y Obélix se embarcan en una…",
-"original": "Astérix et le Royaume de Nubie",
+"original": "Astérix et le Royaume de Nubieaka",
 "generos": [
 "Animación",
 "Comedia",
 "Aventura"
 ],
-"poster": "https://pics.filmaffinity.com/asterix_et_le_royaume_de_nubie-711482917-mmed.jpg"
+"poster": "https://pics.filmaffinity.com/asterix_et_le_royaume_de_nubie-711482917-mmed.jpg",
+"nota_t": "2026-12-01"
 },
 "149328": {
 "director": "Clio Barnard",
@@ -2747,7 +2834,23 @@
 "generos": [
 "Drama"
 ],
-"poster": "https://pics.filmaffinity.com/i_see_buildings_fall_like_lightning-447756431-mmed.jpg"
+"poster": "https://pics.filmaffinity.com/i_see_buildings_fall_like_lightning-447756431-mmed.jpg",
+"nota": [
+7.1,
+48
+],
+"crit": [
+6,
+1,
+0
+],
+"premios": [
+"2026: Festival de Cannes: Premio del público (Quincena de realizadores).",
+"2026: Festival de Roma: 2 premios.",
+"2026: Festival de Gijón: Mejor actor. 2 nominaciones",
+"2026: Premios British Independent Film Awards (BIFA): 8 nominaciones"
+],
+"nota_t": "2026-12-01"
 },
 "531662": {
 "director": "Alejandro Amenábar",
@@ -2801,7 +2904,13 @@
 "Documental",
 "Romance"
 ],
-"poster": "https://pics.filmaffinity.com/everest_the_other_side-383685758-mmed.jpg"
+"poster": "https://pics.filmaffinity.com/everest_the_other_side-383685758-mmed.jpg",
+"crit": [
+4,
+2,
+1
+],
+"nota_t": "2026-12-01"
 },
 "836838": {
 "director": "Javier Ruiz Caldera",
@@ -2809,11 +2918,26 @@
 "sinopsis": "Un matrimonio en crisis decide pasar un fin de semana de turismo rural en una casa aislada en el campo. Allí se reúnen con un encargado de la agencia que les enseña la casa y les entrega las llaves. Pero antes de que los deje solos, sucede una cosa…",
 "original": "5 minutos más",
 "generos": [
-"Comedia",
 "Fantasía",
-"Thriller"
+"Thriller",
+"Comedia"
 ],
-"poster": "https://pics.filmaffinity.com/5_minutos_mas-430801939-mmed.jpg"
+"poster": "https://pics.filmaffinity.com/5_minutos_mas-355119340-mmed.jpg",
+"nota": [
+7.3,
+373
+],
+"crit": [
+4,
+2,
+1
+],
+"premios": [
+"2026: Festival de San Sebastián: Mejor interpretación de reparto. 2 nominaciones",
+"2026: Premios Feroz: 4 nominaciones",
+"2026: Fantastic Fest: 2 premios."
+],
+"nota_t": "2026-12-01"
 },
 "416737": {
 "director": "Peter Farrelly",
@@ -2823,7 +2947,21 @@
 "generos": [
 "Drama"
 ],
-"poster": "https://pics.filmaffinity.com/i_play_rocky-517507994-mmed.jpg"
+"poster": "https://pics.filmaffinity.com/i_play_rocky-517507994-mmed.jpg",
+"nota": [
+7.6,
+202
+],
+"crit": [
+5,
+1,
+1
+],
+"premios": [
+"2026: Festival de Toronto (TIFF): Nominada a Premio del Público (Mejor película).",
+"2026: Festival de Gijón: Nominada a Mejor película (sección Albar)."
+],
+"nota_t": "2026-12-01"
 },
 "790547": {
 "director": "Guillermo de Oliveira",
@@ -2834,7 +2972,8 @@
 "Thriller",
 "Drama"
 ],
-"poster": "https://pics.filmaffinity.com/a_morte_nos_teus_ollos-498103734-mmed.jpg"
+"poster": "https://pics.filmaffinity.com/a_morte_nos_teus_ollos-498103734-mmed.jpg",
+"nota_t": "2026-12-01"
 },
 "855331": {
 "director": "Simon Stone",
@@ -2844,7 +2983,24 @@
 "generos": [
 "Drama"
 ],
-"poster": "https://pics.filmaffinity.com/elsinore-455876715-mmed.jpg"
+"poster": "https://pics.filmaffinity.com/elsinore-455876715-mmed.jpg",
+"nota": [
+7.6,
+118
+],
+"crit": [
+6,
+1,
+0
+],
+"premios": [
+"2026: Premios del Cine Europeo (EFA): 2 nominaciones",
+"2026: Festival de Toronto (TIFF): Premio del Público (Mejor film internacional).",
+"2026: Festival de Valladolid - Seminci: Nominada a Mejor Película - Espiga de Oro.",
+"2026: Festival Internacional de Mar del Plata: 2 premios. 3 nominaciones",
+"2026: Premios Gotham: Nominada a Mejor interpretación protagonista."
+],
+"nota_t": "2026-12-01"
 },
 "234898": {
 "director": "Alexandre Smia",
@@ -2855,7 +3011,13 @@
 "Thriller",
 "Drama"
 ],
-"poster": "https://pics.filmaffinity.com/jupiter-889956777-mmed.jpg"
+"poster": "https://pics.filmaffinity.com/jupiter-889956777-mmed.jpg",
+"crit": [
+3,
+2,
+0
+],
+"nota_t": "2026-12-01"
 },
 "811234": {
 "director": "Estefanía Piñeres",
@@ -2877,7 +3039,12 @@
 "generos": [
 "Documental"
 ],
-"poster": "https://pics.filmaffinity.com/bajani-528334630-mmed.jpg"
+"poster": "https://pics.filmaffinity.com/bajani-528334630-mmed.jpg",
+"nota": [
+7.2,
+32
+],
+"nota_t": "2026-12-01"
 },
 "366729": {
 "director": "Daniel Calparsoro",
@@ -2887,7 +3054,20 @@
 "generos": [
 "Thriller"
 ],
-"poster": "https://pics.filmaffinity.com/el_confidente-577864969-mmed.jpg"
+"poster": "https://pics.filmaffinity.com/el_confidente-689260841-mmed.jpg",
+"nota": [
+6.3,
+43
+],
+"crit": [
+2,
+0,
+0
+],
+"premios": [
+"2026: Festival de Valladolid - Seminci: Nominada a Mejor Película - Espiga de Oro."
+],
+"nota_t": "2026-12-01"
 },
 "902267": {
 "director": "Jesse Eisenberg",
@@ -2898,7 +3078,21 @@
 "Comedia",
 "Drama"
 ],
-"poster": "https://pics.filmaffinity.com/the_debut-590344615-mmed.jpg"
+"poster": "https://pics.filmaffinity.com/the_debut-590344615-mmed.jpg",
+"nota": [
+7.2,
+185
+],
+"crit": [
+7,
+0,
+0
+],
+"premios": [
+"2026: Festival de San Sebastián: Feroz Zinemaldia (Crítica). 2 nominaciones",
+"2026: Premios Gotham: Mejor interpretación protagonista. 2 nominaciones"
+],
+"nota_t": "2026-12-01"
 },
 "789066": {
 "director": "Vladimir Nikolaev",
@@ -2934,7 +3128,11 @@
 "Comedia",
 "Drama"
 ],
-"poster": "https://pics.filmaffinity.com/ach_diese_lucke_diese_entsetzliche_lucke-627863996-mmed.jpg"
+"poster": "https://pics.filmaffinity.com/ach_diese_lucke_diese_entsetzliche_lucke-627863996-mmed.jpg",
+"premios": [
+"2025: Premios Cine Alemán - Lola  (Alemania): 3 premios. 7 nominaciones"
+],
+"nota_t": "2026-12-01"
 },
 "348233": {
 "director": "Ledicia Sola",
@@ -2944,7 +3142,11 @@
 "generos": [
 "Drama"
 ],
-"poster": "https://pics.filmaffinity.com/as_augas-705421671-mmed.jpg"
+"poster": "https://pics.filmaffinity.com/as_augas-705421671-mmed.jpg",
+"premios": [
+"2026: Festival de Valladolid - Seminci: Nominada a Premio Punto de Encuentro."
+],
+"nota_t": "2026-12-01"
 },
 "635839": {
 "director": "Vincent Bal / Wip Vernooij",
@@ -2956,7 +3158,8 @@
 "Familiar",
 "Comedia"
 ],
-"poster": "https://pics.filmaffinity.com/miss_moxy-896962483-mmed.jpg"
+"poster": "https://pics.filmaffinity.com/miss_moxy-896962483-mmed.jpg",
+"nota_t": "2026-12-01"
 },
 "423235": {
 "director": "Potsy Ponciroli",
@@ -2967,7 +3170,8 @@
 "Drama",
 "Thriller"
 ],
-"poster": "https://pics.filmaffinity.com/the_rescue-420126270-mmed.jpg"
+"poster": "https://pics.filmaffinity.com/the_rescue-420126270-mmed.jpg",
+"nota_t": "2026-12-01"
 },
 "294617": {
 "director": "Joshua Giuliano",
@@ -2978,7 +3182,20 @@
 "Terror",
 "Thriller"
 ],
-"poster": "https://pics.filmaffinity.com/river-701652229-mmed.jpg"
+"poster": "https://pics.filmaffinity.com/river-701652229-mmed.jpg",
+"nota": [
+6.8,
+238
+],
+"crit": [
+5,
+1,
+1
+],
+"premios": [
+"2026: Festival de Sitges: Mejor banda sonora original. 2 nominaciones"
+],
+"nota_t": "2026-12-01"
 },
 "625718": {
 "director": "M. Night Shyamalan",
@@ -2989,7 +3206,8 @@
 "Thriller",
 "Romance"
 ],
-"poster": "https://pics.filmaffinity.com/remain-251434624-mmed.jpg"
+"poster": "https://pics.filmaffinity.com/remain-251434624-mmed.jpg",
+"nota_t": "2026-12-01"
 },
 "764843": {
 "director": "John Donkin",
@@ -3000,7 +3218,8 @@
 "Animación",
 "Aventura"
 ],
-"poster": "https://pics.filmaffinity.com/ice_age_boiling_point-363125910-mmed.jpg"
+"poster": "https://pics.filmaffinity.com/ice_age_boiling_point-363125910-mmed.jpg",
+"nota_t": "2026-12-01"
 },
 "782578": {
 "director": "Mike Leigh",
@@ -3011,7 +3230,23 @@
 "Drama",
 "Comedia"
 ],
-"poster": "https://pics.filmaffinity.com/tender_loving_care-139626159-mmed.jpg"
+"poster": "https://pics.filmaffinity.com/tender_loving_care-139626159-mmed.jpg",
+"nota": [
+7.2,
+189
+],
+"crit": [
+6,
+1,
+0
+],
+"premios": [
+"2026: Festival de San Sebastián: 3 premios.",
+"2026: Círculo de Críticos de Nueva York (NYFCC): Premio especial.",
+"2026: Premios Gotham: 4 nominaciones",
+"2026: Premios British Independent Film Awards (BIFA): 4 nominaciones"
+],
+"nota_t": "2026-12-01"
 },
 "186117": {
 "director": "Chloe Domont",
@@ -3022,7 +3257,8 @@
 "Thriller",
 "Drama"
 ],
-"poster": "https://pics.filmaffinity.com/a_place_in_hell-985928976-mmed.jpg"
+"poster": "https://pics.filmaffinity.com/a_place_in_hell-985928976-mmed.jpg",
+"nota_t": "2026-12-01"
 },
 "915467": {
 "director": "Marc Webb",
@@ -3033,7 +3269,8 @@
 "Thriller",
 "Drama"
 ],
-"poster": "https://pics.filmaffinity.com/day_drinker-985360344-mmed.jpg"
+"poster": "https://pics.filmaffinity.com/day_drinker-985360344-mmed.jpg",
+"nota_t": "2026-12-01"
 },
 "584711": {
 "director": "Todd Haynes",
@@ -3044,7 +3281,25 @@
 "Romance",
 "Drama"
 ],
-"poster": "https://pics.filmaffinity.com/carol-180515019-mmed.jpg"
+"poster": "https://pics.filmaffinity.com/carol-180515019-mmed.jpg",
+"nota": [
+7.0,
+23860
+],
+"crit": [
+7,
+0,
+0
+],
+"premios": [
+"2015: Premios Oscar: 6 nominaciones incluyendo mejor actriz (Cate Blanchett)",
+"2015: Globos de Oro: 5 nominaciones incluyendo mejor película drama y director",
+"2015: Festival de Cannes: Mejor actriz (Rooney Mara)",
+"2015: Premios BAFTA: 9 nominaciones, incluyendo Mejor película",
+"2015: Premios David di Donatello: Nominado a mejor film extranjero",
+"2015: Premios Guldbagge (Suecia): nominada a mejor película extranjera"
+],
+"nota_t": "2026-12-01"
 },
 "443239": {
 "director": "Beth de Araújo",
@@ -3055,7 +3310,22 @@
 "Drama",
 "Thriller"
 ],
-"poster": "https://pics.filmaffinity.com/josephine-358280148-mmed.jpg"
+"poster": "https://pics.filmaffinity.com/josephine-358280148-mmed.jpg",
+"nota": [
+7.2,
+166
+],
+"crit": [
+7,
+0,
+0
+],
+"premios": [
+"2026: Festival de Berlín: Nominada a Oso de Oro - Mejor película.",
+"2026: Festival de Sundance: 2 premios.",
+"2026: Premios Gotham: 3 nominaciones"
+],
+"nota_t": "2026-12-01"
 },
 "759894": {
 "director": "Hikaru Kondo / Masaru Takeuchi",
@@ -3086,6 +3356,7 @@
 "generos": [
 "Comedia"
 ],
-"poster": "https://pics.filmaffinity.com/spaceballs_the_new_one-951762148-mmed.jpg"
+"poster": "https://pics.filmaffinity.com/spaceballs_the_new_one-951762148-mmed.jpg",
+"nota_t": "2026-12-01"
 }
 }
