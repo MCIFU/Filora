@@ -1555,3 +1555,33 @@ kbd { display: inline-block; min-width: 30px; padding: 4px 8px; border: 1.5px so
 .fl-barra { grid-column: 1 / -1; height: 6px; background: var(--linea-2); }
 .fl-barra i { display: block; height: 100%; background: var(--salida); }
 .an-acc { display: flex; gap: 12px; align-items: center; flex-wrap: wrap; justify-content: flex-end; }
+
+/* ---------- Pendientes (pd3): barra con filtros y orden, tarjetas de cartel con aviso y nota de IMDb ---------- */
+.pd3-barra { display: flex; align-items: center; justify-content: space-between; gap: 12px 20px; flex-wrap: wrap; margin-bottom: 22px; }
+.pd3-barra .pd-filtros { margin: 0; }
+.pd3-barra .chip small { opacity: .65; margin-left: 4px; }
+.pd3-orden { display: inline-flex; align-items: center; gap: 8px; color: var(--papel-3); }
+.pd3-orden .i { width: 16px; height: 16px; }
+.pd3-orden .select { height: 38px; min-width: 200px; }
+.pd3-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(168px, 1fr)); gap: 28px 18px; }
+.pd3 { min-width: 0; display: grid; gap: 8px; align-content: start; transition: opacity .2s; }
+.pd3.guardando { opacity: .55; }
+.pd3.nueva .pd3-cartel { outline: 3px solid var(--bombilla); outline-offset: 3px; }
+.pd3-cartel { position: relative; display: block; aspect-ratio: 2 / 3; overflow: hidden; border-radius: 3px; background: var(--butaca); box-shadow: 0 16px 30px -18px #000; transition: transform .2s; }
+.pd3-cartel:hover { transform: translateY(-3px); }
+.pd3-cartel img, .pd3-cartel .ph { width: 100%; height: 100%; object-fit: cover; }
+.pd3-imdb { position: absolute; top: 8px; right: 8px; padding: 3px 6px; background: #f5c518; color: #000; font: 800 13px/1 var(--texto); }
+.pd3-aviso { position: absolute; left: 0; right: 0; bottom: 0; display: flex; align-items: center; gap: 6px; padding: 8px 10px; font: 700 15px/1.1 var(--creditos); letter-spacing: .03em; color: #fff; background: rgba(19, 16, 46, .9); }
+.pd3-aviso .i { width: 14px; height: 14px; flex: none; }
+.pd3-aviso.aviso-cine { background: var(--telon); } .pd3-aviso.aviso-plataforma { background: #1e9d57; } .pd3-aviso.aviso-estreno { background: var(--bombilla); }
+.pd3-info { display: grid; grid-template-columns: minmax(0, 1fr) auto; gap: 2px 6px; align-items: start; }
+.pd3-t { grid-column: 1; font-weight: 700; font-size: 15px; line-height: 1.2; color: inherit; }
+.pd3-t:hover { color: var(--bombilla); }
+.pd3-s { grid-column: 1; font-size: 12.5px; color: var(--papel-3); }
+.pd3-info .avisos { grid-column: 1 / -1; }
+.pd3-acc { grid-column: 2; grid-row: 1 / span 2; display: flex; gap: 2px; opacity: .35; transition: opacity .15s; }
+.pd3:hover .pd3-acc, .pd3-acc:focus-within { opacity: 1; }
+.pd3-acc .icon-btn { width: 30px; height: 30px; }
+.pd3-acc .icon-btn .i { width: 15px; height: 15px; }
+@media (hover: none) { .pd3-acc { opacity: 1; } }
+@media (max-width: 640px) { .pd3-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 22px 12px; } .pd3-orden .select { min-width: 0; } }

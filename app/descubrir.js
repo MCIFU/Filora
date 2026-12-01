@@ -507,37 +507,68 @@ SUB.estrenos = (v) => {
 S.pend_ = { f: "" };
 const tieneAviso = (w, tipo) => ((S.avisos && S.avisos.get(w.id)) || []).some((a) => (tipo ? a.tipo === tipo : a.tipo !== "estreno"));
 VIEWS.pendientes = (v) => {
-  const W = [...S.db.pendientes].sort((a, b) => Number(tieneAviso(b)) - Number(tieneAviso(a)) || String(b.añadido || "").localeCompare(String(a.añadido || "")));
+  const ORDENES = [["avisos", "Disponibles primero"], ["nuevas", "Añadidas hace poco"], ["viejas", "Añadidas hace más"], ["estreno", "Próximo estreno"],
+    ["imdb", "Mejor nota en IMDb"], ["anio", "Más recientes (año)"], ["titulo", "Título A–Z"]];
+  if (!S.pend_.o) { try { S.pend_.o = localStorage.getItem("filora.pend.orden") || "avisos"; } catch (e) { S.pend_.o = "avisos"; } }
+  const porAnadido = (a, b) => String(b.añadido || "").localeCompare(String(a.añadido || ""));
+  const ord = {
+    avisos: (a, b) => Number(tieneAviso(b)) - Number(tieneAviso(a)) || porAnadido(a, b),
+    nuevas: porAnadido, viejas: (a, b) => -porAnadido(a, b),
+    estreno: (a, b) => String(a.estreno || "9999").localeCompare(String(b.estreno || "9999")) || porAnadido(a, b),
+    imdb: (a, b) => ((notaImdb(b) || [0])[0] - (notaImdb(a) || [0])[0]) || porAnadido(a, b),
+    anio: (a, b) => (b.anio || 0) - (a.anio || 0) || porAnadido(a, b),
+    titulo: (a, b) => String(a.titulo).localeCompare(String(b.titulo), "es"),
+  }[S.pend_.o] || ((a, b) => porAnadido(a, b));
+  const W = [...S.db.pendientes].sort(ord);
   const filtros = [["", "Todas", () => true], ["ya", "Ya se pueden ver", (w) => tieneAviso(w)], ["cine", "En tus cines", (w) => tieneAviso(w, "cine")],
-    ["plataforma", "En plataformas", (w) => tieneAviso(w, "plataforma")], ["estreno", "Próximos estrenos", (w) => tieneAviso(w, "estreno")]];
+    ["plataforma", "En plataformas", (w) => tieneAviso(w, "plataforma")], ["estreno", "Sin estrenar", (w) => w.estreno && w.estreno > todayISO()]];
   const f = filtros.find((x) => x[0] === S.pend_.f) || filtros[0];
   const L = W.filter(f[2]);
   const enlace = (w) => w.ids && w.ids.wikidata ? `#/pelicula?q=${w.ids.wikidata}` : w.ids && w.ids.imdb ? `#/pelicula?imdb=${w.ids.imdb}` : w.ids && w.ids.filmaffinity ? `#/pelicula?fa=${w.ids.filmaffinity}` : `#/buscar?q=${encodeURIComponent(w.titulo)}`;
-  const tarjeta = (w) => { const av = (S.avisos && S.avisos.get(w.id)) || [];
+  const ya = W.filter((w) => tieneAviso(w)).length;
+  const tarjeta = (w) => {
+    const av = (S.avisos && S.avisos.get(w.id)) || [];
     const fut = w.estreno && w.estreno > todayISO();
-    return `<article class="pd2 ${String(w.id).startsWith("tmp") ? "guardando" : ""}">
-    <a class="pd2-cartel" href="${enlace(w)}" data-pq-pend="${w.id}">${posterHTML(w)}
-      ${av[0] ? `<span class="pd2-aviso aviso-${av[0].tipo}">${icon(av[0].tipo === "cine" ? "ticket" : av[0].tipo === "estreno" ? "calendar" : "tv")}${esc(av[0].txt)}</span>` : fut ? `<span class="pd2-aviso aviso-estreno">${icon("calendar")}${esc(faltaPara(w.estreno))}</span>` : ""}</a>
-    <a class="pd2-t" href="${enlace(w)}">${esc(w.titulo)}</a>
-    <div class="pd2-s">${esc([w.anio, w.motivo && !/^(se estrena|estreno en cines|próximamente)/i.test(w.motivo) ? w.motivo : ""].filter(Boolean).join(" · "))}</div>
-    ${av.length > 1 ? `<div class="avisos">${av.slice(1).map(avisoChip).join("")}</div>` : ""}
-    <div class="pd2-acc">${fut ? "" : `<button class="btn btn-sm" data-wseen="${w.id}" title="La he visto: ponerle nota">${icon("eye")}La vi</button>`}<button class="btn btn-sm btn-ghost" data-wdel="${w.id}" title="Quitar de pendientes">${icon("x")}Quitar</button></div>
-  </article>`; };
+    const i = notaImdb(w);
+    const aviso = av[0] ? `<span class="pd3-aviso aviso-${av[0].tipo}">${icon(av[0].tipo === "cine" ? "ticket" : av[0].tipo === "estreno" ? "calendar" : "tv")}${esc(av[0].txt)}</span>`
+      : fut ? `<span class="pd3-aviso aviso-estreno">${icon("calendar")}${esc(faltaPara(w.estreno))}</span>` : "";
+    const motivo = w.motivo && !/^(se estrena|estreno en cines|próximamente|recomendada ·)/i.test(w.motivo) ? w.motivo : "";
+    return `<article class="pd3 ${String(w.id).startsWith("tmp") ? "guardando" : ""} ${w.id === S.pend_.nueva ? "nueva" : ""}" data-pend="${w.id}">
+    <a class="pd3-cartel" href="${enlace(w)}" data-pq-pend="${w.id}">${posterHTML(w)}${i ? `<span class="pd3-imdb" title="Nota en IMDb">${fmt1(i[0])}</span>` : ""}${aviso}</a>
+    <div class="pd3-info">
+      <a class="pd3-t" href="${enlace(w)}">${esc(w.titulo)}</a>
+      <div class="pd3-s">${esc([w.anio, motivo].filter(Boolean).join(" · "))}</div>
+      ${av.length > 1 ? `<div class="avisos">${av.slice(1).map(avisoChip).join("")}</div>` : ""}
+      ${ro() ? "" : `<div class="pd3-acc">${fut ? "" : `<button class="icon-btn" data-wseen="${w.id}" title="La he visto: ponerle nota" aria-label="La he visto">${icon("eye")}</button>`}<button class="icon-btn" data-wdel="${w.id}" title="Quitar de pendientes" aria-label="Quitar de pendientes">${icon("x")}</button></div>`}
+    </div>
+  </article>`;
+  };
   v.innerHTML = `
-  <div class="page-head"><div><h1 class="h1">Pendientes</h1><p>${W.length ? `${W.length} ${W.length === 1 ? "película" : "películas"} por ver${W.filter((w) => tieneAviso(w)).length ? ` · <b>${W.filter((w) => tieneAviso(w)).length} ya se pueden ver</b>` : ""}.` : "Lo que quieres ver."} Te aviso cuando lleguen a tus cines o a una plataforma.</p></div></div>
+  <div class="page-head"><div><h1 class="h1">Pendientes</h1><p>${W.length ? `<b>${W.length}</b> ${W.length === 1 ? "película" : "películas"} por ver${ya ? ` · <b>${ya}</b> ya ${ya === 1 ? "se puede" : "se pueden"} ver` : ""}.` : "Lo que quieres ver."} Te aviso cuando lleguen a tus cines o a una plataforma.</p></div></div>
   ${ro() ? "" : `<form class="pd-nueva2 ac" id="wForm" autocomplete="off">
     <label class="search">${icon("search")}<input class="input" id="wT" placeholder="Añade una película: escribe su título…" required></label>
     <input class="input" id="wM" placeholder="¿Quién te la recomendó? (opcional)">
     <button class="btn btn-primary">${icon("plus")}Añadir</button>
     <div class="ac-list" id="wAc" hidden></div></form>`}
-  ${W.length ? `<div class="chips pd-filtros">${filtros.map(([k, n, fn]) => { const c = W.filter(fn).length; return c || !k ? `<button class="chip ${f[0] === k ? "on" : ""}" data-pf="${k}">${n} · ${c}</button>` : ""; }).join("")}</div>
-    <div class="pd2-grid">${L.map(tarjeta).join("")}</div>`
+  ${W.length ? `<div class="pd3-barra">
+      <div class="chips pd-filtros">${filtros.map(([k, n, fn]) => { const c = W.filter(fn).length; return c || !k ? `<button class="chip ${f[0] === k ? "on" : ""}" data-pf="${k}">${n} <small>${c}</small></button>` : ""; }).join("")}</div>
+      <label class="pd3-orden">${icon("list")}<select class="select" id="pOrden" aria-label="Ordenar">${ORDENES.map(([k, l]) => `<option value="${k}" ${S.pend_.o === k ? "selected" : ""}>${l}</option>`).join("")}</select></label>
+    </div>
+    ${L.length ? `<div class="pd3-grid">${L.map(tarjeta).join("")}</div>`
+      : `<div class="empty"><div class="h2">Ninguna en «${f[1]}»</div><button class="btn" data-pf="">Ver todas (${W.length})</button></div>`}`
     : `<div class="empty"><div class="h2">No tienes pendientes</div>Escribe arriba el título de una película, o añádelas desde <a href="#/recomendaciones" style="color:var(--gold)">Para ti</a>, <a href="#/cartelera?t=estrenos" style="color:var(--gold)">Estrenos</a> o el <a href="#/buscar" style="color:var(--gold)">buscador</a>.</div>`}`;
   $$("[data-pf]", v).forEach((b) => (b.onclick = () => { S.pend_.f = b.dataset.pf; VIEWS.pendientes(v); }));
+  const so = $("#pOrden");
+  if (so) so.onchange = () => { S.pend_.o = so.value; try { localStorage.setItem("filora.pend.orden", so.value); } catch (e) { /* */ } VIEWS.pendientes(v); };
   const form = $("#wForm");
   if (form) {
     const inp = $("#wT"), lista = $("#wAc");
-    let t, res = [], seq = 0;
+    let t, res = [], seq = 0, sel = -1;
+    const pintarLista = () => {
+      lista.innerHTML = res.map((r, i) => `<div class="ac-item ${i === sel ? "sel" : ""}" data-i="${i}"><div class="mini">${r.poster ? `<img src="${esc(r.poster)}" referrerpolicy="no-referrer" alt="">` : ""}</div><div><div style="font-weight:600">${esc(r.titulo)} <span class="dim">${r.anio || ""}</span></div><div class="s">${esc(r.reparto || "")}</div></div></div>`).join("")
+        + `<div class="ac-empty">¿No está? Pulsa Añadir y se guarda tal cual.</div>`;
+      $$(".ac-item", lista).forEach((el) => (el.onmousedown = (ev) => { ev.preventDefault(); elegir(res[+el.dataset.i]); }));
+    };
     const elegir = (r) => { lista.hidden = true; addPending({ titulo: r.titulo, anio: r.anio, poster: r.poster, ids: r.imdb ? { imdb: r.imdb } : {} }, $("#wM").value.trim()); inp.value = ""; $("#wM").value = ""; };
     inp.oninput = () => {
       clearTimeout(t);
@@ -545,19 +576,28 @@ VIEWS.pendientes = (v) => {
       if (q.length < 2) { lista.hidden = true; return; }
       t = setTimeout(async () => {
         const my = ++seq;
-        res = ((await buscarWeb(q)).pelis || []).slice(0, 6);
-        if (my !== seq) return;
+        const r = await buscarWeb(q).catch(() => ({ pelis: [] }));
+        if (my !== seq || inp.value.trim() !== q) return;
+        res = (r.pelis || []).slice(0, 6); sel = -1;
         lista.hidden = !res.length;
-        lista.innerHTML = res.map((r, i) => `<div class="ac-item" data-i="${i}"><div class="mini">${r.poster ? `<img src="${esc(r.poster)}" referrerpolicy="no-referrer" alt="">` : ""}</div><div><div style="font-weight:600">${esc(r.titulo)} <span class="dim">${r.anio || ""}</span></div><div class="s">${esc(r.reparto || "")}</div></div></div>`).join("");
-        $$(".ac-item", lista).forEach((el) => (el.onmousedown = (ev) => { ev.preventDefault(); elegir(res[+el.dataset.i]); }));
+        if (res.length) pintarLista();
       }, 250);
+    };
+    inp.onkeydown = (ev) => {
+      if (lista.hidden || !res.length) return;
+      if (ev.key === "ArrowDown" || ev.key === "ArrowUp") { ev.preventDefault(); sel = ev.key === "ArrowDown" ? Math.min(sel + 1, res.length - 1) : Math.max(sel - 1, -1); pintarLista(); }
+      else if (ev.key === "Escape") lista.hidden = true;
     };
     inp.onblur = () => setTimeout(() => (lista.hidden = true), 150);
     form.onsubmit = (ev) => {
       ev.preventDefault();
       const q = inp.value.trim();
       if (!q) return inp.focus();
-      if (!lista.hidden && res[0]) return elegir(res[0]);
+      if (!lista.hidden && sel >= 0 && res[sel]) return elegir(res[sel]);
+      // sin elegir de la lista: si el primero coincide con lo escrito, se usa (con cartel e id); si no, tal cual
+      const m = !lista.hidden && res[0] && norm(res[0].titulo) === norm(q) ? res[0] : null;
+      if (m) return elegir(m);
+      lista.hidden = true;
       addPending({ titulo: q }, $("#wM").value.trim()); inp.value = ""; $("#wM").value = "";
     };
   }
@@ -566,6 +606,7 @@ VIEWS.pendientes = (v) => {
 // Carteles de los pendientes que no lo tienen (IMDb), guardados para la próxima vez
 async function cartelesPendientes() {
   if (ro()) return;
+  notasPendientes().catch(() => {});
   const faltan = S.db.pendientes.filter((w) => !w.poster && !reciente(w.sinCartel, 15)).slice(0, 12);
   for (const w of faltan) {
     const r = await posterWeb(w);
@@ -575,19 +616,36 @@ async function cartelesPendientes() {
     if (el && w.poster) { const ph = el.querySelector(".ph"); if (ph) ph.outerHTML = posterHTML(w); }
   }
 }
+// Nota de IMDb de los pendientes (datos oficiales, como en la colección): para verla en la tarjeta y ordenar por ella
+async function notasPendientes() {
+  if (typeof notaIMDb !== "function") return;
+  const faltan = S.db.pendientes.filter((w) => (w.ids || {}).imdb && !w.imdbNota && !String(w.id).startsWith("tmp") && !reciente(w.sinNota, 7)).slice(0, 30);
+  for (const w of faltan) {
+    const n = await notaIMDb(w.ids.imdb).catch(() => null);
+    if (!S.db.pendientes.some((x) => x.id === w.id)) continue; // la quitaste mientras tanto
+    const cambios = n ? { imdbNota: [n.v, n.n] } : { sinNota: todayISO() };
+    Object.assign(w, cambios);
+    api(`pendientes/${w.id}`, { method: "PUT", body: cambios }).catch(() => {});
+    const el = document.querySelector(`[data-pq-pend="${w.id}"]`);
+    if (el && n && !el.querySelector(".pd3-imdb")) el.insertAdjacentHTML("beforeend", `<span class="pd3-imdb" title="Nota en IMDb">${fmt1(n.v)}</span>`);
+  }
+}
 async function addPending(item, motivo) {
   const body = { titulo: item.titulo, anio: item.anio || null, motivo, tituloOriginal: item.tituloOriginal || item.original || null,
     poster: item.poster || null, ids: item.ids || (item.fa ? { filmaffinity: String(item.fa) } : {}), estreno: item.fecha || item.estreno || null };
   if (S.db.pendientes.some((w) => norm(w.titulo) === norm(body.titulo) && (!w.anio || !body.anio || w.anio === body.anio))) { toast(`«${body.titulo}» ya está en tus pendientes`, "bookmark"); return; }
   const tmp = { ...body, id: `tmp${Date.now()}`, "añadido": new Date().toISOString().slice(0, 19) };
   S.db.pendientes.push(tmp); // aparece al momento
+  S.pend_.f = ""; S.pend_.nueva = tmp.id; // que se vea aunque hubiera un filtro puesto
   toast(`«${item.titulo}» a pendientes`, "bookmark");
   if (route().name === "pendientes") { render._keep = true; render(); }
   try {
     const w = await api("pendientes", { method: "POST", body });
-    const i = S.db.pendientes.findIndex((x) => x.id === tmp.id); if (i >= 0) S.db.pendientes[i] = w;
+    // si mientras tanto se recargó la colección (cada pocos segundos), la provisional ya no está: se pone la guardada
+    S.db.pendientes = S.db.pendientes.filter((x) => x.id !== tmp.id && x.id !== w.id).concat(w);
+    S.pend_.nueva = w.id;
     if (route().name === "pendientes") { render._keep = true; render(); }
-  } catch (e) { S.db.pendientes = S.db.pendientes.filter((x) => x.id !== tmp.id); toast(`No se guardó en pendientes: ${e.message}`, "x"); }
+  } catch (e) { S.db.pendientes = S.db.pendientes.filter((x) => x.id !== tmp.id); toast(`No se guardó en pendientes: ${e.message}`, "x"); if (route().name === "pendientes") { render._keep = true; render(); } }
 }
 
 // ---------------------------------------------------------------- Series

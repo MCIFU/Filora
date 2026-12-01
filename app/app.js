@@ -240,6 +240,10 @@ async function comprobarCambios() {
     const db = await api("db");
     const firma = (d) => `${d.actualizado || ""}|${d.peliculas.length}|${d.series.length}|${d.pendientes.length}`;
     if (firma(db) !== firma(S.db)) {
+      for (const col of ["peliculas", "pendientes", "series"]) { // lo que aún se está guardando no desaparece
+        const prov = (S.db[col] || []).filter((x) => String(x.id).startsWith("tmp"));
+        if (prov.length) db[col] = [...(db[col] || []), ...prov];
+      }
       S.db = db; filtrarCartelera(); renderChrome(); datosCambiados();
     } else S.db.estado = db.estado;
   } catch (e) { /* sin conexión: ya se mirará luego */ } finally { comprobarCambios.ocupado = false; }

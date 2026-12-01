@@ -89,7 +89,7 @@ async function preparar(pagina, estado) {
     if (ruta === "sync" && m === "POST") { const b = JSON.parse(r.request().postData()); for (const col of ["peliculas", "series", "pendientes"]) for (const it of b[col] || []) { const i = estado.db[col].findIndex((x) => x.id === it.id); if (i >= 0) estado.db[col][i] = it; else estado.db[col].push(it); } estado.syncs = (estado.syncs || 0) + 1; return r.fulfill({ json: estado.db }); }
     if (ruta === "pendientes" && m === "POST") { const w = { ...JSON.parse(r.request().postData()), id: "w" + (estado.db.pendientes.length + 9) }; estado.db.pendientes.push(w); return r.fulfill({ json: w }); }
     if (ruta.startsWith("pendientes/") && m === "DELETE") { const id = ruta.split("/")[1]; estado.db.pendientes = estado.db.pendientes.filter((x) => x.id !== id); return r.fulfill({ json: { ok: true } }); }
-    if (ruta.startsWith("pendientes/") && m === "PUT") { const id = ruta.split("/")[1], w = estado.db.pendientes.find((x) => x.id === id); Object.assign(w, JSON.parse(r.request().postData())); return r.fulfill({ json: w }); }
+    if (ruta.startsWith("pendientes/") && m === "PUT") { const id = ruta.split("/")[1], w = estado.db.pendientes.find((x) => x.id === id); if (!w) return r.fulfill({ status: 404, json: { error: "No existe" } }); Object.assign(w, JSON.parse(r.request().postData())); return r.fulfill({ json: w }); }
     if (ruta.startsWith("peliculas/") && m === "PUT") { const id = ruta.split("/")[1], b = JSON.parse(r.request().postData()); estado.puts.push([id, b]);
       const p = estado.db.peliculas.find((x) => x.id === id); Object.assign(p, b); return r.fulfill({ json: p }); }
     return r.fulfill({ json: {} });
@@ -221,7 +221,7 @@ await prueba("Película sin estrenar (FilmAffinity): página con cuenta atrás y
   assert.equal(w.estreno, `${anio + 1}-12-17`);
   assert.ok(w.poster);
   await ir(p, "#/pendientes");
-  await p.waitForSelector(".pd2 .aviso-estreno", { timeout: 8000 });
+  await p.waitForSelector(".pd3 .aviso-estreno", { timeout: 8000 });
 });
 
 await prueba("Película anunciada que Wikidata no tiene (desde el buscador)", async (p) => {
@@ -330,12 +330,12 @@ await prueba("Pendientes: añadir con el buscador y quitar, al momento", async (
   await p.fill("#wT", "amanecer");
   await p.waitForSelector("#wAc .ac-item", { timeout: 8000 });
   await p.click("#wAc .ac-item");
-  await p.waitForFunction(() => /Breaking Dawn/.test(document.querySelector(".pd2-grid")?.textContent || ""), null, { timeout: 3000 });
-  await p.waitForFunction(() => !document.querySelector(".pd2.guardando"), null, { timeout: 5000 });
+  await p.waitForFunction(() => /Breaking Dawn/.test(document.querySelector(".pd3-grid")?.textContent || ""), null, { timeout: 3000 });
+  await p.waitForFunction(() => !document.querySelector(".pd3.guardando"), null, { timeout: 5000 });
   assert.ok(e.db.pendientes.some((w) => /Breaking Dawn/.test(w.titulo) && w.poster && w.ids.imdb), "guardada con cartel");
-  const antes = await p.$$eval(".pd2", (x) => x.length);
-  await p.locator(".pd2", { hasText: "Breaking Dawn" }).locator("[data-wdel]").click();
-  assert.equal(await p.$$eval(".pd2", (x) => x.length), antes - 1);
+  const antes = await p.$$eval(".pd3", (x) => x.length);
+  await p.locator(".pd3", { hasText: "Breaking Dawn" }).locator("[data-wdel]").click();
+  assert.equal(await p.$$eval(".pd3", (x) => x.length), antes - 1);
   await p.waitForTimeout(500);
   assert.ok(!e.db.pendientes.some((w) => /Breaking Dawn/.test(w.titulo)), "quitada en el servidor");
 });
@@ -383,12 +383,27 @@ await prueba("Pendientes: avisa si está en tus cines o en una plataforma, con c
   await p.waitForSelector('[data-pq-pend="w1"] .aviso-cine', { timeout: 8000 });
   await p.waitForSelector('[data-pq-pend="w2"] .aviso-plataforma', { timeout: 8000 });
   assert.match(await p.textContent('[data-pq-pend="w2"]'), /Netflix/);
-  await p.waitForFunction(() => document.querySelectorAll(".pd2-cartel img").length === 2, null, { timeout: 8000 });
+  await p.waitForFunction(() => document.querySelectorAll(".pd3-cartel img").length === 2, null, { timeout: 8000 });
   assert.ok(e.db.pendientes.every((w) => w.poster), "carteles guardados");
   await p.click('[data-pf="plataforma"]');
-  assert.equal(await p.$$eval(".pd2", (x) => x.length), 1);
-  assert.match(await p.textContent(".pd2-grid"), /sociedad de la nieve/i);
-  assert.ok(await p.$('.pd2-grid a.pd2-t[href^="#/pelicula"]'), "el título abre su ficha");
+  assert.equal(await p.$$eval(".pd3", (x) => x.length), 1);
+  assert.match(await p.textContent(".pd3-grid"), /sociedad de la nieve/i);
+  assert.ok(await p.$('.pd3-grid a.pd3-t[href^="#/pelicula"]'), "el título abre su ficha");
+  // con un filtro puesto, lo que añades se ve igual (se quita el filtro), aunque se recargue la colección mientras se guarda
+  e.lentoEscribir = true;
+  await p.fill("#wT", "Una que me recomendaron");
+  await p.press("#wT", "Enter");
+  await p.evaluate(() => comprobarCambios());
+  await p.waitForFunction(() => document.querySelector(".pd3-grid")?.textContent.includes("Una que me recomendaron"), null, { timeout: 5000 });
+  await p.waitForFunction(() => !document.querySelector(".pd3.guardando"), null, { timeout: 5000 });
+  await p.evaluate(() => comprobarCambios());
+  await p.waitForTimeout(400);
+  assert.match(await p.textContent(".pd3-grid"), /Una que me recomendaron/);
+  assert.equal(await p.$$eval(".pd3", (x) => x.length), 3);
+  // ordenar por título
+  await p.selectOption("#pOrden", "titulo");
+  const titulos = await p.$$eval(".pd3-t", (x) => x.map((a) => a.textContent));
+  assert.deepEqual(titulos, [...titulos].sort((a, b) => a.localeCompare(b, "es")));
 });
 
 await prueba("Completar mi colección", async (p, e) => {
