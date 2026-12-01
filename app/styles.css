@@ -31,7 +31,7 @@
   --red: var(--telon-2); --green: var(--salida);
   --serif: var(--display); --sans: var(--texto);
   --ancho: 1320px;
-  --margen: clamp(14px, 1.2vw, 22px);
+  --margen: clamp(10px, 0.7vw, 14px);
 }
 
 *, *::before, *::after { box-sizing: border-box; }
