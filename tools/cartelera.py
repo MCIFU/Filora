@@ -192,9 +192,9 @@ def cache():
     return _cache
 
 
-def ficha(mid, limite=[80], refrescos=[30], dias=7):
+def ficha(mid, limite=[80], refrescos=[60], dias=7):
     """Ficha de FilmAffinity con caché en disco (máx. 80 descargas nuevas por ejecución).
-    La nota, la crítica profesional y los premios cambian: se refrescan cada `dias` (máx. 30 por ejecución)."""
+    La nota, la crítica profesional y los premios cambian: se refrescan cada `dias` (máx. 60 por ejecución)."""
     c = cache()
     prev = c.get(mid)
     if prev and prev.get("nota_t") and (date.today() - date.fromisoformat(prev["nota_t"])).days < dias:
