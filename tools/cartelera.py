@@ -234,7 +234,7 @@ def reputacion_fa(h):
     """Nota media y votos, tendencia de la crítica profesional (positivas, neutras, negativas) y premios de la ficha."""
     v = re.search(r'itemprop="ratingValue" content="([\d.,]+)"', h)
     n = re.search(r'itemprop="ratingCount" content="(\d+)"', h)
-    tend = re.findall(r'tendencia de la crítica: (positiva|neutral|negativa)', h)
+    tend = re.findall(r'title="tendencia de la crítica: (positiva|neutral|negativa)"', h)  # cada crítico lleva alt y title: solo title
     crit = [tend.count("positiva"), tend.count("neutral"), tend.count("negativa")] if tend else None
     aw = re.search(r'<dt>Premios</dt>\s*<dd class="award">(.*?)</dd>', h, re.S)
     premios = [txt(x) for x in re.findall(r'<div\s+class="margin-bottom">(.*?)</div>', aw.group(1), re.S)] if aw else []
