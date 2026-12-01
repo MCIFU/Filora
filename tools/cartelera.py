@@ -216,6 +216,20 @@ def ficha(mid, limite=[80], refrescos=[60], dias=7):
     return c[mid]
 
 
+def ficha_fa(mid):
+    """Datos básicos de la ficha de una película."""
+    h = get(f"{FA}film{mid}.html")
+    dd = lambda k: (re.search(rf"<dt>{k}</dt>\s*<dd[^>]*>(.*?)</dd>", h, re.S) or [None, ""])[1]
+    syn = txt(re.sub(r"\(FILMAFFINITY\)", "", dd("Sinopsis")))
+    return {"director": " / ".join(txt(x) for x in re.findall(r'itemprop="name">([^<]+)', dd("Dirección"))[:2]) or None,
+            "pais": txt(re.sub(r"<img[^>]*>", "", dd("País"))) or None,
+            "sinopsis": (syn[:260].rsplit(" ", 1)[0] + "…") if len(syn) > 260 else (syn or None),
+            "original": txt(dd("Título original")) or None,
+            "generos": [g for g in dict.fromkeys(GEN_FA.get(txt(x)) for x in re.findall(r'moviegenre\.php[^>]*>(.*?)</a>', dd("Género"))) if g][:3],
+            "poster": (re.search(r'<meta property="og:image" content="([^"]+)"', h) or [None, None])[1],
+            **reputacion_fa(h)}
+
+
 def reputacion_fa(h):
     """Nota media y votos, tendencia de la crítica profesional (positivas, neutras, negativas) y premios de la ficha."""
     v = re.search(r'itemprop="ratingValue" content="([\d.,]+)"', h)
