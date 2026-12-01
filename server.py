@@ -379,6 +379,11 @@ def refresh_estrenos_tmdb():
 
 
 # ------------------------------------------------------------------ HTTP
+TIPOS = {".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascript", ".css": "text/css", ".json": "application/json",
+         ".svg": "image/svg+xml", ".png": "image/png", ".jpg": "image/jpeg", ".webp": "image/webp", ".ico": "image/x-icon",
+         ".webmanifest": "application/manifest+json", ".woff2": "font/woff2"}
+
+
 class Handler(BaseHTTPRequestHandler):
     server_version = "Filora/1.0"
 
@@ -472,8 +477,9 @@ class Handler(BaseHTTPRequestHandler):
         if not str(f).startswith(str(APP.resolve())) or not f.is_file():
             f = APP / "index.html"
         data = f.read_bytes()
-        ctype = mimetypes.guess_type(str(f))[0] or "application/octet-stream"
-        if ctype.startswith("text/") or ctype in ("application/javascript",):
+        # tipos fijos: en Windows mimetypes lee el registro y a veces da .js como text/plain y el navegador no lo ejecuta
+        ctype = TIPOS.get(f.suffix.lower()) or mimetypes.guess_type(str(f))[0] or "application/octet-stream"
+        if ctype.startswith("text/") or ctype in ("application/javascript", "application/json"):
             ctype += "; charset=utf-8"
         self.send_response(200)
         self.send_header("Content-Type", ctype)

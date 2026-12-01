@@ -51,6 +51,18 @@
 <nav class="tabbar" id="tabbar" aria-label="Secciones"></nav>
 <div id="modal" class="modal" hidden></div>
 <div id="toast" class="toast" hidden role="status"></div>
+<script>
+// Si la app no llega a arrancar, en vez de quedarse en «Apagando las luces…» dice qué ha fallado
+window.__fallos = [];
+addEventListener("error", (e) => window.__fallos.push(e.message ? `${e.message} (${String(e.filename || "").split("/").pop()}:${e.lineno})` : `No carga ${e.target && (e.target.src || e.target.href) || "un archivo"}`), true);
+addEventListener("unhandledrejection", (e) => window.__fallos.push(String((e.reason && e.reason.message) || e.reason)));
+setTimeout(() => {
+  const v = document.getElementById("view");
+  if (!v || !v.querySelector(".cargando")) return;
+  const f = window.__fallos;
+  v.innerHTML = '<div class="empty"><div class="h2">Filora no termina de arrancar</div>' + (f.length ? "Ha fallado esto:<br><code>" + f.slice(0, 5).map((x) => x.replace(/[<&]/g, "")).join("<br>") + "</code>" : "El servidor no responde a tiempo.") + '<br><span class="dim">Recarga con Ctrl+F5. Si sigue igual, haz una captura y pásasela a Claude.</span></div>';
+}, 20000);
+</script>
 <script src="nube.js"></script>
 <script src="app.js"></script>
 <script src="colecciones.js"></script>
