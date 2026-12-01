@@ -1,6 +1,9 @@
 // Filora · Inicio, colección, ficha, avisos de pendientes, tu año en cine, completar y formulario de película. Comparte el ámbito global con app.js (se cargan en orden desde index.html).
 // ---------------------------------------------------------------- Inicio
-VIEWS.inicio = (v) => {
+VIEWS.inicio = (v, qs) => {
+  // propuestas de diseño para elegir (inicio.js): #/inicio?v=a | b | c
+  const dis = qs && qs.get && qs.get("v");
+  if (["a", "b", "c"].includes(dis) && S.db.peliculas.length && typeof datosInicio === "function") { const D = datosInicio(); return ({ a: inicioA, b: inicioB, c: inicioC })[dis](v, D); }
   const pr = profile();
   const pelis = S.db.peliculas;
   const horas = pelis.reduce((a, p) => a + (p.duracion || 0), 0) / 60;
@@ -37,6 +40,7 @@ VIEWS.inicio = (v) => {
   </section>
 
   ${vacia ? "" : `<div id="iniSecciones"></div>`}`;
+  if (!vacia && qs && qs.has && qs.has("v") && typeof selectorInicio === "function") v.insertAdjacentHTML("afterbegin", selectorInicio(""));
   if (vacia) { v.insertAdjacentHTML("beforeend", hoyHTML()); return; }
   // cada sección se puede quitar u ordenar en Personalizar
   const SEC = {
