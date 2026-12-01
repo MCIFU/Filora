@@ -140,9 +140,10 @@ function sesionesDe(titulo, fa) {
 }
 function infoCartelera(p) {
   const e = (S.est.estrenos || []).find((x) => (p.fa && x.fa === p.fa) || norm(x.titulo) === norm(p.titulo));
-  const generos = (e && e.generos) || [];
+  const generos = (e && e.generos && e.generos.length ? e.generos : p.generos) || [];
   const vista = S.db.peliculas.find((x) => (norm(x.titulo) === norm(p.titulo) || norm(x.tituloOriginal) === norm(p.titulo)) && (!p.anio || !x.anio || Math.abs(x.anio - p.anio) <= 1));
-  const m = predict({ titulo: p.titulo, director: p.director, pais: p.pais, anio: p.anio, generos, saga: e && e.saga });
+  const de = (k) => p[k] || (e && e[k]);
+  const m = predict({ titulo: p.titulo, director: p.director, pais: p.pais, anio: p.anio, generos, saga: e && e.saga, faNota: de("faNota"), faCrit: de("faCrit"), premios: de("premios") });
   return { generos, vista, m, estreno: e };
 }
 const versionCorta = (v) => { const t = (v.match(/\(([^)]+)\)/g) || []).map((x) => x.slice(1, -1)).filter((x) => !/^digital$/i.test(x)); return t.length ? t.join(" · ") : "Castellano"; };

@@ -219,7 +219,7 @@ async function api(path, opts = {}) {
 async function loadAll() {
   const [db, est, cat, cart] = await Promise.all([api("db"), api("estrenos"), api("catalogo"), api("cartelera").catch(() => ({ cines: [] }))]);
   S.db = db; S.est = est; S.cat = cat; S.cartTodo = cart; S.prof = null;
-  filtrarCartelera(); avisarDemanda();
+  filtrarCartelera(); avisarDemanda(); cargarDirectores();
   if (!ro()) setTimeout(() => calcularAvisos().catch(() => {}), 2500);
   if (!ro()) setTimeout(completarRecientes, 4000);
   if (typeof completarNotasImdb === "function") setTimeout(completarNotasImdb, 1500);
@@ -322,16 +322,67 @@ function afinidades(pr, it) {
 // consenso de la crítica y el público fuera de IMDb (sobre 10): FilmAffinity, Letterboxd y SensaCine (prensa y usuarios)
 function notaCritica(it) {
   const w = it.notasWeb || {}, v = [];
-  if (w.fa) v.push(w.fa[0]);
+  const fa = w.fa || (it.faNota && it.faNota[1] >= 30 ? it.faNota : null); // estrenos y cartelera: nota de FilmAffinity del robot
+  if (fa) v.push(fa[0]);
   if (w.lb) v.push(w.lb[0] * 2);
   if (w.sc) for (const x of [w.sc.prensa, w.sc.usuarios]) if (x != null) v.push(x * 2);
   return v.length ? mean(v) : null;
 }
 // cuánto sabe Filora de una película para juzgarla (0–1): crítica, IMDb, director y géneros que conoces
-function informacion(pr, it, f) {
+function informacion(pr, it, f, rep = reputacion(it, f)) {
   const r = notaImdb(it);
   return clamp(0.25 + (notaCritica(it) != null ? 0.25 : 0) + (r ? (r[1] >= 5000 ? 0.2 : 0.12) : it.prestigio ? 0.1 : 0)
-    + (f.dir && f.dir.n >= 2 ? 0.15 : f.dir ? 0.08 : 0) + (f.best ? 0.1 : 0) + (it.anio ? 0.05 : 0), 0, 1);
+    + (f.dir && f.dir.n >= 2 ? 0.15 : f.dir ? 0.08 : rep.dir ? 0.1 : 0) + (f.best ? 0.1 : 0) + (it.anio ? 0.05 : 0)
+    + (rep.prensa != null ? 0.1 : 0) + (rep.premios ? 0.1 : 0), 0, 1);
+}
+// ---- reputación fuera de tus notas: crítica profesional, premios de la película y del director
+// (app/data/directores.json, de la historia de premios: [ganados, nominaciones] por persona)
+let DIRECTORES = null;
+function cargarDirectores() {
+  if (cargarDirectores.p) return cargarDirectores.p;
+  return (cargarDirectores.p = fetch("data/directores.json").then((r) => (r.ok ? r.json() : {})).catch(() => ({})).then((j) => {
+    DIRECTORES = j; S.prof = null; S.cartIdx = null;
+    const escribiendo = document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);
+    if (Object.keys(j).length && $("#modal").hidden && !escribiendo) { render._keep = true; render(); }
+  }));
+}
+const normPersona = (s) => norm(s).replace(/[^a-z0-9 ]/g, " ").replace(/\s+/g, " ").trim();
+const FESTIVALES = /Cannes|Venecia|Berl[ií]n|San Sebasti|[ÓO]scar|Goya|BAFTA|Globos? de Oro|Cine Europeo|C[ée]sar|Toronto|Sundance|Feroz|Spirit|Gotham|M[áa]laga|Forqu[ée]|Platino|Gaud[íi]/i;
+function reputacion(it, f = null) {
+  const out = { r: 0, why: [], prensa: null, premios: 0, dir: null };
+  // crítica profesional de FilmAffinity (cada crítico: positiva, neutral o negativa)
+  const c = it.faCrit;
+  if (c && c[0] + c[1] + c[2] >= 3) {
+    const t = c[0] + c[1] + c[2];
+    out.prensa = (c[0] - c[2]) / t;
+    out.r += 0.9 * out.prensa * Math.min(1, t / 6);
+    if (out.prensa >= 0.6) out.why.push(`La crítica profesional la aplaude: ${c[0]} de ${t} críticas positivas`);
+    else if (out.prensa <= -0.3) out.why.push(`La crítica profesional no la quiere: ${c[2]} de ${t} críticas negativas`);
+  }
+  // premios y festivales de la película
+  const grandes = (it.premios || []).filter((x) => FESTIVALES.test(x));
+  if (grandes.length) {
+    let pts = 0;
+    for (const x of grandes) {
+      const gana = !/^\d{4}: [^:]+: \d+ nominaci/.test(x) && !/Secci[óo]n oficial|Selecci[óo]n oficial/i.test(x);
+      const noms = +((x.match(/(\d+) nominaci/) || [])[1] || (gana ? 0 : 1));
+      pts += (gana ? 0.35 : 0) + Math.min(0.3, 0.06 * noms + (gana ? 0 : 0.06));
+    }
+    out.premios = grandes.length;
+    out.r += Math.min(1.2, pts);
+    out.why.push(`Premiada o nominada en ${[...new Set(grandes.map((x) => x.replace(/^\d{4}: /, "").split(":")[0].replace(/^Festival (Internacional )?de |^Premios? (del |de la |de los )?/, "").replace(/ \(.*\)$/, "")))].slice(0, 3).join(", ")}`);
+  }
+  // el director: premios y nominaciones de su carrera (pesa menos si ya conoces su cine por tus notas)
+  if (DIRECTORES && it.director) {
+    let g = 0, n = 0, quien = "";
+    for (const d of splitDir(it.director)) { const x = DIRECTORES[normPersona(d)]; if (x && x[0] * 3 + x[1] > g * 3 + n) { [g, n] = x; quien = d; } }
+    if (g + n) {
+      out.dir = { g, n, quien };
+      out.r += Math.min(0.9, 0.25 * g + 0.08 * n) * (f && f.dir && f.dir.n >= 2 ? 0.4 : 1);
+      if (g + n >= 2) out.why.push(`${quien}: ${g ? `${g} ${g === 1 ? "premio" : "premios"}${n ? " y " : ""}` : ""}${n ? `${n} ${n === 1 ? "nominación" : "nominaciones"}` : ""} en su carrera`);
+    }
+  }
+  return out;
 }
 function vectorPrediccion(pr, it, f = afinidades(pr, it)) {
   const r = notaImdb(it), c = notaCritica(it);
@@ -460,15 +511,23 @@ function predict(item) {
   if (f.worst && f.worst.adj < -0.35 && f.worst !== f.best) why.push(`Ojo: ${frase(f.worst.key)} te suele costar (media ${fmt1(f.worst.mean)})`);
   if (f.pais && f.pais.adj > 0.35 && f.pais.n >= 5) why.push(`El cine de ${f.pais.key} te suele gustar (media ${fmt1(f.pais.mean)})`);
   const crit = notaCritica(item);
-  if (crit != null && crit >= 7.8) why.push(`La crítica la quiere: ${fmt1(crit)} de media en FilmAffinity, Letterboxd y SensaCine`);
-  if (crit != null && crit < 5.5) why.push(`La crítica no la quiere: ${fmt1(crit)} de media en FilmAffinity, Letterboxd y SensaCine`);
+  const webs = ((w) => [(w.fa || item.faNota) && "FilmAffinity", w.lb && "Letterboxd", w.sc && "SensaCine"].filter(Boolean))(item.notasWeb || {});
+  const enWebs = webs.length > 1 ? `${webs.slice(0, -1).join(", ")} y ${webs.at(-1)}` : webs[0];
+  if (crit != null && crit >= 7.3) why.push(`${webs.length > 1 ? "La crítica la quiere" : "Muy bien valorada"}: ${fmt1(crit)} ${webs.length > 1 ? "de media " : ""}en ${enWebs}`);
+  if (crit != null && crit < 5.5) why.push(`${webs.length > 1 ? "La crítica no la quiere" : "Mal valorada"}: ${fmt1(crit)} ${webs.length > 1 ? "de media " : ""}en ${enWebs}`);
   if (f.dec && f.dec.adj > 0.45) why.push(`Los años ${String(f.dec.key).slice(2)} son una de tus décadas fuertes`);
   if (item.prestigio >= 8.8 && !(r && r[0] >= 8)) why.push("Imprescindible según crítica y público");
+  // te dejas llevar por la crítica: su consenso tira de la predicción (casi la mitad), aunque no conozcas al director
+  if (crit != null) s = 0.55 * s + 0.45 * (pr.mu + 1.1 * (crit - (pr.criticaMedia || 7)));
+  // y la reputación: crítica profesional, premios y festivales de la película y del director
+  const rep = reputacion(item, f);
+  s += 0.7 * rep.r;
+  why.unshift(...rep.why.slice(0, 2));
   // estrenos con poca información: menos confianza, se acercan a tu media
-  if (!item.director && !r && !item.prestigio) s = pr.mu + (s - pr.mu) * 0.7;
+  if (!item.director && !r && !item.prestigio && crit == null && !rep.r) s = pr.mu + (s - pr.mu) * 0.7;
   s = clamp(s, 0, 10);
   // afinidad = probabilidad de que le des al menos tu «me gusta» (pr.umbral)
-  const info = informacion(pr, item, f);
+  const info = informacion(pr, item, f, rep);
   let p;
   if (pr.calib) p = 1 / (1 + Math.exp(-(pr.calib.a + pr.calib.b * (s - pr.umbral)))); // calibrada con tus notas
   else p = phi((s - pr.umbral) / Math.max(0.6, (pr.cv && pr.cv.rmse) || 1.2));
@@ -481,6 +540,7 @@ function predict(item) {
 function nivelAfinidad(pct, critica = null) {
   const base = Math.round(100 * ((profile().base ?? 0.4)));
   let n = pct >= Math.max(65, base + 25) ? 3 : pct >= Math.max(50, base + 10) ? 2 : pct >= Math.max(30, base - 10) ? 1 : 0;
+  if (critica != null && n === 0 && critica >= 7.2) n = 1; // la crítica la avala: no se descarta
   if (critica != null && n === 1 && critica >= 7.6) n = 2; // dudosa para ti pero la crítica la avala
   if (critica != null && n === 2 && critica < 5.5) n = 1;  // te encaja, pero la crítica la suspende
   return [{ n: 0, txt: "No es para ti", cls: "no" }, { n: 1, txt: "Puede gustarte", cls: "quiza" }, { n: 2, txt: "Recomendada", cls: "si" }, { n: 3, txt: "Muy recomendada", cls: "muy" }][n];

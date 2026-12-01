@@ -593,6 +593,23 @@ await prueba("Inicio: tus 3 películas para hoy se cambian con las flechas y no 
   assert.ok(await p.evaluate(() => document.documentElement.scrollWidth <= 400), "no se sale en el móvil");
 });
 
+await prueba("Afinidad: la crítica, la prensa y los premios suben el % aunque no conozcas al director", async (p, e) => {
+  coleccionGrande(e);
+  await ir(p, "#/inicio");
+  await p.waitForSelector(".ini-sala", { timeout: 8000 });
+  const r = await p.evaluate(() => {
+    const base = { titulo: "La bola negra", director: "Los Javis", pais: "España", anio: 2026, generos: ["Drama"] };
+    const buena = { ...base, faNota: [7.8, 27000], faCrit: [14, 0, 0], premios: ["2026: Festival de Cannes: Mejor dirección. 2 nominaciones", "2026: Festival de San Sebastián: Premio del Público."] };
+    const mala = { ...base, faNota: [4.6, 3000], faCrit: [0, 1, 6] };
+    return [predict(base), predict(buena), predict(mala)].map((m) => [m.pct, m.nivel.txt, m.why.join(" | ")]);
+  });
+  assert.ok(r[1][0] >= r[0][0] + 15, `buena crítica: ${r[1][0]} % frente a ${r[0][0]} %`);
+  assert.ok(r[2][0] < r[0][0], "mala crítica: baja");
+  assert.match(r[1][2], /14 de 14 críticas positivas/);
+  assert.match(r[1][2], /Cannes/);
+  assert.notEqual(r[1][1], "No es para ti");
+});
+
 // Una colección del tamaño de la real (650 películas, la mitad este año) para ver que nada se rompe ni va lento
 function coleccionGrande(e) {
   const lugares = ["Yelmo Ocimax", "Ocine Los Fresnos", "Netflix", "Filmin", "Movistar Plus+", "En casa", "Prime Video", "Max"];

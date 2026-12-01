@@ -99,7 +99,7 @@ def cine_sesiones(fa_id):
             out.append({"generos": f.get("generos") or [], "fa": mid, "titulo": titulo, "anio": int(anio.group(1)) if anio else None,
                         "pais": pais.group(1) if pais else None, "director": " / ".join(credits(c, "mc-director")[:2]),
                         "reparto": ", ".join(credits(c, "mc-cast")[:3]), "poster": poster(c) or f.get("poster"),
-                        "sinopsis": f.get("sinopsis"), "versiones": versiones})
+                        "sinopsis": f.get("sinopsis"), **reputacion(f), "versiones": versiones})
     return out
 
 
@@ -192,38 +192,45 @@ def cache():
     return _cache
 
 
-def ficha(mid, limite=[80]):
-    """Ficha de FilmAffinity con caché en disco (máx. 80 descargas nuevas por ejecución)."""
+def ficha(mid, limite=[80], refrescos=[30], dias=7):
+    """Ficha de FilmAffinity con caché en disco (máx. 80 descargas nuevas por ejecución).
+    La nota, la crítica profesional y los premios cambian: se refrescan cada `dias` (máx. 30 por ejecución)."""
     c = cache()
-    if mid in c:
-        return c[mid]
-    if limite[0] <= 0:
-        return {}
-    limite[0] -= 1
+    prev = c.get(mid)
+    if prev and prev.get("nota_t") and (date.today() - date.fromisoformat(prev["nota_t"])).days < dias:
+        return prev
+    cuota = refrescos if prev else limite
+    if cuota[0] <= 0 or limite[0] <= 0:
+        return prev or {}
+    cuota[0] -= 1
     try:
         d = ficha_fa(mid)
     except urllib.error.HTTPError as e:
         if e.code == 429:  # FilmAffinity pide calma: no seguimos pidiendo fichas en esta ejecución
-            limite[0] = 0
-        return {}
+            limite[0] = refrescos[0] = 0
+        return prev or {}
     except Exception:
-        return {}
-    c[mid] = d
+        return prev or {}
+    c[mid] = {**(prev or {}), **{k: v for k, v in d.items() if v not in (None, "", [])}, "nota_t": date.today().isoformat()}
     time.sleep(1.5)
-    return d
+    return c[mid]
 
 
-def ficha_fa(mid):
-    """Datos básicos de la ficha de una película."""
-    h = get(f"{FA}film{mid}.html")
-    dd = lambda k: (re.search(rf"<dt>{k}</dt>\s*<dd[^>]*>(.*?)</dd>", h, re.S) or [None, ""])[1]
-    syn = txt(re.sub(r"\(FILMAFFINITY\)", "", dd("Sinopsis")))
-    return {"director": " / ".join(txt(x) for x in re.findall(r'itemprop="name">([^<]+)', dd("Dirección"))[:2]) or None,
-            "pais": txt(re.sub(r"<img[^>]*>", "", dd("País"))) or None,
-            "sinopsis": (syn[:260].rsplit(" ", 1)[0] + "…") if len(syn) > 260 else (syn or None),
-            "original": txt(dd("Título original")) or None,
-            "generos": [g for g in dict.fromkeys(GEN_FA.get(txt(x)) for x in re.findall(r'moviegenre\.php[^>]*>(.*?)</a>', dd("Género"))) if g][:3],
-            "poster": (re.search(r'<meta property="og:image" content="([^"]+)"', h) or [None, None])[1]}
+def reputacion_fa(h):
+    """Nota media y votos, tendencia de la crítica profesional (positivas, neutras, negativas) y premios de la ficha."""
+    v = re.search(r'itemprop="ratingValue" content="([\d.,]+)"', h)
+    n = re.search(r'itemprop="ratingCount" content="(\d+)"', h)
+    tend = re.findall(r'tendencia de la crítica: (positiva|neutral|negativa)', h)
+    crit = [tend.count("positiva"), tend.count("neutral"), tend.count("negativa")] if tend else None
+    aw = re.search(r'<dt>Premios</dt>\s*<dd class="award">(.*?)</dd>', h, re.S)
+    premios = [txt(x) for x in re.findall(r'<div\s+class="margin-bottom">(.*?)</div>', aw.group(1), re.S)] if aw else []
+    return {"nota": [float(v.group(1).replace(",", ".")), int(n.group(1)) if n else 0] if v else None,
+            "crit": crit, "premios": [x for x in premios if x][:8]}
+
+
+def reputacion(f):
+    """Campos de reputación que pasan a cartelera.json y estrenos.json (la web los usa en la afinidad)."""
+    return {k: v for k, v in {"faNota": f.get("nota"), "faCrit": f.get("crit"), "premios": f.get("premios")}.items() if v}
 
 
 def lista_fa():
@@ -249,9 +256,8 @@ def actualizar_estrenos(est):
     viejos = {norm(e["titulo"]): e for e in est.get("estrenos", [])}
     nuevos, fichas = [], 0
     for x in lista:
-        d = det.get(x["fa"], {})
-        if not d:  # los que no están en la vista por fecha: ficha individual (con caché)
-            d = ficha(x["fa"])
+        f = ficha(x["fa"], dias=14)  # ficha (con caché): nota, crítica y premios de festivales antes del estreno
+        d = det.get(x["fa"]) or f
         prev = viejos.get(norm(x["titulo"]), {})
         e = {"fecha": d.get("fecha") or x["fecha"], "titulo": x["titulo"],
              "original": d.get("original") or prev.get("original"),
@@ -260,7 +266,7 @@ def actualizar_estrenos(est):
              "pais": d.get("pais") or prev.get("pais"), "reparto": d.get("reparto") or prev.get("reparto"),
              "sinopsis": d.get("sinopsis") or prev.get("sinopsis"), "duracion": d.get("duracion"),
              "poster": x.get("poster") or prev.get("poster"), "fa": x["fa"],
-             "saga": prev.get("saga"), "destacado": prev.get("destacado", False)}
+             "saga": prev.get("saga"), "destacado": prev.get("destacado", False), **reputacion(f)}
         if prev.get("ids"):
             e["ids"] = prev["ids"]
         nuevos.append({k: v for k, v in e.items() if v not in (None, "", [])})
