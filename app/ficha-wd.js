@@ -137,7 +137,7 @@ VIEWS.pelicula = async (v, qs) => {
   const tt = qs.get("imdb");
   if (!q && tt) {
     const mia0 = S.db.peliculas.find((p) => p.ids && p.ids.imdb === tt);
-    if (mia0) { location.hash = "#/coleccion"; setTimeout(() => openFilm(mia0.id), 50); return; }
+    if (mia0 && !qs.get("pagina")) { location.hash = "#/coleccion"; setTimeout(() => openFilm(mia0.id), 50); return; }
     try { q = await qPorImdb(tt); } catch (e) { /* sin Wikidata */ }
     if (location.hash !== yo) return;
     if (!q) {

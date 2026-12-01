@@ -224,19 +224,26 @@ function openFilm(id) {
       <div class="fc-barra">
         <span class="fc-vista">${visto ? `${icon("eye")}${esc(visto)}` : ""}</span>
         <span class="fc-acts">
+          <a class="btn btn-sm fc-pagina" href="${(p.ids || {}).wikidata ? `#/pelicula?q=${p.ids.wikidata}` : (p.ids || {}).imdb ? `#/pelicula?imdb=${p.ids.imdb}&pagina=1` : `#/buscar?q=${encodeURIComponent(p.titulo)}`}" data-close>${icon("film")}Página completa</a>
           <button class="icon-btn" data-edit="${p.id}" title="Editar">${icon("edit")}</button>
           <button class="icon-btn ${p.favorita ? "on" : ""}" data-fav="${p.id}" title="${p.favorita ? "Quitar de favoritas" : "Marcar como favorita"}">${icon("star", p.favorita)}</button>
           <button class="icon-btn btn-danger" data-del="${p.id}" title="Eliminar">${icon("trash")}</button>
         </span>
       </div>
       ${p.resena ? `<blockquote class="review">${esc(p.resena)}</blockquote>` : ""}
-      <div id="fExtras" class="extras-ficha"><div class="dim cargando-mini">Consultando notas de IMDb, FilmAffinity, Letterboxd y SensaCine…</div></div>
-      <section id="fTrama" class="fx-sec" hidden></section>
-      <section id="fReparto" class="fx-sec" hidden></section>
-      <section id="fTrailer" class="fx-sec">${trailerHTML(p)}</section>
-      <section id="fTaquilla" class="fx-sec">${taquillaHTML(p)}</section>
-      <div class="sub">Ver en</div>
-      ${linksHTML(p)}
+      <div class="fc-cols">
+        <div class="fc-izq">
+          <section id="fTrama" class="fx-sec" hidden></section>
+          <section id="fReparto" class="fx-sec" hidden></section>
+          <section id="fTrailer" class="fx-sec">${trailerHTML(p)}</section>
+        </div>
+        <div class="fc-der">
+          <div id="fExtras" class="extras-ficha"><div class="dim cargando-mini">Consultando notas de IMDb, FilmAffinity, Letterboxd y SensaCine…</div></div>
+          <section id="fTaquilla" class="fx-sec">${taquillaHTML(p)}</section>
+          <div class="sub">Ver en</div>
+          ${linksHTML(p)}
+        </div>
+      </div>
       ${similares.length ? `<div class="sub">Del mismo director en tu colección</div><div class="strip">${similares.map((x) => pcard(x)).join("")}</div>` : ""}
     </div>`, "narrow fc-sheet");
   if (typeof cargarExtras === "function") cargarExtras(p);

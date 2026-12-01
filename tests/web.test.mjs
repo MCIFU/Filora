@@ -546,6 +546,16 @@ await prueba("Sin Vercel: la web lee y guarda tu colección en tu repositorio pr
   assert.ok(!vercel.some((u) => /\/api\/(db|pendientes|peliculas|sync)/.test(u)), "la colección no pasa por Vercel");
 });
 
+await prueba("Ficha pequeña: «Página completa» abre la página grande de la película", async (p) => {
+  await ir(p, "#/coleccion?ficha=p1");
+  await p.waitForSelector(".fc-pagina", { timeout: 8000 });
+  await p.click(".fc-pagina");
+  await p.waitForFunction(() => location.hash.startsWith("#/pelicula") && document.querySelector("#modal").hidden, null, { timeout: 5000 });
+  await p.waitForSelector(".pg .ps-nombre", { timeout: 8000 });
+  assert.match(await p.textContent(".pg .ps-nombre"), /Lo imposible/i);
+  assert.match(await p.textContent(".pg .pe-acciones"), /La has visto/);
+});
+
 // Una colección del tamaño de la real (650 películas, la mitad este año) para ver que nada se rompe ni va lento
 function coleccionGrande(e) {
   const lugares = ["Yelmo Ocimax", "Ocine Los Fresnos", "Netflix", "Filmin", "Movistar Plus+", "En casa", "Prime Video", "Max"];
