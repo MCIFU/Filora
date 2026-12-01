@@ -384,6 +384,13 @@ TIPOS = {".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascrip
          ".webmanifest": "application/manifest+json", ".woff2": "font/woff2"}
 
 
+class Servidor(ThreadingHTTPServer):
+    # Python deja solo 5 conexiones en espera; en Windows el navegador pide ~20 archivos a la vez al abrir
+    # Filora y las que no caben se rechazan («No carga descubrir.js…»). Con 128 caben todas.
+    request_queue_size = 128
+    daemon_threads = True
+
+
 class Handler(BaseHTTPRequestHandler):
     server_version = "Filora/1.0"
 
@@ -723,7 +730,7 @@ def main():
     threading.Thread(target=completar_notas_web, daemon=True).start()
     threading.Thread(target=poner_al_dia, daemon=True).start()
     threading.Thread(target=hilo_excel, daemon=True).start()
-    srv = ThreadingHTTPServer(("127.0.0.1", PORT), Handler)
+    srv = Servidor(("127.0.0.1", PORT), Handler)
     url = f"http://localhost:{PORT}"
     print(f"\n  Filora en marcha → {url}\n  (Cierra esta ventana para apagarla)\n")
     if "--no-browser" not in sys.argv:

@@ -54,7 +54,13 @@
 <script>
 // Si la app no llega a arrancar, en vez de quedarse en «Apagando las luces…» dice qué ha fallado
 window.__fallos = [];
-addEventListener("error", (e) => window.__fallos.push(e.message ? `${e.message} (${String(e.filename || "").split("/").pop()}:${e.lineno})` : `No carga ${e.target && (e.target.src || e.target.href) || "un archivo"}`), true);
+addEventListener("error", (e) => {
+  const sinCargar = !e.message && e.target && e.target.tagName === "SCRIPT";
+  window.__fallos.push(e.message ? `${e.message} (${String(e.filename || "").split("/").pop()}:${e.lineno})` : `No carga ${e.target && (e.target.src || e.target.href) || "un archivo"}`);
+  // un archivo de la app que no llega (el servidor iba con prisa): se recarga sola una vez antes de avisar
+  try { if (sinCargar && !sessionStorage.getItem("filora.reintento")) { sessionStorage.setItem("filora.reintento", "1"); setTimeout(() => location.reload(), 600); } } catch (x) { /* */ }
+}, true);
+addEventListener("load", () => setTimeout(() => { try { if (!window.__fallos.length) sessionStorage.removeItem("filora.reintento"); } catch (x) { /* */ } }, 3000));
 addEventListener("unhandledrejection", (e) => window.__fallos.push(String((e.reason && e.reason.message) || e.reason)));
 setTimeout(() => {
   const v = document.getElementById("view");
