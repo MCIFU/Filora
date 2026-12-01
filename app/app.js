@@ -35,6 +35,8 @@ const ICONS = {
   home: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/>',
   film: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 3v18M17 3v18M3 7.5h4M3 12h18M3 16.5h4M17 7.5h4M17 16.5h4"/>',
   chart: '<path d="M3 3v18h18"/><path d="M7 16v-5M12 16V8M17 16V7"/>',
+  chevup: '<path d="M6 15l6-6 6 6"/>',
+  chevdown: '<path d="M6 9l6 6 6-6"/>',
   spark: '<path d="M12 3l1.8 5.2L19 10l-5.2 1.8L12 17l-1.8-5.2L5 10l5.2-1.8z"/><path d="M19 16l.7 2 2 .7-2 .7-.7 2-.7-2-2-.7 2-.7z"/>',
   target: '<circle cx="12" cy="12" r="9"/><circle cx="12" cy="12" r="5"/><circle cx="12" cy="12" r="1.2"/>',
   calendar: '<rect x="3" y="4.5" width="18" height="16.5" rx="2"/><path d="M3 9.5h18M8 2.5v4M16 2.5v4"/>',
@@ -446,6 +448,7 @@ const NAV = [
   ["estadisticas", "Estadísticas", "chart"],
   ["pendientes", "Pendientes", "bookmark"],
   ["ajustes", "Ajustes", "settings"],
+  ["personalizar", "Personalizar", "spark"],
 ];
 const navItems = () => NAV.filter((n) => !(STATIC && n[0] === "ajustes") && !(ro() && n[0] === "anadir"));
 function route() {
@@ -530,7 +533,34 @@ function notaFinal(p) {
 }
 const desgloseFinal = (p) => [`Tú ${fmt1(p.nota)}`, ...notasWebDe(p).map(([n, v]) => `${n} ${fmt1(v)}`)].join(" · ");
 
+// ---------------------------------------------------------------- personalización (se guarda en este navegador)
+const SECCIONES_INICIO = [
+  ["hoy", "Tu película para hoy"], ["avisos", "Pendientes que ya puedes ver"], ["cines", "Hoy en tus cines"], ["olimpo", "El Olimpo (tus 10 mejores)"],
+  ["ultimas", "Lo último que has visto"], ["estrenos", "Próximos estrenos"], ["gustos", "Cómo ves el cine"], ["recs", "Podrían gustarte"],
+];
+const ACENTOS = { coral: "#ff6b4a", rojo: "#e5383b", ambar: "#f2a33a", verde: "#2fa36b", azul: "#3d7ff5", violeta: "#8f7cff", rosa: "#e75fa0" };
+const PREF_BASE = { inicio: ["hoy", "avisos", "cines", "olimpo", "ultimas", "estrenos", "gustos"], acento: "coral", texto: 100, densidad: "comoda", notaTarjeta: "final", portada: true };
+function prefs() {
+  if (!prefs.v) { try { prefs.v = { ...PREF_BASE, ...JSON.parse(localStorage.getItem("filora.prefs") || "{}") }; } catch (e) { prefs.v = { ...PREF_BASE }; } }
+  return prefs.v;
+}
+function guardarPrefs(cambios) {
+  prefs.v = { ...prefs(), ...cambios };
+  try { localStorage.setItem("filora.prefs", JSON.stringify(prefs.v)); } catch (e) { /* */ }
+  aplicarPrefs();
+}
+function aplicarPrefs() {
+  const p = prefs(), r = document.documentElement;
+  const ac = ACENTOS[p.acento] || ACENTOS.coral;
+  r.style.setProperty("--telon", ac);
+  r.style.setProperty("--telon-2", ac);
+  r.style.zoom = p.texto && p.texto !== 100 ? String(p.texto / 100) : "";
+  r.classList.toggle("denso", p.densidad === "compacta");
+}
+aplicarPrefs();
+
 function pcard(p, opts = {}) {
+  if (opts.final && prefs().notaTarjeta === "tuya") opts = { ...opts, final: false };
   return `<div class="pcard" data-open="${esc(p.id || "")}" ${opts.cat != null ? `data-cat="${opts.cat}"` : ""}>
     <div class="frame" ${opts.final && p.nota != null ? `data-tip="Nota final · ${esc(desgloseFinal(p))}"` : ""}>${posterHTML(p)}${opts.match != null ? matchTag(opts.match) : scoreBadge(opts.final ? notaFinal(p) : p.nota)}${p.favorita ? `<span class="fav">${icon("star", true)}</span>` : ""}</div>
     <div class="meta"><div class="t">${esc(p.titulo)}</div><div class="s">${esc([p.anio, splitDir(p.director)[0]].filter(Boolean).join(" · "))}</div></div>

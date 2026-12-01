@@ -16,7 +16,7 @@ VIEWS.inicio = (v) => {
   const tira = (L) => { const h = L.map((p) => `<img src="${esc(p.poster)}" alt="" loading="eager" referrerpolicy="no-referrer">`).join(""); return `<div class="reel"><div class="reel-track">${h}${h}</div></div>`; };
 
   v.innerHTML = `
-  <section class="hero ${vacia || ro() ? "" : "hero-corto"}">
+  <section class="hero ${vacia || ro() ? "" : "hero-corto"} ${!vacia && !ro() && !prefs().portada ? "hero-oculta" : ""}">
     <div class="reels" aria-hidden="true">${tiras.map(tira).join("")}</div>
     <div class="hero-content">
       <h1><span>Filora</span></h1>
@@ -36,25 +36,25 @@ VIEWS.inicio = (v) => {
     </div>
   </section>
 
-  ${vacia || ro() ? "" : peliHoyHTML(recs)}
-  <div id="avisosInicio">${avisosInicioHTML()}</div>
-  ${hoyHTML()}
-
-  ${vacia ? "" : `<section class="section">${sectionHead("El Olimpo", "#/coleccion?min=9", ((n) => n ? `${n === 1 ? "La única" : `Las ${n}`} con un 9 o más` : "Tus mejores notas")(pr.P.filter((p) => p.nota >= 9).length))}
-    <ol class="olimpo">${olimpo.map((p) => `<li data-open="${p.id}"><div class="mini">${posterHTML(p)}</div>
-      <div style="min-width:0"><div class="t">${esc(p.titulo)}</div><div class="s">${esc([splitDir(p.director).join(" y "), p.anio].filter(Boolean).join(", "))}</div></div>${scoreBadge(p.nota)}</li>`).join("")}</ol></section>
-
-  <section class="section">${sectionHead(recientes.length >= 4 ? "Lo último que has añadido" : "Lo último que has visto", "#/coleccion", "Toda la colección")}
-    <div class="strip">${ultimas.map((p) => pcard(p)).join("")}</div></section>`}
-
-  <section class="section">${sectionHead("Podrían gustarte", "#/recomendaciones", "Todas las recomendaciones")}
-    <div class="strip">${recs.filter((r) => vacia || ro() || r !== (recs.find((x) => !x.pend) || recs[0])).map((r) => pcard(r, { match: r.m.pct, cat: r._i })).join("")}</div></section>
-
-  ${prox.length ? `<section class="section">${sectionHead("Próximos estrenos", "#/cartelera?t=estrenos", "Calendario completo")}
-    <div class="rels">${prox.map(relCard).join("")}</div></section>` : ""}
-
-  ${vacia ? "" : `<section class="section">${sectionHead("Cómo ves el cine", "#/estadisticas?t=gustos", "Tu perfil completo")}
-    <div class="insights">${insights().slice(0, 4).map(insightCard).join("")}</div></section>`}`;
+  ${vacia ? "" : `<div id="iniSecciones"></div>`}`;
+  if (vacia) { v.insertAdjacentHTML("beforeend", hoyHTML()); return; }
+  // cada sección se puede quitar u ordenar en Personalizar
+  const SEC = {
+    hoy: () => (ro() ? "" : peliHoyHTML(recs)),
+    avisos: () => `<div id="avisosInicio">${avisosInicioHTML()}</div>`,
+    cines: () => hoyHTML(),
+    olimpo: () => `<section class="section">${sectionHead("El Olimpo", "#/coleccion?min=9", ((n) => n ? `${n === 1 ? "La única" : `Las ${n}`} con un 9 o más` : "Tus mejores notas")(pr.P.filter((p) => p.nota >= 9).length))}
+      <ol class="olimpo2">${olimpo.map((p) => `<li data-open="${p.id}"><div class="ol-cartel">${posterHTML(p)}${scoreBadge(p.nota)}</div><div class="ol-t">${esc(p.titulo)}</div><div class="ol-s">${esc([p.anio, splitDir(p.director)[0]].filter(Boolean).join(" · "))}</div></li>`).join("")}</ol></section>`,
+    ultimas: () => `<section class="section">${sectionHead(recientes.length >= 4 ? "Lo último que has añadido" : "Lo último que has visto", "#/coleccion", "Toda la colección")}
+      <div class="strip">${ultimas.map((p) => pcard(p)).join("")}</div></section>`,
+    estrenos: () => (prox.length ? `<section class="section">${sectionHead("Próximos estrenos", "#/cartelera?t=estrenos", "Calendario completo")}
+      <div class="rels">${prox.slice(0, 2).map(relCard).join("")}</div></section>` : ""),
+    gustos: () => `<section class="section">${sectionHead("Cómo ves el cine", "#/estadisticas?t=gustos", "Tu perfil completo")}
+      <div class="insights">${insights().slice(0, 4).map(insightCard).join("")}</div></section>`,
+    recs: () => `<section class="section">${sectionHead("Podrían gustarte", "#/recomendaciones", "Todas las recomendaciones")}
+      <div class="strip">${recs.filter((r) => r !== (recs.find((x) => !x.pend) || recs[0])).map((r) => pcard(r, { match: r.m.pct, cat: r._i })).join("")}</div></section>`,
+  };
+  $("#iniSecciones").innerHTML = prefs().inicio.filter((k) => SEC[k]).map((k) => SEC[k]()).join("");
 };
 
 // ---------------------------------------------------------------- Colección (películas y series, con panel lateral)
@@ -116,7 +116,7 @@ VIEWS.coleccion = (v, qs) => {
   const ordenes = series ? [["nota", "Mejor nota"], ["peor", "Peor nota"], ["nuevo", "Más recientes"], ["viejo", "Más antiguas"], ["titulo", "Título A–Z"]]
     : [["nota", "Mejor nota final"], ["peor", "Peor nota final"], ["tunota", "Mejor nota tuya"], ["nuevo", "Más recientes"], ["viejo", "Más antiguas"], ["titulo", "Título A–Z"], ["duracion", "Más largas"], ["taquilla", "Mayor taquilla"], ["registro", "Últimas registradas"]];
   v.innerHTML = `
-  <div class="page-head"><div><h1 class="h1">Colección</h1></div>${!series && !ro() ? `<div id="completarBox">${botonCompletar()}</div>` : series && !ro() ? `<button class="btn btn-primary" id="sAdd">${icon("plus")}Añadir serie</button>` : ""}</div>
+  <div class="page-head"><div><h1 class="h1">Colección</h1></div>${!series && !ro() && STATIC ? `<div id="completarBox">${botonCompletar()}</div>` : series && !ro() ? `<button class="btn btn-primary" id="sAdd">${icon("plus")}Añadir serie</button>` : ""}</div>
   <div class="col">
     <aside class="col-lado">
       <nav class="col-pest"><a class="${series ? "" : "on"}" href="#/coleccion">${icon("film")}Películas <small>${S.db.peliculas.length}</small></a><a class="${series ? "on" : ""}" href="#/coleccion?t=series">${icon("tv")}Series <small>${S.db.series.length}</small></a></nav>
@@ -323,7 +323,7 @@ function avisosInicioHTML() {
   const ya = L.filter(([, a]) => a.some((x) => x.tipo !== "estreno"));
   if (!L.length) return "";
   return `<section class="section avisos-ini">${sectionHead(ya.length ? `${ya.length} ${ya.length === 1 ? "pendiente ya se puede ver" : "pendientes ya se pueden ver"}` : "Tus pendientes llegan pronto", "#/pendientes", "Ver pendientes")}
-    <div class="avisos-l">${L.slice(0, 6).map(([w, a]) => `<a class="aviso-fila" href="#/pendientes"><b>${esc(w.titulo)}</b>${a.map(avisoChip).join("")}</a>`).join("")}</div></section>`;
+    <div class="avisos-l2">${L.slice(0, 6).map(([w, a]) => `<a class="av2" href="#/pendientes"><span class="av2-cartel">${posterHTML(w)}</span><span class="av2-info"><b>${esc(w.titulo)}</b>${a.map(avisoChip).join("")}</span></a>`).join("")}</div></section>`;
 }
 function pintarAvisos() {
   const escribiendo = document.activeElement && /INPUT|TEXTAREA|SELECT/.test(document.activeElement.tagName);

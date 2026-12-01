@@ -556,6 +556,25 @@ await prueba("Ficha pequeña: «Página completa» abre la página grande de la 
   assert.match(await p.textContent(".pg .pe-acciones"), /La has visto/);
 });
 
+await prueba("Personalizar: secciones de Inicio, acento, tamaño de texto y nota de las carátulas", async (p) => {
+  await ir(p, "#/personalizar");
+  await p.waitForSelector(".pr-grid", { timeout: 8000 });
+  await p.uncheck('[data-sec="olimpo"]');
+  await p.click('[data-sube="gustos"]');
+  await p.click('[data-acento="azul"]');
+  await p.click('#prTexto [data-v="110"]');
+  await p.click('#prNota [data-v="tuya"]');
+  const pr = await p.evaluate(() => JSON.parse(localStorage.getItem("filora.prefs")));
+  assert.ok(!pr.inicio.includes("olimpo"));
+  assert.ok(pr.inicio.indexOf("gustos") < pr.inicio.indexOf("estrenos"), "sube un puesto");
+  assert.equal(pr.acento, "azul"); assert.equal(pr.texto, 110); assert.equal(pr.notaTarjeta, "tuya");
+  assert.equal(await p.evaluate(() => getComputedStyle(document.documentElement).getPropertyValue("--telon").trim()), "#3d7ff5");
+  await ir(p, "#/inicio");
+  await p.waitForSelector("#iniSecciones", { timeout: 8000 });
+  assert.equal(await p.$(".olimpo2"), null, "sin El Olimpo");
+  await p.click("#prReset").catch(() => {});
+});
+
 // Una colección del tamaño de la real (650 películas, la mitad este año) para ver que nada se rompe ni va lento
 function coleccionGrande(e) {
   const lugares = ["Yelmo Ocimax", "Ocine Los Fresnos", "Netflix", "Filmin", "Movistar Plus+", "En casa", "Prime Video", "Max"];
@@ -623,10 +642,13 @@ await prueba("PC: al añadir propone películas de IMDb sin pasar por Vercel y g
   assert.equal(e.post.nota, 7);
 });
 
-await prueba("PC: «Completar mi colección» también está en el PC", async (p, e) => {
+await prueba("PC: «Completar mi colección» está en Ajustes (en Colección ya no hace falta)", async (p, e) => {
   await modoPC(p, e);
-  await p.goto(`${BASE}/#/coleccion`);
+  await p.goto(`${BASE}/#/ajustes`);
   await p.waitForSelector("#completarGo", { timeout: 8000 });
+  await p.goto(`${BASE}/#/coleccion`);
+  await p.waitForSelector("#collRes .pcard", { timeout: 8000 });
+  assert.equal(await p.$("#completarGo"), null);
 });
 
 await navegador.close();

@@ -6,12 +6,18 @@ function hbars(rows, opts = {}) {
     <span class="n">${esc(r.label)}</span><div class="track"><div class="fill" style="width:${(100 * r.value) / max}%;${r.color ? `background:${r.color}` : ""}"></div></div>
     <span class="v">${r.right ?? r.value}</span></div>`).join("");
 }
+// Cómo puntúas: barras de medio punto (6, 6,5, 7…), desde tu nota más baja hasta el 10
 function histogram(P) {
-  const bins = Array.from({ length: 10 }, (_, i) => P.filter((p) => (i === 9 ? p.nota >= 9 : p.nota >= i && p.nota < i + 1)).length);
-  const W = 560, H = 210, pad = 26, bw = (W - pad * 2) / 10, max = Math.max(...bins);
+  const notas = P.map((p) => p.nota).filter((n) => n != null);
+  if (!notas.length) return "";
+  const lo = Math.min(Math.floor(Math.min(...notas) * 2) / 2, 5), n = Math.round((10 - lo) * 2) + 1;
+  const bins = Array.from({ length: n }, (_, i) => { const a = lo + i / 2; return notas.filter((x) => (i === n - 1 ? x >= a : x >= a && x < a + 0.5)).length; });
+  const W = 620, H = 210, pad = 22, bw = (W - pad * 2) / n, max = Math.max(1, ...bins);
+  const etiqueta = (a) => (a % 1 ? fmt1(a) : String(a));
   return `<svg viewBox="0 0 ${W} ${H + 24}" width="100%">
     ${[0.25, 0.5, 0.75, 1].map((f) => `<line x1="${pad}" x2="${W - pad}" y1="${H - f * (H - 20)}" y2="${H - f * (H - 20)}" style="stroke:rgba(var(--fg-rgb),.05)"/>`).join("")}
-    ${bins.map((b, i) => { const h = (b / max) * (H - 20); const x = pad + i * bw; return `<g data-tip="${b} películas entre ${i} y ${i + 1}"><rect x="${x + 5}" y="${H - h}" width="${bw - 10}" height="${h}" rx="1" fill="${scoreColor(i + 0.5)}" opacity=".9"/><text x="${x + bw / 2}" y="${H - h - 7}" text-anchor="middle" font-size="12" style="fill:var(--papel-2)">${b}</text><text x="${x + bw / 2}" y="${H + 18}" text-anchor="middle" font-size="12" style="fill:var(--papel-3)">${i}</text></g>`; }).join("")}
+    ${bins.map((b, i) => { const a = lo + i / 2, h = (b / max) * (H - 20), x = pad + i * bw;
+      return `<g data-tip="${b} ${b === 1 ? "película" : "películas"} con ${i === n - 1 ? "un 10" : `${etiqueta(a)} a ${fmt1(a + 0.4)}`}"><rect x="${x + 3}" y="${H - h}" width="${bw - 6}" height="${h}" rx="1" fill="${scoreColor(a + 0.25)}" opacity=".9"/>${b ? `<text x="${x + bw / 2}" y="${H - h - 6}" text-anchor="middle" font-size="11.5" style="fill:var(--papel-2)">${b}</text>` : ""}${a % 1 === 0 ? `<text x="${x + bw / 2}" y="${H + 18}" text-anchor="middle" font-size="13" style="fill:var(--papel-3)">${a}</text>` : ""}</g>`; }).join("")}
   </svg>`;
 }
 function decadeChart(pr) {
@@ -91,7 +97,7 @@ SUB.resumen = (v) => {
     <div class="kpi2"><b>${P.filter((p) => p.nota >= 9).length}</b><span>con un 9 o más</span></div>
   </div>
   <div class="pliegues">
-    ${pliegue("notas", "Cómo puntúas", "Cuántas películas tienen cada nota", histogram(P), true)}
+    ${pliegue("notas", "Cómo puntúas", "Cuántas películas tienen cada nota, de medio en medio punto", histogram(P), true)}
     ${pliegue("generos", "Géneros", `${G.length} géneros · el color es tu nota media`, `<div class="seg pl-seg" id="ordG"><button data-o="n" class="${ordenG === "n" ? "on" : ""}">Más vistos</button><button data-o="m" class="${ordenG === "m" ? "on" : ""}">Mejor nota</button></div><div id="barG">${barrasG()}</div>`, true)}
     ${pliegue("decadas", "Por décadas", "Cuántas de cada época y qué nota les das", decadeChart(pr))}
     ${pliegue("directores", "Tus directores", "Con 3 películas o más", `<table class="tbl"><thead><tr><th>Director</th><th class="r">Películas</th><th class="r">Media</th></tr></thead><tbody>${Dir.slice(0, 15).map((d) => `<tr class="click" onclick="location.hash='#/persona?n=${encodeURIComponent(d.key)}'"><td>${esc(d.key)}</td><td class="r dim">${d.n}</td><td class="r">${scoreBadge(d.mean)}</td></tr>`).join("")}</tbody></table>`)}
@@ -340,7 +346,8 @@ VIEWS.recomendaciones = (v) => {
       ${!f.genre && !f.era ? animosHTML(L.filter((r) => r !== hoy)) : ""}
       ${!f.genre && !f.era ? `<section class="section" id="recDir">${sectionHead("Filmografías por completar")}<div class="dim cargando-mini">Buscando en las filmografías de tus directores favoritos…</div></section>` : ""}
       ${cines.length && !f.genre && !f.era ? `<section class="section">${sectionHead("En tus cines y te encajan", "#/cartelera", "Ver sesiones")}<div class="rms">${cines.map((r) => recMini(r, false)).join("")}</div></section>` : ""}
-      ${resto.length ? `<details class="section rec-mas"><summary>${sectionHead(`Otras ${resto.length} que pueden gustarte`)}</summary><div class="rms">${resto.map((r) => recMini(r)).join("")}</div></details>` : ""}`;
+      ${resto.length ? `<section class="section rec-mas2"><div class="rms" id="recResto" hidden>${resto.map((r) => recMini(r)).join("")}</div>
+        <div class="more"><button class="btn" id="recVerMas" onclick="document.getElementById('recResto').hidden=false;this.remove()">Ver ${resto.length} más que pueden gustarte</button></div></section>` : ""}`;
     $$("[data-animo]", v).forEach((b) => (b.onclick = () => { S.recAnimo = b.dataset.animo; draw(); }));
     if (!f.genre && !f.era && $("#recDir")) pintarFilmografias($("#recDir")).catch(() => { const box = $("#recDir"); if (box) box.remove(); });
   };
@@ -348,7 +355,7 @@ VIEWS.recomendaciones = (v) => {
   v.innerHTML = `
   <div class="page-head"><div><h1 class="h1">Para ti</h1>
     <p>Películas que no has visto, elegidas por lo que de verdad te gusta: tus géneros, directores, países y épocas, y lo que dicen IMDb, FilmAffinity y Letterboxd. El % es la probabilidad de que le des un ${fmt1(pr.umbral)} o más.</p>
-    ${cv && cv.azar ? `<p class="dim" style="font-size:12.5px">Probado con tus ${pr.N} notas: acierta con un error medio de ±${fmt1(cv.mae)} puntos (adivinando tu media fallaría ±${fmt1(cv.azar)}).</p>` : ""}</div>
+    ${cv && cv.azar ? `<details class="rec-como"><summary>¿Cómo se calcula?</summary><p>Filora aprende de tus ${pr.N} notas qué géneros, directores, países y épocas te gustan, y lo combina con lo que opinan IMDb, FilmAffinity y Letterboxd. Probado con tus propias notas, acierta con un error medio de ±${fmt1(cv.mae)} puntos (si siempre dijera tu media, fallaría ±${fmt1(cv.azar)}).</p></details>` : ""}</div>
     <a class="btn" href="#/juntos">${icon("user")}Ver con alguien</a></div>
   <details class="filtros-rec" ${f.genre || f.era ? "open" : ""}><summary>${icon("spark")}Filtrar por género o época${f.genre || f.era ? ` · ${[f.genre, { clasicos: "clásicos", modernas: "1990–2019", recientes: "2020+" }[f.era]].filter(Boolean).join(", ")}` : ""}</summary>
     <div class="chips" id="rg"><button class="chip ${!f.genre ? "on" : ""}" data-g="">Todos los géneros</button>${GENEROS.filter((g) => S.cat.some((c) => c.generos.includes(g))).map((g) => `<button class="chip ${f.genre === g ? "on" : ""}" data-g="${g}">${g}</button>`).join("")}</div>
@@ -489,9 +496,17 @@ SUB.estrenos = (v) => {
       if (!g) groups.push((g = { key, label, soon, items: [] }));
       g.items.push(e);
     }
-    body.innerHTML = groups.length ? groups.map((g) => `<div class="week"><div class="week-h"><h2 class="h2">${g.label.charAt(0).toUpperCase() + g.label.slice(1)}</h2><span class="dim">${g.items.length} ${g.items.length === 1 ? "estreno" : "estrenos"}${g.soon && g.key < todayISO() ? " · ya en cines" : ""}</span></div>
+    // primero las próximas 4 semanas; lo que viene después, con un botón (la lista entera ocupaba muchas pantallas)
+    const lim = addDays(todayISO(), 28);
+    const cerca = groups.filter((g) => g.soon && g.key <= lim), luego = groups.filter((g) => !cerca.includes(g));
+    const verGroups = st.todo || !cerca.length ? groups : cerca;
+    const nLuego = luego.reduce((t, g) => t + g.items.length, 0);
+    body.innerHTML = groups.length ? verGroups.map((g) => `<div class="week"><div class="week-h"><h2 class="h2">${g.label.charAt(0).toUpperCase() + g.label.slice(1)}</h2><span class="dim">${g.items.length} ${g.items.length === 1 ? "estreno" : "estrenos"}${g.soon && g.key < todayISO() ? " · ya en cines" : ""}</span></div>
       <div class="rels">${g.items.sort((a, b) => (b.destacado ? 1 : 0) - (a.destacado ? 1 : 0) || b.m.pct - a.m.pct).map(relCard).join("")}</div></div>`).join("")
+      + (verGroups !== groups && nLuego ? `<div class="more"><button class="btn" id="estMas">Ver más adelante · ${nLuego} ${nLuego === 1 ? "estreno" : "estrenos"} después del ${fechaLarga(lim)}</button></div>` : "")
       : `<div class="empty"><div class="h2">Sin estrenos con ese filtro</div></div>`;
+    const mas = $("#estMas");
+    if (mas) mas.onclick = () => { st.todo = true; render._keep = true; SUB.estrenos(v); };
   }
   $$("#estMode button", v).forEach((b) => (b.onclick = () => { st.mode = b.dataset.m; render._keep = true; SUB.estrenos(v); }));
   $$("#estF button", v).forEach((b) => (b.onclick = () => { st.filter = b.dataset.f; render._keep = true; SUB.estrenos(v); }));
@@ -648,6 +663,49 @@ async function addPending(item, motivo) {
   } catch (e) { S.db.pendientes = S.db.pendientes.filter((x) => x.id !== tmp.id); toast(`No se guardó en pendientes: ${e.message}`, "x"); if (route().name === "pendientes") { render._keep = true; render(); } }
 }
 
+// ---------------------------------------------------------------- Personalizar (en este navegador)
+VIEWS.personalizar = (v) => {
+  const P = prefs();
+  const tema = document.documentElement.dataset.theme || "";
+  const seg = (id, ops, actual) => `<div class="seg" id="${id}">${ops.map(([k, l]) => `<button type="button" data-v="${k}" class="${String(actual) === String(k) ? "on" : ""}">${l}</button>`).join("")}</div>`;
+  const orden = [...P.inicio, ...SECCIONES_INICIO.map(([k]) => k).filter((k) => !P.inicio.includes(k))];
+  const nombre = Object.fromEntries(SECCIONES_INICIO);
+  v.innerHTML = `
+  <div class="page-head"><div><h1 class="h1">Personalizar</h1><p>Cómo quieres ver Filora en este dispositivo. Los cambios se aplican al momento.</p></div>
+    <button class="btn btn-ghost" id="prReset">${icon("refresh")}Volver a lo de siempre</button></div>
+  <div class="pr-grid">
+    <section class="pr-card"><h3>Inicio</h3><p class="dim">Elige qué secciones ves y en qué orden.</p>
+      <label class="pr-check"><input type="checkbox" id="prPortada" ${P.portada ? "checked" : ""}><span>Portada con el nombre y tus cifras</span></label>
+      <ol class="pr-secs">${orden.map((k, i) => `<li data-k="${k}"><label class="pr-check"><input type="checkbox" data-sec="${k}" ${P.inicio.includes(k) ? "checked" : ""}><span>${esc(nombre[k])}</span></label>
+        <span class="pr-mover"><button type="button" class="icon-btn" data-sube="${k}" title="Subir" aria-label="Subir" ${i === 0 ? "disabled" : ""}>${icon("chevup")}</button><button type="button" class="icon-btn" data-baja="${k}" title="Bajar" aria-label="Bajar" ${i === orden.length - 1 ? "disabled" : ""}>${icon("chevdown")}</button></span></li>`).join("")}</ol></section>
+    <section class="pr-card"><h3>Aspecto</h3>
+      <div class="pr-fila"><span>Tema</span>${seg("prTema", [["", "Automático"], ["dark", "Oscuro"], ["light", "Claro"]], tema)}</div>
+      <div class="pr-fila"><span>Color de acento</span><div class="pr-colores">${Object.entries(ACENTOS).map(([k, c]) => `<button type="button" class="pr-color ${P.acento === k ? "on" : ""}" data-acento="${k}" style="--c:${c}" title="${k}" aria-label="Acento ${k}"></button>`).join("")}</div></div>
+      <div class="pr-fila"><span>Tamaño del texto</span>${seg("prTexto", [[90, "Pequeño"], [100, "Normal"], [110, "Grande"], [120, "Muy grande"]], P.texto)}</div>
+      <div class="pr-fila"><span>Espaciado</span>${seg("prDens", [["comoda", "Cómodo"], ["compacta", "Compacto"]], P.densidad)}</div></section>
+    <section class="pr-card"><h3>Colección</h3>
+      <div class="pr-fila"><span>Nota en las carátulas</span>${seg("prNota", [["final", "Nota final"], ["tuya", "Tu nota"]], P.notaTarjeta)}</div>
+      <p class="dim">La nota final es la mitad tu nota y la mitad la media de las webs (IMDb, FilmAffinity, Letterboxd, SensaCine).</p></section>
+  </div>`;
+  const repinta = () => { renderChrome(); VIEWS.personalizar(v); };
+  $("#prPortada").onchange = (e) => guardarPrefs({ portada: e.target.checked });
+  $$("[data-sec]", v).forEach((c) => (c.onchange = () => { const L = orden.filter((k) => (k === c.dataset.sec ? c.checked : prefs().inicio.includes(k))); guardarPrefs({ inicio: L }); }));
+  const mover = (k, d) => { const L = [...orden], i = L.indexOf(k), j = i + d; if (j < 0 || j >= L.length) return; [L[i], L[j]] = [L[j], L[i]]; guardarPrefs({ inicio: L.filter((x) => prefs().inicio.includes(x)) }); VIEWS.personalizar(v); };
+  $$("[data-sube]", v).forEach((b) => (b.onclick = () => mover(b.dataset.sube, -1)));
+  $$("[data-baja]", v).forEach((b) => (b.onclick = () => mover(b.dataset.baja, 1)));
+  $$("[data-acento]", v).forEach((b) => (b.onclick = () => { guardarPrefs({ acento: b.dataset.acento }); repinta(); }));
+  $$("#prTexto button", v).forEach((b) => (b.onclick = () => { guardarPrefs({ texto: +b.dataset.v }); repinta(); }));
+  $$("#prDens button", v).forEach((b) => (b.onclick = () => { guardarPrefs({ densidad: b.dataset.v }); repinta(); }));
+  $$("#prNota button", v).forEach((b) => (b.onclick = () => { guardarPrefs({ notaTarjeta: b.dataset.v }); repinta(); }));
+  $$("#prTema button", v).forEach((b) => (b.onclick = () => {
+    const t = b.dataset.v;
+    if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme;
+    try { t ? localStorage.setItem("filora.tema", t) : localStorage.removeItem("filora.tema"); } catch (e) { /* */ }
+    repinta();
+  }));
+  $("#prReset").onclick = () => { try { localStorage.removeItem("filora.prefs"); } catch (e) { /* */ } prefs.v = null; aplicarPrefs(); repinta(); toast("Personalización como al principio"); };
+};
+
 // ---------------------------------------------------------------- Series
 VIEWS.series = () => location.replace("#/coleccion?t=series");
 const serieGen = (x) => [x.animacion ? "Animación" : x.tipo === "Documental" ? "Documental" : "Drama"];
@@ -770,15 +828,15 @@ VIEWS.ajustes = (v) => {
       <p class="dim" style="font-size:12.5px">Estado: ${e.github ? `${esc(e.github)} · ${esc(e.sync || "pendiente")}` : "sin configurar"}${e.github && e.sync_at ? ` · última vez ${new Date(e.sync_at).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" })}` : ""}</p>
       <div class="acts" style="margin-bottom:8px"><input class="input" id="ghRepo" placeholder="Repositorio privado (MCIFU/filora-datos)" value="${esc(e.github || "MCIFU/filora-datos")}" style="flex:1" autocapitalize="none" spellcheck="false"></div>
       <div class="acts"><input class="input" id="ghTok" type="password" autocomplete="off" placeholder="${e.github ? "Clave guardada ✓ (escribe para cambiarla)" : "Clave de GitHub (github_pat_…)"}" style="flex:1"><button class="btn" id="ghSave">Guardar</button><button class="btn btn-ghost" id="ghNow">${icon("refresh")}Sincronizar ahora</button></div></div>
-    <div class="card"><h3>${icon("globe")} Sincronizar con la web de Vercel (opcional)</h3><p>Escribe la dirección de tu web y el mismo <b>PIN</b> que configuraste en Vercel. Tu PC y la web se sincronizarán solos (al arrancar, tras cada cambio y cada 5 minutos), así lo que añadas desde el móvil llega a tu Excel.</p>
+    <div class="card"><h3>${icon("refresh")} Completar tu colección</h3><p>Al arrancar, Filora completa sola 30 películas sin cartel o datos y pone al día la taquilla y las notas. Si quieres repasarlas todas ahora:</p>
+      <div id="completarBox">${botonCompletar()}</div></div>
+    <details class="card aj-avanzado"><summary><h3>${icon("globe")} Sincronizar con la web de Vercel (avanzado)</h3></summary><p>Escribe la dirección de tu web y el mismo <b>PIN</b> que configuraste en Vercel. Tu PC y la web se sincronizarán solos (al arrancar, tras cada cambio y cada 5 minutos), así lo que añadas desde el móvil llega a tu Excel.</p>
       <p class="dim" style="font-size:12.5px">Estado: ${e.pin ? esc(e.sync || "pendiente") : "sin PIN"}${e.sync_at ? ` · última vez ${new Date(e.sync_at).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" })}` : ""}</p>
       <div class="acts" style="margin-bottom:8px"><input class="input" id="webLocal" type="url" placeholder="Dirección de tu web (por defecto https://filora-umber.vercel.app)" value="${esc((S.db.config || {}).web || "")}" style="flex:1"><button class="btn" id="webSave">Guardar</button></div>
-      <div class="acts"><input class="input" id="pinLocal" type="password" inputmode="numeric" placeholder="${e.pin ? "PIN guardado ✓ (escribe para cambiarlo)" : "PIN de edición"}" style="flex:1"><button class="btn" id="pinSave">Guardar</button><button class="btn btn-ghost" id="syncNow">${icon("refresh")}Sincronizar ahora</button></div></div>
+      <div class="acts"><input class="input" id="pinLocal" type="password" inputmode="numeric" placeholder="${e.pin ? "PIN guardado ✓ (escribe para cambiarlo)" : "PIN de edición"}" style="flex:1"><button class="btn" id="pinSave">Guardar</button><button class="btn btn-ghost" id="syncNow">${icon("refresh")}Sincronizar ahora</button></div></details>
     <div class="card"><h3>${icon("upload")} Añadir desde el Excel</h3><p>Abre <code>Filora.xlsx</code>, escribe tus películas en la hoja <b>Añadir</b> (Año, Duración, Nota, Título, Director, País…), guarda y cierra: la app las importa sola en unos segundos y completa lo que falte. También detecta cambios de nota o reseña en la hoja <b>Películas</b>.</p>
       ${e.excel_import ? `<p class="dim" style="font-size:12.5px">Última importación: ${esc(e.excel_import)}</p>` : ""}
       <div class="acts"><button class="btn" id="xImp">${icon("upload")}Importar ahora</button></div></div>
-    <div class="card"><h3>${icon("calendar")} Estrenos automáticos (opcional)</h3><p>Con una clave gratuita de <a href="https://www.themoviedb.org/settings/api" target="_blank" rel="noopener" style="color:var(--gold)">TMDb</a> el calendario se actualiza solo con las fechas de España, sinopsis y carteles. Sin clave, lo mantenemos juntos a mano.</p>
-      <div class="acts"><input class="input" id="tmdbKey" type="password" placeholder="${e.tmdb ? "Clave guardada ✓ (escribe para cambiarla)" : "Clave API v3 de TMDb"}" style="flex:1"><button class="btn" id="tmdbSave">Guardar</button></div></div>
     <div class="card"><h3>${icon("layers")} Copia de seguridad</h3><p>La app guarda una copia automática en <code>data/local/backups</code> antes de cada cambio (las 30 últimas). También puedes descargar la base de datos completa.</p>
       <div class="acts"><a class="btn" href="/api/backup">${icon("download")}Descargar copia (.json)</a></div></div>
     ${corr.length ? `<div class="card" style="grid-column:1/-1"><h3>${icon("check")} Correcciones aplicadas al importar tu Excel original</h3><p>Revisé tu Excel y arreglé estos errores (tu archivo original no se ha tocado):</p>
@@ -796,7 +854,7 @@ VIEWS.ajustes = (v) => {
     toast(r.ok ? "Sincronizado con GitHub" : r.sync, r.ok ? "check" : "x"); VIEWS.ajustes(v);
   };
   $("#ghNow").onclick = async () => { const r = await api("sync", { method: "POST" }); await refreshDB(); toast(r.ok ? "Sincronizado" : r.sync, r.ok ? "check" : "x"); VIEWS.ajustes(v); };
+  pintarCompletar();
   $("#webSave").onclick = async () => { const w = $("#webLocal").value.trim(); await api("config", { method: "POST", body: { web: w || null } }); await refreshDB(); toast("Dirección guardada"); VIEWS.ajustes(v); };
   $("#syncNow").onclick = async () => { const r = await api("sync", { method: "POST" }); await loadAll(); toast(r.ok ? "Sincronizado con la web" : r.sync, r.ok ? "check" : "x"); VIEWS.ajustes(v); };
-  $("#tmdbSave").onclick = async () => { const k = $("#tmdbKey").value.trim(); if (!k) return; await api("config", { method: "POST", body: { tmdbKey: k } }); await refreshDB(); toast("Clave guardada"); VIEWS.ajustes(v); };
 };
