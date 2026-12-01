@@ -261,6 +261,9 @@ VIEWS.persona = async (v, qs) => {
   try { if (!q && qs.get("n")) q = await resolverPersona(qs.get("n")); } catch (e) { /* sin conexión */ }
   if (!q) { v.innerHTML = `<div class="empty"><div class="h2">No encuentro a ${esc(qs.get("n") || "esta persona")}</div>Puede que Wikidata no la tenga registrada.</div>`; return; }
   const yo = location.hash;
+  // propuestas de diseño para elegir (persona.js): …&v=a | b | c
+  const dis = qs.get("v");
+  if (["a", "b", "c"].includes(dis) && typeof personaPropuesta === "function") return personaPropuesta(v, q, dis, yo);
   let ent;
   try { ent = ((await wdApi({ action: "wbgetentities", ids: q, props: "labels|descriptions|claims|sitelinks", languages: "es|en", sitefilter: "eswiki|enwiki" })).entities || {})[q]; } catch (e) { /* */ }
   if (location.hash !== yo) return;
@@ -283,6 +286,7 @@ VIEWS.persona = async (v, qs) => {
   const titEs = ent.sitelinks && ent.sitelinks.eswiki && ent.sitelinks.eswiki.title;
   const imdbP = cv("P345")[0];
   v.innerHTML = `
+  ${qs.has("v") && typeof selectorPersona === "function" ? selectorPersona("") : ""}
   <section class="ps-hero">
     ${foto ? `<div class="ps-fondo" style="background-image:url('${fotoUrl(600)}')"></div>` : ""}
     <div class="ps-hero-in">
