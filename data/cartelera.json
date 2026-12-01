@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-11-30T16:41",
+ "actualizado": "2026-12-01T07:33",
  "fuente": "FilmAffinity",
  "cines": [
   {
@@ -726,6 +726,13 @@
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38198%2Fmadoka-magica%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
          }
+        ],
+        "2026-12-03": [
+         {
+          "hora": "18:05",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38199%2Fmadoka-magica%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
+         }
         ]
        }
       },
@@ -945,6 +952,13 @@
           "hora": "17:00",
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38360%2Fel-mal-padre%3Fmode%3Dwidget%26change%3D0"
+         }
+        ],
+        "2026-12-03": [
+         {
+          "hora": "17:00",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38417%2Fel-mal-padre%3Fmode%3Dwidget%26change%3D0"
          }
         ]
        }
@@ -1251,6 +1265,13 @@
           "hora": "20:30",
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38384%2Fla-bola-negra%3Fmode%3Dwidget%26change%3D0"
+         }
+        ],
+        "2026-12-03": [
+         {
+          "hora": "20:30",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38403%2Fla-bola-negra%3Fmode%3Dwidget%26change%3D0"
          }
         ]
        }
@@ -1606,6 +1627,120 @@
     },
     {
      "generos": [
+      "Animación",
+      "Fantasía",
+      "Aventura"
+     ],
+     "fa": "992434",
+     "titulo": "Hechizo: Bienvenidos a Hexe",
+     "anio": 2026,
+     "pais": "Estados Unidos",
+     "director": "Fawn Veerasunthorn",
+     "reparto": "Hailee Steinfeld, Rashida Jones, Jodie Foster",
+     "poster": "https://pics.filmaffinity.com/hexed-407995099-mmed.jpg",
+     "sinopsis": "Billie, una adolescente impulsiva y poco convencional, desata accidentalmente unos poderes mágicos secretos y sale disparada de los suburbios hacia un reino mágico llamado Hexe, donde la reciben Ms. Quill y Elias Quire. A medida que se desarrolla el viaje de…",
+     "versiones": [
+      {
+       "nombre": "Hechizo: Bienvenidos a Hexe (ATMOS)",
+       "dias": {
+        "2026-12-01": [
+         {
+          "hora": "16:00",
+          "sala": "Sala 5",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=63978&peli=11172&sala=5"
+         },
+         {
+          "hora": "17:00",
+          "sala": "Sala 1",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=63957&peli=11172&sala=1"
+         },
+         {
+          "hora": "18:10",
+          "sala": "Sala 5",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=63979&peli=11172&sala=5"
+         },
+         {
+          "hora": "20:20",
+          "sala": "Sala 5",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=63980&peli=11172&sala=5"
+         }
+        ],
+        "2026-12-02": [
+         {
+          "hora": "16:00",
+          "sala": "Sala 5",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=63981&peli=11172&sala=5"
+         },
+         {
+          "hora": "17:00",
+          "sala": "Sala 1",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=63958&peli=11172&sala=1"
+         },
+         {
+          "hora": "18:10",
+          "sala": "Sala 5",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=63982&peli=11172&sala=5"
+         },
+         {
+          "hora": "20:20",
+          "sala": "Sala 5",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=63983&peli=11172&sala=5"
+         }
+        ],
+        "2026-12-03": [
+         {
+          "hora": "16:00",
+          "sala": "Sala 5",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=63984&peli=11172&sala=5"
+         },
+         {
+          "hora": "17:00",
+          "sala": "Sala 1",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=63959&peli=11172&sala=1"
+         },
+         {
+          "hora": "18:10",
+          "sala": "Sala 5",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=63985&peli=11172&sala=5"
+         },
+         {
+          "hora": "20:20",
+          "sala": "Sala 5",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=63986&peli=11172&sala=5"
+         }
+        ]
+       }
+      },
+      {
+       "nombre": "Hechizo: Bienvenidos a Hexe",
+       "dias": {
+        "2026-12-01": [
+         {
+          "hora": "19:00",
+          "sala": "Sala 8",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64323&peli=10899&sala=8"
+         }
+        ],
+        "2026-12-02": [
+         {
+          "hora": "19:00",
+          "sala": "Sala 8",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64326&peli=10899&sala=8"
+         }
+        ],
+        "2026-12-03": [
+         {
+          "hora": "19:00",
+          "sala": "Sala 8",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64329&peli=10899&sala=8"
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "generos": [
       "Comedia"
      ],
      "fa": "580952",
@@ -1620,38 +1755,6 @@
       {
        "nombre": "Ahora los suegros son ellos",
        "dias": {
-        "2026-11-30": [
-         {
-          "hora": "16:00",
-          "sala": "Sala 3",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64211&peli=11142&sala=3"
-         },
-         {
-          "hora": "18:10",
-          "sala": "Sala 3",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64212&peli=11142&sala=3"
-         },
-         {
-          "hora": "19:00",
-          "sala": "Sala 7",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64294&peli=11142&sala=7"
-         },
-         {
-          "hora": "20:20",
-          "sala": "Sala 3",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64213&peli=11142&sala=3"
-         },
-         {
-          "hora": "21:15",
-          "sala": "Sala 7",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64295&peli=11142&sala=7"
-         },
-         {
-          "hora": "22:30",
-          "sala": "Sala 3",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64214&peli=11142&sala=3"
-         }
-        ],
         "2026-12-01": [
          {
           "hora": "16:00",
@@ -1715,119 +1818,37 @@
           "sala": "Sala 3",
           "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64222&peli=11142&sala=3"
          }
-        ]
-       }
-      }
-     ]
-    },
-    {
-     "generos": [
-      "Animación",
-      "Fantasía",
-      "Aventura"
-     ],
-     "fa": "992434",
-     "titulo": "Hechizo: Bienvenidos a Hexe",
-     "anio": 2026,
-     "pais": "Estados Unidos",
-     "director": "Fawn Veerasunthorn",
-     "reparto": "Hailee Steinfeld, Rashida Jones, Jodie Foster",
-     "poster": "https://pics.filmaffinity.com/hexed-407995099-mmed.jpg",
-     "sinopsis": "Billie, una adolescente impulsiva y poco convencional, desata accidentalmente unos poderes mágicos secretos y sale disparada de los suburbios hacia un reino mágico llamado Hexe, donde la reciben Ms. Quill y Elias Quire. A medida que se desarrolla el viaje de…",
-     "versiones": [
-      {
-       "nombre": "Hechizo: Bienvenidos a Hexe (ATMOS)",
-       "dias": {
-        "2026-11-30": [
+        ],
+        "2026-12-03": [
          {
           "hora": "16:00",
-          "sala": "Sala 5",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=63975&peli=11172&sala=5"
-         },
-         {
-          "hora": "17:00",
-          "sala": "Sala 1",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=63956&peli=11172&sala=1"
+          "sala": "Sala 3",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64223&peli=11142&sala=3"
          },
          {
           "hora": "18:10",
-          "sala": "Sala 5",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=63976&peli=11172&sala=5"
+          "sala": "Sala 3",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64224&peli=11142&sala=3"
+         },
+         {
+          "hora": "19:00",
+          "sala": "Sala 7",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64303&peli=11142&sala=7"
          },
          {
           "hora": "20:20",
-          "sala": "Sala 5",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=63977&peli=11172&sala=5"
-         }
-        ],
-        "2026-12-01": [
-         {
-          "hora": "16:00",
-          "sala": "Sala 5",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=63978&peli=11172&sala=5"
+          "sala": "Sala 3",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64225&peli=11142&sala=3"
          },
          {
-          "hora": "17:00",
-          "sala": "Sala 1",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=63957&peli=11172&sala=1"
+          "hora": "21:15",
+          "sala": "Sala 7",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64304&peli=11142&sala=7"
          },
          {
-          "hora": "18:10",
-          "sala": "Sala 5",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=63979&peli=11172&sala=5"
-         },
-         {
-          "hora": "20:20",
-          "sala": "Sala 5",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=63980&peli=11172&sala=5"
-         }
-        ],
-        "2026-12-02": [
-         {
-          "hora": "16:00",
-          "sala": "Sala 5",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=63981&peli=11172&sala=5"
-         },
-         {
-          "hora": "17:00",
-          "sala": "Sala 1",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=63958&peli=11172&sala=1"
-         },
-         {
-          "hora": "18:10",
-          "sala": "Sala 5",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=63982&peli=11172&sala=5"
-         },
-         {
-          "hora": "20:20",
-          "sala": "Sala 5",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=63983&peli=11172&sala=5"
-         }
-        ]
-       }
-      },
-      {
-       "nombre": "Hechizo: Bienvenidos a Hexe",
-       "dias": {
-        "2026-11-30": [
-         {
-          "hora": "19:00",
-          "sala": "Sala 8",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64320&peli=10899&sala=8"
-         }
-        ],
-        "2026-12-01": [
-         {
-          "hora": "19:00",
-          "sala": "Sala 8",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64323&peli=10899&sala=8"
-         }
-        ],
-        "2026-12-02": [
-         {
-          "hora": "19:00",
-          "sala": "Sala 8",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64326&peli=10899&sala=8"
+          "hora": "22:30",
+          "sala": "Sala 3",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64226&peli=11142&sala=3"
          }
         ]
        }
@@ -1851,18 +1872,6 @@
       {
        "nombre": "Oro sin ley",
        "dias": {
-        "2026-11-30": [
-         {
-          "hora": "16:45",
-          "sala": "Sala 7",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64293&peli=11235&sala=7"
-         },
-         {
-          "hora": "21:15",
-          "sala": "Sala 6",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64269&peli=11235&sala=6"
-         }
-        ],
         "2026-12-01": [
          {
           "hora": "16:45",
@@ -1886,6 +1895,18 @@
           "sala": "Sala 6",
           "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64275&peli=11235&sala=6"
          }
+        ],
+        "2026-12-03": [
+         {
+          "hora": "16:45",
+          "sala": "Sala 7",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64302&peli=11235&sala=7"
+         },
+         {
+          "hora": "21:15",
+          "sala": "Sala 6",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64278&peli=11235&sala=6"
+         }
         ]
        }
       }
@@ -1906,30 +1927,49 @@
      "sinopsis": "Vuelve al mundo de Panem 24 años antes de los acontecimientos de la primera película, comenzando en la mañana de la cosecha de los 50º Juegos del Hambre, también denominados como el Segundo Vasallaje de los Veinticinco. Allí participa un joven Haymitch…",
      "versiones": [
       {
-       "nombre": "Los juegos del hambre: Amanecer en la cosecha (ATMOS)",
+       "nombre": "Los juegos del hambre: Amanecer en la cosecha",
        "dias": {
-        "2026-11-30": [
+        "2026-12-01": [
          {
-          "hora": "17:00",
-          "sala": "Sala 4",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64235&peli=11049&sala=4"
+          "hora": "16:00",
+          "sala": "Sala 8",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64322&peli=10873&sala=8"
          },
          {
-          "hora": "19:10",
-          "sala": "Sala 1",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64170&peli=11049&sala=1"
-         },
-         {
-          "hora": "20:00",
-          "sala": "Sala 4",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64236&peli=11049&sala=4"
-         },
-         {
-          "hora": "22:15",
-          "sala": "Sala 1",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64171&peli=11049&sala=1"
+          "hora": "18:10",
+          "sala": "Sala 6",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64271&peli=10873&sala=6"
          }
         ],
+        "2026-12-02": [
+         {
+          "hora": "16:00",
+          "sala": "Sala 8",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64325&peli=10873&sala=8"
+         },
+         {
+          "hora": "18:10",
+          "sala": "Sala 6",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64274&peli=10873&sala=6"
+         }
+        ],
+        "2026-12-03": [
+         {
+          "hora": "16:00",
+          "sala": "Sala 8",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64328&peli=10873&sala=8"
+         },
+         {
+          "hora": "18:10",
+          "sala": "Sala 6",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64277&peli=10873&sala=6"
+         }
+        ]
+       }
+      },
+      {
+       "nombre": "Los juegos del hambre: Amanecer en la cosecha (ATMOS)",
+       "dias": {
         "2026-12-01": [
          {
           "hora": "17:00",
@@ -1963,46 +2003,34 @@
           "sala": "Sala 1",
           "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64173&peli=11049&sala=1"
          }
+        ],
+        "2026-12-03": [
+         {
+          "hora": "17:00",
+          "sala": "Sala 4",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64241&peli=11049&sala=4"
+         },
+         {
+          "hora": "19:10",
+          "sala": "Sala 1",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64174&peli=11049&sala=1"
+         },
+         {
+          "hora": "22:15",
+          "sala": "Sala 1",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64175&peli=11049&sala=1"
+         }
         ]
        }
       },
       {
-       "nombre": "Los juegos del hambre: Amanecer en la cosecha",
+       "nombre": "Los juegos del hambre: Amanecer en la cosecha (VOSE)",
        "dias": {
-        "2026-11-30": [
+        "2026-12-10": [
          {
-          "hora": "16:00",
-          "sala": "Sala 8",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64319&peli=10873&sala=8"
-         },
-         {
-          "hora": "18:10",
-          "sala": "Sala 6",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64268&peli=10873&sala=6"
-         }
-        ],
-        "2026-12-01": [
-         {
-          "hora": "16:00",
-          "sala": "Sala 8",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64322&peli=10873&sala=8"
-         },
-         {
-          "hora": "18:10",
-          "sala": "Sala 6",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64271&peli=10873&sala=6"
-         }
-        ],
-        "2026-12-02": [
-         {
-          "hora": "16:00",
-          "sala": "Sala 8",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64325&peli=10873&sala=8"
-         },
-         {
-          "hora": "18:10",
-          "sala": "Sala 6",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64274&peli=10873&sala=6"
+          "hora": "20:00",
+          "sala": "Sala 3",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64418&peli=11048&sala=3"
          }
         ]
        }
@@ -2037,13 +2065,6 @@
       {
        "nombre": "El director",
        "dias": {
-        "2026-11-30": [
-         {
-          "hora": "21:10",
-          "sala": "Sala 8",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64321&peli=11209&sala=8"
-         }
-        ],
         "2026-12-01": [
          {
           "hora": "21:10",
@@ -2056,6 +2077,13 @@
           "hora": "21:10",
           "sala": "Sala 8",
           "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64327&peli=11209&sala=8"
+         }
+        ],
+        "2026-12-03": [
+         {
+          "hora": "21:10",
+          "sala": "Sala 8",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64330&peli=11209&sala=8"
          }
         ]
        }
@@ -2078,13 +2106,6 @@
       {
        "nombre": "El mal padre",
        "dias": {
-        "2026-11-30": [
-         {
-          "hora": "16:10",
-          "sala": "Sala 9",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64348&peli=11204&sala=9"
-         }
-        ],
         "2026-12-01": [
          {
           "hora": "16:10",
@@ -2098,47 +2119,12 @@
           "sala": "Sala 9",
           "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64356&peli=11204&sala=9"
          }
-        ]
-       }
-      }
-     ]
-    },
-    {
-     "generos": [
-      "Misterio",
-      "Drama"
-     ],
-     "fa": "366928",
-     "titulo": "Wild Horse Nine",
-     "anio": 2026,
-     "pais": "Reino Unido",
-     "director": "Martin McDonagh",
-     "reparto": "John Malkovich, Sam Rockwell, Steve Buscemi",
-     "poster": "https://pics.filmaffinity.com/wild_horse_nine-895746008-mmed.jpg",
-     "sinopsis": "Poco antes del golpe de Estado chileno de 1973, los agentes de la CIA Chris (John Malkovich) y Lee (Sam Rockwell) son enviados desde Santiago a la Isla de Pascua por su jefe de oficina, MJ (Steve Buscemi). Entre las emblemáticas estatuas de la isla, y…",
-     "versiones": [
-      {
-       "nombre": "Wild Horse Nine",
-       "dias": {
-        "2026-11-30": [
-         {
-          "hora": "22:30",
-          "sala": "Sala 2",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64188&peli=11149&sala=2"
-         }
         ],
-        "2026-12-01": [
+        "2026-12-03": [
          {
-          "hora": "22:30",
-          "sala": "Sala 2",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64191&peli=11149&sala=2"
-         }
-        ],
-        "2026-12-02": [
-         {
-          "hora": "22:30",
-          "sala": "Sala 2",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64194&peli=11149&sala=2"
+          "hora": "16:10",
+          "sala": "Sala 9",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64360&peli=11204&sala=9"
          }
         ]
        }
@@ -2162,13 +2148,6 @@
       {
        "nombre": "Ratones al ataque: Operación Navidad",
        "dias": {
-        "2026-11-30": [
-         {
-          "hora": "18:30",
-          "sala": "Sala 9",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64349&peli=11154&sala=9"
-         }
-        ],
         "2026-12-01": [
          {
           "hora": "18:30",
@@ -2181,6 +2160,55 @@
           "hora": "18:30",
           "sala": "Sala 9",
           "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64357&peli=11154&sala=9"
+         }
+        ],
+        "2026-12-03": [
+         {
+          "hora": "18:30",
+          "sala": "Sala 9",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64361&peli=11154&sala=9"
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "generos": [
+      "Misterio",
+      "Drama"
+     ],
+     "fa": "366928",
+     "titulo": "Wild Horse Nine",
+     "anio": 2026,
+     "pais": "Reino Unido",
+     "director": "Martin McDonagh",
+     "reparto": "John Malkovich, Sam Rockwell, Steve Buscemi",
+     "poster": "https://pics.filmaffinity.com/wild_horse_nine-895746008-mmed.jpg",
+     "sinopsis": "Poco antes del golpe de Estado chileno de 1973, los agentes de la CIA Chris (John Malkovich) y Lee (Sam Rockwell) son enviados desde Santiago a la Isla de Pascua por su jefe de oficina, MJ (Steve Buscemi). Entre las emblemáticas estatuas de la isla, y…",
+     "versiones": [
+      {
+       "nombre": "Wild Horse Nine",
+       "dias": {
+        "2026-12-01": [
+         {
+          "hora": "22:30",
+          "sala": "Sala 2",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64191&peli=11149&sala=2"
+         }
+        ],
+        "2026-12-02": [
+         {
+          "hora": "22:30",
+          "sala": "Sala 2",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64194&peli=11149&sala=2"
+         }
+        ],
+        "2026-12-03": [
+         {
+          "hora": "22:30",
+          "sala": "Sala 2",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64197&peli=11149&sala=2"
          }
         ]
        }
@@ -2203,18 +2231,6 @@
       {
        "nombre": "Ruega por nosotras",
        "dias": {
-        "2026-11-30": [
-         {
-          "hora": "20:15",
-          "sala": "Sala 9",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64350&peli=11120&sala=9"
-         },
-         {
-          "hora": "22:45",
-          "sala": "Sala 9",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64351&peli=11120&sala=9"
-         }
-        ],
         "2026-12-01": [
          {
           "hora": "20:15",
@@ -2237,6 +2253,18 @@
           "hora": "22:45",
           "sala": "Sala 9",
           "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64359&peli=11120&sala=9"
+         }
+        ],
+        "2026-12-03": [
+         {
+          "hora": "20:15",
+          "sala": "Sala 9",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64362&peli=11120&sala=9"
+         },
+         {
+          "hora": "22:45",
+          "sala": "Sala 9",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64363&peli=11120&sala=9"
          }
         ]
        }
@@ -2261,13 +2289,6 @@
       {
        "nombre": "El gato con sombrero",
        "dias": {
-        "2026-11-30": [
-         {
-          "hora": "16:00",
-          "sala": "Sala 6",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64267&peli=10862&sala=6"
-         }
-        ],
         "2026-12-01": [
          {
           "hora": "16:00",
@@ -2280,6 +2301,13 @@
           "hora": "16:00",
           "sala": "Sala 6",
           "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64273&peli=10862&sala=6"
+         }
+        ],
+        "2026-12-03": [
+         {
+          "hora": "16:00",
+          "sala": "Sala 6",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64276&peli=10862&sala=6"
          }
         ]
        }
@@ -2303,18 +2331,6 @@
       {
        "nombre": "La Bola Negra",
        "dias": {
-        "2026-11-30": [
-         {
-          "hora": "16:30",
-          "sala": "Sala 2",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64186&peli=10761&sala=2"
-         },
-         {
-          "hora": "19:30",
-          "sala": "Sala 2",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64187&peli=10761&sala=2"
-         }
-        ],
         "2026-12-01": [
          {
           "hora": "16:30",
@@ -2337,6 +2353,18 @@
           "hora": "19:30",
           "sala": "Sala 2",
           "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64193&peli=10761&sala=2"
+         }
+        ],
+        "2026-12-03": [
+         {
+          "hora": "16:30",
+          "sala": "Sala 2",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64195&peli=10761&sala=2"
+         },
+         {
+          "hora": "19:30",
+          "sala": "Sala 2",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64196&peli=10761&sala=2"
          }
         ]
        }
@@ -2361,13 +2389,6 @@
       {
        "nombre": "En el corazón de la bestia (ATMOS)",
        "dias": {
-        "2026-11-30": [
-         {
-          "hora": "22:30",
-          "sala": "Sala 5",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64252&peli=10818&sala=5"
-         }
-        ],
         "2026-12-01": [
          {
           "hora": "22:30",
@@ -2380,6 +2401,13 @@
           "hora": "22:30",
           "sala": "Sala 5",
           "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64254&peli=10818&sala=5"
+         }
+        ],
+        "2026-12-03": [
+         {
+          "hora": "22:30",
+          "sala": "Sala 5",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64255&peli=10818&sala=5"
          }
         ]
        }
@@ -3008,6 +3036,13 @@
           "sala": "Sala 8",
           "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59702"
          }
+        ],
+        "2026-12-03": [
+         {
+          "hora": "20:00",
+          "sala": "Sala 8",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59688"
+         }
         ]
        }
       }
@@ -3088,6 +3123,23 @@
           "hora": "21:45",
           "sala": "Sala 4",
           "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59670"
+         }
+        ],
+        "2026-12-03": [
+         {
+          "hora": "16:15",
+          "sala": "Sala 4",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59678"
+         },
+         {
+          "hora": "19:00",
+          "sala": "Sala 4",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59685"
+         },
+         {
+          "hora": "21:45",
+          "sala": "Sala 4",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59693"
          }
         ]
        }
@@ -3471,6 +3523,13 @@
           "sala": "Sala 8",
           "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59665"
          }
+        ],
+        "2026-12-03": [
+         {
+          "hora": "22:30",
+          "sala": "Sala 8",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59696"
+         }
         ]
        }
       }
@@ -3611,6 +3670,13 @@
           "hora": "21:20",
           "sala": "Sala 3",
           "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59672"
+         }
+        ],
+        "2026-12-03": [
+         {
+          "hora": "21:20",
+          "sala": "Sala 3",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59691"
          }
         ]
        }
@@ -4291,6 +4357,13 @@
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37763%2Foro-sin-ley%3Fmode%3Dwidget%26change%3D0"
          }
+        ],
+        "2026-12-03": [
+         {
+          "hora": "19:30",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37764%2Foro-sin-ley%3Fmode%3Dwidget%26change%3D0"
+         }
         ]
        }
       },
@@ -4734,6 +4807,13 @@
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37690%2Fwild-horse-nine%3Fmode%3Dwidget%26change%3D0"
          }
+        ],
+        "2026-12-03": [
+         {
+          "hora": "18:55",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37757%2Fwild-horse-nine%3Fmode%3Dwidget%26change%3D0"
+         }
         ]
        }
       }
@@ -4910,6 +4990,13 @@
           "hora": "20:30",
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37716%2Fla-bola-negra%3Fmode%3Dwidget%26change%3D0"
+         }
+        ],
+        "2026-12-03": [
+         {
+          "hora": "20:30",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37743%2Fla-bola-negra%3Fmode%3Dwidget%26change%3D0"
          }
         ]
        }

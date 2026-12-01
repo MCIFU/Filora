@@ -1,24 +1,10 @@
 {
- "actualizado": "2026-11-30",
+ "actualizado": "2026-12-01",
  "fuentes": [
   "FilmAffinity (próximos estrenos en España)"
  ],
  "nota": "Fechas de estreno en cines de España. Las fechas lejanas pueden cambiar.",
  "estrenos": [
-  {
-   "fecha": "2026-10-01",
-   "titulo": "El más allá",
-   "original": "The Great Beyond",
-   "director": "J.J. Abrams",
-   "generos": [
-    "Drama"
-   ],
-   "pais": "Estados Unidos",
-   "sinopsis": "Una joven pareja de recién casados lucha por sobrevivir contra una entidad sobrenatural. \n\nEstreno en cines USA y España: octubre 2027",
-   "poster": "https://pics.filmaffinity.com/the_great_beyond-845722316-mmed.jpg",
-   "fa": "610926",
-   "destacado": false
-  },
   {
    "fecha": "2026-12-04",
    "titulo": "Burundanga",
@@ -1180,99 +1166,18 @@
    "destacado": false
   },
   {
-   "fecha": "2027-05-28",
-   "titulo": "Star Wars: Starfighter",
-   "original": "Star Wars: Starfighter",
-   "director": "Shawn Levy",
-   "generos": [
-    "Ciencia ficción",
-    "Aventura",
-    "Acción"
-   ],
-   "saga": "Star Wars",
-   "destacado": true,
-   "ids": {
-    "wikidata": "Q133894182",
-    "imdb": "tt28069611",
-    "rt": "m/star_wars_starfighter",
-    "letterboxd": "star-wars-starfighter",
-    "tmdb": "1417668",
-    "allocine": "310191"
-   },
-   "poster": "https://upload.wikimedia.org/wikipedia/en/8/8f/Star_Wars%2C_Starfighter_logo.jpg"
-  },
-  {
-   "fecha": "2027-06-25",
-   "titulo": "Spider-Man: Más allá del Spider-Verso",
-   "original": "Spider-Man: Beyond the Spider-Verse",
-   "director": "Joaquim Dos Santos / Justin K. Thompson",
-   "generos": [
-    "Animación",
-    "Superhéroes",
-    "Acción"
-   ],
-   "saga": "Spider-Man",
-   "destacado": true,
-   "ids": {
-    "wikidata": "Q110152284",
-    "imdb": "tt16360004",
-    "rt": "m/spider_man_beyond_the_spider_verse",
-    "letterboxd": "spider-man-beyond-the-spider-verse",
-    "tmdb": "911916"
-   },
-   "poster": "https://thumb.wikimedia.org/wikipedia/en/thumb/a/a0/Spider-Man_Beyond_the_Spider-Verse_logo.jpg/500px-Spider-Man_Beyond_the_Spider-Verse_logo.jpg"
-  },
-  {
-   "fecha": "2027-06-30",
-   "titulo": "Shrek 5",
-   "original": "Shrek 5",
-   "generos": [
-    "Animación",
-    "Comedia",
-    "Familiar"
-   ],
-   "ids": {
-    "wikidata": "Q30750216",
-    "imdb": "tt6113186",
-    "filmaffinity": "519421",
-    "rt": "m/shrek_5",
-    "letterboxd": "shrek-5",
-    "tmdb": "421892",
-    "allocine": "227363"
-   },
-   "poster": "https://upload.wikimedia.org/wikipedia/en/b/b6/Shrek_5_film_poster.jpg"
-  },
-  {
-   "fecha": "2027-07-23",
-   "titulo": "Los Simpson: La película 2",
-   "original": "The Simpsons Movie 2",
-   "generos": [
-    "Animación",
-    "Comedia"
-   ]
-  },
-  {
-   "fecha": "2027-07-30",
-   "titulo": "Un lugar tranquilo 3",
-   "original": "A Quiet Place Part III",
-   "director": "John Krasinski",
-   "generos": [
-    "Terror",
-    "Ciencia ficción"
-   ]
-  },
-  {
    "fecha": "2027-10-01",
-   "titulo": "The Batman: Parte II",
-   "original": "The Batman Part II",
-   "director": "Matt Reeves",
+   "titulo": "El más allá",
+   "original": "The Great Beyond",
+   "director": "J.J. Abrams",
    "generos": [
-    "Superhéroes",
-    "Crimen",
-    "Thriller"
+    "Drama"
    ],
-   "saga": "Batman",
-   "destacado": true
+   "pais": "Estados Unidos",
+   "sinopsis": "Una joven pareja de recién casados lucha por sobrevivir contra una entidad sobrenatural. \n\nEstreno en cines USA y España: octubre 2027",
+   "poster": "https://pics.filmaffinity.com/the_great_beyond-845722316-mmed.jpg",
+   "fa": "610926",
+   "destacado": false
   },
   {
    "fecha": "2027-11-26",
