@@ -94,7 +94,7 @@ function ring(pct) {
   const r = 10, c = 2 * Math.PI * r;
   return `<svg class="ring" viewBox="0 0 26 26"><circle cx="13" cy="13" r="${r}" fill="none" stroke-width="3" style="stroke:rgba(var(--fg-rgb),.12)"/><circle cx="13" cy="13" r="${r}" fill="none" stroke="${pct >= 75 ? "#3ddc84" : pct >= 55 ? "var(--bombilla)" : "#94867a"}" stroke-width="3" stroke-linecap="round" stroke-dasharray="${(c * pct) / 100} ${c}" transform="rotate(-90 13 13)"/></svg>`;
 }
-const matchTag = (pct) => `<span class="match">${ring(pct)}${pct}%</span>`;
+const matchTag = (pct, crit) => { const nv = nivelAfinidad(pct, crit); return `<span class="match nivel-${nv.cls}" data-tip="${nv.txt} · ${pct} % de que te guste">${ring(pct)}${pct}%</span>`; };
 
 function posterHTML(item, big = false) {
   const g = (item.generos || [])[0];
@@ -317,12 +317,19 @@ function afinidades(pr, it) {
   const pais = it.pais ? pr.countries.get(it.pais) : null;
   return { g: ws ? gs / ws : 0, d: dir ? dir.adj : 0, e: dec && dec.n ? dec.adj : 0, c: pais && pais.n ? pais.adj : 0, best, worst, dir, dec, pais };
 }
-// media de FilmAffinity y Letterboxd (sobre 10) de una película, si la tenemos
+// consenso de la crítica y el público fuera de IMDb (sobre 10): FilmAffinity, Letterboxd y SensaCine (prensa y usuarios)
 function notaCritica(it) {
   const w = it.notasWeb || {}, v = [];
   if (w.fa) v.push(w.fa[0]);
   if (w.lb) v.push(w.lb[0] * 2);
+  if (w.sc) for (const x of [w.sc.prensa, w.sc.usuarios]) if (x != null) v.push(x * 2);
   return v.length ? mean(v) : null;
+}
+// cuánto sabe Filora de una película para juzgarla (0–1): crítica, IMDb, director y géneros que conoces
+function informacion(pr, it, f) {
+  const r = notaImdb(it);
+  return clamp(0.25 + (notaCritica(it) != null ? 0.25 : 0) + (r ? (r[1] >= 5000 ? 0.2 : 0.12) : it.prestigio ? 0.1 : 0)
+    + (f.dir && f.dir.n >= 2 ? 0.15 : f.dir ? 0.08 : 0) + (f.best ? 0.1 : 0) + (it.anio ? 0.05 : 0), 0, 1);
 }
 function vectorPrediccion(pr, it, f = afinidades(pr, it)) {
   const r = notaImdb(it), c = notaCritica(it);
@@ -387,7 +394,43 @@ function entrenarModelo(pr) {
   }
   const azar = mean(y.map((v) => Math.abs(v - pr.mu)));
   pr.cv = { mae: mejor.mae, rmse: mejor.rmse, lambda: mejor.lambda, azar };
+  // calibración: con lo predicho para cada película SIN haberla visto el modelo (5 partes), se ajusta una curva
+  // logística que dice, de verdad, qué parte de las películas con esa predicción te gustaron
+  const oof = Array(X.length);
+  for (let f = 0; f < 5; f++) {
+    const tr = X.map((_, i) => i).filter((i) => i % 5 !== f);
+    const w = ridge(tr.map((i) => X[i]), tr.map((i) => y[i]), mejor.lambda);
+    if (w) for (let i = f; i < X.length; i += 5) oof[i] = clamp(X[i].reduce((t, x, j) => t + x * w[j], 0), 0, 10);
+  }
+  const pares = oof.map((pp, i) => [pp - pr.umbral, y[i] >= pr.umbral ? 1 : 0]).filter(([d]) => Number.isFinite(d));
+  pr.base = mean(pares.map(([, l]) => l));
+  pr.calib = logistica(pares);
+  if (pr.calib) {
+    const sig = (d) => 1 / (1 + Math.exp(-(pr.calib.a + pr.calib.b * d)));
+    pr.cv.acierto = mean(pares.map(([d, l]) => Number((sig(d) >= 0.5) === (l === 1))));
+    pr.cv.aciertoAzar = Math.max(pr.base, 1 - pr.base); // decir siempre lo más frecuente
+    const altas = pares.filter(([d]) => sig(d) >= 0.6);
+    pr.cv.precisionAltas = altas.length >= 5 ? mean(altas.map(([, l]) => l)) : null;
+  }
   return ridge(X, y, mejor.lambda);
+}
+// regresión logística de una variable (Newton): P(te gusta) = 1 / (1 + e^-(a + b·d)), d = predicción − tu umbral
+function logistica(pares) {
+  if (pares.length < 30) return null;
+  let a = 0, b = 1;
+  for (let it = 0; it < 30; it++) {
+    let ga = 0, gb = 0, haa = 0.01, hab = 0, hbb = 0.01;
+    for (const [d, l] of pares) {
+      const p = 1 / (1 + Math.exp(-(a + b * d))), w = p * (1 - p);
+      ga += l - p; gb += (l - p) * d; haa += w; hab += w * d; hbb += w * d * d;
+    }
+    const det = haa * hbb - hab * hab;
+    if (!det) break;
+    const da = (hbb * ga - hab * gb) / det, db = (haa * gb - hab * ga) / det;
+    a += da; b += db;
+    if (Math.abs(da) + Math.abs(db) < 1e-6) break;
+  }
+  return Number.isFinite(a) && Number.isFinite(b) && b > 0 ? { a, b } : null;
 }
 // Φ: probabilidad normal acumulada (para pasar de «nota prevista ± error» a «probabilidad de que te guste»)
 function phi(z) { const t = 1 / (1 + 0.2316419 * Math.abs(z)); const d = 0.3989423 * Math.exp(-z * z / 2); const p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274)))); return z > 0 ? 1 - p : p; }
@@ -415,15 +458,30 @@ function predict(item) {
   if (f.worst && f.worst.adj < -0.35 && f.worst !== f.best) why.push(`Ojo: ${frase(f.worst.key)} te suele costar (media ${fmt1(f.worst.mean)})`);
   if (f.pais && f.pais.adj > 0.35 && f.pais.n >= 5) why.push(`El cine de ${f.pais.key} te suele gustar (media ${fmt1(f.pais.mean)})`);
   const crit = notaCritica(item);
-  if (crit != null && crit >= 7.8) why.push(`Muy bien valorada en FilmAffinity y Letterboxd (${fmt1(crit)})`);
+  if (crit != null && crit >= 7.8) why.push(`La crítica la quiere: ${fmt1(crit)} de media en FilmAffinity, Letterboxd y SensaCine`);
+  if (crit != null && crit < 5.5) why.push(`La crítica no la quiere: ${fmt1(crit)} de media en FilmAffinity, Letterboxd y SensaCine`);
   if (f.dec && f.dec.adj > 0.45) why.push(`Los años ${String(f.dec.key).slice(2)} son una de tus décadas fuertes`);
   if (item.prestigio >= 8.8 && !(r && r[0] >= 8)) why.push("Imprescindible según crítica y público");
   // estrenos con poca información: menos confianza, se acercan a tu media
   if (!item.director && !r && !item.prestigio) s = pr.mu + (s - pr.mu) * 0.7;
   s = clamp(s, 0, 10);
-  // afinidad = probabilidad de que le des al menos tu «me gusta» (pr.umbral), con el error real del modelo
-  const sigma = Math.max(0.6, (pr.cv && pr.cv.rmse) || 1.2) * (!item.director && !r ? 1.3 : 1);
-  return { nota: s, pct: clamp(Math.round(100 * phi((s - pr.umbral) / sigma)), 2, 98), why: why.slice(0, 3) };
+  // afinidad = probabilidad de que le des al menos tu «me gusta» (pr.umbral)
+  const info = informacion(pr, item, f);
+  let p;
+  if (pr.calib) p = 1 / (1 + Math.exp(-(pr.calib.a + pr.calib.b * (s - pr.umbral)))); // calibrada con tus notas
+  else p = phi((s - pr.umbral) / Math.max(0.6, (pr.cv && pr.cv.rmse) || 1.2));
+  const base = pr.base ?? 0.4;
+  p = base + (p - base) * (0.45 + 0.55 * info); // con poca información, más cerca de lo habitual
+  const pct = clamp(Math.round(100 * p), 2, 98);
+  return { nota: s, pct, info, critica: crit, nivel: nivelAfinidad(pct, crit), why: why.slice(0, 3) };
+}
+// Veredicto en palabras: tiene en cuenta tu probabilidad y, en caso de duda, el consenso de la crítica
+function nivelAfinidad(pct, critica = null) {
+  const base = Math.round(100 * ((profile().base ?? 0.4)));
+  let n = pct >= Math.max(65, base + 25) ? 3 : pct >= Math.max(50, base + 10) ? 2 : pct >= Math.max(30, base - 10) ? 1 : 0;
+  if (critica != null && n === 1 && critica >= 7.6) n = 2; // dudosa para ti pero la crítica la avala
+  if (critica != null && n === 2 && critica < 5.5) n = 1;  // te encaja, pero la crítica la suspende
+  return [{ n: 0, txt: "No es para ti", cls: "no" }, { n: 1, txt: "Puede gustarte", cls: "quiza" }, { n: 2, txt: "Recomendada", cls: "si" }, { n: 3, txt: "Muy recomendada", cls: "muy" }][n];
 }
 
 // ---------------------------------------------------------------- páginas con pestañas

@@ -254,7 +254,7 @@ function recCard(r) {
   return `<div class="card rec">
     <div class="frame" data-cat="${r._i}">${posterHTML(r)}</div>
     <div style="min-width:0">
-      <div style="display:flex;justify-content:space-between;gap:8px;align-items:start"><div class="t">${esc(r.titulo)}</div>${matchTag(r.m.pct)}</div>
+      <div style="display:flex;justify-content:space-between;gap:8px;align-items:start"><div class="t">${esc(r.titulo)}</div>${matchTag(r.m.pct, r.m.critica)}</div>
       <div class="s">${r.anio} · ${esc(r.director)} · ${esc(r.pais)}</div>
       <div class="chips">${r.generos.map((g) => `<span class="chip">${g}</span>`).join("")}</div>
       <div class="why">${r.m.why.map((w) => `<span>${esc(w)}</span>`).join("")}</div>
@@ -269,12 +269,13 @@ function recCard(r) {
 }
 // enlace a la ficha de cualquier película (catálogo, Wikidata, IMDb o FilmAffinity)
 const fichaDe = (c) => c.ids && c.ids.wikidata ? `#/pelicula?q=${c.ids.wikidata}` : c.ids && c.ids.imdb ? `#/pelicula?imdb=${c.ids.imdb}` : c.fa ? `#/pelicula?fa=${c.fa}` : `#/buscar?q=${encodeURIComponent(c.titulo)}`;
-const gustaraTxt = (pct) => `${pct} % de que te guste`;
+const gustaraTxt = (pct, crit) => `${nivelAfinidad(pct, crit).txt} · ${pct} % de que te guste`;
 function recMini(r, acciones = true) {
   const i = notaImdb(r);
   return `<article class="rm">
-    <a class="rm-cartel" href="${fichaDe(r)}">${posterHTML(r)}<span class="rm-pct" style="--p:${r.m.pct}">${r.m.pct}%</span></a>
+    <a class="rm-cartel" href="${fichaDe(r)}">${posterHTML(r)}<span class="rm-pct" style="--p:${r.m.pct}" title="${esc((r.m.nivel || nivelAfinidad(r.m.pct)).txt)}">${r.m.pct}%</span></a>
     <a class="rm-t" href="${fichaDe(r)}">${esc(r.titulo)}</a>
+    <div class="rm-nivel nivel-txt nivel-${(r.m.nivel || nivelAfinidad(r.m.pct)).cls}">${(r.m.nivel || nivelAfinidad(r.m.pct)).txt}</div>
     <div class="rm-s">${esc([r.anio, splitDir(r.director)[0]].filter(Boolean).join(" · "))}</div>
     <div class="rm-n">${scoreBadge(r.m.nota)}<span>te daría${i ? ` · IMDb ${fmt1(i[0])}` : ""}</span></div>
     ${r.m.why[0] ? `<div class="rm-why">${esc(r.m.why[0])}</div>` : ""}
@@ -338,7 +339,7 @@ VIEWS.recomendaciones = (v) => {
         <a class="rec-hoy-cartel" href="${fichaDe(hoy)}">${posterHTML(hoy)}</a>
         <div><div class="eyebrow">Tu película para hoy</div><a class="rec-hoy-t" href="${fichaDe(hoy)}">${esc(hoy.titulo)}</a>
           <div class="dim">${esc([hoy.anio, hoy.director, hoy.pais].filter(Boolean).join(" · "))}</div>
-          <div class="rec-hoy-n">${scoreBadge(hoy.m.nota, "lg")}<div><b>${gustaraTxt(hoy.m.pct)}</b><span>Nota que predigo que le darías</span></div></div>
+          <div class="rec-hoy-n">${scoreBadge(hoy.m.nota, "lg")}<div><b>${gustaraTxt(hoy.m.pct, hoy.m.critica)}</b><span>Nota que predigo que le darías</span></div></div>
           <ul class="rec-hoy-why">${hoy.m.why.map((w) => `<li>${esc(w)}</li>`).join("")}</ul>
           <div class="pe-acciones"><a class="btn btn-primary" href="${fichaDe(hoy)}">Ver ficha</a>${!ro() && !hoy.pend ? `<button class="btn" data-want="${hoy._i}">${icon("bookmark")}Guardar en pendientes</button>` : ""}<a class="btn btn-ghost" href="https://www.justwatch.com/es/buscar?q=${encodeURIComponent(hoy.titulo)}" target="_blank" rel="noopener">${icon("play")}Dónde verla</a></div>
         </div></section>` : ""}
@@ -355,7 +356,8 @@ VIEWS.recomendaciones = (v) => {
   v.innerHTML = `
   <div class="page-head"><div><h1 class="h1">Para ti</h1>
     <p>Películas que no has visto, elegidas por lo que de verdad te gusta: tus géneros, directores, países y épocas, y lo que dicen IMDb, FilmAffinity y Letterboxd. El % es la probabilidad de que le des un ${fmt1(pr.umbral)} o más.</p>
-    ${cv && cv.azar ? `<details class="rec-como"><summary>¿Cómo se calcula?</summary><p>Filora aprende de tus ${pr.N} notas qué géneros, directores, países y épocas te gustan, y lo combina con lo que opinan IMDb, FilmAffinity y Letterboxd. Probado con tus propias notas, acierta con un error medio de ±${fmt1(cv.mae)} puntos (si siempre dijera tu media, fallaría ±${fmt1(cv.azar)}).</p></details>` : ""}</div>
+    ${cv && cv.azar ? `<details class="rec-como"><summary>¿Cómo se calcula?</summary><p>Filora aprende de tus ${pr.N} notas qué géneros, directores, países y épocas te gustan, y lo combina con lo que opinan IMDb, FilmAffinity y Letterboxd. Probado con tus propias notas (prediciendo cada película sin haberla visto): falla de media ±${fmt1(cv.mae)} puntos (diciendo siempre tu media fallaría ±${fmt1(cv.azar)})${cv.acierto != null ? `, y acierta si te gustará o no ${fmt1(cv.acierto * 10)} de cada 10 veces (sin Filora, ${fmt1(cv.aciertoAzar * 10)})` : ""}${cv.precisionAltas != null ? `. De las que marca como recomendadas, te gustaron ${Math.round(cv.precisionAltas * 100)} %` : ""}.</p>
+      <p><b>Muy recomendada</b>, <b>Recomendada</b>, <b>Puede gustarte</b> y <b>No es para ti</b> salen de esa probabilidad; si la duda es grande, decide la crítica (FilmAffinity, Letterboxd y SensaCine). Ninguna predicción es infalible: con poca información sobre una película, Filora es más prudente.</p></details>` : ""}</div>
     <a class="btn" href="#/juntos">${icon("user")}Ver con alguien</a></div>
   <details class="filtros-rec" ${f.genre || f.era ? "open" : ""}><summary>${icon("spark")}Filtrar por género o época${f.genre || f.era ? ` · ${[f.genre, { clasicos: "clásicos", modernas: "1990–2019", recientes: "2020+" }[f.era]].filter(Boolean).join(", ")}` : ""}</summary>
     <div class="chips" id="rg"><button class="chip ${!f.genre ? "on" : ""}" data-g="">Todos los géneros</button>${GENEROS.filter((g) => S.cat.some((c) => c.generos.includes(g))).map((g) => `<button class="chip ${f.genre === g ? "on" : ""}" data-g="${g}">${g}</button>`).join("")}</div>
@@ -416,7 +418,7 @@ function relCard(e) {
       <div class="cfilm-head"><div style="min-width:0"><div class="rel-fecha">${diaSemana(e.fecha)} ${fechaLarga(e.fecha)}${e.provisional ? " · provisional" : ""}</div>
         <div class="t">${esc(e.titulo)}${e.destacado ? ` <span class="dest" title="Estreno destacado">●</span>` : ""}</div>
         <div class="s">${esc([e.director, e.pais].filter(Boolean).join(" · ") || "—")}</div></div>
-        ${seen ? `<span class="chip on">${icon("check")}Vista</span>` : matchTag(m.pct)}</div>
+        ${seen ? `<span class="chip on">${icon("check")}Vista</span>` : matchTag(m.pct, m.critica)}</div>
       ${avisar}
       ${e.reparto && !/loading|movie card/i.test(e.reparto) ? `<div class="rel-rep">Con ${esc(e.reparto)}</div>` : ""}
       ${e.sinopsis ? `<p class="rel-sin">${esc(e.sinopsis)}</p>` : ""}
@@ -435,7 +437,7 @@ function openRel(key) {
       <div class="facts">${e.director ? `<span>${icon("user")}${esc(e.director)}</span>` : ""}${e.pais ? `<span>${icon("globe")}${esc(e.pais)}</span>` : ""}${e.reparto ? `<span>${icon("star")}${esc(e.reparto)}</span>` : ""}</div>
       <div class="chips">${(e.generos || []).map((g) => `<span class="chip">${g}</span>`).join("")}</div>
       ${e.sinopsis ? `<p class="muted" style="margin-top:14px">${esc(e.sinopsis)}</p>` : ""}
-      <div class="myscore">${matchTag(m.pct)}<div><div class="lbl">Afinidad contigo</div><div class="verdict">Predicción: ${fmt1(m.nota)} · ${veredicto(m.nota)}</div></div></div>
+      <div class="myscore">${matchTag(m.pct, m.critica)}<div><div class="lbl">Afinidad contigo</div><div class="verdict">Predicción: ${fmt1(m.nota)} · ${veredicto(m.nota)}</div></div></div>
       ${m.why.length ? `<div style="display:flex;flex-direction:column;gap:6px;color:var(--text-2);font-size:13.5px">${m.why.map((w) => `<span>— ${esc(w)}</span>`).join("")}</div>` : ""}
       ${sesionesDe(e.titulo, e.fa) ? `<div class="sub">Sesiones en tus cines</div>${sesionesHTML(sesionesDe(e.titulo, e.fa), null, 4)}` : `<div class="sub">Cartelera de tus cines</div>
       <div class="links">${misCines().length ? misCines().map((c) => `<a class="ext" href="https://www.filmaffinity.com/es/theater-showtimes.php?id=${c.id}" target="_blank" rel="noopener"><span class="logo" style="background:#2a2a36">${icon("ticket")}</span>${esc(c.nombre)}</a>`).join("") : `<a class="ext" href="#" data-cines><span class="logo" style="background:#2a2a36">${icon("pin")}</span>Elegir mis cines</a>`}</div>`}

@@ -1771,3 +1771,8 @@ html.denso .strip, html.denso .posters { gap: 14px; }
 .rec-como p { max-width: 62ch; margin: 8px 0 0; line-height: 1.5; }
 .rec-mas2 #recResto { margin-bottom: 10px; }
 .more .btn { white-space: normal; height: auto; min-height: 42px; text-align: center; max-width: 100%; }
+/* Afinidad: el color dice el veredicto (muy recomendada, recomendada, puede gustarte, no es para ti) */
+.match.nivel-muy { color: var(--salida); } .match.nivel-si { color: #7cc36a; } .match.nivel-quiza { color: var(--bombilla); } .match.nivel-no { color: var(--papel-3); }
+.pe-pred .nivel-txt, .nivel-txt { font-weight: 700; font-size: 14px; text-transform: none; }
+.nivel-txt.nivel-muy { color: var(--salida); } .nivel-txt.nivel-si { color: #5aa84a; } .nivel-txt.nivel-quiza { color: var(--bombilla); } .nivel-txt.nivel-no { color: var(--papel-3); }
+.rm-nivel { font-size: 13px; margin-top: 2px; }

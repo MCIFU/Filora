@@ -179,7 +179,7 @@ function carteleraCard(p, dia, cineId) {
     <div style="min-width:0">
       <div class="cfilm-head">
         <div style="min-width:0"><a class="t" href="${i.vista ? `#/coleccion?ficha=${i.vista.id}` : p.fa ? `#/pelicula?fa=${p.fa}` : `#/buscar?q=${encodeURIComponent(p.titulo)}`}">${esc(p.titulo)}</a><div class="s">${esc([p.director, p.pais].filter(Boolean).join(" · ") || "—")}</div></div>
-        ${i.vista ? `<span class="chip on" title="Ya la tienes en tu colección">${icon("check")}Vista · ${fmt1(i.vista.nota)}</span>` : matchTag(i.m.pct)}
+        ${i.vista ? `<span class="chip on" title="Ya la tienes en tu colección">${icon("check")}Vista · ${fmt1(i.vista.nota)}</span>` : matchTag(i.m.pct, i.m.critica)}
       </div>
       ${i.generos.length ? `<div class="chips" style="margin:8px 0 2px">${i.generos.slice(0, 3).map((x) => `<span class="chip">${x}</span>`).join("")}</div>` : ""}
       ${sesionesHTML(p, dia, 1, cineId)}
@@ -193,7 +193,7 @@ function peliHoyHTML(recs) {
     <a class="rec-hoy-cartel" href="${fichaDe(hoy)}">${posterHTML(hoy)}</a>
     <div><div class="eyebrow">Tu película para hoy</div><a class="rec-hoy-t" href="${fichaDe(hoy)}">${esc(hoy.titulo)}</a>
       <div class="dim">${esc([hoy.anio, hoy.director, hoy.pais].filter(Boolean).join(" · "))}</div>
-      <div class="rec-hoy-n">${scoreBadge(hoy.m.nota, "lg")}<div><b>${gustaraTxt(hoy.m.pct)}</b><small class="rec-hoy-por">${esc(hoy.m.why.slice(0, 2).join(" · ") || "Nota que predigo que le darías")}</small></div></div>
+      <div class="rec-hoy-n">${scoreBadge(hoy.m.nota, "lg")}<div><b>${gustaraTxt(hoy.m.pct, hoy.m.critica)}</b><small class="rec-hoy-por">${esc(hoy.m.why.slice(0, 2).join(" · ") || "Nota que predigo que le darías")}</small></div></div>
       <div class="rec-hoy-acc"><a class="btn btn-primary" href="${fichaDe(hoy)}">Ver ficha</a><a class="btn btn-ghost" href="#/recomendaciones">Otras para ti</a></div>
     </div></div></section>`;
 }

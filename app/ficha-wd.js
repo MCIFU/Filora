@@ -95,7 +95,7 @@ function paginaProxima(v, f) {
         ${estrenada ? (f.enCines && f.enCines.length ? `<div class="px-cuenta en-cines"><b>En cartelera</b><span>${esc(f.enCines.slice(0, 3).join(" · "))} · <a href="#/cartelera">ver sesiones</a></span></div>` : "") : `<div class="px-cuenta"><b>${fecha ? `${fechaLarga(fecha)} ${fecha.slice(0, 4)}` : peli.anio ? `En ${peli.anio}` : "Sin fecha"}</b><span>${fecha ? `Estreno en cines en España · ${faltaPara(fecha)}` : "Fecha de estreno aún sin confirmar"}</span></div>`}
         ${peli.generos.length ? `<div class="pg-gen">${peli.generos.map((g) => `<span>${esc(g)}</span>`).join("")}</div>` : ""}
         <div class="pe-acciones">${ro() ? "" : `${estrenada ? `<button class="btn btn-primary" id="pxVista">${icon("plus")}La he visto</button>` : ""}${yaPend ? `<a class="btn" href="#/pendientes">${icon("bookmark")}Ya está en tus pendientes</a>` : `<button class="btn ${estrenada ? "" : "btn-primary"}" id="pxPend">${icon("bookmark")}Guardar en pendientes</button>`}`}</div>
-        ${m ? `<div class="pe-pred">${matchTag(m.pct)}<div><div class="lbl">Te encajaría</div><div>Predicción: <b>${fmt1(m.nota)}</b>${m.why.length ? ` · ${esc(m.why[0])}` : ""}</div></div></div>` : ""}
+        ${m ? `<div class="pe-pred">${matchTag(m.pct, m.critica)}<div><div class="lbl nivel-txt nivel-${m.nivel.cls}">${m.nivel.txt}</div><div>Predicción: <b>${fmt1(m.nota)}</b>${m.why.length ? ` · ${esc(m.why[0])}` : ""}</div></div></div>` : ""}
       </div>
     </div>
   </section>
@@ -228,7 +228,7 @@ VIEWS.pelicula = async (v, qs) => {
   if (!mia && S.db.peliculas.length) {
     if (!peli.imdbNota && ids.imdb) try { const r = await notaIMDb(ids.imdb); if (r) peli.imdbNota = [r.v, r.n]; } catch (er) { /* */ }
     const m = predict(peli), box = $("#pePred");
-    if (box) box.innerHTML = `${matchTag(m.pct)}<div><div class="lbl">Te encajaría</div><div>Predicción: <b>${fmt1(m.nota)}</b>${m.why.length ? ` · ${esc(m.why[0])}` : ""}</div></div>`;
+    if (box) box.innerHTML = `${matchTag(m.pct, m.critica)}<div><div class="lbl nivel-txt nivel-${m.nivel.cls}">${m.nivel.txt}</div><div>Predicción: <b>${fmt1(m.nota)}</b>${m.why.length ? ` · ${esc(m.why[0])}` : ""}</div></div>`;
   }
   cargarExtras({ ...peli, futura });
   // fotos del equipo
