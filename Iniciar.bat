@@ -13,9 +13,14 @@ where git >nul 2>nul && if exist ".git" (
   git checkout -- data/cartelera.json data/estrenos.json data/fa_cache.json >nul 2>nul
   git pull --ff-only -q origin main && echo   Filora esta al dia. || echo   No pude actualizar: se abre la version que tienes.
 )
+rem librerias de Python que necesita Filora (solo se instalan si faltan)
+python -c "import openpyxl" >nul 2>nul || (
+  echo   Instalando lo que necesita Filora (solo la primera vez^)...
+  python -m pip install --user -q -r requirements.txt
+)
 python server.py
 if errorlevel 1 (
   echo.
-  echo   Algo ha fallado. Comprueba que Python esta instalado.
+  echo   Algo ha fallado. Copia lo de arriba y pasaselo a Claude.
   pause
 )

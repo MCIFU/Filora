@@ -76,3 +76,4 @@ App local para llevar el registro de las películas que veo, con Excel sincroniz
 - Web sin Vercel: .github/workflows/pages.yml publica app/ en GitHub Pages (https://mcifu.github.io/Filora/) si está activado (Settings → Pages → Source: GitHub Actions). Allí IMDb y JustWatch no se pueden consultar desde el navegador (CORS): usa Vercel si existe; si no, Wikidata.
 - Puesta al día al arrancar el PC (server.py poner_al_dia): taquilla semanal de las películas de este año y el pasado, cartel/ids/datos de las que faltan (30 por arranque), notas web semanales de las recientes y cada 60 días el resto, notas de IMDb renovadas cada semana para todas (imdb_notas.asegurar_datos fuera del cerrojo).
 - Pruebas de Python: tests/test_github_sync.py (dentro de npm test).
+- Iniciar.bat instala requirements.txt (openpyxl) con pip --user si falta.
