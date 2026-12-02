@@ -202,19 +202,20 @@ VIEWS.persona = async (v, qs) => {
   const TABS = [["resumen", "Resumen"], ["filmo", "Filmografía"], ["premios", "Premios"], ["bio", "Biografía"]];
   v.innerHTML = `<div class="pb">
     <section class="pb-cab">
-      <div class="pb-foto">${P.foto ? `<img src="${P.foto(500)}" alt="${esc(P.nombre)}" referrerpolicy="no-referrer" ${P.fotoRespaldo ? `onerror="this.onerror=null;this.src='${P.fotoRespaldo}'"` : ""}>` : `<div class="ph"><b>${esc(P.iniciales)}</b></div>`}</div>
+      <div class="pb-foto">${P.foto ? `<img src="${P.foto(700)}" alt="${esc(P.nombre)}" referrerpolicy="no-referrer" ${P.fotoRespaldo ? `onerror="this.onerror=null;this.src='${P.fotoRespaldo}'"` : ""}>` : `<div class="ph"><b>${esc(P.iniciales)}</b></div>`}</div>
       <div class="pb-id"><h1 class="pb-nombre">${esc(P.nombre)}</h1><div class="pb-ofi">${esc(P.oficios.map((x) => x[0].toUpperCase() + x.slice(1)).join(" · "))}</div>
         <dl class="pb-dl">${P.nace ? `<div><dt>Nacimiento</dt><dd>${esc(P.nace.f)}${P.nace.l ? `<br><span class="dim">${esc(P.nace.l)}</span>` : ""}</dd></div>` : ""}
           ${P.muere ? `<div><dt>Fallecimiento</dt><dd>${esc(P.muere.f)}${P.edad != null ? `<br><span class="dim">a los ${P.edad} años</span>` : ""}</dd></div>` : P.edad != null ? `<div><dt>Edad</dt><dd>${P.edad} años</dd></div>` : ""}
           ${P.paises.length ? `<div><dt>Nacionalidad</dt><dd>${esc(P.paises.join(" y "))}</dd></div>` : ""}</dl>
         <p class="pb-desc" id="psLema">${esc(P.desc ? P.desc[0].toUpperCase() + P.desc.slice(1) : "")}</p>
         <div class="links">${enlacesP(P)}</div></div>
-      <div class="pb-kpis" id="psCifras"></div>
+      <div class="pb-cifras" id="psCifras"></div>
     </section>
     <nav class="pb-tabs" role="tablist">${TABS.map(([k, l]) => `<button role="tab" class="${st.tab === k ? "on" : ""}" data-pbt="${k}">${l}<span class="pb-cuenta" id="pbc-${k}"></span></button>`).join("")}</nav>
-    <div class="pb-panel" data-pbp="resumen"><div class="pb-res">
-      <div><section id="psConocido"></section><section id="psBioCorta"></section><section id="psTray"></section></div>
-      <aside><section id="psTuya"></section><section id="psPremCorto"></section></aside></div></div>
+    <div class="pb-panel" data-pbp="resumen">
+      <div class="pb-fila"><section id="psBioCorta"></section><section id="psPremCorto"></section></div>
+      <section id="psConocido"></section>
+      <div class="pb-fila pb-fila2"><section id="psTray"></section><section id="psTuya"></section></div></div>
     <div class="pb-panel" data-pbp="filmo"><div id="psFilmo"><div class="cargando"><span class="bobina"></span>Cargando sus películas…</div></div></div>
     <div class="pb-panel" data-pbp="premios"><div id="psPremios"><div class="cargando"><span class="bobina"></span>Buscando sus premios…</div></div></div>
     <div class="pb-panel" data-pbp="bio"><div id="psBio"><div class="cargando"><span class="bobina"></span>Leyendo su biografía…</div></div></div></div>`;
@@ -224,8 +225,8 @@ VIEWS.persona = async (v, qs) => {
   const pon = (id, html) => { const el = $(id); if (el) el.innerHTML = html; };
   const cuenta = (k, n) => pon(`#pbc-${k}`, n ? String(n) : "");
   const cif = {};
-  const pintaCif = () => pon("#psCifras", [[cif.peliculas, cif.dirige ? "dirigidas" : "películas"], [cif.ganados, "premios"], [cif.nominaciones, "candidaturas"], [cif.tuyas, "vistas por ti"], [cif.media, "tu media"]]
-    .filter(([x]) => x != null).map(([x, l]) => `<div><b>${x}</b><span>${l}</span></div>`).join(""));
+  const pintaCif = () => pon("#psCifras", [[cif.peliculas, cif.dirige ? "dirigidas" : "películas", "pel"], [cif.ganados, "premios", "pre"], [cif.nominaciones, "candidaturas", "can"], [cif.tuyas, "vistas por ti", "vis"], [cif.media, "tu media", "med"]]
+    .filter(([x]) => x != null).map(([x, l, k]) => `<div class="c-${k}"><b>${x}</b><span>${l}</span></div>`).join(""));
   let L = null, PR = null;
 
   // ---- biografía
@@ -253,8 +254,9 @@ VIEWS.persona = async (v, qs) => {
       <div class="pb-anios">${[...porAnio].map(([a, Y]) => `<div class="pb-anio"><div class="pb-anio-a">${a || "—"}</div><ul class="pb-prem">${Y.map((x) => filaPremio(x, P, L)).join("")}</ul></div>`).join("")}</div>`);
     $$("[data-pfam]").forEach((b) => (b.onclick = () => { st.pfam = st.pfam === b.dataset.pfam ? "" : b.dataset.pfam; pintaPremios(); }));
     $$("[data-pg]").forEach((b) => (b.onclick = () => { st.soloG = !!b.dataset.pg; pintaPremios(); }));
+    $$("[data-irpfam]").forEach((b) => (b.onclick = () => { st.pfam = b.dataset.irpfam; pintaPremios(); tab("premios"); window.scrollTo({ top: $(".pb-tabs").offsetTop - 80, behavior: "smooth" }); }));
     const top = PR.lista.filter((x) => x.g && !["otro", "honor"].includes(x.f)).slice(0, 5);
-    pon("#psPremCorto", `<h3 class="pb-h">Premios destacados</h3><div class="pb-pmini">${F.filter((g) => !["otro", "honor"].includes(g.f)).slice(0, 6).map((g) => `<span class="${g.g ? "gana" : ""}" title="${g.nombre}: ${g.g} ganados de ${g.n} candidaturas"><span class="pi">${estatuilla(g.f)}</span><b>${g.g || g.n}</b><small>${g.nombre}${g.g ? "" : " (cand.)"}</small></span>`).join("")}</div>
+    pon("#psPremCorto", `<h3 class="pb-h">Premios destacados</h3><div class="pb-pmini">${F.filter((g) => !["otro", "honor"].includes(g.f)).slice(0, 6).map((g) => `<button class="${g.g ? "gana" : ""}" data-irpfam="${g.f}" title="Ver sus ${g.nombre}"><span class="pi">${estatuilla(g.f)}</span><b>${g.g || g.n}</b><span>${g.nombre}<small>${g.g ? (g.n > g.g ? `de ${g.n} candidaturas` : g.g === 1 ? "ganado" : "ganados") : g.n === 1 ? "candidatura" : "candidaturas"}</small></span></button>`).join("")}</div>
       ${top.length ? `<ul class="pb-prem pb-prem-c">${top.map((x) => filaPremio(x, P, L)).join("")}</ul>` : ""}<a class="pb-mas" href="#" data-irtab="premios">Todos sus premios y candidaturas</a>`);
   };
   premiosPersona(q).then((r) => { if (location.hash !== yo) return; PR = r; pintaPremios(); }).catch(() => pon("#psPremios", `<p class="dim">No se han podido cargar sus premios.</p>`));
@@ -292,13 +294,23 @@ VIEWS.persona = async (v, qs) => {
   // tabla de la filmografía: papel y orden
   const ORDEN = { anio: ["Año", (a, b) => (b.anio || 0) - (a.anio || 0)], fama: ["Más conocidas", (a, b) => b.sl - a.sl], imdb: ["Nota IMDb", (a, b) => ((b.imdb || [])[0] || 0) - ((a.imdb || [])[0] || 0)],
     tu: ["Para ti", (a, b) => ((b.m ? (b.m.nota ?? 0) * 10 : b.pct ?? -1)) - ((a.m ? (a.m.nota ?? 0) * 10 : a.pct ?? -1))] };
+  const vistaF = () => { try { return localStorage.getItem("filora.persona.vista") || "lista"; } catch (e) { return "lista"; } };
+  const tuCelda = (x) => (x.m ? notaDe(x) : x.pct != null ? matchTag(x.pct, x.crit) : x.anio && x.anio > new Date().getFullYear() ? `<span class="dim">Próximamente</span>` : "");
+  const votos = (n) => (n >= 1e6 ? `${fmt1(n / 1e6)} M` : n >= 1000 ? `${Math.round(n / 1000)} mil` : n);
   function filmo() {
     const R = roles.includes(st.rol) ? st.rol : "";
     const F = L.filter((x) => !R || x.roles.has(R)).sort(ORDEN[st.orden] ? ORDEN[st.orden][1] : ORDEN.anio[1]);
+    const modo = vistaF();
+    const lista = `<table class="pb-tabla pb-filmo"><thead><tr><th>Año</th><th></th><th>Título</th><th>Como</th><th>IMDb</th><th>Tú</th></tr></thead><tbody>${F.map((x) => `<tr class="${x.m ? "vista" : ""}" ${abrirX(x)}>
+        <td>${x.anio || "—"}</td><td><span class="pb-mc">${cartelP(x)}</span></td><td><b>${esc(x.t)}</b></td><td class="dim">${[...x.roles].join(" · ")}</td><td>${x.imdb ? `<b class="pb-imdb">${fmt1(x.imdb[0])}</b><small class="dim"> ${votos(x.imdb[1])}</small>` : ""}</td><td>${tuCelda(x)}</td></tr>`).join("")}</tbody></table>`;
+    const caratulas = `<div class="pb-rej">${F.map((x) => `<div class="pb-fc ${x.m ? "vista" : ""}" ${abrirX(x)}><span class="pb-fc-c">${cartelP(x)}${x.m ? notaDe(x) : ""}</span>
+        <span class="pb-fc-t">${esc(x.t)}</span><span class="pb-fc-s">${[x.anio, [...x.roles].join(" · ")].filter(Boolean).join(" · ")}</span>
+        <span class="pb-fc-n">${x.imdb ? `<span>IMDb <b>${fmt1(x.imdb[0])}</b></span>` : "<span></span>"}${x.m ? "" : tuCelda(x)}</span></div>`).join("")}</div>`;
     pon("#psFilmo", `<div class="pb-ffil">${roles.length > 1 ? `<div class="seg"><button class="${!R ? "on" : ""}" data-psrol="">Todo · ${L.length}</button>${roles.map((r) => `<button class="${R === r ? "on" : ""}" data-psrol="${r}">${r} · ${L.filter((x) => x.roles.has(r)).length}</button>`).join("")}</div>` : ""}
-      <label class="pb-orden">Ordenar <select class="select" id="psOrden">${Object.entries(ORDEN).map(([k, [l]]) => `<option value="${k}" ${st.orden === k ? "selected" : ""}>${l}</option>`).join("")}</select></label></div>
-      <table class="pb-tabla pb-filmo"><thead><tr><th>Año</th><th></th><th>Título</th><th>Como</th><th>IMDb</th><th>Tú</th></tr></thead><tbody>${F.map((x) => `<tr class="${x.m ? "vista" : ""}" ${abrirX(x)}>
-        <td>${x.anio || "—"}</td><td><span class="pb-mc">${cartelP(x)}</span></td><td><b>${esc(x.t)}</b></td><td class="dim">${[...x.roles].join(", ")}</td><td>${x.imdb ? `${fmt1(x.imdb[0])}<small class="dim"> · ${x.imdb[1] >= 1000 ? `${Math.round(x.imdb[1] / 1000)} mil` : x.imdb[1]}</small>` : ""}</td><td>${x.m ? notaDe(x) : x.pct != null ? matchTag(x.pct, x.crit) : `<span class="dim">${x.anio && x.anio > new Date().getFullYear() ? "Próximamente" : ""}</span>`}</td></tr>`).join("")}</tbody></table>`);
+      <div class="pb-ffil-d"><label class="pb-orden">Ordenar <select class="select" id="psOrden">${Object.entries(ORDEN).map(([k, [l]]) => `<option value="${k}" ${st.orden === k ? "selected" : ""}>${l}</option>`).join("")}</select></label>
+        <div class="seg" aria-label="Cómo verla"><button class="${modo === "lista" ? "on" : ""}" data-psvista="lista">Lista</button><button class="${modo === "caratulas" ? "on" : ""}" data-psvista="caratulas">Carátulas</button></div></div></div>
+      ${modo === "caratulas" ? caratulas : lista}`);
+    $$("[data-psvista]").forEach((b) => (b.onclick = () => { try { localStorage.setItem("filora.persona.vista", b.dataset.psvista); } catch (e) { /* */ } filmo(); rellenar(); }));
     $$("[data-psrol]").forEach((b) => (b.onclick = () => { st.rol = b.dataset.psrol; filmo(); rellenar(); }));
     const o = $("#psOrden"); if (o) o.onchange = () => { st.orden = o.value; filmo(); rellenar(); };
   }
