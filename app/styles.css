@@ -2156,3 +2156,26 @@ html.denso .strip, html.denso .posters { gap: 14px; }
   .pv-ha2 .pv-ha-a { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; } .pv-ha2 .pv-ha-a span { margin: 0; } .pv-ha2 .pv-juicio { flex-basis: 100%; margin-top: 4px; }
   .pv-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 8px; }
 }
+
+/* Test de gustos (test.js) */
+.ph-acc { display: flex; gap: 10px; flex-wrap: wrap; align-items: flex-start; }
+.tg { max-width: 980px; margin: 0 auto; }
+.tg-cab { display: grid; gap: 10px; } .tg-barra { height: 4px; background: var(--butaca); } .tg-barra i { display: block; height: 100%; background: var(--telon); transition: width .3s; }
+.tg-p { font: 800 clamp(30px, 4vw, 52px)/1.02 var(--display); text-transform: uppercase; margin: 26px 0 26px; }
+.tg-duelo { display: grid; grid-template-columns: 1fr auto 1fr; gap: 18px; align-items: stretch; }
+.tg-op { display: grid; gap: 10px; align-content: center; min-height: 190px; padding: 26px 28px; text-align: left; background: var(--sala-2); border: 1px solid var(--linea-2); color: var(--papel); cursor: pointer; font: inherit; transition: border-color .15s, transform .15s, background .15s; }
+.tg-op:hover { border-color: var(--telon); background: var(--butaca); transform: translateY(-2px); }
+.tg-op b { font: 800 30px/1.05 var(--display); text-transform: uppercase; } .tg-op span { font-size: 16px; color: var(--papel-2); }
+.tg-o { align-self: center; font: 800 24px var(--display); color: var(--papel-3); text-transform: uppercase; }
+.tg-otras { display: flex; flex-wrap: wrap; gap: 10px; margin-top: 22px; }
+.tg-nota { margin-top: 18px; font-size: 14px; }
+.tg-cols { display: grid; grid-template-columns: 1fr 1fr; gap: 34px; }
+.tg-chips { display: flex; flex-wrap: wrap; gap: 8px; }
+.tg-chip { padding: 7px 12px; font-weight: 600; font-size: 15px; border: 1px solid var(--linea-2); }
+.tg-chip.si { border-color: color-mix(in srgb, var(--salida) calc(var(--f) * 100%), var(--linea-2)); color: var(--papel); }
+.tg-chip.no { color: var(--papel-3); text-decoration: line-through; text-decoration-color: color-mix(in srgb, var(--telon) calc(var(--f) * 100%), transparent); }
+.tg-h { margin-top: 34px; }
+.tg-recs { display: grid; grid-template-columns: repeat(auto-fill, minmax(118px, 1fr)); gap: 16px 12px; }
+.tg-rec { display: grid; gap: 4px; align-content: start; } .tg-rec-c { display: block; aspect-ratio: 2/3; overflow: hidden; background: var(--butaca); }
+.tg-rec-c img, .tg-rec-c .ph { width: 100%; height: 100%; object-fit: cover; } .tg-rec b { font-size: 14px; line-height: 1.2; }
+@media (max-width: 760px) { .tg-duelo { grid-template-columns: 1fr; } .tg-o { justify-self: center; } .tg-op { min-height: 120px; } .tg-cols { grid-template-columns: 1fr; } }

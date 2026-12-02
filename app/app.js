@@ -502,7 +502,12 @@ function predict(item) {
     else if (item.prestigio) s += 0.45 * (item.prestigio - 7.9);
   }
   if (!r && item.prestigio && pr.modelo) s += 0.3 * (item.prestigio - 7.9); // recomendaciones sin dato de IMDb
+  // tu test de gustos (test.js): pesa más donde aún tienes pocas notas
+  const test = typeof ajusteTest === "function" ? ajusteTest(item, pr) : { s: 0 };
+  s += test.s;
+  const sTu = clamp(s, 0, 10); // «para ti»: solo lo que Filora sabe de ti
   const why = [];
+  if (test.s >= 0.25) why.push(test.txt);
   if (f.dir && f.dir.adj > 0.3) why.push(`${f.dir.key}: le das una media de ${fmt1(f.dir.mean)} (${f.dir.n} ${f.dir.n === 1 ? "película" : "películas"})`);
   if (r && r[0] >= 8) why.push(`Muy bien valorada en IMDb (${fmt1(r[0])})`);
   if (f.best && f.best.adj > 0.2) why.push(`Te gusta ${frase(f.best.key)} (media ${fmt1(f.best.mean)} en ${f.best.n})`);
@@ -526,15 +531,31 @@ function predict(item) {
   // estrenos con poca información: menos confianza, se acercan a tu media
   if (!item.director && !r && !item.prestigio && crit == null && !rep.r) s = pr.mu + (s - pr.mu) * 0.7;
   s = clamp(s, 0, 10);
-  // afinidad = probabilidad de que le des al menos tu «me gusta» (pr.umbral)
+  // afinidad = mitad «para ti» (probabilidad de que le des al menos tu «me gusta», pr.umbral, según tu modelo
+  // y tu test) + mitad «crítica y premios» (lo que dicen las notas de las webs, la prensa y los festivales)
   const info = informacion(pr, item, f, rep);
   let p;
-  if (pr.calib) p = 1 / (1 + Math.exp(-(pr.calib.a + pr.calib.b * (s - pr.umbral)))); // calibrada con tus notas
-  else p = phi((s - pr.umbral) / Math.max(0.6, (pr.cv && pr.cv.rmse) || 1.2));
+  if (pr.calib) p = 1 / (1 + Math.exp(-(pr.calib.a + pr.calib.b * (sTu - pr.umbral)))); // calibrada con tus notas
+  else p = phi((sTu - pr.umbral) / Math.max(0.6, (pr.cv && pr.cv.rmse) || 1.2));
   const base = pr.base ?? 0.4;
   p = base + (p - base) * (0.45 + 0.55 * info); // con poca información, más cerca de lo habitual
-  const pct = clamp(Math.round(100 * p), 2, 98);
-  return { nota: s, pct, info, critica: crit, nivel: nivelAfinidad(pct, crit), why: why.slice(0, 3) };
+  const pctTu = clamp(Math.round(100 * p), 2, 98);
+  const pc = probCritica(item, rep);
+  const pctCritica = pc == null ? null : clamp(Math.round(100 * pc), 2, 98);
+  const pct = pctCritica == null ? pctTu : clamp(Math.round((pctTu + pctCritica) / 2), 2, 98);
+  if (pctCritica != null) why.unshift(`Para ti ${pctTu} % · crítica y premios ${pctCritica} %`);
+  return { nota: s, pct, pctTu, pctCritica, info, critica: crit, nivel: nivelAfinidad(pct, crit), why: why.slice(0, 4) };
+}
+// La mitad «crítica y premios» (0–1): calidad según las webs (FilmAffinity, Letterboxd, SensaCine e IMDb) más
+// la reputación (crítica profesional, festivales y premios de la película y de su director). 7,8 de media → ~80 %
+function probCritica(item, rep) {
+  const r = notaImdb(item), c = notaCritica(item), v = [];
+  if (c != null) v.push(c);
+  if (r && (r[1] || 0) >= 200) v.push(r[0]);
+  let q = v.length ? mean(v) : item.prestigio || null;
+  if (q == null && !(rep && rep.r)) return null; // sin datos de nadie: solo cuenta lo tuyo
+  q = (q ?? 7) + 0.5 * ((rep && rep.r) || 0);
+  return 1 / (1 + Math.exp(-1.6 * (q - 6.9)));
 }
 // Veredicto en palabras: tiene en cuenta tu probabilidad y, en caso de duda, el consenso de la crítica
 function nivelAfinidad(pct, critica = null) {
@@ -574,7 +595,7 @@ const navItems = () => NAV.filter((n) => !(STATIC && n[0] === "ajustes") && !(ro
 function route() {
   const h = location.hash.replace(/^#\/?/, "");
   const [name, qs] = h.split("?");
-  return { name: navItems().some((n) => n[0] === name) || ["persona", "pelicula", "buscar", "estrenos", "gustos", "anio", "series", "juntos"].includes(name) ? name : "inicio", qs: new URLSearchParams(qs || "") };
+  return { name: navItems().some((n) => n[0] === name) || ["persona", "pelicula", "buscar", "estrenos", "gustos", "anio", "series", "juntos", "test"].includes(name) ? name : "inicio", qs: new URLSearchParams(qs || "") };
 }
 function renderChrome() {
   const r = route().name;

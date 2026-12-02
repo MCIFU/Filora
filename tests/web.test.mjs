@@ -636,6 +636,27 @@ await prueba("Premios: año a año, una década cada vez, con filtro y tu ganado
   await p.waitForFunction(() => document.querySelector(".pv-ha2.pr-ir .pv-ha-a b")?.textContent === "2009", null, { timeout: 8000 });
 });
 
+await prueba("Afinidad mitad y mitad y test de gustos: los duelos cambian la mitad «para ti»", async (p, e) => {
+  coleccionGrande(e);
+  await ir(p, "#/inicio");
+  await p.waitForSelector(".ini-sala", { timeout: 8000 });
+  const antes = await p.evaluate(() => { const m = predict({ titulo: "Prueba", anio: 2024, generos: ["Superhéroes"], faNota: [7.8, 20000] }); return [m.pct, m.pctTu, m.pctCritica]; });
+  assert.ok(antes[2] >= 70 && antes[2] <= 90, `crítica de 7,8 ≈ 80 %: ${antes[2]}`);
+  assert.equal(antes[0], Math.round((antes[1] + antes[2]) / 2), "el % es la media de las dos mitades");
+  await ir(p, "#/test");
+  for (let i = 0; i < 14; i++) {
+    await p.waitForSelector(".tg-op", { timeout: 8000 });
+    await p.click(i === 11 ? '[data-tg="a"]' : '[data-tg="igual"]'); // en el duelo 12 elige Superhéroes (de los que no tienes notas)
+  }
+  await p.waitForSelector(".tg-res", { timeout: 8000 });
+  assert.match(await p.textContent(".tg-res"), /Superhéroes/);
+  const despues = await p.evaluate(() => predict({ titulo: "Prueba", anio: 2024, generos: ["Superhéroes"], faNota: [7.8, 20000] }).pctTu);
+  assert.ok(despues > antes[1], `el test sube la mitad «para ti»: ${antes[1]} → ${despues}`);
+  await ir(p, "#/recomendaciones");
+  await p.waitForSelector(".page-head", { timeout: 8000 });
+  assert.match(await p.textContent(".page-head"), /Tu test de gustos/);
+});
+
 // Una colección del tamaño de la real (650 películas, la mitad este año) para ver que nada se rompe ni va lento
 function coleccionGrande(e) {
   const lugares = ["Yelmo Ocimax", "Ocine Los Fresnos", "Netflix", "Filmin", "Movistar Plus+", "En casa", "Prime Video", "Max"];
