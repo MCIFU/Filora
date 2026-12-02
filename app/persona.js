@@ -1,24 +1,65 @@
-// Filora · Página de persona: tres propuestas para elegir (#/persona?…&v=a | b | c). Comparte el ámbito global.
-// A · Cartel (cabecera de cine y barra lateral)  B · Dossier (compacta, con pestañas y tabla)  C · Retrospectiva (editorial, línea de tiempo)
+// Filora · Página de persona (#/persona?q=Q… | ?imdb=nm… | ?n=Nombre): «dossier» compacto con pestañas
+// Resumen · Filmografía (tabla) · Premios (por año, con enlace a cada edición) · Biografía (Wikipedia).
+// También mejorarFotos(): cambia las fotos de personas de toda la app por su retrato de IMDb.
 
-function selectorPersona(v) {
-  const base = location.hash.replace(/([?&])v=[abc]?(&|$)/, "$1").replace(/[?&]$/, "");
-  const con = (k) => base + (base.includes("?") ? "&" : "?") + "v=" + k;
-  return `<nav class="ini-elige" aria-label="Elegir diseño"><span>Diseño de persona:</span>${[["a", "A · Cartel"], ["b", "B · Dossier"], ["c", "C · Retrospectiva"], ["", "Actual"]].map(([k, l]) => `<a class="chip ${k === v ? "on" : ""}" href="${con(k)}">${l}</a>`).join("")}</nav>`;
+// ---------------------------------------------------------------- fotos de personas (IMDb)
+// Cualquier elemento con data-foto-n="Nombre" (y data-nm="nm…" si se sabe) recibe, cuando se ve, la foto de IMDb.
+// Uso personal en local: se prefiere la mejor foto aunque tenga derechos. Caché 30 días (también «no tiene»).
+const FOTOS_IMDB = new Map();
+function fotoImdb(nm, nombre) {
+  const k = nm || "n:" + norm(nombre || "");
+  if (FOTOS_IMDB.has(k)) return FOTOS_IMDB.get(k);
+  const hit = typeof cacheLeer === "function" ? cacheLeer("foto." + k, 30) : null;
+  if (hit != null) { const p = Promise.resolve(hit || null); FOTOS_IMDB.set(k, p); return p; }
+  const p = (typeof buscarWeb === "function" ? buscarWeb(nm || nombre) : Promise.resolve({ personas: [] })).then((r) => {
+    const L = (r && r.personas) || [];
+    const x = nm ? L.find((y) => y.imdb === nm) || L[0] : L.find((y) => norm(y.nombre) === norm(nombre));
+    const u = (x && x.foto) || "";
+    if (typeof cacheGuardar === "function") cacheGuardar("foto." + k, u);
+    return u || null;
+  }).catch(() => null);
+  FOTOS_IMDB.set(k, p);
+  return p;
+}
+const fotoGrande = (u, w) => (u ? u.replace(/_UX\d+(_?)\.jpg$/, `_UX${w}$1.jpg`).replace(/UX240/, `UX${w}`) : u);
+let OBS_FOTOS = null;
+function mejorarFotos(raiz = document) {
+  if (!raiz) return;
+  const els = raiz.querySelectorAll("[data-foto-n]:not([data-foto-ok]):not([data-foto-pend])");
+  if (!els.length) return;
+  const cambiar = (el) => {
+    el.dataset.fotoPend = "1";
+    fotoImdb(el.dataset.nm, el.dataset.fotoN).then((u) => {
+      delete el.dataset.fotoPend;
+      if (!u || !document.body.contains(el)) return;
+      const antes = el.innerHTML;
+      el.dataset.fotoOk = "1";
+      const img = new Image();
+      img.alt = el.dataset.fotoN; img.referrerPolicy = "no-referrer"; img.loading = "lazy";
+      img.onerror = () => { el.innerHTML = antes; };
+      img.src = fotoGrande(u, +(el.dataset.fotoW || 300));
+      el.replaceChildren(img);
+    });
+  };
+  if (!("IntersectionObserver" in window)) { els.forEach(cambiar); return; }
+  OBS_FOTOS = OBS_FOTOS || new IntersectionObserver((E) => E.forEach((e) => { if (e.isIntersecting) { OBS_FOTOS.unobserve(e.target); cambiar(e.target); } }), { rootMargin: "300px" });
+  els.forEach((el) => OBS_FOTOS.observe(el));
 }
 
-// ---- datos (comunes a las tres)
+// ---------------------------------------------------------------- datos de la persona
 async function datosPersona(q) {
-  const ent = ((await wdApi({ action: "wbgetentities", ids: q, props: "labels|descriptions|claims|sitelinks", languages: "es|en", sitefilter: "eswiki|enwiki" })).entities || {})[q];
+  const ent = ((await wdApi({ action: "wbgetentities", ids: q, props: "labels|descriptions|claims|sitelinks", languages: "es|en|mul", sitefilter: "eswiki|enwiki" })).entities || {})[q];
   if (!ent) return null;
-  const lab = (e) => (e && e.labels && (e.labels.es || e.labels.en || {}).value) || "";
+  const lab = (e) => (e && e.labels && (e.labels.es || e.labels.en || e.labels.mul || {}).value) || "";
   const cv = (p) => ((ent.claims || {})[p] || []).filter((c) => c.rank !== "deprecated").map((c) => c.mainsnak.datavalue && c.mainsnak.datavalue.value).filter(Boolean);
   const refs = [...new Set([...cv("P27"), ...cv("P106"), ...cv("P19"), ...cv("P20")].map((x) => x.id))].slice(0, 40);
   const labs = refs.length ? (await wdApi({ action: "wbgetentities", ids: refs.join("|"), props: "labels", languages: "es|en" })).entities || {} : {};
-  const P = { q, nombre: lab(ent), imdb: cv("P345")[0] || null, desc: (ent.descriptions && (ent.descriptions.es || ent.descriptions.en || {}).value) || "" };
-  let foto = cv("P18")[0];
-  const imdbFoto = !foto && P.imdb && typeof buscarWeb === "function" ? await buscarWeb(P.imdb).then((r) => (r.personas[0] || {}).foto).catch(() => null) : null;
-  P.foto = imdbFoto ? (w) => imdbFoto.replace("UX240", `UX${w}`) : foto ? (w) => `https://commons.wikimedia.org/wiki/Special:FilePath/${encodeURIComponent(foto)}?width=${w}` : null;
+  const P = { q, nombre: lab(ent) || etiqueta(ent), imdb: cv("P345")[0] || null, desc: (ent.descriptions && (ent.descriptions.es || ent.descriptions.en || {}).value) || "" };
+  const p18 = cv("P18")[0];
+  // la foto: su retrato de IMDb (suele ser el mejor) y, si no hay, la de Wikimedia
+  const imdbFoto = P.imdb ? await fotoImdb(P.imdb, P.nombre) : null;
+  P.foto = imdbFoto ? (w) => fotoGrande(imdbFoto, w) : p18 ? (w) => fotoCommons(p18, w) : null;
+  P.fotoRespaldo = imdbFoto && p18 ? fotoCommons(p18, 400) : "";
   const tn = (cv("P569")[0] || {}).time, tm = (cv("P570")[0] || {}).time;
   const lugar = (p) => lab(labs[(cv(p)[0] || {}).id]);
   P.nace = tn ? { f: fechaWD(tn), a: (partesFecha(tn) || {}).a, l: lugar("P19") } : null;
@@ -27,46 +68,101 @@ async function datosPersona(q) {
   P.oficios = [...new Set(cv("P106").map((x) => lab(labs[x.id])).filter(Boolean))].slice(0, 4);
   P.paises = [...new Set(cv("P27").map((x) => lab(labs[x.id])).filter(Boolean))].slice(0, 2);
   P.titEs = ent.sitelinks && ent.sitelinks.eswiki && ent.sitelinks.eswiki.title;
+  P.titEn = ent.sitelinks && ent.sitelinks.enwiki && ent.sitelinks.enwiki.title;
   P.iniciales = P.nombre.split(" ").map((x) => x[0]).slice(0, 2).join("");
   return P;
 }
+// premios y candidaturas (Wikidata): premio, categoría (para enlazar con su historia), año y película
 async function premiosPersona(q) {
-  const filas = await sparqlWD(`SELECT ?premio ?premioLabel ?fecha ?tipo ?obraLabel WHERE {
+  const hit = cacheLeer("ppremios2." + q, 14);
+  if (hit) return hit;
+  const filas = await sparqlWD(`SELECT ?premio ?premioLabel ?fecha ?tipo ?obra ?obraLabel WHERE {
     { wd:${q} p:P166 ?s . ?s ps:P166 ?premio . BIND("g" AS ?tipo) } UNION { wd:${q} p:P1411 ?s . ?s ps:P1411 ?premio . BIND("n" AS ?tipo) }
     OPTIONAL { ?s pq:P585 ?fecha } OPTIONAL { ?s pq:P1686 ?obra }
-    SERVICE wikibase:label { bd:serviceParam wikibase:language "es,en". } }`);
+    SERVICE wikibase:label { bd:serviceParam wikibase:language "es,en,mul". } }`);
   const lista = [], visto = new Set();
-  let g = 0, n = 0;
   for (const b of filas) {
     const nom = b.premioLabel.value;
     if (/^Q\d+$/.test(nom)) continue;
-    const a = b.fecha ? +b.fecha.value.slice(0, 4) : null, k = `${nom}|${a}|${b.tipo.value}`;
+    const a = b.fecha ? +b.fecha.value.slice(0, 4) : null, g = b.tipo.value === "g";
+    const c = b.premio.value.split("/").pop(), oq = b.obra ? b.obra.value.split("/").pop() : "";
+    const k = `${c}|${a}|${oq}`;
+    // ganado y candidatura del mismo año y categoría: queda «ganado»
+    const prev = lista.find((x) => `${x.c}|${x.a}|${x.oq}` === k);
+    if (prev) { prev.g = prev.g || g; continue; }
     if (visto.has(k)) continue;
     visto.add(k);
-    if (b.tipo.value === "g") g++; else n++;
-    const fam = FAMILIAS.find(([, , rx]) => rx.test(nom.toLowerCase()));
-    if (fam) lista.push({ f: fam[0], n: nom, obra: b.obraLabel ? b.obraLabel.value : "", a, g: b.tipo.value === "g" });
+    const limpio = nom.replace(/^Anexo:/, "").replace(/^./, (x) => x.toUpperCase());
+    const fam = DISTINCION.test(limpio) ? ["honor"] : FAMILIAS.find(([, , rx]) => rx.test(limpio.toLowerCase()));
+    lista.push({ f: fam ? fam[0] : "otro", n: limpio, c, a, g, oq, obra: b.obraLabel && !/^Q\d+$/.test(b.obraLabel.value) ? b.obraLabel.value : "" });
   }
-  lista.sort((x, y) => (y.a || 0) - (x.a || 0));
-  return { lista, ganados: g, nominaciones: n + g };
+  // «Premios Óscar» a secas el mismo año que un Óscar concreto: sobra
+  for (let i = lista.length - 1; i >= 0; i--) { const x = lista[i];
+    if (/^Premios? /i.test(x.n) && x.f !== "otro" && x.f !== "honor" && lista.some((y) => y !== x && y.f === x.f && y.a === x.a)) lista.splice(i, 1); }
+  // películas sin título en español ni inglés en Wikidata: el de su artículo de Wikipedia
+  const sin = [...new Set(lista.filter((x) => x.oq && !x.obra).map((x) => x.oq))];
+  if (sin.length) { const E = await entidadesWD(sin, "labels|sitelinks", "eswiki|enwiki").catch(() => ({})); for (const x of lista) if (x.oq && !x.obra) x.obra = etiqueta(E[x.oq]); }
+  lista.sort((x, y) => (y.a || 0) - (x.a || 0) || y.g - x.g);
+  const cine = lista.filter((x) => x.f !== "honor");
+  const out = { lista, ganados: cine.filter((x) => x.g).length, nominaciones: cine.length };
+  cacheGuardar("ppremios2." + q, out);
+  return out;
 }
-// por familia: [{f, nombre, g: ganados, n: candidaturas}]
-const familiasPremios = (lista) => FAMILIAS.map(([f, nombre]) => { const L = lista.filter((x) => x.f === f); return L.length ? { f, nombre, g: L.filter((x) => x.g).length, n: L.length } : null; }).filter(Boolean)
-  .sort((a, b) => b.g - a.g || b.n - a.n);
+// biografía de Wikipedia: la entrada y los apartados de vida y carrera (no filmografía, premios ni referencias)
+async function biografiaPersona(P) {
+  const k = "bio3." + P.q, hit = cacheLeer(k, 30);
+  if (hit) return hit;
+  const una = async (dom, titulo) => {
+    const url = `https://${dom}.wikipedia.org/w/api.php?action=query&prop=extracts&explaintext=1&exsectionformat=wiki&redirects=1&format=json&origin=*&titles=${encodeURIComponent(titulo)}`;
+    let r = await wmFetch(url).catch(() => null);
+    if (!r || !r.ok) { await new Promise((ok) => setTimeout(ok, 1500)); r = await wmFetch(url); } // Wikipedia a veces pide calma: un reintento
+    if (!r.ok) throw new Error("Wikipedia no responde");
+    const pg = Object.values(((await r.json()).query || {}).pages || {})[0] || {};
+    const txt = pg.extract || "";
+    if (!txt) return null;
+    const trozos = txt.split(/\n(={2,4})\s*(.+?)\s*\1\n/);
+    const secciones = [{ t: "", nivel: 1, txt: trozos[0] }];
+    for (let i = 1; i < trozos.length; i += 3) secciones.push({ t: trozos[i + 1], nivel: trozos[i].length, txt: trozos[i + 2] || "" });
+    const SI = /biograf|vida|infancia|juventud|primeros|inicios|carrera|trayectoria|early|life|career|personal/i;
+    const NO = /filmograf|premio|galard|nominac|referenc|enlaces|bibliograf|notas|véase|v[ée]ase|fuentes|discograf|obras|reconoc|awards|filmography|references|see also|external|works|legado|legacy|influenc/i;
+    const out = [];
+    let dentro = false, total = 0;
+    for (const s of secciones) {
+      if (s.nivel === 2) dentro = SI.test(s.t) && !NO.test(s.t);
+      const vale = s.nivel === 1 || (dentro && !NO.test(s.t));
+      const parr = s.txt.split(/\n+/).map((x) => x.trim()).filter((x) => x.length > 40);
+      if (!vale || !parr.length || total > 1200 || out.length >= 2) continue; // biografía simple: la entrada y unos párrafos de su vida
+      const P2 = [];
+      for (const x of parr) { if (total > 1200 || P2.length >= 2) break; P2.push(x); total += x.length; }
+      out.push({ t: s.nivel === 1 ? "" : s.t, nivel: s.nivel, p: P2 });
+    }
+    return out.length ? { dom, titulo, secciones: out } : null;
+  };
+  let bio = null, fallo = null;
+  try { if (P.titEs) bio = await una("es", P.titEs); } catch (e) { fallo = e; }
+  try { if (!bio && P.titEn) bio = await una("en", P.titEn); } catch (e) { fallo = e; }
+  if (bio && (bio.dom === "es" || !P.titEs)) cacheGuardar(k, bio); // la inglesa por un fallo de la española: no se guarda
+  else if (!bio && fallo) throw fallo; // sin conexión no es lo mismo que «no tiene biografía»
+  return bio;
+}
 // notas de IMDb de una lista de películas (troceadas en app/data/imdb/NN.json; una petición por trozo)
 async function notasImdbLista(L) {
   const trozos = new Map();
   for (const x of L) if (/^tt\d+$/.test(x.i || "")) trozos.set(x.i.slice(-2), [...(trozos.get(x.i.slice(-2)) || []), x]);
   await Promise.all([...trozos].map(async ([t, X]) => { try { const r = await fetch(`${WEB_FILORA()}/data/imdb/${t}.json`); if (!r.ok) return; const d = await r.json(); for (const x of X) if (d[x.i]) x.imdb = d[x.i]; } catch (e) { /* sin notas */ } }));
 }
+// premios agrupados por certamen: [{f, nombre, g, n}]
+// condecoraciones y homenajes (no son premios de cine): aparte, como «Distinciones»
+const DISTINCION = /^(orden|comendador|oficial de la|caballero|miembro de|estrella del paseo|doctor honoris|medalla|hijo predilecto|socio de honor)|orden del m[ée]rito|orden de las artes/i;
+const familiasPremios = (lista) => [...FAMILIAS.map(([f, nombre]) => [f, nombre]), ["otro", "Otros premios"], ["honor", "Distinciones"]].map(([f, nombre]) => { const L = lista.filter((x) => x.f === f); return L.length ? { f, nombre, g: L.filter((x) => x.g).length, n: L.length } : null; })
+  .filter(Boolean).sort((a, b) => ["otro", "honor"].indexOf(a.f) - ["otro", "honor"].indexOf(b.f) || b.g - a.g || b.n - a.n);
+const conHistoria = (f) => PREMIOS_ORDEN.some(([k]) => k === f); // premios con historia completa en Filora
 
-// ---- piezas comunes
+// ---------------------------------------------------------------- piezas
 const cartelP = (x) => `<div class="ph" data-fq="${x.q}"><b>${esc(x.t)}</b><span>${x.anio || ""}</span></div>`;
 const notaDe = (x) => (x.m && x.m.nota != null ? scoreBadge(x.m.nota) : "");
-const abrirX = (x) => (x.m ? `data-open="${x.m.id}"` : `onclick="location.hash='#/pelicula?q=${x.q}'"`);
-const vidaTxt = (P) => [P.nace && `${P.muere ? "" : "Nace "}${P.nace.f}${P.nace.l ? ` en ${P.nace.l}` : ""}`, P.muere && `muere ${P.muere.f}${P.muere.l ? ` en ${P.muere.l}` : ""}`].filter(Boolean).join(" · ");
+const abrirX = (x) => (x.m ? `data-open="${x.m.id}"` : `onclick="location.hash='#/pelicula?q=${x.q}&pagina=1'"`);
 const enlacesP = (P) => `${P.titEs ? `<a class="ext" href="https://es.wikipedia.org/wiki/${encodeURIComponent(P.titEs)}" target="_blank" rel="noopener"><span class="logo" style="background:#4b4573">W</span>Wikipedia</a>` : ""}${P.imdb ? `<a class="ext" href="https://www.imdb.com/es-es/name/${P.imdb}/" target="_blank" rel="noopener">${logoWeb("IMDb")}IMDb</a>` : ""}<a class="ext" href="https://www.filmaffinity.com/es/search.php?stype=director&stext=${encodeURIComponent(P.nombre)}" target="_blank" rel="noopener">${logoWeb("FA")}FilmAffinity</a>`;
-const fotoP = (P, w, cls = "") => (P.foto ? `<img class="${cls}" src="${P.foto(w)}" alt="${esc(P.nombre)}" referrerpolicy="no-referrer">` : `<div class="ph ${cls}"><b>${esc(P.iniciales)}</b></div>`);
 function trayectoriaHTML(L) {
   const conA = L.filter((x) => x.anio && x.anio <= new Date().getFullYear() + 3);
   if (conA.length < 6) return "";
@@ -78,147 +174,137 @@ function trayectoriaHTML(L) {
   return `<div class="ps-tray" style="--n:${cols.length}">${cols.map(([a, c]) => `<div class="ps-ta" title="${a}: ${c.n} ${c.n === 1 ? "película" : "películas"}${c.m ? ` · ${c.m} vistas` : ""}"><i style="height:${(100 * c.n / max).toFixed(0)}%"></i>${c.m ? `<i class="m" style="height:${(100 * c.m / max).toFixed(0)}%"></i>` : ""}</div>`).join("")}</div>
     <div class="ps-tray-ej">${marcas.map((a) => `<span style="left:${(100 * (a - a0 + 0.5) / cols.length).toFixed(2)}%">${a}</span>`).join("")}</div>`;
 }
+// un premio: certamen, categoría, por qué película, cuándo, y enlace a esa edición en Premios
+function filaPremio(x, P, L) {
+  const peli = x.oq && L ? L.find((y) => y.q === x.oq) : null;
+  const obra = x.obra ? (peli ? `<a ${abrirX(peli)} href="javascript:void 0">${esc(x.obra)}</a>` : x.oq ? `<a href="#/pelicula?q=${x.oq}&pagina=1">${esc(x.obra)}</a>` : esc(x.obra)) : "";
+  const edicion = conHistoria(x.f) && x.a ? `<a class="pb-ed" href="#/premios?p=${x.f}&c=${x.c}&a=${x.a}" title="Ver la edición de ${x.a}">Edición ${x.a}</a>` : "";
+  return `<li class="${x.g ? "gana" : ""}"><span class="pi">${["otro", "honor"].includes(x.f) ? estatuilla("laurel") : estatuilla(x.f)}</span>
+    <span class="pb-pr-t"><b>${esc(x.n)}</b>${obra ? `<span>por ${obra}</span>` : ""}</span>
+    <span class="pb-gan ${x.g ? "si" : ""}">${x.f === "honor" ? "Distinción" : x.g ? "Ganado" : "Candidatura"}</span>${edicion}</li>`;
+}
 
-// ================================================================ A · Cartel
-const PERSONA_A = {
-  esqueleto: (P) => `<div class="pa">
-    <section class="pa-hero">${P.foto ? `<div class="pa-fondo" style="background-image:url('${P.foto(500)}')"></div>` : ""}
-      <div class="pa-foto">${fotoP(P, 480)}</div>
-      <div class="pa-datos">
-        <div class="eyebrow">${esc(P.oficios.join(" · ") || "Cine")}</div>
-        <h1 class="pa-nombre">${esc(P.nombre)}</h1>
-        <div class="pa-vida">${esc(vidaTxt(P))}${P.edad != null && !P.muere ? ` · <b>${P.edad} años</b>` : P.edad != null ? ` · a los ${P.edad} años` : ""}${P.paises.length ? ` · ${esc(P.paises.join(" y "))}` : ""}</div>
-        <div class="pa-cifras" id="psCifras"></div>
-        <div class="links">${enlacesP(P)}</div>
-      </div>
-    </section>
-    <section class="section" id="psConocido"></section>
-    <div class="pa-cols">
-      <div class="pa-main"><section><h3 class="pa-h">Biografía</h3><p class="pa-bio" id="psBio">${esc(P.desc)}</p></section>
-        <section id="psTray"></section></div>
-      <aside class="pa-lado"><section id="psTuya"></section><section id="psPremios"></section></aside>
-    </div>
-    <section class="section" id="psFilmoSec">${sectionHead("Filmografía")}<div id="psFilmo"><div class="cargando"><span class="bobina"></span>Cargando sus películas…</div></div></section></div>`,
-  cifras: (c) => [[c.peliculas, "películas"], [c.ganados, "premios"], [c.nominaciones, "candidaturas"], [c.tuyas, "has visto"]].filter(([x]) => x != null).map(([x, l]) => `<div><b>${x}</b><span>${l}</span></div>`).join(""),
-  conocido: (X) => `${sectionHead("Conocido por")}<div class="pa-top">${X.map((x, i) => `<div class="pa-tc" ${abrirX(x)}><span class="pa-tc-c">${cartelP(x)}<b class="pa-rank">${i + 1}</b>${notaDe(x)}</span><span class="pa-tc-t">${esc(x.t)}</span><span class="pa-tc-s">${x.anio || ""}${x.imdb ? ` · IMDb ${fmt1(x.imdb[0])}` : ""}</span></div>`).join("")}</div>`,
-  tray: (L) => { const h = trayectoriaHTML(L); return h ? `<h3 class="pa-h">Trayectoria</h3>${h}<div class="ps-tray-ley"><span><i></i>Sus películas</span><span><i class="m"></i>Las que has visto</span></div>` : ""; },
-  tuya: (T, P) => `<h3 class="pa-h">Tú y ${esc(P.nombre.split(" ")[0])}</h3>${T.vistas.length ? `<div class="pa-tu"><b>${T.vistas.length}</b> vistas${T.media != null ? ` · media <b>${fmt1(T.media)}</b>` : ""}</div>
-      <ol class="pa-lista">${T.vistas.slice(0, 5).map((x) => `<li ${abrirX(x)}><span>${esc(x.t)}</span>${notaDe(x)}</li>`).join("")}</ol>` : `<p class="dim">Aún no has visto ninguna de sus películas.</p>`}
-    ${T.faltan.length ? `<div class="pa-sub">Te faltan, por tu afinidad</div><ol class="pa-lista">${T.faltan.slice(0, 5).map((x) => `<li ${abrirX(x)}><span>${esc(x.t)} <i class="dim">${x.anio || ""}</i></span>${matchTag(x.pct, x.crit)}</li>`).join("")}</ol>` : ""}`,
-  premios: (Pr) => { const F = familiasPremios(Pr.lista); return F.length ? `<h3 class="pa-h">Premios</h3><ul class="pa-premios">${F.map((g) => `<li class="${g.g ? "gana" : ""}"><span class="pi">${estatuilla(g.f)}</span><b>${g.nombre}</b><span>${g.g ? `${g.g} ${g.g === 1 ? "ganado" : "ganados"}` : ""}${g.g && g.n > g.g ? " · " : ""}${g.n > g.g ? `${g.n} ${g.n === 1 ? "candidatura" : "candidaturas"}` : ""}</span></li>`).join("")}</ul>` : ""; },
-  filmo: (F) => { const dec = new Map(); for (const x of F) { const d = x.anio ? Math.floor(x.anio / 10) * 10 : 0; dec.set(d, [...(dec.get(d) || []), x]); }
-    return [...dec].map(([d, X]) => `<div class="pa-dec"><div class="pa-dec-t">${d ? `${d}s` : "—"}<span>${X.length}</span></div><div class="pa-rej">${X.map((x) => `<div class="pa-fc ${x.m ? "vista" : ""}" ${abrirX(x)}><span class="pa-fc-c">${cartelP(x)}${notaDe(x)}</span><span class="pa-fc-t">${esc(x.t)}</span><span class="pa-fc-s">${x.anio || ""}</span></div>`).join("")}</div></div>`).join(""); },
-};
-
-// ================================================================ B · Dossier
-const PERSONA_B = {
-  esqueleto: (P) => `<div class="pb">
-    <section class="pb-cab">
-      <div class="pb-foto">${fotoP(P, 300)}</div>
-      <div class="pb-id"><h1 class="pb-nombre">${esc(P.nombre)}</h1><div class="pb-ofi">${esc(P.oficios.join(" · "))}</div>
-        <dl class="pb-dl">${P.nace ? `<div><dt>Nacimiento</dt><dd>${esc(P.nace.f)}${P.nace.l ? `<br><span class="dim">${esc(P.nace.l)}</span>` : ""}</dd></div>` : ""}
-          ${P.muere ? `<div><dt>Fallecimiento</dt><dd>${esc(P.muere.f)}${P.edad != null ? `<br><span class="dim">a los ${P.edad} años</span>` : ""}</dd></div>` : P.edad != null ? `<div><dt>Edad</dt><dd>${P.edad} años</dd></div>` : ""}
-          ${P.paises.length ? `<div><dt>Nacionalidad</dt><dd>${esc(P.paises.join(" y "))}</dd></div>` : ""}</dl>
-        <div class="links">${enlacesP(P)}</div></div>
-      <div class="pb-kpis" id="psCifras"></div>
-    </section>
-    <nav class="pb-tabs" id="pbTabs">${[["resumen", "Resumen"], ["filmo", "Filmografía"], ["premios", "Premios"], ["bio", "Biografía"]].map(([k, l], i) => `<button class="${i ? "" : "on"}" data-pbt="${k}">${l}</button>`).join("")}</nav>
-    <div class="pb-panel" data-pbp="resumen"><div class="pb-res"><div><section id="psConocido"></section><section id="psTray"></section></div><aside id="psTuya"></aside></div></div>
-    <div class="pb-panel" data-pbp="filmo" hidden><div id="psFilmo"><div class="cargando"><span class="bobina"></span>Cargando sus películas…</div></div></div>
-    <div class="pb-panel" data-pbp="premios" hidden><div id="psPremios"><p class="dim">Buscando sus premios…</p></div></div>
-    <div class="pb-panel" data-pbp="bio" hidden><p class="pb-bio" id="psBio">${esc(P.desc)}</p></div></div>`,
-  tras: () => $$("[data-pbt]").forEach((b) => (b.onclick = () => { $$("[data-pbt]").forEach((x) => x.classList.toggle("on", x === b)); $$("[data-pbp]").forEach((p) => (p.hidden = p.dataset.pbp !== b.dataset.pbt)); })),
-  cifras: (c) => [[c.peliculas, "películas"], [c.ganados, "premios"], [c.nominaciones, "candidaturas"], [c.tuyas, "vistas"], [c.media, "tu media"]].filter(([x]) => x != null).map(([x, l]) => `<div><b>${x}</b><span>${l}</span></div>`).join(""),
-  conocido: (X) => `<h3 class="pb-h">Conocido por</h3><div class="pb-top">${X.map((x) => `<div class="pb-tc" ${abrirX(x)}><span class="pb-tc-c">${cartelP(x)}${notaDe(x)}</span><span class="pb-tc-t">${esc(x.t)}</span><span class="pb-tc-s">${x.anio || ""}</span></div>`).join("")}</div>`,
-  tray: (L) => { const h = trayectoriaHTML(L); return h ? `<h3 class="pb-h">Películas por año</h3>${h}` : ""; },
-  tuya: (T) => `<h3 class="pb-h">Tu historial</h3>${T.vistas.length ? `<table class="pb-mini">${T.vistas.slice(0, 8).map((x) => `<tr ${abrirX(x)}><td>${x.anio || ""}</td><td>${esc(x.t)}</td><td>${notaDe(x)}</td></tr>`).join("")}</table>` : `<p class="dim">Ninguna vista todavía.</p>`}
-    ${T.faltan.length ? `<h3 class="pb-h">Siguientes para ti</h3><table class="pb-mini">${T.faltan.slice(0, 6).map((x) => `<tr ${abrirX(x)}><td>${x.anio || ""}</td><td>${esc(x.t)}</td><td>${matchTag(x.pct, x.crit)}</td></tr>`).join("")}</table>` : ""}`,
-  premios: (Pr) => { const F = familiasPremios(Pr.lista); if (!F.length) return `<p class="dim">Sin premios registrados en Wikidata.</p>`;
-    return `<div class="pb-pfam">${F.map((g) => `<div class="${g.g ? "gana" : ""}"><span class="pi">${estatuilla(g.f)}</span><b>${g.g}</b><span>${g.nombre}<br><small>${g.n} ${g.n === 1 ? "candidatura" : "candidaturas"}</small></span></div>`).join("")}</div>
-      <table class="pb-tabla"><thead><tr><th>Año</th><th>Premio</th><th>Por</th><th></th></tr></thead><tbody>${Pr.lista.map((x) => `<tr class="${x.g ? "gana" : ""}"><td>${x.a || ""}</td><td>${esc(x.n)}</td><td>${esc(x.obra)}</td><td>${x.g ? "Ganado" : "Candidatura"}</td></tr>`).join("")}</tbody></table>`; },
-  filmo: (F) => `<table class="pb-tabla pb-filmo"><thead><tr><th>Año</th><th></th><th>Título</th><th>Como</th><th>IMDb</th><th>Tú</th></tr></thead><tbody>${F.map((x) => `<tr class="${x.m ? "vista" : ""}" ${abrirX(x)}>
-      <td>${x.anio || ""}</td><td><span class="pb-mc">${cartelP(x)}</span></td><td><b>${esc(x.t)}</b></td><td class="dim">${[...x.roles].join(", ")}</td><td>${x.imdb ? fmt1(x.imdb[0]) : ""}</td><td>${x.m ? notaDe(x) : x.pct != null ? matchTag(x.pct, x.crit) : ""}</td></tr>`).join("")}</tbody></table>`,
-};
-
-// ================================================================ C · Retrospectiva
-const PERSONA_C = {
-  esqueleto: (P) => `<div class="pc">
-    <section class="pc-cab">
-      <div class="pc-txt"><div class="pc-ofi">${esc(P.oficios.join(" · "))}</div>
-        <h1 class="pc-nombre">${esc(P.nombre)}</h1>
-        <div class="pc-anios">${P.nace ? P.nace.a || "" : ""}${P.muere ? ` – ${P.muere.a}` : P.nace ? " –" : ""}</div>
-        <div class="pc-vida">${esc(vidaTxt(P))}${P.paises.length ? ` · ${esc(P.paises.join(" y "))}` : ""}</div>
-        <div class="pc-cifras" id="psCifras"></div>
-      </div>
-      <div class="pc-foto">${fotoP(P, 640)}</div>
-    </section>
-    <section class="pc-intro"><p class="pc-bio" id="psBio">${esc(P.desc)}</p><div class="links">${enlacesP(P)}</div></section>
-    <section class="pc-sec" id="psConocido"></section>
-    <section class="pc-sec" id="psPremios"></section>
-    <div class="pc-dos"><section class="pc-sec" id="psTuya"></section><section class="pc-sec" id="psTray"></section></div>
-    <section class="pc-sec"><div class="pc-h"><h2>Filmografía completa</h2></div><div id="psFilmo"><div class="cargando"><span class="bobina"></span>Cargando sus películas…</div></div></section></div>`,
-  cifras: (c) => [[c.peliculas, "películas"], [c.ganados, "premios"], [c.tuyas, "vistas por ti"]].filter(([x]) => x != null).map(([x, l]) => `<span><b>${x}</b> ${l}</span>`).join(""),
-  // la carrera en una línea: sus películas más conocidas en orden, con el año
-  conocido: (X, L) => { const T = [...L].filter((x) => x.anio).sort((a, b) => b.sl - a.sl).slice(0, 12).sort((a, b) => a.anio - b.anio);
-    return `<div class="pc-h"><h2>La carrera, película a película</h2></div><div class="pc-linea">${T.map((x) => `<div class="pc-hito ${x.m ? "vista" : ""}" ${abrirX(x)}><span class="pc-hito-a">${x.anio}</span><span class="pc-hito-c">${cartelP(x)}${notaDe(x)}</span><span class="pc-hito-t">${esc(x.t)}</span></div>`).join("")}</div>`; },
-  premios: (Pr) => { const F = familiasPremios(Pr.lista); return F.length ? `<div class="pc-h"><h2>Palmarés</h2></div><div class="pc-palm">${F.map((g) => `<div class="${g.g ? "gana" : ""}"><b>${g.g || g.n}</b><span>${g.g ? (g.g === 1 ? `${g.nombre}` : g.nombre) : `candidaturas al ${g.nombre}`}</span>${g.g && g.n > g.g ? `<small>de ${g.n} candidaturas</small>` : ""}</div>`).join("")}</div>` : ""; },
-  tuya: (T, P) => `<div class="pc-h"><h2>Tú y su cine</h2></div>${T.vistas.length ? `<p class="pc-frase">Has visto <b>${T.vistas.length}</b> de sus películas${T.media != null ? ` y les das de media un <b>${fmt1(T.media)}</b>` : ""}.${T.mejor ? ` Tu favorita: <b>${esc(T.mejor.t)}</b>.` : ""}</p>` : `<p class="pc-frase">Todavía no has visto nada de ${esc(P.nombre)}.</p>`}
-    ${T.faltan.length ? `<p class="pc-frase">Por dónde seguir: ${T.faltan.slice(0, 3).map((x) => `<a ${abrirX(x)} href="javascript:void 0"><b>${esc(x.t)}</b></a> (${x.pct} %)`).join(", ")}.</p>` : ""}`,
-  tray: (L) => { const h = trayectoriaHTML(L); return h ? `<div class="pc-h"><h2>Ritmo de trabajo</h2></div>${h}` : ""; },
-  filmo: (F) => { const dec = new Map(); for (const x of F) { const d = x.anio ? Math.floor(x.anio / 10) * 10 : 0; dec.set(d, [...(dec.get(d) || []), x]); }
-    return `<div class="pc-cols">${[...dec].map(([d, X]) => `<div class="pc-dec"><h4>${d ? `Años ${String(d).slice(2)}` : "Sin fecha"}</h4><ul>${X.map((x) => `<li class="${x.m ? "vista" : ""}" ${abrirX(x)}><span class="pc-a">${x.anio || ""}</span><span class="pc-t">${esc(x.t)}${x.roles.has("Dirección") || x.roles.size !== 1 ? "" : ` <i>(${[...x.roles][0].toLowerCase()})</i>`}</span>${x.m && x.m.nota != null ? `<span class="pc-n">${fmt1(x.m.nota)}</span>` : ""}</li>`).join("")}</ul></div>`).join("")}</div>`; },
-};
-
-// ================================================================ montaje común
-async function personaPropuesta(v, q, dis, yo) {
-  const LAY = { a: PERSONA_A, b: PERSONA_B, c: PERSONA_C }[dis];
+// ---------------------------------------------------------------- la página
+S.persona_ = S.persona_ || {};
+VIEWS.persona = async (v, qs) => {
+  v.innerHTML = `<div class="cargando"><span class="bobina"></span>Buscando su ficha…</div>`;
+  let q = qs.get("q");
+  try { if (!q && qs.get("imdb")) q = await qPorImdb(qs.get("imdb")); } catch (e) { /* sin Wikidata */ }
+  try { if (!q && qs.get("n")) q = await resolverPersona(qs.get("n")); } catch (e) { /* sin conexión */ }
+  if (!q) { v.innerHTML = `<div class="empty"><div class="h2">No encuentro a ${esc(qs.get("n") || "esta persona")}</div>Puede que Wikidata no la tenga registrada.</div>`; return; }
+  const yo = location.hash;
   let P;
   try { P = await datosPersona(q); } catch (e) { /* */ }
   if (location.hash !== yo) return;
   if (!P) { v.innerHTML = `<div class="empty"><div class="h2">No se ha podido cargar</div>Comprueba tu conexión.</div>`; return; }
-  v.innerHTML = selectorPersona(dis) + LAY.esqueleto(P);
-  if (LAY.tras) LAY.tras();
-  const cif = {};
-  const pintaCif = () => { const c = $("#psCifras"); if (c) c.innerHTML = LAY.cifras(cif); };
+  if (S.persona_.q !== q) S.persona_ = { q, tab: qs.get("t") || "resumen", rol: null, orden: "anio", pfam: "" };
+  const st = S.persona_;
+  const TABS = [["resumen", "Resumen"], ["filmo", "Filmografía"], ["premios", "Premios"], ["bio", "Biografía"]];
+  v.innerHTML = `<div class="pb">
+    <section class="pb-cab">
+      <div class="pb-foto">${P.foto ? `<img src="${P.foto(500)}" alt="${esc(P.nombre)}" referrerpolicy="no-referrer" ${P.fotoRespaldo ? `onerror="this.onerror=null;this.src='${P.fotoRespaldo}'"` : ""}>` : `<div class="ph"><b>${esc(P.iniciales)}</b></div>`}</div>
+      <div class="pb-id"><h1 class="pb-nombre">${esc(P.nombre)}</h1><div class="pb-ofi">${esc(P.oficios.map((x) => x[0].toUpperCase() + x.slice(1)).join(" · "))}</div>
+        <dl class="pb-dl">${P.nace ? `<div><dt>Nacimiento</dt><dd>${esc(P.nace.f)}${P.nace.l ? `<br><span class="dim">${esc(P.nace.l)}</span>` : ""}</dd></div>` : ""}
+          ${P.muere ? `<div><dt>Fallecimiento</dt><dd>${esc(P.muere.f)}${P.edad != null ? `<br><span class="dim">a los ${P.edad} años</span>` : ""}</dd></div>` : P.edad != null ? `<div><dt>Edad</dt><dd>${P.edad} años</dd></div>` : ""}
+          ${P.paises.length ? `<div><dt>Nacionalidad</dt><dd>${esc(P.paises.join(" y "))}</dd></div>` : ""}</dl>
+        <p class="pb-desc" id="psLema">${esc(P.desc ? P.desc[0].toUpperCase() + P.desc.slice(1) : "")}</p>
+        <div class="links">${enlacesP(P)}</div></div>
+      <div class="pb-kpis" id="psCifras"></div>
+    </section>
+    <nav class="pb-tabs" role="tablist">${TABS.map(([k, l]) => `<button role="tab" class="${st.tab === k ? "on" : ""}" data-pbt="${k}">${l}<span class="pb-cuenta" id="pbc-${k}"></span></button>`).join("")}</nav>
+    <div class="pb-panel" data-pbp="resumen"><div class="pb-res">
+      <div><section id="psConocido"></section><section id="psBioCorta"></section><section id="psTray"></section></div>
+      <aside><section id="psTuya"></section><section id="psPremCorto"></section></aside></div></div>
+    <div class="pb-panel" data-pbp="filmo"><div id="psFilmo"><div class="cargando"><span class="bobina"></span>Cargando sus películas…</div></div></div>
+    <div class="pb-panel" data-pbp="premios"><div id="psPremios"><div class="cargando"><span class="bobina"></span>Buscando sus premios…</div></div></div>
+    <div class="pb-panel" data-pbp="bio"><div id="psBio"><div class="cargando"><span class="bobina"></span>Leyendo su biografía…</div></div></div></div>`;
+  const tab = (k) => { st.tab = k; $$("[data-pbt]").forEach((b) => b.classList.toggle("on", b.dataset.pbt === k)); $$("[data-pbp]").forEach((p) => (p.hidden = p.dataset.pbp !== k)); };
+  tab(st.tab);
+  $(".pb", v).addEventListener("click", (e) => { const b = e.target.closest("[data-pbt],[data-irtab]"); if (!b) return; e.preventDefault(); tab(b.dataset.pbt || b.dataset.irtab); if (b.dataset.irtab) window.scrollTo({ top: $(".pb-tabs").offsetTop - 80, behavior: "smooth" }); });
   const pon = (id, html) => { const el = $(id); if (el) el.innerHTML = html; };
-  if (P.titEs) wmFetch(`https://es.wikipedia.org/api/rest_v1/page/summary/${encodeURIComponent(P.titEs)}`).then((r) => r.json()).then((d) => { if (d.extract && location.hash === yo) pon("#psBio", esc(d.extract)); }).catch(() => {});
-  premiosPersona(q).then((Pr) => { if (location.hash !== yo) return; cif.ganados = Pr.ganados; cif.nominaciones = Pr.nominaciones; pintaCif(); pon("#psPremios", LAY.premios(Pr)); }).catch(() => pon("#psPremios", ""));
-  let L;
+  const cuenta = (k, n) => pon(`#pbc-${k}`, n ? String(n) : "");
+  const cif = {};
+  const pintaCif = () => pon("#psCifras", [[cif.peliculas, cif.dirige ? "dirigidas" : "películas"], [cif.ganados, "premios"], [cif.nominaciones, "candidaturas"], [cif.tuyas, "vistas por ti"], [cif.media, "tu media"]]
+    .filter(([x]) => x != null).map(([x, l]) => `<div><b>${x}</b><span>${l}</span></div>`).join(""));
+  let L = null, PR = null;
+
+  // ---- biografía
+  biografiaPersona(P).then((bio) => {
+    if (location.hash !== yo) return;
+    if (!bio) { pon("#psBio", `<p class="dim">Wikipedia no tiene una biografía de ${esc(P.nombre)}.</p>`); pon("#psBioCorta", ""); return; }
+    const url = `https://${bio.dom}.wikipedia.org/wiki/${encodeURIComponent(bio.titulo)}`;
+    pon("#psBio", `<article class="pb-bio">${bio.secciones.map((s) => `${s.t ? `<h3 class="${s.nivel > 2 ? "sub3" : ""}">${esc(s.t)}</h3>` : ""}${s.p.map((x) => `<p>${esc(x)}</p>`).join("")}`).join("")}
+      <p class="pb-fuente">Resumen de <a href="${url}" target="_blank" rel="noopener">Wikipedia${bio.dom === "en" ? " (en inglés)" : ""}</a> (CC BY-SA) · <a href="${url}" target="_blank" rel="noopener">leer el artículo completo</a></p></article>`);
+    const primero = bio.secciones[0].p.slice(0, 2).join(" ");
+    pon("#psBioCorta", `<h3 class="pb-h">Biografía</h3><p class="pb-bio-c">${esc(primero.length > 700 ? primero.slice(0, 700).replace(/\s\S*$/, "") + "…" : primero)}</p><a class="pb-mas" href="#" data-irtab="bio">Leer la biografía completa</a>`);
+  }).catch(() => pon("#psBio", `<p class="dim">No se ha podido leer su biografía en Wikipedia ahora mismo. Vuelve a intentarlo en un momento.</p>`));
+
+  // ---- premios
+  const pintaPremios = () => {
+    if (!PR) return;
+    const F = familiasPremios(PR.lista);
+    cif.ganados = PR.ganados; cif.nominaciones = PR.nominaciones; pintaCif(); cuenta("premios", PR.lista.length);
+    if (!PR.lista.length) { pon("#psPremios", `<p class="dim">Sin premios registrados en Wikidata.</p>`); pon("#psPremCorto", ""); return; }
+    const sel = F.some((g) => g.f === st.pfam) ? st.pfam : "";
+    const X = PR.lista.filter((x) => (!sel || x.f === sel) && (!st.soloG || x.g));
+    const porAnio = new Map(); for (const x of X) porAnio.set(x.a || 0, [...(porAnio.get(x.a || 0) || []), x]);
+    pon("#psPremios", `<div class="pb-pfam">${F.map((g) => `<button class="${g.g ? "gana" : ""} ${sel === g.f ? "on" : ""}" data-pfam="${g.f}"><span class="pi">${estatuilla(["otro", "honor"].includes(g.f) ? "laurel" : g.f)}</span><b>${g.g}</b><span>${g.nombre}<br><small>${g.g ? `${g.g} ${g.g === 1 ? "ganado" : "ganados"} · ` : ""}${g.n} ${g.n === 1 ? "candidatura" : "candidaturas"}</small></span></button>`).join("")}</div>
+      <div class="pb-pfil"><div class="seg"><button class="${!st.soloG ? "on" : ""}" data-pg="">Todo · ${PR.lista.filter((x) => !sel || x.f === sel).length}</button><button class="${st.soloG ? "on" : ""}" data-pg="1">Solo ganados · ${PR.lista.filter((x) => x.g && (!sel || x.f === sel)).length}</button></div>${sel ? `<button class="chip on" data-pfam="${sel}">${esc(F.find((g) => g.f === sel).nombre)} ${icon("x")}</button>` : ""}</div>
+      <div class="pb-anios">${[...porAnio].map(([a, Y]) => `<div class="pb-anio"><div class="pb-anio-a">${a || "—"}</div><ul class="pb-prem">${Y.map((x) => filaPremio(x, P, L)).join("")}</ul></div>`).join("")}</div>`);
+    $$("[data-pfam]").forEach((b) => (b.onclick = () => { st.pfam = st.pfam === b.dataset.pfam ? "" : b.dataset.pfam; pintaPremios(); }));
+    $$("[data-pg]").forEach((b) => (b.onclick = () => { st.soloG = !!b.dataset.pg; pintaPremios(); }));
+    const top = PR.lista.filter((x) => x.g && !["otro", "honor"].includes(x.f)).slice(0, 5);
+    pon("#psPremCorto", `<h3 class="pb-h">Premios destacados</h3><div class="pb-pmini">${F.filter((g) => !["otro", "honor"].includes(g.f)).slice(0, 6).map((g) => `<span class="${g.g ? "gana" : ""}" title="${g.nombre}: ${g.g} ganados de ${g.n} candidaturas"><span class="pi">${estatuilla(g.f)}</span><b>${g.g || g.n}</b><small>${g.nombre}${g.g ? "" : " (cand.)"}</small></span>`).join("")}</div>
+      ${top.length ? `<ul class="pb-prem pb-prem-c">${top.map((x) => filaPremio(x, P, L)).join("")}</ul>` : ""}<a class="pb-mas" href="#" data-irtab="premios">Todos sus premios y candidaturas</a>`);
+  };
+  premiosPersona(q).then((r) => { if (location.hash !== yo) return; PR = r; pintaPremios(); }).catch(() => pon("#psPremios", `<p class="dim">No se han podido cargar sus premios.</p>`));
+
+  // ---- filmografía
   try { L = (await filmografiaRapida(q)).map((x) => ({ ...x, roles: new Set(x.roles) })); } catch (e) { pon("#psFilmo", `<div class="empty">No se ha podido cargar la filmografía.</div>`); return; }
   if (location.hash !== yo) return;
   const mia = indiceColeccion();
   for (const x of L) x.m = mia(x.i, x.t);
   // si dirige (4 o más), su cine como director va primero; los documentales donde sale como sí mismo, en «Todo»
-  const director = L.filter((x) => x.roles.has("Dirección")).length >= 4;
-  const suyas = director ? L.filter((x) => x.roles.has("Dirección")) : L;
-  if (S.persona_.q !== q) S.persona_ = { q, rol: director ? "Dirección" : "" };
-  const pinta = () => {
-    const vistas = L.filter((x) => x.m).sort((a, b) => (b.m.nota ?? -1) - (a.m.nota ?? -1));
-    const notas = vistas.map((x) => x.m.nota).filter((n) => n != null);
-    // las que te faltan, por tu afinidad (como director: su cine y lo que opina IMDb)
-    const hoy = new Date().getFullYear();
-    for (const x of L) if (!x.m && x.anio && x.anio <= hoy) { const m = predict({ titulo: x.t, anio: x.anio, director: x.roles.has("Dirección") ? P.nombre : "", imdbNota: x.imdb }); x.pct = m.pct; x.crit = m.critica; }
-    const faltan = L.filter((x) => x.pct != null && (x.roles.has("Dirección") || x.sl >= 20)).sort((a, b) => b.pct - a.pct);
-    const T = { vistas, media: notas.length ? mean(notas) : null, mejor: vistas[0], faltan };
-    Object.assign(cif, { peliculas: L.length, tuyas: vistas.length, media: notas.length ? fmt1(mean(notas)) : null }); pintaCif();
-    const conocido = [...suyas].sort((a, b) => b.sl - a.sl).slice(0, 6);
-    pon("#psConocido", conocido.length ? LAY.conocido(conocido, suyas) : "");
-    pon("#psTray", LAY.tray(L));
-    pon("#psTuya", LAY.tuya(T, P));
-    // filmografía con filtro por papel (dirección, reparto, guion)
-    const roles = ["Dirección", "Reparto", "Guion"].filter((r) => L.some((x) => x.roles.has(r)));
-    const filmo = () => {
-      const R = roles.includes(S.persona_.rol) ? S.persona_.rol : "";
-      pon("#psFilmo", `${roles.length > 1 ? `<div class="chips ps-roles"><button class="chip ${!R ? "on" : ""}" data-psrol="">Todo · ${L.length}</button>${roles.map((r) => `<button class="chip ${R === r ? "on" : ""}" data-psrol="${r}">${r} · ${L.filter((x) => x.roles.has(r)).length}</button>`).join("")}</div>` : ""}${LAY.filmo(L.filter((x) => !R || x.roles.has(R)))}`);
-      $$("[data-psrol]").forEach((b) => (b.onclick = () => { S.persona_.rol = b.dataset.psrol; filmo(); rellenar(); }));
-    };
-    filmo();
-  };
-  pinta();
-  // después, sin hacer esperar: notas de IMDb (mejoran el % de las que te faltan) y carteles
+  const dirige = L.filter((x) => x.roles.has("Dirección")).length >= 4;
+  const suyas = dirige ? L.filter((x) => x.roles.has("Dirección")) : L;
+  if (st.rol == null) st.rol = dirige ? "Dirección" : "";
+  const roles = ["Dirección", "Reparto", "Guion"].filter((r) => L.some((x) => x.roles.has(r)));
   const cart = {};
   const rellenar = () => document.querySelectorAll("#view [data-fq]").forEach((ph) => { const u = cart[ph.dataset.fq]; if (u) ph.outerHTML = `<img src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.outerHTML=this.dataset.ph" data-ph="${esc(ph.outerHTML)}">`; });
-  await notasImdbLista(L.filter((x) => x.roles.has("Dirección") || x.sl >= 20).slice(0, 80));
+  const pinta = () => {
+    const hoy = new Date().getFullYear();
+    for (const x of L) if (!x.m && x.anio && x.anio <= hoy) { const m = predict({ titulo: x.t, anio: x.anio, director: x.roles.has("Dirección") ? P.nombre : "", imdbNota: x.imdb }); x.pct = m.pct; x.crit = m.critica; }
+    const vistas = L.filter((x) => x.m).sort((a, b) => (b.m.nota ?? -1) - (a.m.nota ?? -1));
+    const notas = vistas.map((x) => x.m.nota).filter((n) => n != null);
+    const faltan = suyas.filter((x) => x.pct != null).sort((a, b) => b.pct - a.pct);
+    Object.assign(cif, { peliculas: suyas.length, dirige, tuyas: vistas.length, media: notas.length ? fmt1(mean(notas)) : null }); pintaCif();
+    cuenta("filmo", L.length);
+    const conocido = [...suyas].sort((a, b) => b.sl - a.sl).slice(0, 6);
+    pon("#psConocido", conocido.length ? `<h3 class="pb-h">Conocido por</h3><div class="pb-top">${conocido.map((x) => `<div class="pb-tc" ${abrirX(x)}><span class="pb-tc-c">${cartelP(x)}${notaDe(x)}</span><span class="pb-tc-t">${esc(x.t)}</span><span class="pb-tc-s">${x.anio || ""}${x.imdb ? ` · IMDb ${fmt1(x.imdb[0])}` : ""}</span></div>`).join("")}</div>` : "");
+    const tr = trayectoriaHTML(suyas);
+    pon("#psTray", tr ? `<h3 class="pb-h">${dirige ? "Películas dirigidas" : "Películas"} por año</h3>${tr}<div class="ps-tray-ley"><span><i></i>Sus películas</span><span><i class="m"></i>Las que has visto</span></div>` : "");
+    pon("#psTuya", `<h3 class="pb-h">Tu historial${vistas.length ? ` · ${vistas.length}` : ""}</h3>${vistas.length ? `<table class="pb-mini">${vistas.slice(0, 8).map((x) => `<tr ${abrirX(x)}><td>${x.anio || ""}</td><td>${esc(x.t)}</td><td>${notaDe(x)}</td></tr>`).join("")}</table>` : `<p class="dim">Aún no has visto ninguna de sus películas.</p>`}
+      ${faltan.length ? `<h3 class="pb-h">Siguientes para ti</h3><table class="pb-mini">${faltan.slice(0, 6).map((x) => `<tr ${abrirX(x)}><td>${x.anio || ""}</td><td>${esc(x.t)}</td><td>${matchTag(x.pct, x.crit)}</td></tr>`).join("")}</table>` : ""}`);
+    filmo();
+    if (PR) pintaPremios();
+    rellenar();
+  };
+  // tabla de la filmografía: papel y orden
+  const ORDEN = { anio: ["Año", (a, b) => (b.anio || 0) - (a.anio || 0)], fama: ["Más conocidas", (a, b) => b.sl - a.sl], imdb: ["Nota IMDb", (a, b) => ((b.imdb || [])[0] || 0) - ((a.imdb || [])[0] || 0)],
+    tu: ["Para ti", (a, b) => ((b.m ? (b.m.nota ?? 0) * 10 : b.pct ?? -1)) - ((a.m ? (a.m.nota ?? 0) * 10 : a.pct ?? -1))] };
+  function filmo() {
+    const R = roles.includes(st.rol) ? st.rol : "";
+    const F = L.filter((x) => !R || x.roles.has(R)).sort(ORDEN[st.orden] ? ORDEN[st.orden][1] : ORDEN.anio[1]);
+    pon("#psFilmo", `<div class="pb-ffil">${roles.length > 1 ? `<div class="seg"><button class="${!R ? "on" : ""}" data-psrol="">Todo · ${L.length}</button>${roles.map((r) => `<button class="${R === r ? "on" : ""}" data-psrol="${r}">${r} · ${L.filter((x) => x.roles.has(r)).length}</button>`).join("")}</div>` : ""}
+      <label class="pb-orden">Ordenar <select class="select" id="psOrden">${Object.entries(ORDEN).map(([k, [l]]) => `<option value="${k}" ${st.orden === k ? "selected" : ""}>${l}</option>`).join("")}</select></label></div>
+      <table class="pb-tabla pb-filmo"><thead><tr><th>Año</th><th></th><th>Título</th><th>Como</th><th>IMDb</th><th>Tú</th></tr></thead><tbody>${F.map((x) => `<tr class="${x.m ? "vista" : ""}" ${abrirX(x)}>
+        <td>${x.anio || "—"}</td><td><span class="pb-mc">${cartelP(x)}</span></td><td><b>${esc(x.t)}</b></td><td class="dim">${[...x.roles].join(", ")}</td><td>${x.imdb ? `${fmt1(x.imdb[0])}<small class="dim"> · ${x.imdb[1] >= 1000 ? `${Math.round(x.imdb[1] / 1000)} mil` : x.imdb[1]}</small>` : ""}</td><td>${x.m ? notaDe(x) : x.pct != null ? matchTag(x.pct, x.crit) : `<span class="dim">${x.anio && x.anio > new Date().getFullYear() ? "Próximamente" : ""}</span>`}</td></tr>`).join("")}</tbody></table>`);
+    $$("[data-psrol]").forEach((b) => (b.onclick = () => { st.rol = b.dataset.psrol; filmo(); rellenar(); }));
+    const o = $("#psOrden"); if (o) o.onchange = () => { st.orden = o.value; filmo(); rellenar(); };
+  }
+  pinta();
+  // después, sin hacer esperar: notas de IMDb (para la tabla y el % de las que te faltan) y carteles
+  await notasImdbLista([...new Set([...suyas, ...[...L].sort((a, b) => b.sl - a.sl).slice(0, 30)])]);
   if (location.hash !== yo) return;
   pinta();
   const lote = await cartelesWiki([...L].sort((a, b) => b.sl - a.sl).map((x) => x.w).filter(Boolean).slice(0, 300)).catch(() => ({}));
@@ -226,11 +312,11 @@ async function personaPropuesta(v, q, dis, yo) {
   if (location.hash !== yo) return;
   rellenar();
   if (typeof posterWeb === "function") {
-    const faltan = [...L].sort((a, b) => b.sl - a.sl).filter((x) => !cart[x.q] && x.i).slice(0, 40);
+    const faltan = [...suyas, ...[...L].sort((a, b) => b.sl - a.sl)].filter((x, i, A) => !cart[x.q] && x.i && A.indexOf(x) === i).slice(0, 60);
     for (let i = 0; i < faltan.length; i += 8) {
       await Promise.all(faltan.slice(i, i + 8).map(async (x) => { const r = await posterWeb({ ids: { imdb: x.i } }).catch(() => ({})); if (r.poster) cart[x.q] = r.poster; }));
       if (location.hash !== yo) return;
       rellenar();
     }
   }
-}
+};

@@ -11,13 +11,15 @@ async function entidadesWD(ids, props = "labels|claims|sitelinks", sitefilter = 
   for (let i = 0; i < faltan.length; i += 50) lotes.push(faltan.slice(i, i + 50));
   await Promise.all(lotes.map(async (L) => {
     try {
-      const d = await wdApi({ action: "wbgetentities", ids: L.join("|"), props, languages: "es|en", sitefilter });
+      const d = await wdApi({ action: "wbgetentities", ids: L.join("|"), props, languages: "es|en|mul", sitefilter });
       for (const [q, e] of Object.entries(d.entities || {})) CACHE_WD.set(q + props, e);
     } catch (e) { /* sin conexión */ }
   }));
   return Object.fromEntries([...new Set(ids)].map((q) => [q, CACHE_WD.get(q + props)]).filter(([, e]) => e));
 }
-const etiqueta = (e) => (e && e.labels && (e.labels.es || e.labels.en || {}).value) || "";
+// título en español o inglés; si Wikidata no lo tiene (pasa: «Érase una vez en… Hollywood» se quedó sin ellos), el de su artículo de Wikipedia
+const etiqueta = (e) => { if (!e) return ""; const l = e.labels || {}, s = e.sitelinks || {};
+  return (l.es || l.en || l.mul || {}).value || ((s.eswiki || s.enwiki || {}).title || "").replace(/\s*\((?:película|film|pel[íi]cula de \d{4}|\d{4} film)\)$/i, "") || (Object.values(l)[0] || {}).value || ""; };
 const valores = (e, p) => (((e && e.claims) || {})[p] || []).filter((c) => c.rank !== "deprecated").map((c) => c.mainsnak.datavalue && c.mainsnak.datavalue.value).filter((v) => v != null);
 const idsDe = (e, p) => valores(e, p).map((v) => v.id).filter(Boolean);
 const anioDe = (e) => { const t = valores(e, "P577").map((v) => v.time).filter(Boolean).sort()[0]; const m = /[+-](\d{4})/.exec(t || ""); return m ? +m[1] : null; };
@@ -39,7 +41,7 @@ const fotoCommons = (f, w = 300) => `https://commons.wikimedia.org/wiki/Special:
 // ---------------------------------------------------------------- filmografía rápida (con caché de 7 días)
 // Una consulta mínima a Wikidata (sin etiquetas: es lo lento) y luego los datos en paralelo.
 async function filmografiaRapida(q) {
-  const k = "filmo2." + q;
+  const k = "filmo3." + q;
   const hit = cacheLeer(k, 7);
   if (hit) return hit;
   // 1) qué películas (consulta mínima: medio segundo)
@@ -57,7 +59,7 @@ async function filmografiaRapida(q) {
     Promise.all(lotes.map((L) => sparqlWD(`SELECT ?f (MIN(?a) AS ?anio) (SAMPLE(?i) AS ?imdb) (SAMPLE(?sl) AS ?n) (SAMPLE(?ok) AS ?peli) WHERE { VALUES ?f { ${L.map((x) => "wd:" + x).join(" ")} }
       OPTIONAL { ?f wdt:P577 ?d BIND(YEAR(?d) AS ?a) } OPTIONAL { ?f wdt:P345 ?i } OPTIONAL { ?f wikibase:sitelinks ?sl }
       OPTIONAL { ?f wdt:P31 ?tipo . VALUES ?tipo { ${tipos} } BIND(1 AS ?ok) } } GROUP BY ?f`))).then((r) => r.flat()),
-    entidadesWD(ids, "labels|sitelinks", "enwiki"),
+    entidadesWD(ids, "labels|sitelinks", "enwiki|eswiki"),
   ]);
   const L = [];
   for (const b of datos) {
@@ -65,7 +67,7 @@ async function filmografiaRapida(q) {
     const f = b.f.value.split("/").pop(), e = nombres[f], t = etiqueta(e);
     if (!t) continue;
     L.push({ q: f, t, anio: b.anio ? +b.anio.value : null, roles: roles.get(f), i: b.imdb ? b.imdb.value : null, sl: b.n ? +b.n.value : 0,
-      w: (e.sitelinks && e.sitelinks.enwiki && e.sitelinks.enwiki.title) || null });
+      w: (e.sitelinks && e.sitelinks.enwiki && e.sitelinks.enwiki.title) || null, es: (e.sitelinks && e.sitelinks.eswiki && e.sitelinks.eswiki.title) || null });
   }
   L.sort((a, b) => (b.anio || 0) - (a.anio || 0));
   cacheGuardar(k, L);
@@ -174,7 +176,7 @@ VIEWS.pelicula = async (v, qs) => {
   const mia = indiceColeccion()(ids.imdb, titulo);
   const enw = e.sitelinks && e.sitelinks.enwiki && e.sitelinks.enwiki.title, esw = e.sitelinks && e.sitelinks.eswiki && e.sitelinks.eswiki.title;
   const persona = (x, papel) => { const r = refs[x]; if (!r) return "";
-    return `<a class="pe-pers" href="#/persona?q=${x}"><span class="pe-foto" data-pq="${x}"><b>${esc(etiqueta(r).split(" ").map((w) => w[0]).slice(0, 2).join(""))}</b></span><span class="pe-n">${esc(etiqueta(r))}</span>${papel ? `<span class="pe-r">${papel}</span>` : ""}</a>`; };
+    return `<a class="pe-pers" href="#/persona?q=${x}"><span class="pe-foto" data-pq="${x}" data-foto-n="${esc(etiqueta(r))}"><b>${esc(etiqueta(r).split(" ").map((w) => w[0]).slice(0, 2).join(""))}</b></span><span class="pe-n">${esc(etiqueta(r))}</span>${papel ? `<span class="pe-r">${papel}</span>` : ""}</a>`; };
   peli.poster = enw ? (await cartelesWiki([enw]))[enw] || null : null;
   if (!peli.poster && STATIC) peli.poster = (await posterWeb(peli)).poster || null;
   if (location.hash !== yo) return;
@@ -231,9 +233,10 @@ VIEWS.pelicula = async (v, qs) => {
     if (box) box.innerHTML = `${matchTag(m.pct, m.critica)}<div><div class="lbl nivel-txt nivel-${m.nivel.cls}">${m.nivel.txt}</div><div>Predicción: <b>${fmt1(m.nota)}</b>${m.why.length ? ` · ${esc(m.why[0])}` : ""}</div></div>`;
   }
   cargarExtras({ ...peli, futura });
-  // fotos del equipo
+  // fotos del equipo: el retrato de IMDb (mejorarFotos) y, si no, la de Wikimedia
+  if (typeof mejorarFotos === "function") mejorarFotos(v);
   entidadesWD([...dirs, ...guion, ...musica, ...reparto], "claims", "enwiki").then((F) => {
-    for (const el of document.querySelectorAll(".pe-foto[data-pq]")) { const f = valores(F[el.dataset.pq], "P18")[0]; if (f) el.innerHTML = `<img src="${fotoCommons(f, 200)}" alt="" loading="lazy" referrerpolicy="no-referrer">`; }
+    for (const el of document.querySelectorAll(".pe-foto[data-pq]:not([data-foto-ok])")) { const f = valores(F[el.dataset.pq], "P18")[0]; if (f) el.innerHTML = `<img src="${fotoCommons(f, 200)}" alt="" loading="lazy" referrerpolicy="no-referrer">`; }
   });
   const vista = $("#peVista"), pend = $("#pePend");
   if (vista) vista.onclick = () => openForm(null, { ...peli, poster: peli.poster });

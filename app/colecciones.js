@@ -597,8 +597,9 @@ async function cargarReparto(p) {
     if (!lista.length || !document.body.contains(box) || !fichaAbierta(p.id)) return;
     box.hidden = false;
     box.innerHTML = `<div class="sub">Reparto</div><div class="fx-reparto">${lista.slice(0, 12).map((x) => `<a class="pe-pers" href="#/persona?${x.q ? `q=${x.q}` : `n=${encodeURIComponent(x.n)}`}" data-close>
-      <span class="pe-foto">${fotos[x.q] ? `<img src="${fotoCommons(fotos[x.q], 200)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<b>${esc(x.n.split(" ").map((w) => w[0]).slice(0, 2).join(""))}</b>`}</span>
+      <span class="pe-foto" data-foto-n="${esc(x.n)}">${fotos[x.q] ? `<img src="${fotoCommons(fotos[x.q], 200)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<b>${esc(x.n.split(" ").map((w) => w[0]).slice(0, 2).join(""))}</b>`}</span>
       <span class="pe-n">${esc(x.n)}</span>${x.p ? `<span class="pe-r">${esc(x.p)}</span>` : ""}</a>`).join("")}</div>`;
+    if (typeof mejorarFotos === "function") mejorarFotos(box);
   };
   pintar();
   try {

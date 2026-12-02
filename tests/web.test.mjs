@@ -204,9 +204,14 @@ await prueba("Página de película (desde el id de IMDb)", async (p) => {
 
 await prueba("Página de persona (desde el id de IMDb)", async (p) => {
   await ir(p, "#/persona?imdb=nm1291105&n=J.A.%20Bayona");
-  await p.waitForSelector(".ps-nombre", { timeout: 8000 });
-  assert.match(await p.textContent(".ps-nombre"), /Bill Condon/);
-  assert.ok(await p.$(".ps-foto img"), "foto (de IMDb si Wikidata no tiene)");
+  await p.waitForSelector(".pb-nombre", { timeout: 8000 });
+  assert.match(await p.textContent(".pb-nombre"), /Bill Condon/);
+  assert.ok(await p.$(".pb-foto img"), "foto (de IMDb si Wikidata no tiene)");
+  assert.deepEqual(await p.$$eval("[data-pbt]", (b) => b.map((x) => x.dataset.pbt)), ["resumen", "filmo", "premios", "bio"]);
+  await p.click('[data-pbt="bio"]');
+  await p.waitForSelector("#psBio .pb-bio, #psBio .dim", { timeout: 8000 });
+  assert.ok(await p.isVisible("#psBio"), "pestaña de biografía");
+  assert.ok(!(await p.isVisible("#psConocido")), "el resumen se oculta");
 });
 
 await prueba("Película sin estrenar (FilmAffinity): página con cuenta atrás y guardar en pendientes", async (p, e) => {
