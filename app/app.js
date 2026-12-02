@@ -292,8 +292,55 @@ function profile() {
     countries: agg((p) => [p.pais], 6),
     decades: agg((p) => (p.anio ? [Math.floor(p.anio / 10) * 10] : []), 6),
     sagas: agg((p) => (p.saga ? [p.saga] : []), 3),
+    actores: agg((p) => repartoNombres(p).slice(0, 5), 3),
+    pend: perfilPendientes(),
+    estreno: cuotaEstrenos(P),
   };
   return S.prof;
+}
+// nombres del reparto: guardado como [{n,q,p}] en tu colección y como «A, B, C» en cartelera y estrenos
+const repartoNombres = (it) => (Array.isArray(it.reparto) ? it.reparto.map((x) => (typeof x === "string" ? x : x && x.n)) : String(it.reparto || "").split(/\s*,\s*/)).filter(Boolean);
+// tus pendientes dicen lo que tienes ganas de ver: títulos, directores y géneros que se repiten
+function perfilPendientes() {
+  const L = (S.db.pendientes || []).filter((w) => !String(w.id || "").startsWith("tmp"));
+  const titulos = new Set(), dirs = new Map(), gens = new Map();
+  for (const w of L) {
+    titulos.add(norm(w.titulo)); if (w.ids && w.ids.imdb) titulos.add(w.ids.imdb);
+    for (const d of splitDir(w.director)) dirs.set(d, (dirs.get(d) || 0) + 1);
+    for (const g of w.generos || []) gens.set(g, (gens.get(g) || 0) + 1);
+  }
+  return { n: L.length, titulos, dirs, gens };
+}
+// qué parte de lo que has visto en los dos últimos años eran estrenos (de ese año o el anterior)
+function cuotaEstrenos(P) {
+  const hace2 = addDays(todayISO(), -730);
+  const R = P.filter((p) => { const f = String(p.fechaVisto || p.añadido || "").slice(0, 10); return f >= hace2 && p.anio; });
+  if (R.length < 8) return 0;
+  return R.filter((p) => p.anio >= +String(p.fechaVisto || p.añadido).slice(0, 4) - 1).length / R.length;
+}
+// lo que Filora sabe de ti además del modelo: pendientes, actores y cuánto cine de estreno ves
+function senalesTuyas(it, pr) {
+  let s = 0; const why = [];
+  const P = pr.pend || { n: 0, titulos: new Set(), dirs: new Map(), gens: new Map() };
+  const enPend = P.titulos.has(norm(it.titulo || "")) || (it.ids && it.ids.imdb && P.titulos.has(it.ids.imdb)) || P.titulos.has((it.ids || {}).imdb) || it.pend;
+  if (enPend) { s += 0.9; why.push("La tienes en pendientes: tienes ganas de verla"); }
+  else {
+    const d = splitDir(it.director).find((x) => P.dirs.get(x));
+    if (d) { s += Math.min(0.45, 0.2 * P.dirs.get(d)); why.push(`Tienes en pendientes ${P.dirs.get(d) === 1 ? "otra" : P.dirs.get(d) + ""} de ${d}`); }
+    if (P.n >= 6) { const g = (it.generos || []).map((x) => (P.gens.get(x) || 0) / P.n).sort((x, y) => y - x)[0] || 0; if (g >= 0.25) s += 0.25 * Math.min(1, (g - 0.15) / 0.35); }
+  }
+  // actores que te suelen gustar (con al menos 2 películas tuyas)
+  const ac = repartoNombres(it).slice(0, 6).map((n) => pr.actores && pr.actores.get(n)).filter((a) => a && a.n >= 2).sort((x, y) => Math.abs(y.adj) - Math.abs(x.adj));
+  if (ac.length) {
+    const v = mean(ac.slice(0, 2).map((a) => a.adj));
+    s += clamp(0.6 * v, -0.5, 0.5);
+    if (ac[0].adj > 0.35) why.push(`Sale ${ac[0].key}: le das una media de ${fmt1(ac[0].mean)} (${ac[0].n} películas)`);
+    else if (ac[0].adj < -0.45) why.push(`Sale ${ac[0].key}, que no te suele convencer (media ${fmt1(ac[0].mean)})`);
+  }
+  // si ves mucho cine de estreno, lo reciente te interesa más
+  const hoy = new Date().getFullYear();
+  if (pr.estreno >= 0.3 && it.anio && it.anio >= hoy - 1) { const x = 0.4 * Math.min(1, (pr.estreno - 0.2) / 0.4); s += x; if (x >= 0.2) why.push("Ves mucho cine de estreno"); }
+  return { s: clamp(s, -0.8, 1.4), why };
 }
 
 // ---------------------------------------------------------------- predicción de nota
@@ -505,8 +552,11 @@ function predict(item) {
   // tu test de gustos (test.js): pesa más donde aún tienes pocas notas
   const test = typeof ajusteTest === "function" ? ajusteTest(item, pr) : { s: 0 };
   s += test.s;
+  const tuyas = senalesTuyas(item, pr);
+  s += tuyas.s;
   const sTu = clamp(s, 0, 10); // «para ti»: solo lo que Filora sabe de ti
   const why = [];
+  why.push(...tuyas.why);
   if (test.s >= 0.25) why.push(test.txt);
   if (f.dir && f.dir.adj > 0.3) why.push(`${f.dir.key}: le das una media de ${fmt1(f.dir.mean)} (${f.dir.n} ${f.dir.n === 1 ? "película" : "películas"})`);
   if (r && r[0] >= 8) why.push(`Muy bien valorada en IMDb (${fmt1(r[0])})`);
@@ -554,6 +604,11 @@ function probCritica(item, rep) {
   if (r && (r[1] || 0) >= 200) v.push(r[0]);
   let q = v.length ? mean(v) : item.prestigio || null;
   if (q == null && !(rep && rep.r)) return null; // sin datos de nadie: solo cuenta lo tuyo
+  // cada película frente a lo normal de su época: un clásico «medio» que aún se vota ronda el 7,3 y un
+  // estreno normal el 6,4; sin esto, las antiguas copaban las recomendaciones y los estrenos salían bajos
+  const a = item.anio || (item.fecha ? +String(item.fecha).slice(0, 4) : null);
+  const epoca = !a ? 6.9 : a >= 2015 ? 6.4 : a >= 2000 ? 6.7 : a >= 1980 ? 7.0 : 7.3;
+  if (q != null) q = q - epoca + 6.9;
   q = (q ?? 7) + 0.5 * ((rep && rep.r) || 0);
   return 1 / (1 + Math.exp(-1.6 * (q - 6.9)));
 }

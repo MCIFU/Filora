@@ -2179,3 +2179,7 @@ html.denso .strip, html.denso .posters { gap: 14px; }
 .tg-rec { display: grid; gap: 4px; align-content: start; } .tg-rec-c { display: block; aspect-ratio: 2/3; overflow: hidden; background: var(--butaca); }
 .tg-rec-c img, .tg-rec-c .ph { width: 100%; height: 100%; object-fit: cover; } .tg-rec b { font-size: 14px; line-height: 1.2; }
 @media (max-width: 760px) { .tg-duelo { grid-template-columns: 1fr; } .tg-o { justify-self: center; } .tg-op { min-height: 120px; } .tg-cols { grid-template-columns: 1fr; } }
+
+.tg-blq { display: flex; gap: 6px; flex-wrap: wrap; margin-bottom: 4px; }
+.tg-blq span { font: 600 13px var(--creditos); letter-spacing: .1em; text-transform: uppercase; padding: 4px 10px; border: 1px solid var(--linea-2); color: var(--papel-3); }
+.tg-blq span.on { border-color: var(--telon); color: var(--papel); } .tg-blq span.hecho { color: var(--salida); border-color: var(--linea); }

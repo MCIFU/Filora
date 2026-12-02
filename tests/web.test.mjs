@@ -644,9 +644,9 @@ await prueba("Afinidad mitad y mitad y test de gustos: los duelos cambian la mit
   assert.ok(antes[2] >= 70 && antes[2] <= 90, `crítica de 7,8 ≈ 80 %: ${antes[2]}`);
   assert.equal(antes[0], Math.round((antes[1] + antes[2]) / 2), "el % es la media de las dos mitades");
   await ir(p, "#/test");
-  for (let i = 0; i < 14; i++) {
+  for (let i = 0; i < 26; i++) {
     await p.waitForSelector(".tg-op", { timeout: 8000 });
-    await p.click(i === 11 ? '[data-tg="a"]' : '[data-tg="igual"]'); // en el duelo 12 elige Superhéroes (de los que no tienes notas)
+    await p.click(i === 6 ? '[data-tg="a"]' : '[data-tg="igual"]'); // en el duelo 7 elige Superhéroes (de los que no tienes notas)
   }
   await p.waitForSelector(".tg-res", { timeout: 8000 });
   assert.match(await p.textContent(".tg-res"), /Superhéroes/);
@@ -655,6 +655,23 @@ await prueba("Afinidad mitad y mitad y test de gustos: los duelos cambian la mit
   await ir(p, "#/recomendaciones");
   await p.waitForSelector(".page-head", { timeout: 8000 });
   assert.match(await p.textContent(".page-head"), /Tu test de gustos/);
+});
+
+await prueba("Afinidad: un estreno no sale castigado frente a un clásico y tus pendientes y actores cuentan", async (p, e) => {
+  coleccionGrande(e);
+  e.db.pendientes.push({ id: "w9", titulo: "El director", director: "Fulano", generos: ["Drama"] });
+  await ir(p, "#/inicio");
+  await p.waitForSelector(".ini-sala", { timeout: 8000 });
+  const r = await p.evaluate(() => {
+    const clasico = predict({ titulo: "Clásico", anio: 1960, generos: ["Drama"], imdbNota: [7.3, 50000] }).pctCritica;
+    const estreno = predict({ titulo: "Estreno", anio: 2026, generos: ["Drama"], faNota: [6.4, 3000] }).pctCritica;
+    const sin = predict({ titulo: "Otra", anio: 2026, generos: ["Drama"], faNota: [6.8, 1145] });
+    const con = predict({ titulo: "El director", anio: 2026, generos: ["Drama"], faNota: [6.8, 1145] });
+    return { clasico, estreno, sin: sin.pctTu, con: con.pctTu, por: con.why.join(" | ") };
+  });
+  assert.ok(Math.abs(r.clasico - r.estreno) <= 3, `lo normal de cada época puntúa igual: clásico ${r.clasico} %, estreno ${r.estreno} %`);
+  assert.ok(r.con >= r.sin + 8, `en pendientes sube: ${r.sin} → ${r.con}`);
+  assert.match(r.por, /pendientes/);
 });
 
 // Una colección del tamaño de la real (650 películas, la mitad este año) para ver que nada se rompe ni va lento
