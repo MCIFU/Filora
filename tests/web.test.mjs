@@ -636,7 +636,7 @@ await prueba("Premios: año a año, una década cada vez, con filtro y tu ganado
   await p.waitForFunction(() => document.querySelector(".pv-ha2.pr-ir .pv-ha-a b")?.textContent === "2009", null, { timeout: 8000 });
 });
 
-await prueba("Afinidad mitad y mitad y test de gustos: los duelos cambian la mitad «para ti»", async (p, e) => {
+await prueba("Afinidad mitad y mitad y test de gustos: los pulgares cambian la mitad «para ti»", async (p, e) => {
   coleccionGrande(e);
   await ir(p, "#/inicio");
   await p.waitForSelector(".ini-sala", { timeout: 8000 });
@@ -644,10 +644,14 @@ await prueba("Afinidad mitad y mitad y test de gustos: los duelos cambian la mit
   assert.ok(antes[2] >= 70 && antes[2] <= 90, `crítica de 7,8 ≈ 80 %: ${antes[2]}`);
   assert.equal(antes[0], Math.round((antes[1] + antes[2]) / 2), "el % es la media de las dos mitades");
   await ir(p, "#/test");
-  for (let i = 0; i < 26; i++) {
-    await p.waitForSelector(".tg-op", { timeout: 8000 });
-    await p.click(i === 6 ? '[data-tg="a"]' : '[data-tg="igual"]'); // en el duelo 7 elige Superhéroes (de los que no tienes notas)
-  }
+  await p.waitForSelector(".tg-f", { timeout: 8000 });
+  assert.ok(await p.$$eval(".tg-f", (x) => x.length) >= 70, "todos los géneros, emociones, historias, épocas, orígenes y estilos");
+  await p.click('[data-k="g:Superhéroes"] [data-v="2"]'); // me interesa mucho (de lo que no tienes notas)
+  await p.click('[data-k="g:Terror"] [data-v="1"]'); // también se puede marcar a la vez otra cosa
+  await p.click('[data-k="g:Terror"] [data-v="1"]'); // volver a pulsar lo quita (me da igual)
+  assert.equal(await p.$$eval('[data-k="g:Terror"] .tg-b.on', (x) => x.length), 0);
+  assert.match(await p.textContent("#tgCuenta"), /^1 de/);
+  await ir(p, "#/test?ver=resultado");
   await p.waitForSelector(".tg-res", { timeout: 8000 });
   assert.match(await p.textContent(".tg-res"), /Superhéroes/);
   const despues = await p.evaluate(() => predict({ titulo: "Prueba", anio: 2024, generos: ["Superhéroes"], faNota: [7.8, 20000] }).pctTu);
