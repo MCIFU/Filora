@@ -72,9 +72,18 @@ async function datosPersona(q) {
   P.iniciales = P.nombre.split(" ").map((x) => x[0]).slice(0, 2).join("");
   return P;
 }
-// premios y candidaturas (Wikidata): premio, categoría (para enlazar con su historia), año y película
+// premios y candidaturas de las tablas de Filora (tools/premios_personas.py → app/data/ppersonas/NN.json):
+// en los 9 grandes certámenes mandan estas (año a año, con nominados de Wikipedia); Wikidata, para el resto
+const PPERS = {};
+async function premiosLocales(q) {
+  const nn = q.slice(1).slice(-2).padStart(2, "0");
+  const leer = (u) => (PPERS[u] = PPERS[u] || fetch(u).then((r) => (r.ok ? r.json() : {})).catch(() => ({})));
+  const [trozo, cats] = await Promise.all([leer(`data/ppersonas/${nn}.json`), leer("data/ppersonas/categorias.json")]);
+  return (trozo[q] || []).map(([f, c, a, g, obra, oq]) => ({ f, n: (cats[c] || [])[1] || "", c, a, g: !!g, oq, obra, local: 1 }));
+}
+// premios y candidaturas: premio, categoría (para enlazar con su historia), año y película
 async function premiosPersona(q) {
-  const hit = cacheLeer("ppremios2." + q, 14);
+  const hit = cacheLeer("ppremios3." + q, 14);
   if (hit) return hit;
   const filas = await sparqlWD(`SELECT ?premio ?premioLabel ?fecha ?tipo ?obra ?obraLabel WHERE {
     { wd:${q} p:P166 ?s . ?s ps:P166 ?premio . BIND("g" AS ?tipo) } UNION { wd:${q} p:P1411 ?s . ?s ps:P1411 ?premio . BIND("n" AS ?tipo) }
@@ -96,16 +105,26 @@ async function premiosPersona(q) {
     const fam = DISTINCION.test(limpio) ? ["honor"] : FAMILIAS.find(([, , rx]) => rx.test(limpio.toLowerCase()));
     lista.push({ f: fam ? fam[0] : "otro", n: limpio, c, a, g, oq, obra: b.obraLabel && !/^Q\d+$/.test(b.obraLabel.value) ? b.obraLabel.value : "" });
   }
+  // las tablas de Filora sustituyen a lo que Wikidata tenga de esas mismas categorías (±1 año: la candidatura
+  // se anuncia en diciembre y el premio llega en enero o febrero)
+  const local = await premiosLocales(q).catch(() => []);
+  const mismoAnio = (x, y) => x.a == null || y.a == null || Math.abs(x.a - y.a) <= 1;
+  for (let i = lista.length - 1; i >= 0; i--) if (local.some((y) => y.c === lista[i].c && mismoAnio(lista[i], y))) lista.splice(i, 1);
+  lista.push(...local);
+  // en Wikidata, la candidatura de un año y el premio del siguiente (misma categoría y película) son lo mismo: queda el premio
+  const obraDe = (x) => x.oq || norm(x.obra || "");
+  for (let i = lista.length - 1; i >= 0; i--) { const x = lista[i];
+    if (!x.g && lista.some((y) => y !== x && y.g && y.c === x.c && (!obraDe(x) || !obraDe(y) || obraDe(y) === obraDe(x)) && mismoAnio(x, y))) lista.splice(i, 1); }
   // «Premios Óscar» a secas el mismo año que un Óscar concreto: sobra
   for (let i = lista.length - 1; i >= 0; i--) { const x = lista[i];
-    if (/^Premios? /i.test(x.n) && x.f !== "otro" && x.f !== "honor" && lista.some((y) => y !== x && y.f === x.f && y.a === x.a)) lista.splice(i, 1); }
+    if (/^Premios? /i.test(x.n) && !/ (al|a la|a los|a las|a|de honor|honor[ií]fico)\b/i.test(x.n.replace(/^Premios? (del |de la |de los )?/i, "")) && x.f !== "otro" && x.f !== "honor" && lista.some((y) => y !== x && y.f === x.f && y.a === x.a)) lista.splice(i, 1); }
   // películas sin título en español ni inglés en Wikidata: el de su artículo de Wikipedia
   const sin = [...new Set(lista.filter((x) => x.oq && !x.obra).map((x) => x.oq))];
   if (sin.length) { const E = await entidadesWD(sin, "labels|sitelinks", "eswiki|enwiki").catch(() => ({})); for (const x of lista) if (x.oq && !x.obra) x.obra = etiqueta(E[x.oq]); }
   lista.sort((x, y) => (y.a || 0) - (x.a || 0) || y.g - x.g);
   const cine = lista.filter((x) => x.f !== "honor");
   const out = { lista, ganados: cine.filter((x) => x.g).length, nominaciones: cine.length };
-  cacheGuardar("ppremios2." + q, out);
+  cacheGuardar("ppremios3." + q, out);
   return out;
 }
 // biografía de Wikipedia: la entrada y los apartados de vida y carrera (no filmografía, premios ni referencias)
