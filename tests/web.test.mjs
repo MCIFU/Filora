@@ -578,6 +578,10 @@ await prueba("Ficha: «Dónde verla» con logotipos, notas de las webs arriba y 
   assert.match(await p.textContent("#fTaquilla"), /Nacional/);
   assert.match(await p.textContent("#fTaquilla"), /Internacional/);
   assert.equal(await p.evaluate(() => document.querySelectorAll(".fd-creditos").length), 1, "los créditos solo arriba");
+  await p.waitForFunction(() => document.querySelectorAll("#fNotas .nw").length === 4, null, { timeout: 8000 });
+  assert.ok(await p.$(".fdc-izq #fTrailer"), "el tráiler va bajo «Dónde verla»");
+  assert.ok(await p.$(".fd-top .fc-pagina"), "los botones arriba, junto a «Ficha rápida»");
+  assert.doesNotMatch(await p.textContent("#fDonde"), /según JustWatch/);
   await p.evaluate(() => closeModal());
   await p.check("#ftaq");
   await p.waitForFunction(() => /taquillazos/i.test(document.querySelector("#view").textContent), null, { timeout: 5000 });

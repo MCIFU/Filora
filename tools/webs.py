@@ -161,6 +161,79 @@ def notas(fa=None, lb=None, ac=None):
     return out
 
 
+# ---------------------------------------------------------------- ids en las webs de notas (si Wikidata no los tiene)
+def _url_final(url, timeout=12):
+    req = urllib.request.Request(url, headers={"User-Agent": UA, "Accept-Language": "es-ES,es;q=0.9"})
+    with urllib.request.urlopen(req, timeout=timeout) as r:
+        return r.geturl(), r.read().decode("utf-8", "replace")
+
+
+def lb_por_imdb(imdb):
+    """Letterboxd redirige /imdb/tt…/ a la ficha de la película: de ahí sale su identificador."""
+    if not re.fullmatch(r"tt\d+", str(imdb or "")):
+        return None
+    try:
+        url, _ = _url_final(f"https://letterboxd.com/imdb/{imdb}/")
+    except Exception:
+        return None
+    m = re.search(r"letterboxd\.com/film/([a-z0-9-]+)/?$", url)
+    return m.group(1) if m else None
+
+
+def _anio_cerca(texto, anio):
+    return not anio or any(abs(int(y) - int(anio)) <= 1 for y in re.findall(r"\b(?:19|20)\d\d\b", texto))
+
+
+def sc_buscar(titulo, anio=None):
+    """SensaCine: primer resultado del buscador del año correcto (id de AlloCiné)."""
+    import base64
+    try:
+        h = _get("https://www.sensacine.com/buscar/?q=" + urllib.parse.quote(str(titulo)[:100]), timeout=12)
+    except Exception:
+        return None
+    for blk in h.split('<li class="mdl"')[1:12]:
+        m = re.search(r'data-entity-id="([^"]+)"', blk)
+        if not m:
+            continue
+        try:
+            d = base64.b64decode(m.group(1)).decode()
+        except Exception:
+            continue
+        if d.startswith("Movie:") and _anio_cerca(re.sub(r"<[^>]+>", " ", blk), anio):
+            return d.split(":", 1)[1]
+    return None
+
+
+def fa_buscar(titulo, anio=None):
+    """FilmAffinity: si el buscador va directo a la ficha, su id; si no, el primer resultado del año correcto."""
+    try:
+        url, h = _url_final("https://www.filmaffinity.com/es/search.php?stext=" + urllib.parse.quote(str(titulo)[:100]))
+    except Exception:
+        return None
+    m = re.search(r"/es/film(\d+)\.html", url)
+    if m:
+        return m.group(1)
+    for m in re.finditer(r"/es/film(\d+)\.html", h):
+        if _anio_cerca(re.sub(r"<[^>]+>", " ", h[m.end():m.end() + 1500]), anio):
+            return m.group(1)
+    return None
+
+
+def ids_notas(titulo=None, anio=None, imdb=None, tiene=None):
+    """Los ids que falten de FilmAffinity (fa), Letterboxd (lb) y SensaCine (ac)."""
+    tiene = tiene or {}
+    def buscar():
+        out = {}
+        if not tiene.get("letterboxd"):
+            out["letterboxd"] = lb_por_imdb(imdb)
+        if titulo and not tiene.get("allocine"):
+            out["allocine"] = sc_buscar(titulo, anio)
+        if titulo and not tiene.get("filmaffinity"):
+            out["filmaffinity"] = fa_buscar(titulo, anio)
+        return {k: v for k, v in out.items() if v}
+    return cacheado(f"ids|{titulo}|{anio}|{imdb}|{sorted(k for k, v in tiene.items() if v)}", 24 * 7, buscar)
+
+
 # ---------------------------------------------------------------- taquilla
 def taquilla_imdb(imdb):
     if not re.fullmatch(r"tt\d+", str(imdb or "")):

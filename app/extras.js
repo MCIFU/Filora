@@ -48,18 +48,44 @@ async function notaIMDb(tt) {
   const d = (await notasImdbIds([tt]))[tt];
   return d ? { v: d[0], n: d[1] } : null;
 }
+// Cada película con sus 4 webs: si le falta la ficha de FilmAffinity, Letterboxd o SensaCine, se busca en
+// Wikidata y, en el PC, en las propias webs (/api/idsnotas); lo encontrado se guarda en tu colección.
+const WEBS_NOTAS = [["filmaffinity", "P480"], ["letterboxd", "P6127"], ["allocine", "P1265"]];
+async function idsQueFaltan(p) {
+  const ids = { ...(p.ids || {}) };
+  const faltan = () => WEBS_NOTAS.map(([k]) => k).filter((k) => !ids[k]);
+  if (!faltan().length) return ids;
+  const k = "idsw." + (ids.imdb || ids.wikidata || norm(p.titulo) + (p.anio || "")), hit = cacheLeer(k, 30);
+  if (hit) return { ...hit, ...ids };
+  if (ids.wikidata && typeof entidadesWD === "function") {
+    try { const e = (await entidadesWD([ids.wikidata], "claims"))[ids.wikidata]; for (const [c, pr] of WEBS_NOTAS) if (!ids[c]) { const v = valores(e, pr)[0]; if (v) ids[c] = String(v); } } catch (er) { /* sin Wikidata */ }
+  }
+  if (faltan().length && !STATIC) {
+    try {
+      const q = new URLSearchParams({ t: p.tituloOriginal || p.titulo, ...(p.anio ? { y: p.anio } : {}), ...(ids.imdb ? { imdb: ids.imdb } : {}), tiene: WEBS_NOTAS.map(([c]) => c).filter((c) => ids[c]).join(",") });
+      const r = await fetch(`${API}/api/idsnotas?${q}`, { signal: AbortSignal.timeout(20000) });
+      if (r.ok) for (const [c, v] of Object.entries(await r.json())) if (!ids[c] && v) ids[c] = String(v);
+    } catch (er) { /* se intentará otro día */ }
+  }
+  const nuevos = Object.fromEntries(WEBS_NOTAS.map(([c]) => c).filter((c) => ids[c] && !(p.ids || {})[c]).map((c) => [c, ids[c]]));
+  cacheGuardar(k, nuevos);
+  const mia = p.id && !ro() && Object.keys(nuevos).length ? S.db.peliculas.find((x) => x.id === p.id) : null;
+  if (mia) api(`peliculas/${p.id}`, { method: "PUT", body: { ids: { ...(mia.ids || {}), ...nuevos } } })
+    .then((n) => { const i = S.db.peliculas.findIndex((x) => x.id === p.id); if (i >= 0 && n) S.db.peliculas[i] = { ...S.db.peliculas[i], ...n }; }).catch(() => {});
+  return ids;
+}
 async function notasDe(p) {
-  const ids = p.ids || {};
-  const clave = "notas." + (ids.imdb || ids.wikidata || norm(p.titulo));
+  const clave = "notas2." + ((p.ids || {}).imdb || (p.ids || {}).wikidata || norm(p.titulo));
   const hit = cacheLeer(clave, 5);
-  if (hit) return hit;
+  if (hit) return hit; // completa: 5 días; si falta alguna web, unas horas
+  const ids = await idsQueFaltan(p);
   const q = new URLSearchParams(Object.entries({ fa: ids.filmaffinity, lb: ids.letterboxd, ac: ids.allocine }).filter(([, v]) => v));
   const [imdb, otras] = await Promise.all([
     notaIMDb(ids.imdb).catch(() => null),
     [...q].length ? fetch(`${WEB_FILORA()}/api/notas?${q}`).then((r) => (r.ok ? r.json() : {})).catch(() => ({})) : {},
   ]);
   const out = { ...otras, ...(imdb ? { imdb } : {}) };
-  const falta = [...q.keys()].some((k) => !out[{ fa: "fa", lb: "lb", ac: "sc" }[k]]);
+  const falta = !(out.fa && out.lb && out.sc && out.imdb);
   if (Object.keys(out).length) cacheGuardar(clave, out, falta ? 4.8 * 864e5 : 0); // incompleta: se reintenta en unas horas
   return out;
 }
@@ -145,22 +171,17 @@ async function premiosDe(p) {
   cacheGuardar("premios2." + q, lista);
   return lista;
 }
+// Premios, compactos: por certamen, su estatuilla, el nombre, cuántos ganó y de cuántas candidaturas
 function premiosHTML(lista) {
   if (!lista || !lista.length) return "";
   const grupos = FAMILIAS.map(([f, nombre]) => {
     const L = lista.filter((x) => x.f === f);
     if (!L.length) return null;
-    const ganados = [...new Map(L.filter((x) => x.g).map((x) => [x.n, x])).values()];
-    const nominaciones = new Set(L.map((x) => x.n)).size;
-    return { f, nombre, ganados, nominaciones };
-  }).filter(Boolean);
+    return { f, nombre, g: new Set(L.filter((x) => x.g).map((x) => x.n)).size, n: new Set(L.map((x) => x.n)).size };
+  }).filter(Boolean).sort((a, b) => b.g - a.g || b.n - a.n);
   if (!grupos.length) return "";
-  const icono = (f) => estatuilla(f);
-  const resumen = grupos.map((g) => `<div class="premio ${g.ganados.length ? "gana" : ""}"><span class="pi">${icono(g.f)}</span><div>
-      <b>${g.ganados.length ? `${g.ganados.length} ${g.nombre}` : g.nombre}</b>
-      <span>${g.ganados.length ? (g.nominaciones > g.ganados.length ? `de ${g.nominaciones} nominaciones` : g.ganados.length === 1 ? "ganado" : "ganados") : `${g.nominaciones} ${g.nominaciones === 1 ? "nominación" : "nominaciones"}`}</span></div></div>`).join("");
-  const detalle = grupos.filter((g) => g.ganados.length).map((g) => g.ganados.map((x) => `<li><span class="pi">${icono(g.f)}</span>${esc(x.n)}${x.a ? ` <span class="dim">${x.a}</span>` : ""}</li>`).join("")).join("");
-  return `<div class="sub">Premios</div><div class="premios">${resumen}</div>${detalle ? `<details class="premios-det"><summary>Ver los premios ganados</summary><ul>${detalle}</ul></details>` : ""}`;
+  return `<div class="sub">Premios</div><div class="premios2">${grupos.map((g) => `<div class="pr2 ${g.g ? "gana" : ""}" title="${g.g ? `${g.g} ${g.g === 1 ? "ganado" : "ganados"} de ${g.n} ${g.n === 1 ? "candidatura" : "candidaturas"}` : `${g.n} ${g.n === 1 ? "candidatura" : "candidaturas"}`}">
+    <span class="pi">${estatuilla(g.f)}</span><span class="pr2-t"><b>${g.nombre}</b><small>${g.g ? `${g.g} ${g.g === 1 ? "ganado" : "ganados"} · ` : ""}${g.n} ${g.n === 1 ? "nominación" : "nominaciones"}</small></span></div>`).join("")}</div>`;
 }
 
 // Rellena la ficha abierta cuando llegan las notas y los premios.

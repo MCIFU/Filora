@@ -309,6 +309,22 @@ def enrich_background(kind, item_id):
                 it["mod"] = ahora()
                 save_db(db)
         if kind == "film":  # con los ids ya guardados, sus notas en FilmAffinity, Letterboxd y SensaCine
+            try:
+                with LOCK:
+                    it = next((x for x in load_db()["peliculas"] if x["id"] == item_id), None)
+                i = (it or {}).get("ids") or {}
+                if it and not all(i.get(k) for k in WEBS_IDS):
+                    extra = webs.ids_notas(it.get("tituloOriginal") or it.get("titulo"), it.get("anio"), i.get("imdb"), {k: bool(i.get(k)) for k in WEBS_IDS})
+                    if extra:
+                        with LOCK:
+                            db = load_db()
+                            x = next((y for y in db["peliculas"] if y["id"] == item_id), None)
+                            if x:
+                                x["ids"] = {**extra, **(x.get("ids") or {})}
+                                x["mod"] = ahora()
+                                save_db(db)
+            except Exception:
+                pass
             completar_notas_web([item_id], espera=0)
     threading.Thread(target=run, daemon=True).start()
 
@@ -469,6 +485,9 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_json(webs.notas(q1("fa"), q1("lb"), q1("ac")))
             if parts[1:] == ["taquilla"]:
                 return self.send_json(webs.taquilla_imdb(q1("imdb")))
+            if parts[1:] == ["idsnotas"]:  # ids de FilmAffinity, Letterboxd y SensaCine que le falten a una película
+                tiene = {k: True for k in (q1("tiene") or "").split(",") if k}
+                return self.send_json(webs.ids_notas(q1("t"), q1("y"), q1("imdb"), tiene))
             if parts[1:] == ["plataformas"]:
                 try:
                     return self.send_json(webs.plataformas(q1("t"), q1("y")))
@@ -783,6 +802,74 @@ def plataformas_pendientes(dias=1):
     guardar()
 
 
+WEBS_IDS = {"filmaffinity": "P480", "letterboxd": "P6127", "allocine": "P1265"}
+
+
+def completar_ids_notas(limite=60):
+    """Que cada película tenga su ficha en FilmAffinity, Letterboxd y SensaCine (para sus 4 notas):
+    primero Wikidata en lote y, si no los tiene, las propias webs (Letterboxd por IMDb; SensaCine y
+    FilmAffinity por título y año). Lo que no se encuentra no se reintenta en 30 días."""
+    with LOCK:
+        pelis = [dict(p) for p in load_db()["peliculas"]]
+    hoy = date.today()
+    faltan = [p for p in pelis if any(not (p.get("ids") or {}).get(k) for k in WEBS_IDS)]
+    nuevos = {}
+    qs = {p["ids"]["wikidata"]: p["id"] for p in faltan if (p.get("ids") or {}).get("wikidata")}
+    lista = list(qs)
+    for i in range(0, len(lista), 150):
+        q = "SELECT ?f ?fa ?lb ?ac WHERE { VALUES ?f { %s } OPTIONAL { ?f wdt:P480 ?fa } OPTIONAL { ?f wdt:P6127 ?lb } OPTIONAL { ?f wdt:P1265 ?ac } }" % " ".join("wd:" + x for x in lista[i:i + 150])
+        try:
+            code, data, _ = wmcache.leer("https://query.wikidata.org/sparql?format=json&query=" + urllib.parse.quote(q))
+            filas = json.loads(data.decode("utf-8"))["results"]["bindings"] if code == 200 else []
+        except Exception:
+            filas = []
+        for b in filas:
+            pid = qs.get(b["f"]["value"].rsplit("/", 1)[-1])
+            for k, c in (("filmaffinity", "fa"), ("letterboxd", "lb"), ("allocine", "ac")):
+                if pid and c in b:
+                    nuevos.setdefault(pid, {}).setdefault(k, b[c]["value"])
+    hechas = 0
+    for p in faltan:
+        ids = {**(p.get("ids") or {}), **nuevos.get(p["id"], {})}
+        if all(ids.get(k) for k in WEBS_IDS) or hechas >= limite:
+            continue
+        t = p.get("intentoIds")
+        if t and (hoy - date.fromisoformat(t[:10])).days < 30:
+            continue
+        try:
+            extra = webs.ids_notas(p.get("tituloOriginal") or p.get("titulo"), p.get("anio"), ids.get("imdb"), {k: bool(ids.get(k)) for k in WEBS_IDS})
+            if not extra.get("filmaffinity") and not ids.get("filmaffinity") and p.get("tituloOriginal") and p.get("titulo") != p.get("tituloOriginal"):
+                extra = {**webs.ids_notas(p.get("titulo"), p.get("anio"), None, {"letterboxd": True, "allocine": True}), **extra}
+        except Exception:
+            extra = {}
+        nuevos.setdefault(p["id"], {}).update(extra)
+        nuevos[p["id"]]["_intento"] = hoy.isoformat()
+        hechas += 1
+        time.sleep(2)
+    if not nuevos:
+        return 0
+    cambiadas = []
+    with LOCK:
+        db = load_db()
+        for it in db["peliculas"]:
+            n = nuevos.get(it["id"])
+            if not n:
+                continue
+            intento = n.pop("_intento", None)
+            ids = it.setdefault("ids", {})
+            añade = {k: str(v) for k, v in n.items() if v and not ids.get(k)}
+            if añade:
+                ids.update(añade)
+                cambiadas.append(it["id"])
+            if intento:
+                it["intentoIds"] = intento
+            it["mod"] = ahora()
+        save_db(db)
+    if cambiadas:  # con los ids nuevos, sus notas ya
+        completar_notas_web(solo=cambiadas, espera=0, forzar=True)
+    return len(cambiadas)
+
+
 def datos_que_faltan(limite=400):
     with LOCK:
         pelis = [dict(p) for p in load_db()["peliculas"]]
@@ -805,7 +892,8 @@ def actualizar(nivel="auto"):
         return None
     STATE["actualizando"] = nivel
     try:
-        pasos = [("dónde ver tus pendientes", lambda: plataformas_pendientes(1)),
+        pasos = [("fichas de FilmAffinity, Letterboxd y SensaCine", lambda: completar_ids_notas(400 if nivel == "mensual" else 60)),
+                 ("dónde ver tus pendientes", lambda: plataformas_pendientes(1)),
                  ("notas de las webs", lambda: completar_notas_web(espera=0, viejas=30 if nivel == "mensual" else 60))]
         if nivel in ("semanal", "mensual"):
             pasos += [("notas de IMDb", completar_notas_imdb),
@@ -867,13 +955,13 @@ def programar_tarea():
     return ok
 
 
-def completar_notas_web(solo=None, espera=20, viejas=60):
+def completar_notas_web(solo=None, espera=20, viejas=60, forzar=False):
     """Notas de FilmAffinity, Letterboxd y SensaCine de cada película (para la nota final).
     Las pide el propio PC (tools/webs.py) poco a poco y se guardan cada 20 películas.
     Al arrancar repasa toda la colección; tras añadir una película (solo=[id]) solo esa."""
     time.sleep(espera)
     with LOCK:
-        pendientes = [p["id"] for p in load_db()["peliculas"] if (solo is None or p["id"] in solo) and _necesita_notas_web(p, viejas)]
+        pendientes = [p["id"] for p in load_db()["peliculas"] if (solo is None or p["id"] in solo) and (forzar or _necesita_notas_web(p, viejas))]
     hechas = {}
     def guardar():
         if not hechas:

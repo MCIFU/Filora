@@ -53,9 +53,7 @@ function dondeVerHTML(p, l, cine, est) {
     filas.push(`<div class="dv-fila"><div class="dv-t">${TIPO_PLAT[tipo]}${precios.length ? ` <small>desde ${euros(Math.min(...precios))}</small>` : ""}</div><div class="dv-logos">${L.slice(0, 8).map((x) => `<a class="dv-l" href="${esc(x.url || x.jw || "#")}" target="_blank" rel="noopener" title="Ver en ${esc(x.plataforma)}${x.precio != null ? ` · ${euros(x.precio)}` : ""}">
       ${x.icono ? `<img src="${esc(x.icono)}" alt="${esc(x.plataforma)}" loading="lazy" referrerpolicy="no-referrer">` : `<span class="dv-ini">${esc(x.plataforma.slice(0, 2))}</span>`}${x.precio != null ? `<small>${euros(x.precio).replace(",00", "")}</small>` : ""}</a>`).join("")}</div></div>`);
   }
-  const jw = (l && l[0] && l[0].jw) || `https://www.justwatch.com/es/buscar?q=${encodeURIComponent(p.titulo)}`;
-  const fa = (p.ids || {}).filmaffinity ? `https://www.filmaffinity.com/es/film${p.ids.filmaffinity}.html` : `https://www.filmaffinity.com/es/search.php?stext=${encodeURIComponent(p.titulo)}`;
-  return `<div class="sub">Dónde verla</div>${filas.join("")}<div class="dv-pie">En España, según <a href="${esc(jw)}" target="_blank" rel="noopener">JustWatch</a> · también en <a href="${esc(fa)}" target="_blank" rel="noopener">FilmAffinity</a></div>`;
+  return `<div class="sub">Dónde verla</div>${filas.join("")}`;
 }
 async function cargarDonde(p, idFicha) {
   const box = document.getElementById("fDonde");
@@ -72,19 +70,18 @@ async function cargarDonde(p, idFicha) {
 // El cartel manda: a la izquierda, grande, con «Dónde verla» debajo; a la derecha el título, los créditos, las notas
 // (tuya o tu %, la de las webs y la final) y luego sinopsis, reparto, tráiler, taquilla y premios.
 const fdTitulo = (B) => `<h1 class="fd-t">${esc(B.titulo)}${B.fav ? ` <span class="fc-fav" title="Favorita">★</span>` : ""}</h1>${B.orig ? `<div class="fd-orig">${esc(B.orig)}</div>` : ""}`;
-const fdBarra = (B) => (B.vista || B.acciones ? `<div class="fd-barra"><span class="fd-vista">${B.vista ? `${icon("eye")}${esc(B.vista)}` : ""}</span><span class="fd-acts">${B.acciones}</span></div>` : "");
 const fdResena = (B) => (B.resena ? `<blockquote class="review">${esc(B.resena)}</blockquote>` : "");
 const pintaFicha = (B) => `<article class="fd fd-${B.modo}">
-    <div class="fd-tipo">${B.modo === "rapida" ? "Ficha rápida" : "Página de la película"}</div>
+    <div class="fd-top"><span class="fd-tipo">${B.modo === "rapida" ? "Ficha rápida" : "Página de la película"}</span>${B.acciones ? `<span class="fd-acts">${B.acciones}</span>` : ""}</div>
     <div class="fdc-grid">
-      <aside class="fdc-izq"><div class="fd-cartel-img">${B.poster}</div>${B.donde}</aside>
+      <aside class="fdc-izq"><div class="fd-cartel-img">${B.poster}</div>${B.donde}${B.trailer}</aside>
       <div class="fdc-der">
         ${B.estado ? `<div class="fd-estado">${B.estado}</div>` : ""}${fdTitulo(B)}${B.etiquetas || ""}
         ${B.ficha}${B.cuenta}
-        <div class="fd-cifras">${B.cifras}</div>${B.puesto || ""}
+        <div class="fd-cifras">${B.cifras}</div>${B.puesto || ""}${B.vista ? `<div class="fd-vista">${icon("eye")}${esc(B.vista)}</div>` : ""}
         ${B.notas || ""}
-        ${fdBarra(B)}${fdResena(B)}
-        ${B.trama}${B.reparto}${B.trailer}${B.taquilla}${B.extras}
+        ${fdResena(B)}
+        ${B.trama}${B.reparto}${B.taquilla}${B.extras}
         <footer class="fdc-pie"><div class="sub">Más información</div>${B.enlaces}</footer>
       </div>
     </div>${B.similares}</article>`;
@@ -108,16 +105,18 @@ function pintaNotaWebs(p, n) {
   const f = document.getElementById("fdFinal"), mia = p.nota != null ? p.nota : null;
   if (f && mia != null) f.innerHTML = cifraFinal(Math.round((0.5 * mia + 0.5 * m.v) * 10) / 10);
 }
-// tus notas en las webs, compactas: logotipo, nota y votos
+// las 4 webs de referencia, siempre: logotipo, nota y votos (sin nota todavía, el enlace a su búsqueda)
 function notasCompactasHTML(p, n) {
   const L = Object.fromEntries(extLinks(p).map((l) => [l.n, l]));
-  const t = (web, nota, escala, pie) => { const l = L[web]; return `<a class="nw" href="${esc(l.u)}" target="_blank" rel="noopener" title="${web}">${logoWeb(l.l, l.c)}<b>${nota}</b><small>/${escala}</small>${pie ? `<span>${String(pie).replace(" votos", "")}</span>` : ""}</a>`; };
-  const x = [];
-  if (n.fa) x.push(t("FilmAffinity", fmt1(n.fa.v), 10, votos(n.fa.n)));
-  if (n.imdb) x.push(t("IMDb", fmt1(n.imdb.v), 10, votos(n.imdb.n)));
-  if (n.lb) x.push(t("Letterboxd", n.lb.v.toLocaleString("es-ES", { minimumFractionDigits: 1, maximumFractionDigits: 2 }), 5, votos(n.lb.n)));
-  if (n.sc) x.push(t("SensaCine", fmt1(n.sc.prensa ?? n.sc.usuarios), 5, n.sc.prensa != null ? "prensa" : "usuarios"));
-  return x.join("");
+  const t = (web, nota, escala, pie) => { const l = L[web]; return nota == null
+    ? `<a class="nw nw-sin" href="${esc(l.u)}" target="_blank" rel="noopener" title="Buscar en ${web}">${logoWeb(l.l, l.c)}<b>—</b><span>${web}</span></a>`
+    : `<a class="nw" href="${esc(l.u)}" target="_blank" rel="noopener" title="${web}">${logoWeb(l.l, l.c)}<b>${nota}</b><small>/${escala}</small>${pie ? `<span>${String(pie).replace(" votos", "")}</span>` : ""}</a>`; };
+  return [
+    t("FilmAffinity", n.fa ? fmt1(n.fa.v) : null, 10, n.fa && votos(n.fa.n)),
+    t("IMDb", n.imdb ? fmt1(n.imdb.v) : null, 10, n.imdb && votos(n.imdb.n)),
+    t("Letterboxd", n.lb ? n.lb.v.toLocaleString("es-ES", { minimumFractionDigits: 1, maximumFractionDigits: 2 }) : null, 5, n.lb && votos(n.lb.n)),
+    t("SensaCine", n.sc ? fmt1(n.sc.prensa ?? n.sc.usuarios) : null, 5, n.sc && (n.sc.prensa != null ? "prensa" : "usuarios")),
+  ].join("");
 }
 // Taquillazo: recaudó al menos 5 veces su presupuesto (y más de 50 M$), o más de 1.000 M$
 function esTaquillazo(p) {
