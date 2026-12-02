@@ -146,18 +146,43 @@ const fotoPersona = (e, ancho = 300) => `<span class="fp" data-foto-n="${esc(e.n
 // enlace a una película: tu ficha si la has visto; si no, su página de información
 const enlacePeli = (f, m, dentro, cls = "") => m ? `<a href="#" class="${cls}" data-open="${m.id}">${dentro}</a>`
   : f && /^Q\d+$/.test(f.q || "") ? `<a class="${cls}" href="#/pelicula?q=${f.q}">${dentro}</a>` : `<span class="${cls}">${dentro}</span>`;
-const carteL = (f) => (f && f.p ? `<img src="${esc(f.p)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<div class="ph"><b>${esc(((f && (f.t || f.n)) || "").slice(0, 40))}</b></div>`);
+// cartel (Wikimedia); si no carga, el de IMDb (cartelRespaldo) y, si tampoco, el título
+const carteL = (f) => { const ph = `<div class="ph"><b>${esc(((f && (f.t || f.n)) || "").slice(0, 40))}</b></div>`;
+  return f && f.p ? `<img src="${esc(f.p)}" alt="" loading="lazy" referrerpolicy="no-referrer" data-tt="${esc(f.i || "")}" data-ph="${esc(ph)}" onerror="cartelRespaldo(this)">` : f && f.i ? `<img alt="" loading="lazy" referrerpolicy="no-referrer" data-tt="${esc(f.i)}" data-ph="${esc(ph)}" onerror="cartelRespaldo(this)" src="data:,">` : ph; };
+function cartelRespaldo(img) {
+  const tt = img.dataset.tt, quitar = () => { if (img.isConnected) img.outerHTML = img.dataset.ph || ""; };
+  if (!tt || img.dataset.imdb || typeof posterWeb !== "function") return quitar();
+  img.dataset.imdb = "1";
+  posterWeb({ ids: { imdb: tt } }).then((r) => { if (r && r.poster && img.isConnected) img.src = r.poster; else quitar(); }).catch(quitar);
+}
+
+// ---------------------------------------------------------------- Premios: cuatro vistas (#/premios?p=&c=&a=&v=)
+// Gala (una edición entera, detallada) · Historia (una categoría año a año) · Palmarés (tabla, una línea por año) · Muro (carteles de las ganadoras)
+const VISTAS_PREMIOS = [["gala", "Gala", "Una edición completa"], ["historia", "Historia", "Una categoría, año a año"], ["palmares", "Palmarés", "Tabla compacta"], ["muro", "Muro", "Carteles de las ganadoras"]];
+const vistaPremios = (qs) => { const q = qs.get("v"); if (VISTAS_PREMIOS.some(([k]) => k === q)) return q; try { return localStorage.getItem("filora.premios.vista") || "historia"; } catch (e) { return "historia"; } };
+// afinidad de las que no has visto (con su nota de IMDb, que llega después)
+async function afinidadesPremio(raiz, pelis) {
+  const X = pelis.filter((f) => f && f.i);
+  if (typeof notasImdbLista === "function") await notasImdbLista(X).catch(() => {});
+  for (const el of raiz.querySelectorAll("[data-af]")) {
+    const f = X.find((x) => x.i === el.dataset.af) || pelis.find((x) => x && (x.t || x.n) === el.dataset.aft);
+    if (!f) continue;
+    const m = predict({ titulo: f.t || f.n, anio: +el.dataset.anio || null, imdbNota: f.imdb });
+    el.innerHTML = matchTag(m.pct, m.critica);
+  }
+}
+const afHTML = (f, anio) => (f ? `<span class="pv-af" data-af="${esc(f.i || "")}" data-aft="${esc(f.t || f.n || "")}" data-anio="${anio}"></span>` : "");
 
 VIEWS.premios = async (v, qs) => {
   const st = S.premio_;
   const id = PREMIOS_ORDEN.some(([k]) => k === qs.get("p")) ? qs.get("p") : st.id;
   if (id !== st.id) st.anios = 12;
   st.id = id;
+  const vista = vistaPremios(qs);
   const nombre = PREMIOS_ORDEN.find(([k]) => k === id)[1];
+  const enlace = (cambios) => { const p = new URLSearchParams({ p: id, ...(st.cat[id] ? { c: st.cat[id] } : {}), v: vista, ...cambios }); for (const [k, x] of [...p]) if (x === "" || x == null) p.delete(k); return `#/premios?${p}`; };
   v.innerHTML = `
-  <div class="page-head"><div><div class="eyebrow">La temporada de premios</div><h1 class="h1">Premios</h1>
-    <p>La historia de los grandes premios desde sus inicios: ganadores y nominados de cada categoría, récords y lo que tú has visto de todo ello.</p></div></div>
-  <div class="pr-estante">${PREMIOS_ORDEN.map(([k, n]) => `<a class="pr-est ${k === id ? "on" : ""}" href="#/premios?p=${k}" aria-label="${n}">${estatuilla(k)}<span>${n}</span></a>`).join("")}</div>
+  <div class="pv-estante">${PREMIOS_ORDEN.map(([k, n]) => `<a class="pr-est ${k === id ? "on" : ""}" href="#/premios?p=${k}&v=${vista}" aria-label="${n}">${estatuilla(k)}<span>${n}</span></a>`).join("")}</div>
   <div id="prCuerpo"><div class="cargando"><span class="bobina"></span>Abriendo el sobre…</div></div>`;
   let D;
   try { D = await cargarPremio(id); } catch (e) { $("#prCuerpo").innerHTML = `<div class="empty"><div class="h2">${esc(e.message)}</div></div>`; return; }
@@ -170,75 +195,146 @@ VIEWS.premios = async (v, qs) => {
   const principal = cats[0];
   const anios = Object.keys(D.ediciones).map(Number).sort((a, b) => b - a);
   const conCat = anios.filter((a) => ((D.ediciones[a] || {})[cat.id] || []).length);
-  // ir a un año (enlace desde la página de una persona): el más cercano que tenga esa categoría
-  const irA = +qs.get("a") || 0;
-  const anioIr = irA && conCat.length ? conCat.reduce((m, a) => (Math.abs(a - irA) < Math.abs(m - irA) ? a : m), conCat[0]) : 0;
-  if (anioIr && conCat.indexOf(anioIr) >= st.anios) st.anios = conCat.indexOf(anioIr) + 4;
-  const ganPrincipal = anios.map((a) => ((D.ediciones[a] || {})[principal.id] || []).find((e) => e.g)).filter(Boolean);
+  const ganadorDe = (a, cid) => ((D.ediciones[a] || {})[cid] || []).filter((e) => e.g);
+  const ganPrincipal = anios.map((a) => ganadorDe(a, principal.id)[0]).filter(Boolean);
   const ganVistas = ganPrincipal.filter((e) => mia(peliDe(e)?.i, peliDe(e)?.t));
   const [org, txt] = PREMIOS_INFO[id];
-  const lista = (L) => L.map((x) => esc(x.t || x.n)).join(", ");
-  const filaAnio = (a) => {
-    const L = D.ediciones[a][cat.id];
-    const gan = L.filter((e) => e.g), nom = L.filter((e) => !e.g);
-    // en las categorías de personas: su foto (enlaza a su página) y la película en texto
-    const imagen = (e, f, m) => e.h ? `<a class="pr-foto" href="#/persona?q=${e.q}">${fotoPersona(e)}</a>` : enlacePeli(f, m, carteL(f), "pr-img");
-    const obra = (e, f, m) => (e.h && f && f.t ? `<div class="pr-s">${enlacePeli(f, m, esc(f.t))} ${m ? notaChip(m.nota) : ""}</div>` : "");
-    const tarjetaG = (e) => { const f = peliDe(e) || e; const m = mia(f.i, f.t);
-      return `<div class="pr-ganadora ${e.h ? "es-persona" : ""}"><div class="pr-cartel">${imagen(e, f, m)}<span class="pr-sello">${estatuilla(id)}</span></div>
-        <div class="pr-t">${e.h ? enlacePersona(e) : enlacePeli(f, m, esc(e.n))}</div>${obra(e, f, m)}
-        <div class="pr-g">Ganador${e.h ? "" : "a"} ${e.h ? "" : m ? `· tu nota ${notaChip(m.nota)}` : "· no la has visto"}</div></div>`; };
-    return `<div class="pr-anio ${a === anioIr ? "pr-ir" : ""}" id="pra-${a}"><div><div class="pr-y">${a}</div><div class="pr-ed">${conCat.length - conCat.indexOf(a)}.ª entrega en tus datos</div></div>
-      <div>${gan.length ? gan.map(tarjetaG).join("") : `<div class="dim" style="padding-top:8px">Sin ganador registrado</div>`}</div>
-      <div>${nom.length ? `<div class="pr-lbl">Nominad${cat.persona ? "os" : "as"} · ${nom.length}</div><div class="pr-noms">${nom.map((e) => { const f = peliDe(e) || e; const m = mia(f.i, f.t);
-        return `<div class="pr-nom ${m || e.h ? "vista" : ""} ${e.h ? "es-persona" : ""}"><div class="c">${imagen(e, f, m)}${m && !e.h ? notaChip(m.nota) : ""}</div><div class="t">${e.h ? enlacePersona(e) : enlacePeli(f, m, esc(e.n))}</div>${e.h && f && f.t ? `<div class="s">${enlacePeli(f, m, esc(f.t))} ${m ? notaChip(m.nota) : ""}</div>` : ""}</div>`; }).join("")}</div>` : ""}</div></div>`;
+  const pct = ganPrincipal.length ? Math.round((100 * ganVistas.length) / ganPrincipal.length) : 0;
+  const irA = +qs.get("a") || 0;
+  const masCerca = (L, a) => (a && L.length ? L.reduce((m, x) => (Math.abs(x - a) < Math.abs(m - a) ? x : m), L[0]) : 0);
+
+  // ---- piezas comunes
+  const verPeli = (e) => { const f = peliDe(e) || e; return { f, m: mia(f.i, f.t || f.n) }; };
+  const tituloE = (e) => { const { f, m } = verPeli(e); return e.h ? enlacePersona(e) : enlacePeli(f, m, esc(e.n)); };
+  const obraE = (e) => { const { f, m } = verPeli(e); return e.h && f && f.t ? enlacePeli(f, m, esc(f.t)) : ""; };
+  const tuyaE = (e, anio) => { const { f, m } = verPeli(e); return m ? notaChip(m.nota) : afHTML(f, anio); };
+  const imagenE = (e) => { const { f, m } = verPeli(e); return e.h ? `<a class="pv-img" href="#/persona?q=${e.q}">${fotoPersona(e)}</a>` : enlacePeli(f, m, carteL(f), "pv-img"); };
+  const selCat = `<label class="pv-sel">Categoría <select class="select" id="pvCat">${cats.map((c) => `<option value="${c.id}" ${c.id === cat.id ? "selected" : ""}>${esc(corto(c.n))}</option>`).join("")}</select></label>`;
+  const chipsCat = `<div class="pv-cats">${cats.slice(0, 8).map((c) => `<a class="chip ${c.id === cat.id ? "on" : ""}" href="${enlace({ c: c.id, a: "" })}">${esc(corto(c.n))}</a>`).join("")}</div>`;
+  const filtro = st.filtro || "todas";
+  const segFiltro = `<div class="seg" id="pvFiltro">${[["todas", "Todas"], ["vistas", "Vistas"], ["faltan", "Te faltan"]].map(([k, l]) => `<button class="${filtro === k ? "on" : ""}" data-pvf="${k}">${l}</button>`).join("")}</div>`;
+  const pasaFiltro = (e) => { if (filtro === "todas" || !e) return true; const vista = !!verPeli(e).m; return filtro === "vistas" ? vista : !vista; };
+
+  // ---- A · Gala: una edición entera
+  const gala = () => {
+    const aniosGala = anios.filter((a) => Object.keys(D.ediciones[a] || {}).length);
+    const a = masCerca(aniosGala, irA) || st.gala?.[id] || aniosGala[0];
+    st.gala = { ...(st.gala || {}), [id]: a };
+    const ed = D.ediciones[a] || {};
+    const cs = cats.filter((c) => (ed[c.id] || []).length);
+    const grandes = cs.slice(0, 6), resto = cs.slice(6);
+    const i = aniosGala.indexOf(a);
+    const nominadasPrincipal = (ed[principal.id] || []).map((e) => verPeli(e));
+    const vistasP = nominadasPrincipal.filter((x) => x.m).length;
+    const tarjeta = (c) => { const L = ed[c.id], G = L.filter((e) => e.g), N = L.filter((e) => !e.g);
+      return `<article class="pv-gc"><h3>${esc(corto(c.n))}</h3>
+        ${G.map((e) => `<div class="pv-gan ${e.h ? "es-persona" : ""}">${imagenE(e)}<div><span class="pv-sello">${estatuilla(id)} Ganador${e.h ? "" : "a"}</span><b>${tituloE(e)}</b>${obraE(e) ? `<span class="pv-obra">${obraE(e)}</span>` : ""}<span class="pv-tu">${tuyaE(e, a)}</span></div></div>`).join("") || `<p class="dim">Sin ganador registrado</p>`}
+        ${N.length ? `<ul class="pv-noms">${N.map((e) => `<li class="${verPeli(e).m ? "vista" : ""}"><span>${tituloE(e)}${obraE(e) ? ` <small>· ${obraE(e)}</small>` : ""}</span>${tuyaE(e, a)}</li>`).join("")}</ul>` : ""}</article>`; };
+    return `<div class="pv-gala-nav">
+        <a class="icon-btn ${i < aniosGala.length - 1 ? "" : "off"}" href="${enlace({ a: aniosGala[i + 1] || a })}" aria-label="Edición anterior">${icon("chevleft")}</a>
+        <div class="pv-gala-t"><span class="eyebrow">${aniosGala.length - i}.ª edición en tus datos</span><b>${esc(nombre)} ${a}</b></div>
+        <a class="icon-btn ${i > 0 ? "" : "off"}" href="${enlace({ a: aniosGala[i - 1] || a })}" aria-label="Edición siguiente">${icon("chevright")}</a>
+        <label class="pv-sel">Año <select class="select" id="pvAnio">${aniosGala.map((x) => `<option ${x === a ? "selected" : ""}>${x}</option>`).join("")}</select></label></div>
+      <p class="pv-gala-res">${nominadasPrincipal.length ? `De las ${nominadasPrincipal.length} candidatas a <b>${esc(corto(principal.n).toLowerCase())}</b> has visto <b>${vistasP}</b>.` : ""}</p>
+      <div class="pv-gala">${grandes.map(tarjeta).join("")}</div>
+      ${resto.length ? `<h3 class="pv-h">El resto de categorías · ${resto.length}</h3><div class="pv-resto">${resto.map((c) => { const L = ed[c.id], G = L.filter((e) => e.g), N = L.filter((e) => !e.g);
+        return `<details class="pv-rc"><summary><span class="pv-rc-c">${esc(corto(c.n))}</span><span class="pv-rc-g">${G.map((e) => `<b>${tituloE(e)}</b>${obraE(e) ? ` <small>· ${obraE(e)}</small>` : ""}`).join(", ") || "—"}</span>${N.length ? `<span class="pv-rc-n">+${N.length}</span>` : ""}</summary>
+          ${N.length ? `<ul class="pv-noms">${N.map((e) => `<li class="${verPeli(e).m ? "vista" : ""}"><span>${tituloE(e)}${obraE(e) ? ` <small>· ${obraE(e)}</small>` : ""}</span>${tuyaE(e, a)}</li>`).join("")}</ul>` : ""}</details>`; }).join("")}</div>` : ""}`;
   };
+
+  // ---- B · Historia: una categoría, año a año
+  const historia = () => {
+    const anioIr = masCerca(conCat, irA);
+    if (anioIr && conCat.indexOf(anioIr) >= st.anios) st.anios = conCat.indexOf(anioIr) + 4;
+    const L = conCat.filter((a) => pasaFiltro(ganadorDe(a, cat.id)[0]));
+    return `<div class="pv-ctrl">${chipsCat}<div class="pv-ctrl-d">${selCat}${segFiltro}</div></div>
+      <h2 class="pv-cat-t">${esc(corto(cat.n))} <span class="dim">· ${conCat.length} años</span></h2>
+      <div class="pv-hist">${L.slice(0, st.anios).map((a) => { const T = D.ediciones[a][cat.id], G = T.filter((e) => e.g), N = T.filter((e) => !e.g);
+        return `<section class="pv-ha ${a === anioIr ? "pr-ir" : ""}" id="pra-${a}"><div class="pv-ha-a"><b>${a}</b><a href="${enlace({ v: "gala", a })}">Ver la gala</a></div>
+          <div class="pv-ha-g">${G.map((e) => `<div class="pv-gan ${e.h ? "es-persona" : ""}">${imagenE(e)}<div><b>${tituloE(e)}</b>${obraE(e) ? `<span class="pv-obra">${obraE(e)}</span>` : ""}<span class="pv-tu">${tuyaE(e, a)}</span></div></div>`).join("") || `<p class="dim">Sin ganador registrado</p>`}</div>
+          <div class="pv-ha-n">${N.length ? `<span class="pv-lbl">Candidat${cat.persona ? "os" : "as"} · ${N.length}</span><div class="pv-tira">${N.map((e) => `<div class="pv-nc ${verPeli(e).m ? "vista" : ""}"><span class="pv-nc-c">${imagenE(e)}</span><span class="pv-nc-t">${tituloE(e)}</span>${obraE(e) ? `<span class="pv-nc-s">${obraE(e)}</span>` : ""}<span class="pv-tu">${tuyaE(e, a)}</span></div>`).join("")}</div>` : ""}</div></section>`; }).join("")}</div>
+      ${L.length > st.anios ? `<div class="more"><button class="btn" id="prMasAnios">Ver años anteriores (${L.length - st.anios} más)</button></div>` : ""}`;
+  };
+
+  // ---- C · Palmarés: tabla, una línea por año
+  const palmares = () => {
+    const L = conCat.filter((a) => pasaFiltro(ganadorDe(a, cat.id)[0]));
+    return `<div class="pv-ctrl">${chipsCat}<div class="pv-ctrl-d">${selCat}${segFiltro}</div></div>
+      <table class="pv-tabla"><thead><tr><th>Año</th><th></th><th>Ganador${cat.persona ? "" : "a"}</th><th>Candidat${cat.persona ? "os" : "as"}</th><th>Tú</th></tr></thead><tbody>
+      ${L.map((a) => { const T = D.ediciones[a][cat.id], G = T.filter((e) => e.g), N = T.filter((e) => !e.g), g = G[0];
+        return `<tr id="pra-${a}" class="${g && verPeli(g).m ? "vista" : ""} ${a === masCerca(conCat, irA) ? "pr-ir" : ""}"><td><a href="${enlace({ v: "gala", a })}" title="Ver la gala de ${a}">${a}</a></td><td><span class="pv-mini">${g ? imagenE(g) : ""}</span></td>
+          <td>${G.map((e) => `<b>${tituloE(e)}</b>${obraE(e) ? `<small> · ${obraE(e)}</small>` : ""}`).join("<br>") || "—"}</td>
+          <td class="pv-tn">${N.map((e) => `<span class="${verPeli(e).m ? "vista" : ""}">${esc(e.h ? e.n : e.n)}</span>`).join(" · ")}</td><td>${g ? tuyaE(g, a) : ""}</td></tr>`; }).join("")}</tbody></table>`;
+  };
+
+  // ---- D · Muro: los carteles de las ganadoras
+  const muro = () => {
+    const L = conCat.filter((a) => pasaFiltro(ganadorDe(a, cat.id)[0]));
+    const vistas = conCat.filter((a) => { const g = ganadorDe(a, cat.id)[0]; return g && verPeli(g).m; }).length;
+    let dec = 0;
+    return `<div class="pv-ctrl">${chipsCat}<div class="pv-ctrl-d">${selCat}${segFiltro}</div></div>
+      <div class="pv-muro-res"><b>${vistas}</b> de ${conCat.length} ganador${cat.persona ? "es" : "as"} vist${cat.persona ? "os" : "as"}<div class="pv-barra"><i style="width:${conCat.length ? (100 * vistas) / conCat.length : 0}%"></i></div></div>
+      <div class="pv-muro">${L.map((a) => { const g = ganadorDe(a, cat.id)[0]; if (!g) return ""; const { f, m } = verPeli(g);
+        const d = Math.floor(a / 10) * 10, sep = d !== dec ? `<div class="pv-dec">${d}s</div>` : ""; dec = d;
+        return `${sep}<div class="pv-mc ${m ? "vista" : ""}"><span class="pv-mc-c">${enlacePeli(f, m, carteL(f), "pv-img")}${m ? notaChip(m.nota) : ""}</span><span class="pv-mc-a">${a}</span><span class="pv-mc-t">${tituloE(g)}</span>${obraE(g) ? `<span class="pv-mc-s">${obraE(g)}</span>` : ""}${m ? "" : afHTML(f, a)}</div>`; }).join("")}</div>`;
+  };
+
+  // ---- récords y «tú y el premio» (debajo de todas las vistas; plegados en las compactas)
+  const lista = (L) => L.map((x) => esc(x.t || x.n)).join(", ");
+  const rec = (v1, l, s) => `<div class="pr-rec">${estatuilla(id)}<div><div class="v">${v1}</div><div class="l">${l}</div><div class="s">${s}</div></div></div>`;
   const media = (L) => (L.length ? mean(L) : null);
   const notasG = ganVistas.map((e) => mia(peliDe(e)?.i, peliDe(e)?.t).nota).filter((x) => x != null);
   const nomPrincipal = anios.flatMap((a) => ((D.ediciones[a] || {})[principal.id] || []).filter((e) => !e.g));
   const notasN = nomPrincipal.map((e) => mia(peliDe(e)?.i, peliDe(e)?.t)).filter(Boolean).map((m) => m.nota).filter((x) => x != null);
-  const faltan = ganPrincipal.filter((e) => !mia(peliDe(e)?.i, peliDe(e)?.t)).slice(0, 8);
-  const rec = (v1, l, s) => `<div class="pr-rec">${estatuilla(id)}<div><div class="v">${v1}</div><div class="l">${l}</div><div class="s">${s}</div></div></div>`;
+  const faltan = ganPrincipal.filter((e) => !mia(peliDe(e)?.i, peliDe(e)?.t)).map((e) => ({ e, f: peliDe(e), a: anios.find((a) => ganadorDe(a, principal.id)[0] === e) }));
+  const plegado = vista === "palmares" || vista === "muro";
+  const extra = `
+    <details class="pv-pliegue" ${plegado ? "" : "open"}><summary><h2>Récords</h2></summary>
+      <div class="pr-recs">
+        ${E.masPremios[0] ? rec(E.masPremios[0].g, "Más premios para una película", lista(E.masPremios)) : ""}
+        ${E.masCandidaturas[0] ? rec(E.masCandidaturas[0].n, "Más candidaturas en una edición", E.masCandidaturas.map((x) => `${esc(x.t)} (${x.anio})`).join(", ")) : ""}
+        ${E.sinGanar[0] && E.sinGanar[0].n > 1 ? rec(E.sinGanar[0].n, "Más candidaturas sin ganar", lista(E.sinGanar)) : ""}
+        ${E.personaPremios[0] && E.personaPremios[0].g ? rec(E.personaPremios[0].g, "Persona con más premios", E.personaPremios.filter((x) => x.g).map((x) => `<a class="pr-persona" href="#/persona?q=${x.q}">${esc(x.n)}</a>`).join(", ")) : ""}
+        ${E.personaCandidaturas[0] ? rec(E.personaCandidaturas[0].c, "Persona con más candidaturas", E.personaCandidaturas.map((x) => `<a class="pr-persona" href="#/persona?q=${x.q}">${esc(x.n)}</a>`).join(", ")) : ""}
+        ${rec(D.desde, "Primer año registrado", `${anios.length} años de historia`)}
+      </div></details>
+    ${S.db.peliculas.length ? `<details class="pv-pliegue" ${plegado ? "" : "open"}><summary><h2>Tú y ${esc(nombre)}</h2></summary><div class="pv-tu-g">
+      <div><p class="pv-frase">${notasG.length && notasN.length ? (media(notasG) > media(notasN) ? "Las ganadoras te gustan más que el resto de candidatas." : "Prefieres a las que no ganaron.") : "Aún no hay bastantes para comparar."}</p>
+        ${notasG.length ? `<div class="pr-barra"><span>Ganadoras</span><div class="track"><div class="fill" style="width:${media(notasG) * 10}%;background:#e0b44a"></div></div><b>${fmt1(media(notasG))}</b></div>` : ""}
+        ${notasN.length ? `<div class="pr-barra"><span>Candidatas</span><div class="track"><div class="fill" style="width:${media(notasN) * 10}%;background:var(--bombilla)"></div></div><b>${fmt1(media(notasN))}</b></div>` : ""}</div>
+      ${faltan.length ? `<div><h3 class="pv-h">Ganadoras de «${esc(corto(principal.n))}» que te faltan · ${faltan.length}</h3><ul class="pv-faltan" id="pvFaltan">${faltan.slice(0, 40).map(({ e, f, a }) => `<li data-pct=""><span>${a || ""}</span><span>${enlacePeli(f, null, esc(f.t || f.n))}</span>${afHTML(f, a)}${ro() ? "" : `<button class="icon-btn" data-prpend="${esc(f.t || f.n)}" title="Guardar en pendientes">${icon("bookmark")}</button>`}</li>`).join("")}</ul></div>` : ""}
+    </div></details>` : ""}`;
+
+  const cuerpo = { gala, historia, palmares, muro }[vista]();
   $("#prCuerpo").innerHTML = `
-  <section class="pr-premio">
-    <div class="pr-gran">${estatuilla(id)}</div>
-    <div><div class="eyebrow">${esc(org)}</div><h2>${esc(nombre)}</h2><p class="muted">${esc(txt)}</p>
-      <div class="pr-kpis">
-        <div><div class="v">${anios.length}</div><div class="l">años con datos (${D.desde}–${D.hasta})</div></div>
-        <div class="oro"><div class="v">${E.masPremios[0] ? E.masPremios[0].g : "–"}</div><div class="l">récord de premios: ${lista(E.masPremios.filter((x) => x.g === E.masPremios[0]?.g))}</div></div>
-        <div><div class="v">${cats.length}</div><div class="l">categorías en su historia</div></div>
-        <div class="coral"><div class="v">${ganVistas.length}<small> de ${ganPrincipal.length}</small></div><div class="l">ganadoras de «${esc(corto(principal.n))}» que has visto</div></div>
-      </div></div>
+  <section class="pv-cab">
+    <div class="pv-cab-t"><div class="eyebrow">${esc(org)}</div><h1>${esc(nombre)}</h1><p>${esc(txt)}</p></div>
+    <div class="pv-kpis">
+      <div><b>${anios.length}</b><span>ediciones (${D.desde}–${D.hasta})</span></div>
+      <div><b>${cats.length}</b><span>categorías</span></div>
+      <div class="oro"><b>${E.masPremios[0] ? E.masPremios[0].g : "–"}</b><span>récord: ${lista(E.masPremios.filter((x) => x.g === E.masPremios[0]?.g).slice(0, 2))}</span></div>
+      <div class="coral"><b>${ganVistas.length}<small>/${ganPrincipal.length}</small></b><span>ganadoras de «${esc(corto(principal.n).toLowerCase())}» vistas</span><div class="pv-barra"><i style="width:${pct}%"></i></div></div>
+    </div>
   </section>
-  <div class="pr-cats">${cats.slice(0, 12).map((c) => `<a class="chip ${c.id === cat.id ? "on" : ""}" href="#/premios?p=${id}&c=${c.id}">${esc(corto(c.n))}</a>`).join("")}
-    ${cats.length > 12 ? `<select class="select" id="prMas"><option value="">Más categorías (${cats.length - 12})</option>${cats.slice(12).map((c) => `<option value="${c.id}" ${c.id === cat.id ? "selected" : ""}>${esc(corto(c.n))}</option>`).join("")}</select>` : ""}</div>
-  <h2 class="h2 pr-cat-t">${esc(corto(cat.n))} <span class="dim">· ${conCat.length} años</span></h2>
-  <div class="pr-historia">${conCat.slice(0, st.anios).map(filaAnio).join("")}</div>
-  ${conCat.length > st.anios ? `<div class="more"><button class="btn" id="prMasAnios">Ver años anteriores (${conCat.length - st.anios} más, desde ${conCat[conCat.length - 1]})</button></div>` : ""}
-  <section class="section">${sectionHead(`Récords · ${esc(nombre)}`)}
-    <div class="pr-recs">
-      ${E.masPremios[0] ? rec(E.masPremios[0].g, "Más premios para una película", lista(E.masPremios)) : ""}
-      ${E.masCandidaturas[0] ? rec(E.masCandidaturas[0].n, "Más candidaturas en una sola edición", E.masCandidaturas.map((x) => `${esc(x.t)} (${x.anio})`).join(", ")) : ""}
-      ${E.sinGanar[0] && E.sinGanar[0].n > 1 ? rec(E.sinGanar[0].n, "Más candidaturas sin ganar nada", lista(E.sinGanar)) : ""}
-      ${E.personaPremios[0] && E.personaPremios[0].g ? rec(E.personaPremios[0].g, "Persona con más premios", E.personaPremios.filter((x) => x.g).map((x) => `<a class="pr-persona" href="#/persona?q=${x.q}">${esc(x.n)}</a>`).join(", ")) : ""}
-      ${E.personaCandidaturas[0] ? rec(E.personaCandidaturas[0].c, "Persona con más candidaturas", E.personaCandidaturas.map((x) => `<a class="pr-persona" href="#/persona?q=${x.q}">${esc(x.n)}</a>`).join(", ")) : ""}
-      ${rec(D.desde, "Primer año registrado", `${anios.length} años de historia`)}
-    </div></section>
-  ${S.db.peliculas.length ? `<section class="section pr-tu">
-    <div class="card card-pad"><div class="eyebrow">Tú y ${esc(nombre)}</div><div class="h2" style="margin:6px 0 12px">${notasG.length && notasN.length ? (media(notasG) > media(notasN) ? "Las ganadoras te gustan más que el resto" : "Prefieres a las que no ganaron") : `Has visto ${E.vistas.length} de sus películas`}</div>
-      ${notasG.length ? `<div class="pr-barra"><span>Ganadoras</span><div class="track"><div class="fill" style="width:${media(notasG) * 10}%;background:#e0b44a"></div></div><b>${fmt1(media(notasG))}</b></div>` : ""}
-      ${notasN.length ? `<div class="pr-barra"><span>Nominadas</span><div class="track"><div class="fill" style="width:${media(notasN) * 10}%;background:var(--bombilla)"></div></div><b>${fmt1(media(notasN))}</b></div>` : ""}
-      <p class="dim" style="font-size:13px;margin:10px 0 0">Tu nota media · «${esc(corto(principal.n))}» · ${E.vistas.length} películas de este premio en tu colección</p></div>
-    ${faltan.length ? `<div class="card card-pad"><div class="eyebrow">Te falta por ver</div><div class="h2" style="margin:6px 0 12px">${ganPrincipal.length - ganVistas.length} ganadoras</div>
-      <div class="pr-faltan">${faltan.map((e) => { const f = peliDe(e) || e; return `<div><div class="c">${enlacePeli(f, null, carteL(f), "pr-img")}</div><div class="t">${esc(f.t || f.n)}</div>${ro() ? "" : `<button class="btn btn-sm btn-ghost" data-prpend="${esc(f.t || f.n)}">${icon("bookmark")}Pendiente</button>`}</div>`; }).join("")}</div></div>` : ""}
-  </section>` : ""}`;
-  if (anioIr) setTimeout(() => { const el = $(`#pra-${anioIr}`); if (el) el.scrollIntoView({ block: "start", behavior: "smooth" }); }, 80);
-  if (typeof mejorarFotos === "function") mejorarFotos($("#prCuerpo"));
-  const mas = $("#prMas");
-  if (mas) mas.onchange = () => mas.value && (location.hash = `#/premios?p=${id}&c=${mas.value}`);
-  const ma = $("#prMasAnios");
-  if (ma) ma.onclick = () => { st.anios += 20; render._keep = true; render(); };
+  <nav class="pv-vistas" aria-label="Cómo verlo">${VISTAS_PREMIOS.map(([k, l, d]) => `<a class="${k === vista ? "on" : ""}" href="${enlace({ v: k })}" data-pvv="${k}"><b>${l}</b><span>${d}</span></a>`).join("")}</nav>
+  <div class="pv-cuerpo pv-v-${vista}">${cuerpo}</div>
+  ${extra}`;
+  // eventos
+  $$("[data-pvv]").forEach((a) => (a.onclick = () => { try { localStorage.setItem("filora.premios.vista", a.dataset.pvv); } catch (e) { /* */ } }));
+  const sc = $("#pvCat"); if (sc) sc.onchange = () => (location.hash = enlace({ c: sc.value, a: "" }));
+  const sa = $("#pvAnio"); if (sa) sa.onchange = () => (location.hash = enlace({ a: sa.value }));
+  $$("[data-pvf]").forEach((b) => (b.onclick = () => { st.filtro = b.dataset.pvf; render._keep = true; render(); }));
+  const ma = $("#prMasAnios"); if (ma) ma.onclick = () => { st.anios += 20; render._keep = true; render(); };
   document.querySelectorAll("[data-prpend]").forEach((b) => (b.onclick = async (ev) => { ev.stopPropagation(); b.disabled = true; await addPending({ titulo: b.dataset.prpend }, `Ganadora · ${nombre}`); }));
+  if (irA && vista !== "gala") setTimeout(() => { const el = $(".pr-ir"); if (el) el.scrollIntoView({ block: "center", behavior: "smooth" }); }, 80);
+  if (typeof mejorarFotos === "function") mejorarFotos($("#prCuerpo"));
+  // afinidad de las que no has visto (nota de IMDb por trozos) y, en «te faltan», ordenadas por tu %
+  const pelisAf = [...new Map([...$$("#prCuerpo [data-af]")].map((el) => [el.dataset.af || el.dataset.aft, { i: el.dataset.af, t: el.dataset.aft }])).values()].slice(0, 160);
+  afinidadesPremio($("#prCuerpo"), pelisAf).then(() => {
+    const ul = $("#pvFaltan"); if (!ul) return;
+    const pctDe = (li) => +((li.querySelector(".match") || {}).textContent || "0").replace(/\D/g, "");
+    [...ul.children].sort((x, y) => pctDe(y) - pctDe(x)).forEach((li) => ul.appendChild(li));
+  });
 };
 
 // ---------------------------------------------------------------- Persona (director, intérprete…)

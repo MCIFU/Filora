@@ -65,7 +65,7 @@ def candidaturas(cat):
       OPTIONAL {{ ?x wdt:P31 wd:Q5 . BIND(1 AS ?humano) }}
       OPTIONAL {{ ?x wdt:P345 ?imdb }}
       OPTIONAL {{ ?enwiki schema:about ?x; schema:isPartOf <https://en.wikipedia.org/> }}
-      SERVICE wikibase:label {{ bd:serviceParam wikibase:language "es,en". }} }}"""
+      SERVICE wikibase:label {{ bd:serviceParam wikibase:language "es,en,mul". }} }}"""
     return sparql(q)
 
 

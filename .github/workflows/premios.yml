@@ -27,6 +27,8 @@ jobs:
         run: |
           pip install beautifulsoup4
           python -u tools/premios_wiki.py
+      - name: Títulos que se quedaron con su código de Wikidata
+        run: python -u tools/premios_titulos.py
       - name: Prestigio de directores (para la afinidad)
         run: python -u tools/directores.py
       - name: Premios de cada persona (página de directores y actores)
