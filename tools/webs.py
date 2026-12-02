@@ -185,13 +185,23 @@ def elegir_ofertas(edges, titulo=None, anio=None):
     n = next((x for x in nodos if cerca(x) and (not t or _sin_acentos(x["content"].get("title")) == t)), None) or next((x for x in nodos if cerca(x)), None)
     if not n:
         return []
+    # por plataforma y tipo, una sola oferta: el precio más barato, el enlace para verla y el logotipo
     vistas = {}
+    jw = "https://www.justwatch.com" + n["content"]["fullPath"] if n["content"].get("fullPath") else None
     for o in n.get("offers") or []:
         tipo = TIPOS.get(o.get("monetizationType"))
-        nombre = re.sub(r" (Standard with Ads|with Ads|Amazon Channel|Apple TV Channel)$", "", str((o.get("package") or {}).get("clearName") or ""), flags=re.I).strip()
-        if tipo and nombre:
-            vistas.setdefault(f"{nombre}|{tipo}", {"plataforma": nombre, "tipo": tipo})
-    return sorted(vistas.values(), key=lambda x: ORDEN.index(x["tipo"]))
+        paq = o.get("package") or {}
+        nombre = re.sub(r" (Standard with Ads|with Ads|Amazon Channel|Apple TV Channel)$", "", str(paq.get("clearName") or "").strip(), flags=re.I).strip()
+        if not (tipo and nombre):
+            continue
+        precio = o.get("retailPriceValue") if isinstance(o.get("retailPriceValue"), (int, float)) else None
+        icono = "https://images.justwatch.com" + paq["icon"].replace("{profile}", "s100").replace("{format}", "webp") if paq.get("icon") else None
+        x = vistas.get(f"{nombre}|{tipo}")
+        if not x:
+            vistas[f"{nombre}|{tipo}"] = {k: v for k, v in {"plataforma": nombre, "tipo": tipo, "precio": precio, "url": o.get("standardWebURL"), "icono": icono, "jw": jw}.items() if v is not None}
+        elif precio is not None and (x.get("precio") is None or precio < x["precio"]):
+            x["precio"] = precio
+    return sorted(vistas.values(), key=lambda x: (ORDEN.index(x["tipo"]), x.get("precio") or 0))
 
 
 def plataformas(titulo, anio=None):
@@ -201,7 +211,7 @@ def plataformas(titulo, anio=None):
 
     def pedir():
         query = ('query($q:String!){popularTitles(country:ES,first:5,filter:{searchQuery:$q,objectTypes:[MOVIE]}){edges{node{... on MovieOrShow{'
-                 'content(country:ES,language:"es"){title originalReleaseYear} offers(country:ES,platform:WEB){monetizationType package{clearName}}}}}}}')
+                 'content(country:ES,language:"es"){title originalReleaseYear fullPath} offers(country:ES,platform:WEB){monetizationType retailPriceValue standardWebURL package{clearName icon}}}}}}}')
         req = urllib.request.Request("https://apis.justwatch.com/graphql", method="POST",
                                      data=json.dumps({"query": query, "variables": {"q": str(titulo)[:100]}}).encode(),
                                      headers={"Content-Type": "application/json", "User-Agent": "Mozilla/5.0"})

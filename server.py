@@ -474,6 +474,9 @@ class Handler(BaseHTTPRequestHandler):
                     return self.send_json(webs.plataformas(q1("t"), q1("y")))
                 except Exception:
                     return self.send_json([])
+            if parts[1:] == ["actualizar"]:
+                return self.send_json({**(read_json(ACT_PATH, {}) or {}), "ahora": STATE.get("actualizando"), "paso": STATE.get("actualizando_paso"),
+                                       "toca": nivel_que_toca(), "tarea": STATE.get("tarea")})
             if parts[1:] == ["estrenos"]:
                 return self.send_json(read_json(EST_PATH, {"estrenos": [], "cines": []}))
             if parts[1:] == ["cartelera"]:
@@ -577,6 +580,13 @@ class Handler(BaseHTTPRequestHandler):
                     return self.send_json({"ok": True, "guardadas": n})
                 ok = sincronizar_todo()
                 return self.send_json({"ok": ok, "sync": STATE["sync"]})
+            if parts[1:] == ["actualizar"]:
+                nivel = (self.body() or {}).get("nivel") or "auto"
+                if STATE.get("actualizando"):
+                    return self.send_json({"ok": False, "ya": STATE["actualizando"]})
+                elegido = nivel if nivel in CADA else nivel_que_toca()
+                threading.Thread(target=actualizar, args=(elegido,), daemon=True).start()
+                return self.send_json({"ok": True, "nivel": elegido})
             if parts[1:] == ["excel", "regenerar"]:
                 regenerate_excel()
                 return self.send_json({"ok": STATE["excel_error"] is None, **STATE})
@@ -659,7 +669,7 @@ class Handler(BaseHTTPRequestHandler):
         return self.send_json({"error": "no encontrado"}, 404)
 
 
-def _necesita_notas_web(p):
+def _necesita_notas_web(p, viejas=60):
     i, w = p.get("ids") or {}, p.get("notasWeb")
     if not (i.get("filmaffinity") or i.get("letterboxd") or i.get("allocine")):
         return False
@@ -668,7 +678,7 @@ def _necesita_notas_web(p):
     dias = (date.today() - date.fromisoformat(w.get("t", "2000-01-01"))).days
     falta = (i.get("filmaffinity") and not w.get("fa")) or (i.get("letterboxd") and not w.get("lb")) or (i.get("allocine") and not w.get("sc"))
     reciente = (p.get("anio") or 0) >= date.today().year - 1  # las de este año y el pasado aún reciben votos: cada semana
-    return dias > (7 if reciente else 60) or (falta and dias > 3)
+    return dias > (7 if reciente else viejas) or (falta and dias > 3)
 
 
 def poner_al_dia():
@@ -679,6 +689,19 @@ def poner_al_dia():
         wmcache.limpiar(60)
     except Exception:
         pass
+    taquilla_al_dia()
+    with LOCK:
+        pelis = [dict(p) for p in load_db()["peliculas"]]
+    sin_datos = [p["id"] for p in pelis if not (p.get("ids") or {}).get("wikidata") or not p.get("poster")]
+    for pid in sin_datos[:30]:
+        enrich_background("film", pid)
+        time.sleep(4)
+    STATE["al_dia"] = datetime.now().isoformat(timespec="seconds")
+
+
+def taquilla_al_dia(viejas=None, limite=200):
+    """Box Office Mojo: las de este año y el pasado cada semana (aún recaudan); con `viejas`, también
+    las antiguas consultadas hace más de esos días (la actualización grande, por reestrenos)."""
     hoy = date.today()
     with LOCK:
         pelis = [dict(p) for p in load_db()["peliculas"]]
@@ -690,8 +713,8 @@ def poner_al_dia():
         if not hecho:
             return True
         dias = (hoy - date.fromisoformat(hecho[:10])).days
-        return dias > 7 if (p.get("anio") or 0) >= hoy.year - 1 else False
-    for p in [p for p in pelis if toca_taquilla(p)][:200]:
+        return dias > 7 if (p.get("anio") or 0) >= hoy.year - 1 else bool(viejas and dias > viejas)
+    for p in [p for p in pelis if toca_taquilla(p)][:limite]:
         try:
             datos = taquilla.consultar(p["ids"]["imdb"])
         except Exception:
@@ -705,20 +728,152 @@ def poner_al_dia():
                 it["mod"] = ahora()
                 save_db(db)
         time.sleep(1.5)
-    sin_datos = [p["id"] for p in pelis if not (p.get("ids") or {}).get("wikidata") or not p.get("poster")]
-    for pid in sin_datos[:30]:
-        enrich_background("film", pid)
+
+
+# ------------------------------------------------------------------ actualizaciones programadas
+# Windows lanza cada día tools/actualizar.py con pythonw (sin ventana) y aquí se decide qué toca:
+#   diaria  · dónde ver tus pendientes (JustWatch) y notas web de lo reciente   (unos minutos)
+#   semanal · + taquilla de lo reciente, notas de IMDb y datos/carteles que falten (media hora)
+#   mensual · + notas web y taquilla de TODA la colección y limpieza de copias     (una o dos horas)
+ACT_PATH = CFG_PATH.parent / "actualizaciones.json"
+CADA = {"diaria": 1, "semanal": 7, "mensual": 30}
+
+
+def nivel_que_toca():
+    hechas = read_json(ACT_PATH, {}) or {}
+    for nivel in ("mensual", "semanal"):
+        t = hechas.get(nivel)
+        if not t or (datetime.now() - datetime.fromisoformat(t)).days >= CADA[nivel]:
+            return nivel
+    return "diaria"
+
+
+def plataformas_pendientes(dias=1):
+    """Dónde ver cada pendiente (suscripción, gratis, alquiler o compra; JustWatch). Se guarda en el pendiente."""
+    with LOCK:
+        L = [dict(w) for w in load_db().get("pendientes", [])]
+    hechas = {}
+    def guardar():
+        if not hechas:
+            return
+        with LOCK:
+            db = load_db()
+            for w in db.get("pendientes", []):
+                if w["id"] in hechas:
+                    w["plataformas"] = hechas[w["id"]]
+                    w["mod"] = ahora()
+            save_db(db)
+        hechas.clear()
+    hoy = date.today().isoformat()
+    for w in L:
+        t = (w.get("plataformas") or {}).get("t")
+        if t and (date.today() - date.fromisoformat(t[:10])).days < dias:
+            continue
+        try:
+            l = webs.plataformas(w.get("titulo"), w.get("anio"))
+            if not l and w.get("tituloOriginal") and w["tituloOriginal"] != w.get("titulo"):
+                l = webs.plataformas(w["tituloOriginal"], w.get("anio"))
+        except Exception:
+            time.sleep(3)
+            continue
+        hechas[w["id"]] = {"t": hoy, "l": l}
+        if len(hechas) >= 25:
+            guardar()
+        time.sleep(0.8)
+    guardar()
+
+
+def datos_que_faltan(limite=400):
+    with LOCK:
+        pelis = [dict(p) for p in load_db()["peliculas"]]
+    hoy = date.today()
+    def toca(p):
+        if (p.get("ids") or {}).get("wikidata") and p.get("poster"):
+            return False
+        i = p.get("intento")
+        return not i or (hoy - date.fromisoformat(str(i)[:10])).days > 30
+    for p in [p for p in pelis if toca(p)][:limite]:
+        enrich_background("film", p["id"])
         time.sleep(4)
-    STATE["al_dia"] = datetime.now().isoformat(timespec="seconds")
+    time.sleep(20)  # que terminen los últimos
 
 
-def completar_notas_web(solo=None, espera=20):
+def actualizar(nivel="auto"):
+    """Pone Filora al día según el nivel (o el que toque). Devuelve el nivel hecho."""
+    nivel = nivel_que_toca() if nivel not in CADA else nivel
+    if STATE.get("actualizando"):
+        return None
+    STATE["actualizando"] = nivel
+    try:
+        pasos = [("dónde ver tus pendientes", lambda: plataformas_pendientes(1)),
+                 ("notas de las webs", lambda: completar_notas_web(espera=0, viejas=30 if nivel == "mensual" else 60))]
+        if nivel in ("semanal", "mensual"):
+            pasos += [("notas de IMDb", completar_notas_imdb),
+                      ("taquilla", lambda: taquilla_al_dia(viejas=365 if nivel == "mensual" else None, limite=800 if nivel == "mensual" else 200)),
+                      ("datos y carteles que faltan", lambda: datos_que_faltan(400 if nivel == "mensual" else 60))]
+        if nivel == "mensual":
+            pasos += [("limpieza de copias", lambda: wmcache.limpiar(60))]
+        hechos = []
+        for nombre, fn in pasos:
+            STATE["actualizando_paso"] = nombre
+            try:
+                fn()
+                hechos.append(nombre)
+            except Exception as e:
+                print(f"  Actualización ({nombre}): {e}")
+        hechas = read_json(ACT_PATH, {}) or {}
+        hechas[nivel] = datetime.now().isoformat(timespec="seconds")
+        if nivel == "mensual":
+            hechas["semanal"] = hechas["diaria"] = hechas[nivel]
+        elif nivel == "semanal":
+            hechas["diaria"] = hechas[nivel]
+        hechas["ultima"] = {"nivel": nivel, "fin": hechas[nivel], "pasos": hechos}
+        ACT_PATH.write_text(json.dumps(hechas, ensure_ascii=False, indent=1), encoding="utf-8")
+        try:
+            sincronizar_todo()
+        except Exception:
+            pass
+        return nivel
+    finally:
+        STATE["actualizando"] = None
+        STATE["actualizando_paso"] = None
+
+
+def primera_actualizacion():
+    """Si nunca se ha hecho la actualización grande, se hace ya: 10 minutos después de abrir Filora, cuando
+    ya han terminado las tareas del arranque (para no pedir a FilmAffinity lo mismo dos veces a la vez)."""
+    time.sleep(600)
+    if not (read_json(ACT_PATH, {}) or {}).get("mensual"):
+        actualizar("mensual")
+
+
+def programar_tarea():
+    """Crea (o renueva) la tarea de Windows que lanza la actualización cada día sin abrir ventanas."""
+    if os.name != "nt":
+        return False
+    cfg = read_json(CFG_PATH, {}) or {}
+    if cfg.get("tarea_programada") == 1:
+        return True
+    try:
+        import actualizar as act
+        ok, msg = act.programar()
+    except Exception as e:
+        ok, msg = False, str(e)
+    if ok:
+        cfg = read_json(CFG_PATH, {}) or {}
+        cfg["tarea_programada"] = 1
+        CFG_PATH.write_text(json.dumps(cfg, ensure_ascii=False, indent=1), encoding="utf-8")
+    STATE["tarea"] = "programada" if ok else f"sin programar: {msg}"[:300]
+    return ok
+
+
+def completar_notas_web(solo=None, espera=20, viejas=60):
     """Notas de FilmAffinity, Letterboxd y SensaCine de cada película (para la nota final).
     Las pide el propio PC (tools/webs.py) poco a poco y se guardan cada 20 películas.
     Al arrancar repasa toda la colección; tras añadir una película (solo=[id]) solo esa."""
     time.sleep(espera)
     with LOCK:
-        pendientes = [p["id"] for p in load_db()["peliculas"] if (solo is None or p["id"] in solo) and _necesita_notas_web(p)]
+        pendientes = [p["id"] for p in load_db()["peliculas"] if (solo is None or p["id"] in solo) and _necesita_notas_web(p, viejas)]
     hechas = {}
     def guardar():
         if not hechas:
@@ -780,6 +935,8 @@ def main():
     threading.Thread(target=completar_notas_web, daemon=True).start()
     threading.Thread(target=poner_al_dia, daemon=True).start()
     threading.Thread(target=hilo_excel, daemon=True).start()
+    threading.Thread(target=programar_tarea, daemon=True).start()
+    threading.Thread(target=primera_actualizacion, daemon=True).start()
     srv = Servidor(("127.0.0.1", PORT), Handler)
     url = f"http://localhost:{PORT}"
     print(f"\n  Filora en marcha → {url}\n  (Cierra esta ventana para apagarla)\n")

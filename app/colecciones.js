@@ -181,53 +181,39 @@ function openFilm(id) {
   const pct = rank ? Math.round((1 - (rank - 1) / pr.N) * 100) : null;
   const visto = p.fechaVisto ? `Vista el ${new Date(p.fechaVisto + "T12:00").toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric" })}${p.lugar ? ` · ${p.lugar}` : ""}` : p.lugar ? `Vista en ${p.lugar}` : null;
   const dirs = p.director ? splitDir(p.director).map((d) => `<a href="#/persona?n=${encodeURIComponent(d)}" data-close>${esc(d)}</a>`).join(", ") : "";
-  const meta = [p.anio, p.duracion ? `${Math.floor(p.duracion / 60)} h ${String(p.duracion % 60).padStart(2, "0")} min` : "", esc(p.pais || ""), dirs].filter(Boolean).join("<i>·</i>");
   const fin = p.nota != null && notasWebDe(p).length ? notaFinal(p) : null;
-  // Ficha compacta: lo esencial arriba (cartel, datos y notas) y el resto en bloques cortos
-  modal(`
-    <div class="sheet-body fc">
-      <header class="fc-hero">
-        ${p.poster ? `<div class="fc-fondo"><img src="${esc(p.poster)}" alt="" referrerpolicy="no-referrer"></div>` : ""}
-        <div class="fc-cartel">${posterHTML(p)}</div>
-        <div class="fc-cab">
-          <h2>${esc(p.titulo)}${p.favorita ? ` <span class="fc-fav" title="Favorita">★</span>` : ""}</h2>
-          ${p.tituloOriginal && norm(p.tituloOriginal) !== norm(p.titulo) ? `<div class="fc-orig">${esc(p.tituloOriginal)}</div>` : p.tituloEn && norm(p.tituloEn) !== norm(p.titulo) ? `<div class="fc-orig">${esc(p.tituloEn)}</div>` : ""}
-          <div class="fc-meta">${meta}</div>
-          ${(p.generos || []).length ? `<div class="fc-gen">${p.generos.map((g) => `<a href="#/coleccion?genre=${encodeURIComponent(g)}" data-close>${esc(g)}</a>`).join("")}</div>` : ""}
-          <div class="fc-notas">
-            <div class="fc-n">${scoreBadge(p.nota, "lg")}<span><small>Tu nota</small><b>${veredicto(p.nota)}</b></span></div>
-            ${fin != null ? `<div class="fc-n" data-tip="${esc(desgloseFinal(p))}">${scoreBadge(fin)}<span><small>Nota final</small><b>${((d) => Math.abs(d) < 0.25 ? "como las webs" : `${d > 0 ? "+" : "−"}${fmt1(Math.abs(d))} que las webs`)(p.nota - mean(notasWebDe(p).map((x) => x[1])))}</b></span></div>` : ""}
-            ${pct ? `<div class="fc-n"><em>${rank}º</em><span><small>de ${pr.N}</small><b>top ${Math.max(1, 101 - pct)} %</b></span></div>` : ""}
-          </div>
-        </div>
-      </header>
-      <div class="fc-barra">
-        <span class="fc-vista">${visto ? `${icon("eye")}${esc(visto)}` : ""}</span>
-        <span class="fc-acts">
-          <a class="btn btn-sm fc-pagina" href="${(p.ids || {}).wikidata ? `#/pelicula?q=${p.ids.wikidata}` : (p.ids || {}).imdb ? `#/pelicula?imdb=${p.ids.imdb}&pagina=1` : `#/buscar?q=${encodeURIComponent(p.titulo)}`}" data-close>${icon("film")}Página completa</a>
-          <button class="icon-btn" data-edit="${p.id}" title="Editar">${icon("edit")}</button>
-          <button class="icon-btn ${p.favorita ? "on" : ""}" data-fav="${p.id}" title="${p.favorita ? "Quitar de favoritas" : "Marcar como favorita"}">${icon("star", p.favorita)}</button>
-          <button class="icon-btn btn-danger" data-del="${p.id}" title="Eliminar">${icon("trash")}</button>
-        </span>
-      </div>
-      ${p.resena ? `<blockquote class="review">${esc(p.resena)}</blockquote>` : ""}
-      <div class="fc-cols">
-        <div class="fc-izq">
-          <section id="fTrama" class="fx-sec" hidden></section>
-          <section id="fReparto" class="fx-sec" hidden></section>
-          <section id="fTrailer" class="fx-sec">${trailerHTML(p)}</section>
-        </div>
-        <div class="fc-der">
-          <div id="fExtras" class="extras-ficha"><div class="dim cargando-mini">Consultando notas de IMDb, FilmAffinity, Letterboxd y SensaCine…</div></div>
-          <section id="fTaquilla" class="fx-sec">${taquillaHTML(p)}</section>
-          <div class="sub">Ver en</div>
-          ${linksHTML(p)}
-        </div>
-      </div>
-      ${similares.length ? `<div class="sub">Del mismo director en tu colección</div><div class="strip">${similares.map((x) => pcard(x)).join("")}</div>` : ""}
-    </div>`, "narrow fc-sheet");
+  // Ficha rápida: los bloques de siempre, pintados con el diseño elegido (fichas.js)
+  const pagina = (p.ids || {}).wikidata ? `#/pelicula?q=${p.ids.wikidata}` : (p.ids || {}).imdb ? `#/pelicula?imdb=${p.ids.imdb}&pagina=1` : `#/buscar?q=${encodeURIComponent(p.titulo)}`;
+  const orig = p.tituloOriginal && norm(p.tituloOriginal) !== norm(p.titulo) ? p.tituloOriginal : p.tituloEn && norm(p.tituloEn) !== norm(p.titulo) ? p.tituloEn : "";
+  const durT = p.duracion ? `${Math.floor(p.duracion / 60)} h ${String(p.duracion % 60).padStart(2, "0")} min` : "";
+  const B = {
+    modo: "rapida", titulo: p.titulo, orig, fav: !!p.favorita, poster: posterHTML(p), posterUrl: p.poster || "",
+    datos: [p.anio, durT, esc(p.pais || "")].filter(Boolean), dirs: dirs ? dirs.replace(/, /g, " y ") : "",
+    gen: (p.generos || []).length ? `<div class="fd-gen">${p.generos.map((g) => `<a href="#/coleccion?genre=${encodeURIComponent(g)}" data-close>${esc(g)}</a>`).join("")}</div>` : "",
+    estado: "", cuenta: "",
+    cifras: `<div class="fd-cifra fd-tu">${scoreBadge(p.nota, "lg")}<span><small>Tu nota</small><b>${veredicto(p.nota)}</b></span></div>
+      ${fin != null ? `<div class="fd-cifra" data-tip="${esc(desgloseFinal(p))}">${scoreBadge(fin)}<span><small>Nota final</small><b>${((d) => Math.abs(d) < 0.25 ? "como las webs" : `${d > 0 ? "+" : "−"}${fmt1(Math.abs(d))} que las webs`)(p.nota - mean(notasWebDe(p).map((x) => x[1])))}</b></span></div>` : ""}
+      ${pct ? `<div class="fd-cifra fd-puesto"><em>${rank}º</em><span><small>de ${pr.N}</small><b>top ${Math.max(1, 101 - pct)} %</b></span></div>` : ""}`,
+    vista: visto || "",
+    acciones: `<a class="btn btn-sm fc-pagina" href="${pagina}" data-close>${icon("film")}Página completa</a>
+      <button class="icon-btn" data-edit="${p.id}" title="Editar">${icon("edit")}</button>
+      <button class="icon-btn ${p.favorita ? "on" : ""}" data-fav="${p.id}" title="${p.favorita ? "Quitar de favoritas" : "Marcar como favorita"}">${icon("star", p.favorita)}</button>
+      <button class="icon-btn btn-danger" data-del="${p.id}" title="Eliminar">${icon("trash")}</button>`,
+    resena: p.resena || "",
+    extras: B_EXTRAS, donde: B_DONDE,
+    trama: `<section id="fTrama" class="fx-sec" hidden></section>`,
+    reparto: `<section id="fReparto" class="fx-sec" hidden></section>`,
+    trailer: `<section id="fTrailer" class="fx-sec">${trailerHTML(p)}</section>`,
+    taquilla: `<section id="fTaquilla" class="fx-sec">${taquillaHTML(p)}</section>`,
+    ficha: fdDl([fdCredito("Dirección", dirs.replace(/, /g, "<br>")), fdCredito("Duración", durT), fdCredito("Año", p.anio || ""), fdCredito("País", esc(p.pais || "")),
+      fdCredito("Género", esc((p.generos || []).join(" · "))), fdCredito("La viste", p.fechaVisto ? fechaLarga(p.fechaVisto) + " " + p.fechaVisto.slice(0, 4) : ""), fdCredito("Dónde", esc(p.lugar || ""))]),
+    enlaces: linksHTML(p),
+    similares: similares.length ? `<div class="sub">Del mismo director en tu colección</div><div class="strip">${similares.map((x) => pcard(x)).join("")}</div>` : "",
+  };
+  modal(`<div class="sheet-body fc">${pintaFicha(B)}</div>`, `narrow fc-sheet fd-sheet fd-sheet-${fichaDiseno()}`);
   if (typeof cargarExtras === "function") cargarExtras(p);
   $("#modal").dataset.film = p.id;
+  cargarDonde(p, p.id);
   cargarTrama(p);
   completarFicha(p).then((n) => { if (n) { cargarReparto(n); cargarTaquilla(n); } else { cargarReparto(p); cargarTaquilla(p); } });
 }
@@ -270,12 +256,11 @@ async function calcularAvisos() {
     if (e) add(w.id, { tipo: "estreno", txt: `Se estrena el ${new Date(e.fecha + "T12:00").toLocaleDateString("es-ES", { day: "numeric", month: "long" })}` });
   }
   S.avisos = out; pintarAvisos();
-  if (!STATIC) return;
-  const cola = W.slice(0, 60);
+  const cola = W.slice(0, 60); // en el PC también: la actualización diaria guarda dónde ver cada pendiente
   for (let i = 0; i < cola.length; i += 4) {
     await Promise.all(cola.slice(i, i + 4).map(async (w) => {
       try {
-        const l = (await plataformasDe(w)).filter((x) => x.tipo === "suscripcion" || x.tipo === "gratis");
+        const l = (await (typeof plataformasPeli === "function" ? plataformasPeli(w) : plataformasDe(w))).filter((x) => x.tipo === "suscripcion" || x.tipo === "gratis");
         if (l.length) add(w.id, { tipo: "plataforma", txt: `En ${[...new Set(l.map((x) => x.plataforma))].slice(0, 3).join(", ")}` });
       } catch (e) { /* sin JustWatch: solo cartelera y estrenos */ }
     }));

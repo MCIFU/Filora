@@ -83,40 +83,28 @@ function paginaProxima(v, f) {
   const reparto = Array.isArray(f.reparto) ? f.reparto.map((x) => x.n || x) : String(f.reparto || "").split(/,\s*/).filter(Boolean);
   const peli = { titulo: f.titulo, tituloOriginal: f.original || f.titulo, anio: f.anio || (fecha ? +fecha.slice(0, 4) : null), director: f.director || "", pais: f.pais || "", generos: f.generos || [], duracion: f.duracion || null, poster: f.poster || null, ids: f.ids || {} };
   const m = S.db.peliculas.length ? predict({ ...peli, reparto: reparto.join(", "), fecha: fecha || "" }) : null;
-  const credito = (l, val) => (val ? `<div><dt>${l}</dt><dd>${val}</dd></div>` : "");
-  v.innerHTML = `<div class="pg">
-  <section class="pe-hero">
-    ${peli.poster ? `<div class="ps-fondo" style="background-image:url('${esc(peli.poster)}')"></div>` : ""}
-    <div class="pe-hero-in">
-      <div class="pe-cartel">${posterHTML(peli)}</div>
-      <div class="pg-cab">
-        <div class="eyebrow">${estrenada ? (f.enCines && f.enCines.length ? "En cines" : "Estrenada") : "Próximamente"}</div>
-        <h1 class="ps-nombre">${esc(peli.titulo)}</h1>
-        ${f.original && norm(f.original) !== norm(f.titulo) ? `<div class="orig">${esc(f.original)}</div>` : ""}
-        <div class="pg-meta">${[peli.anio, peli.duracion ? durTxt(peli.duracion) : "", esc(peli.pais), peli.director ? `de ${splitDir(peli.director).map((d) => `<a href="#/persona?n=${encodeURIComponent(d)}">${esc(d)}</a>`).join(" y ")}` : ""].filter(Boolean).join("<i>·</i>")}</div>
-        ${estrenada ? (f.enCines && f.enCines.length ? `<div class="px-cuenta en-cines"><b>En cartelera</b><span>${esc(f.enCines.slice(0, 3).join(" · "))} · <a href="#/cartelera">ver sesiones</a></span></div>` : "") : `<div class="px-cuenta"><b>${fecha ? `${fechaLarga(fecha)} ${fecha.slice(0, 4)}` : peli.anio ? `En ${peli.anio}` : "Sin fecha"}</b><span>${fecha ? `Estreno en cines en España · ${faltaPara(fecha)}` : "Fecha de estreno aún sin confirmar"}</span></div>`}
-        ${peli.generos.length ? `<div class="pg-gen">${peli.generos.map((g) => `<span>${esc(g)}</span>`).join("")}</div>` : ""}
-        <div class="pe-acciones">${ro() ? "" : `${estrenada ? `<button class="btn btn-primary" id="pxVista">${icon("plus")}La he visto</button>` : ""}${yaPend ? `<a class="btn" href="#/pendientes">${icon("bookmark")}Ya está en tus pendientes</a>` : `<button class="btn ${estrenada ? "" : "btn-primary"}" id="pxPend">${icon("bookmark")}Guardar en pendientes</button>`}`}</div>
-        ${m ? `<div class="pe-pred">${matchTag(m.pct, m.critica)}<div><div class="lbl nivel-txt nivel-${m.nivel.cls}">${m.nivel.txt}</div><div>Predicción: <b>${fmt1(m.nota)}</b>${m.why.length ? ` · ${esc(m.why[0])}` : ""}</div></div></div>` : ""}
-      </div>
-    </div>
-  </section>
-  <div class="pe-cuerpo">
-    <div class="pe-main">
-      ${estrenada ? `<div id="fExtras" class="extras-ficha"><div class="dim cargando-mini">Consultando notas de IMDb, FilmAffinity, Letterboxd y SensaCine…</div></div>` : ""}
-      ${f.sinopsis ? `<section><div class="sub">Sinopsis</div><p class="ps-bio pe-sin">${esc(f.sinopsis)}</p></section>` : ""}
-      <section>${trailerHTML(peli)}</section>
-      ${reparto.length ? `<section><div class="sub">Reparto</div><div class="fx-reparto">${reparto.slice(0, 12).map((n) => `<a class="pe-pers" href="#/persona?n=${encodeURIComponent(n)}"><span class="pe-foto"><b>${esc(n.split(" ").map((w) => w[0]).slice(0, 2).join(""))}</b></span><span class="pe-n">${esc(n)}</span></a>`).join("")}</div></section>` : ""}
-    </div>
-    <aside class="pe-aside">
-      <dl class="fx-cred">
-        ${credito("Dirección", peli.director ? splitDir(peli.director).map((d) => `<a href="#/persona?n=${encodeURIComponent(d)}">${esc(d)}</a>`).join("<br>") : "")}
-        ${credito("Duración", peli.duracion ? durTxt(peli.duracion) : "")}${credito("Estreno", fecha ? `${fechaLarga(fecha)} ${fecha.slice(0, 4)}` : peli.anio || "")}
-        ${credito("País", esc(peli.pais))}${credito("Género", esc(peli.generos.join(" · ")))}
-      </dl>
-      <div class="sub">Ver en</div>${linksHTML(peli)}
-    </aside>
-  </div></div>`;
+  const dirsP = peli.director ? splitDir(peli.director).map((d) => `<a href="#/persona?n=${encodeURIComponent(d)}">${esc(d)}</a>`) : [];
+  const B = {
+    modo: "pagina", titulo: peli.titulo, orig: f.original && norm(f.original) !== norm(f.titulo) ? f.original : "", poster: posterHTML(peli), posterUrl: peli.poster || "",
+    datos: [peli.anio, peli.duracion ? durTxt(peli.duracion) : "", esc(peli.pais)].filter(Boolean), dirs: dirsP.join(" y "),
+    gen: peli.generos.length ? `<div class="fd-gen">${peli.generos.map((g) => `<span>${esc(g)}</span>`).join("")}</div>` : "",
+    estado: estrenada ? (f.enCines && f.enCines.length ? "En cines" : "Estrenada") : "Próximamente",
+    cuenta: estrenada ? "" : `<div class="px-cuenta"><b>${fecha ? `${fechaLarga(fecha)} ${fecha.slice(0, 4)}` : peli.anio ? `En ${peli.anio}` : "Sin fecha"}</b><span>${fecha ? `Estreno en cines en España · ${faltaPara(fecha)}` : "Fecha de estreno aún sin confirmar"}</span></div>`,
+    cifras: m ? `<div class="fd-cifra pe-pred">${predCifra(m)}</div>` : "",
+    vista: "",
+    acciones: ro() ? "" : `${estrenada ? `<button class="btn btn-primary btn-sm" id="pxVista">${icon("plus")}La he visto</button>` : ""}${yaPend ? `<a class="btn btn-sm" href="#/pendientes">${icon("bookmark")}Ya está en tus pendientes</a>` : `<button class="btn btn-sm ${estrenada ? "" : "btn-primary"}" id="pxPend">${icon("bookmark")}Guardar en pendientes</button>`}`,
+    resena: "",
+    extras: estrenada ? B_EXTRAS : "", donde: B_DONDE,
+    trama: f.sinopsis ? `<section><div class="sub">Sinopsis</div><p class="ps-bio pe-sin">${esc(f.sinopsis)}</p></section>` : "",
+    reparto: reparto.length ? `<section><div class="sub">Reparto</div><div class="fx-reparto">${reparto.slice(0, 12).map((n) => `<a class="pe-pers" href="#/persona?n=${encodeURIComponent(n)}"><span class="pe-foto" data-foto-n="${esc(n)}"><b>${esc(n.split(" ").map((w) => w[0]).slice(0, 2).join(""))}</b></span><span class="pe-n">${esc(n)}</span></a>`).join("")}</div></section>` : "",
+    trailer: `<section>${trailerHTML(peli)}</section>`, taquilla: "",
+    ficha: fdDl([fdCredito("Dirección", dirsP.join("<br>")), fdCredito("Duración", peli.duracion ? durTxt(peli.duracion) : ""),
+      fdCredito("Estreno", fecha ? `${fechaLarga(fecha)} ${fecha.slice(0, 4)}` : peli.anio || ""), fdCredito("País", esc(peli.pais)), fdCredito("Género", esc(peli.generos.join(" · ")))]),
+    enlaces: linksHTML(peli), similares: "",
+  };
+  v.innerHTML = `<div class="pg">${pintaFicha(B)}</div>`;
+  cargarDonde({ ...peli, fa: (f.ids || {}).filmaffinity });
+  if (typeof mejorarFotos === "function") mejorarFotos(v);
   if (estrenada) cargarExtras(peli);
   const vb = $("#pxVista");
   if (vb) vb.onclick = () => openForm(null, { ...peli });
@@ -183,46 +171,32 @@ VIEWS.pelicula = async (v, qs) => {
   const posterIMDb = !peli.poster && typeof posterWeb === "function" ? posterWeb(peli) : null;
   if (posterIMDb) { const r = await Promise.race([posterIMDb, new Promise((ok) => setTimeout(() => ok(null), 150))]); if (r && r.poster) peli.poster = r.poster; }
   if (location.hash !== yo) return;
-  const credito = (l, val) => (val ? `<div><dt>${l}</dt><dd>${val}</dd></div>` : "");
   const gente = (L) => L.map((x) => refs[x] ? `<a href="#/persona?q=${x}">${esc(etiqueta(refs[x]))}</a>` : "").filter(Boolean).join("<br>");
   const idiomas = idsDe(e, "P364").map((x) => etiqueta(refs[x])).filter(Boolean);
-  v.innerHTML = `<div class="pg">
-  <section class="pe-hero">
-    ${peli.poster ? `<div class="ps-fondo" style="background-image:url('${esc(peli.poster)}')"></div>` : ""}
-    <div class="pe-hero-in">
-      <div class="pe-cartel">${posterHTML(peli)}</div>
-      <div class="pg-cab">
-        <h1 class="ps-nombre">${esc(titulo)}</h1>
-        ${original && norm(original) !== norm(titulo) ? `<div class="orig">${esc(original)}</div>` : ""}
-        <div class="pg-meta">${[anio, peli.duracion ? durTxt(peli.duracion) : "", esc(pais.join(", ")), dirs.length ? `de ${dirs.map((x) => `<a href="#/persona?q=${x}">${esc(etiqueta(refs[x]))}</a>`).join(" y ")}` : ""].filter(Boolean).join("<i>·</i>")}</div>
-        ${futura ? `<div class="px-cuenta"><b>${fechas[0] && fechas[0] > todayISO() ? `${fechaLarga(fechas[0])} ${fechas[0].slice(0, 4)}` : anio ? `En ${anio}` : "Sin fecha"}</b><span>${fechas[0] && fechas[0] > todayISO() ? `Estreno · ${faltaPara(fechas[0])}` : "Fecha de estreno aún sin confirmar"}</span></div>` : ""}
-        ${peli.generos.length ? `<div class="pg-gen">${peli.generos.map((g) => `<span>${esc(g)}</span>`).join("")}</div>` : ""}
-        <div class="pe-acciones">
-          ${mia ? `<button class="btn btn-primary" data-open="${mia.id}">${icon("check")}La has visto · ${fmt1(mia.nota)} · abrir tu ficha</button>`
-            : ro() ? "" : futura ? `<button class="btn btn-primary" id="pePend">${icon("bookmark")}Guardar en pendientes</button>` : `<button class="btn btn-primary" id="peVista">${icon("plus")}La he visto</button><button class="btn" id="pePend">${icon("bookmark")}A pendientes</button>`}
-        </div>
-        ${!mia ? `<div class="pe-pred" id="pePred"></div>` : ""}
-      </div>
-    </div>
-  </section>
-  <div class="pe-cuerpo">
-    <div class="pe-main">
-      <div id="fExtras" class="extras-ficha"><div class="dim cargando-mini">Consultando notas de IMDb, FilmAffinity, Letterboxd y SensaCine…</div></div>
-      <section id="peTrama"><div class="sub">Sobre la película</div><p class="ps-bio pe-sin">${esc((e.descriptions && (e.descriptions.es || e.descriptions.en || {}).value) || "")}</p></section>
-      ${reparto.length ? `<section><div class="sub">Reparto</div><div class="fx-reparto">${R.map((r) => persona(r.q, esc(r.ps || (r.pq ? etiqueta(refs[r.pq]) : "")))).join("")}</div></section>` : ""}
-      <section>${trailerHTML(peli, valores(e, "P1651")[0])}</section>
-    </div>
-    <aside class="pe-aside">
-      <dl class="fx-cred">
-        ${credito("Dirección", gente(dirs))}${credito("Guion", gente(guion))}${credito("Música", gente(musica))}
-        ${credito("Duración", peli.duracion ? `${Math.floor(peli.duracion / 60)} h ${String(peli.duracion % 60).padStart(2, "0")} min` : "")}
-        ${credito("Estreno", anio || "")}${credito("País", esc(pais.join(", ")))}${credito("Idioma", esc(idiomas.slice(0, 3).join(", ")))}
-        ${credito("Género", esc(peli.generos.join(" · ")))}
-      </dl>
-      <section id="peTaquilla"></section>
-      <div class="sub">Ver en</div>${linksHTML(peli)}
-    </aside>
-  </div></div>`;
+  const B = {
+    modo: "pagina", titulo, orig: original && norm(original) !== norm(titulo) ? original : "", poster: posterHTML(peli), posterUrl: peli.poster || "",
+    datos: [anio, peli.duracion ? durTxt(peli.duracion) : "", esc(pais.slice(0, 2).join(", ") + (pais.length > 2 ? "…" : ""))].filter(Boolean),
+    dirs: dirs.map((x) => `<a href="#/persona?q=${x}">${esc(etiqueta(refs[x]))}</a>`).join(" y "),
+    gen: peli.generos.length ? `<div class="fd-gen">${peli.generos.map((g) => `<span>${esc(g)}</span>`).join("")}</div>` : "",
+    estado: futura ? "Próximamente" : "",
+    cuenta: futura ? `<div class="px-cuenta"><b>${fechas[0] && fechas[0] > todayISO() ? `${fechaLarga(fechas[0])} ${fechas[0].slice(0, 4)}` : anio ? `En ${anio}` : "Sin fecha"}</b><span>${fechas[0] && fechas[0] > todayISO() ? `Estreno · ${faltaPara(fechas[0])}` : "Fecha de estreno aún sin confirmar"}</span></div>` : "",
+    cifras: mia ? `<div class="fd-cifra fd-tu">${scoreBadge(mia.nota, "lg")}<span><small>Tu nota</small><b>${veredicto(mia.nota)}</b></span></div>` : `<div class="fd-cifra pe-pred" id="pePred"></div>`,
+    vista: "",
+    acciones: mia ? `<button class="btn btn-primary btn-sm" data-open="${mia.id}">${icon("check")}La has visto · abrir tu ficha</button>`
+      : ro() ? "" : futura ? `<button class="btn btn-primary btn-sm" id="pePend">${icon("bookmark")}Guardar en pendientes</button>` : `<button class="btn btn-primary btn-sm" id="peVista">${icon("plus")}La he visto</button><button class="btn btn-sm" id="pePend">${icon("bookmark")}A pendientes</button>`,
+    resena: "",
+    extras: B_EXTRAS, donde: B_DONDE,
+    trama: `<section id="peTrama"><div class="sub">Sobre la película</div><p class="ps-bio pe-sin">${esc((e.descriptions && (e.descriptions.es || e.descriptions.en || {}).value) || "")}</p></section>`,
+    reparto: reparto.length ? `<section><div class="sub">Reparto</div><div class="fx-reparto">${R.map((r) => persona(r.q, esc(r.ps || (r.pq ? etiqueta(refs[r.pq]) : "")))).join("")}</div></section>` : "",
+    trailer: `<section>${trailerHTML(peli, valores(e, "P1651")[0])}</section>`,
+    taquilla: `<section id="peTaquilla"></section>`,
+    ficha: fdDl([fdCredito("Dirección", gente(dirs)), fdCredito("Guion", gente(guion)), fdCredito("Música", gente(musica)),
+      fdCredito("Duración", peli.duracion ? `${Math.floor(peli.duracion / 60)} h ${String(peli.duracion % 60).padStart(2, "0")} min` : ""),
+      fdCredito("Estreno", anio || ""), fdCredito("País", esc(pais.slice(0, 4).join(", "))), fdCredito("Idioma", esc(idiomas.slice(0, 3).join(", "))), fdCredito("Género", esc(peli.generos.join(" · ")))]),
+    enlaces: linksHTML(peli), similares: "",
+  };
+  v.innerHTML = `<div class="pg">${pintaFicha(B)}</div>`;
+  cargarDonde({ ...peli, futura });
   if (ids.imdb) fetch(`${API_WEB}/api/taquilla?imdb=${ids.imdb}`).then((r) => r.json()).then((r) => {
     const { presupuesto, ...t } = r || {}; const box = $("#peTaquilla");
     if (box && (t.mundial || presupuesto)) box.innerHTML = taquillaHTML({ ids, taquilla: t, presupuesto });
@@ -230,8 +204,8 @@ VIEWS.pelicula = async (v, qs) => {
   if (posterIMDb && !peli.poster) posterIMDb.then((r) => {
     if (location.hash !== yo || !r || !r.poster) return;
     peli.poster = r.poster;
-    const c = $(".pe-cartel", v); if (c) c.innerHTML = posterHTML(peli);
-    const h = $(".pe-hero", v); if (h && !$(".ps-fondo", h)) h.insertAdjacentHTML("afterbegin", `<div class="ps-fondo" style="background-image:url('${esc(r.poster)}')"></div>`);
+    const c = $(".fd-cartel-img", v); if (c) c.innerHTML = posterHTML(peli);
+    const h = $(".fdp-hero", v); if (h && !$(".fd-fondo", h)) h.insertAdjacentHTML("afterbegin", `<div class="fd-fondo"><img src="${esc(r.poster)}" alt="" referrerpolicy="no-referrer"></div>`);
   });
   // trama de Wikipedia
   tramaWiki(esw, enw).then((tr) => { const b = $("#peTrama"); if (b && tr) b.innerHTML = tramaHTML(tr); });
@@ -240,7 +214,7 @@ VIEWS.pelicula = async (v, qs) => {
   if (!mia && S.db.peliculas.length) (async () => {
     if (!peli.imdbNota && ids.imdb) try { const r = await notaIMDb(ids.imdb); if (r) peli.imdbNota = [r.v, r.n]; } catch (er) { /* */ }
     const m = predict(peli), box = $("#pePred");
-    if (box) box.innerHTML = `${matchTag(m.pct, m.critica)}<div><div class="lbl nivel-txt nivel-${m.nivel.cls}">${m.nivel.txt}</div><div>Predicción: <b>${fmt1(m.nota)}</b>${m.why.length ? ` · ${esc(m.why[0])}` : ""}</div></div>`;
+    if (box) box.innerHTML = predCifra(m);
   })();
   // fotos del equipo: el retrato de IMDb (mejorarFotos) y, si no, la de Wikimedia
   if (typeof mejorarFotos === "function") mejorarFotos(v);

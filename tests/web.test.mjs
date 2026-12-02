@@ -101,6 +101,7 @@ async function preparar(pagina, estado) {
 const navegador = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
 let fallos = 0;
 async function prueba(nombre, fn, ancho = 1280) {
+  if (process.env.SOLO && !nombre.includes(process.env.SOLO)) return; // una sola prueba: SOLO="parte del nombre"
   const estado = { db: db0(), errores: [], puts: [], post: null };
   const pagina = await navegador.newPage({ viewport: { width: ancho, height: 900 } });
   await preparar(pagina, estado);
@@ -149,8 +150,8 @@ await prueba("Añadir: reconoce un título aproximado y guarda cartel, géneros,
 
 await prueba("Ficha: créditos, reparto y taquilla", async (p) => {
   await ir(p, "#/coleccion?ficha=p1");
-  await p.waitForSelector(".fc-meta", { timeout: 8000 });
-  assert.match(await p.textContent(".fc-meta"), /1 h 54 min/);
+  await p.waitForSelector(".fd .fd-meta", { timeout: 8000 });
+  assert.match(await p.textContent(".fd .fd-meta"), /1 h 54 min/);
   await p.waitForSelector("#fReparto .pe-n", { timeout: 8000 });
   assert.match(await p.textContent("#fReparto"), /Naomi Watts/);
   assert.match(await p.textContent("#fTaquilla"), /198,1 M/);
@@ -196,10 +197,10 @@ await prueba("Buscador: tu colección al instante y personas y películas de IMD
 
 await prueba("Página de película (desde el id de IMDb)", async (p) => {
   await ir(p, "#/pelicula?imdb=tt1673434");
-  await p.waitForSelector(".pe-cuerpo", { timeout: 8000 });
+  await p.waitForSelector(".pg .fd", { timeout: 8000 });
   assert.match(await p.textContent("h1"), /Amanecer parte 2/i);
-  assert.match(await p.textContent(".pe-aside"), /Bill Condon/);
-  assert.match(await p.textContent(".pe-main"), /Kristen Stewart/);
+  assert.match(await p.textContent(".pg .fd-dl"), /Bill Condon/);
+  assert.match(await p.textContent(".pg .fd"), /Kristen Stewart/);
   await p.waitForSelector("#peTaquilla .tq-cifra", { timeout: 8000 });
 });
 
@@ -219,10 +220,10 @@ await prueba("Película sin estrenar (FilmAffinity): página con cuenta atrás y
   await ir(p, "#/pelicula?fa=777");
   await p.waitForSelector(".px-cuenta", { timeout: 8000 });
   assert.match(await p.textContent(".px-cuenta"), new RegExp(`17 de diciembre ${anio + 1}`));
-  assert.match(await p.textContent(".pe-main"), /Doctor Doom/);
+  assert.match(await p.textContent(".pg .fd"), /Doctor Doom/);
   assert.ok(!(await p.$("#peVista")), "sin «La he visto»");
   await p.click("#pxPend");
-  await p.waitForFunction(() => /Ya está en tus pendientes/.test(document.querySelector(".pe-acciones")?.textContent || ""), null, { timeout: 8000 });
+  await p.waitForFunction(() => /Ya está en tus pendientes/.test(document.querySelector(".fd-acts")?.textContent || ""), null, { timeout: 8000 });
   const w = e.db.pendientes.at(-1);
   assert.equal(w.estreno, `${anio + 1}-12-17`);
   assert.ok(w.poster);
@@ -325,9 +326,9 @@ await prueba("Los guardados van de uno en uno y no se pierde tu nota mientras se
 await prueba("La ficha abierta no cambia sola a otra película", async (p, e) => {
   e.db.peliculas[1] = { ...e.db.peliculas[1], titulo: "crepusculo amanecer parte 2", anio: 2012, poster: null, reparto: null, ids: {} };
   await ir(p, "#/coleccion?ficha=p1");
-  await p.waitForSelector(".fc-cab h2", { timeout: 8000 });
+  await p.waitForSelector(".fc .fd-t", { timeout: 8000 });
   await p.waitForTimeout(7000); // se completa la otra por detrás
-  assert.match(await p.textContent(".fc-cab h2"), /Lo imposible/);
+  assert.match(await p.textContent(".fc .fd-t"), /Lo imposible/);
   assert.match(await p.textContent("#fTaquilla"), /198,1/);
 });
 
@@ -557,9 +558,26 @@ await prueba("Ficha pequeña: «Página completa» abre la página grande de la 
   await p.waitForSelector(".fc-pagina", { timeout: 8000 });
   await p.click(".fc-pagina");
   await p.waitForFunction(() => location.hash.startsWith("#/pelicula") && document.querySelector("#modal").hidden, null, { timeout: 5000 });
-  await p.waitForSelector(".pg .ps-nombre", { timeout: 8000 });
-  assert.match(await p.textContent(".pg .ps-nombre"), /Lo imposible/i);
-  assert.match(await p.textContent(".pg .pe-acciones"), /La has visto/);
+  await p.waitForSelector(".pg .fd-t", { timeout: 8000 });
+  assert.match(await p.textContent(".pg .fd-t"), /Lo imposible/i);
+  assert.match(await p.textContent(".pg .fd-acts"), /La has visto/);
+});
+
+await prueba("Ficha: «Dónde verla» con plataformas y las 4 propuestas de diseño se cambian al momento", async (p) => {
+  await ir(p, "#/coleccion");
+  await p.waitForFunction(() => typeof S !== "undefined" && S.db && S.db.peliculas.length, null, { timeout: 8000 });
+  await p.evaluate(() => { S.db.peliculas[0] = { ...S.db.peliculas[0], titulo: "La sociedad de la nieve", anio: 2023 }; });
+  await p.evaluate(() => openFilm(S.db.peliculas[0].id));
+  await p.waitForFunction(() => /Netflix/.test(document.querySelector("#fDonde")?.textContent || ""), null, { timeout: 8000 });
+  assert.match(await p.textContent("#fDonde"), /Suscripción/);
+  for (const d of ["dossier", "pantalla", "panel", "cartel"]) {
+    await p.click(`[data-fdis="${d}"]`);
+    await p.waitForSelector(`.fd-${d}`, { timeout: 5000 });
+    assert.equal(await p.evaluate(() => document.querySelectorAll("#fDonde, #fExtras, #fTaquilla, #fTrailer").length), 4, d);
+  }
+  await p.click('[data-fdis="pantalla"]');
+  await p.click('[data-fdpt="taquilla"]');
+  assert.ok(await p.evaluate(() => !document.querySelector('[data-fdp="taquilla"]').hidden && document.querySelector('[data-fdp="resumen"]').hidden));
 });
 
 await prueba("Personalizar: secciones de Inicio, acento, tamaño de texto y nota de las carátulas", async (p) => {
