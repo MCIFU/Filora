@@ -2461,3 +2461,6 @@ html.denso .strip, html.denso .posters { gap: 14px; }
 .ex-web { padding: 4px 7px 3px; background: var(--c); color: var(--tinta); font: 800 14px/1 var(--display); font-variant-numeric: tabular-nums; border: 1.5px solid var(--c); }
 .ex-web.prov { background: rgba(var(--bg-rgb), .9); color: var(--c); }
 .ex-web.vacia { display: none; }
+
+.ex-logos.todas .ex-pl { opacity: .85; }
+.ex-plat-txt { margin: -4px 0 8px; font-size: 13px; color: var(--papel-2); }

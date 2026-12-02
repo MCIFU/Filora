@@ -604,8 +604,12 @@ await prueba("Colección ampliada: Vistas · Por ver · Todas, plataformas, prem
   assert.ok(await p.$('.ec-pl img[title="Netflix"]'), "el logotipo de dónde verla");
   await p.waitForFunction(() => /Recién llegada/.test(document.querySelector("#exFilas")?.textContent || ""), null, { timeout: 8000 });
   assert.ok(await p.$("#exNoche .ex-noche-p .ec"), "¿Qué veo esta noche? propone películas");
-  // solo Netflix: el catálogo se pide con esa plataforma
-  await p.evaluate(() => { S.exp.pk = ["nfx"]; });
+  // tocar Netflix (con todas) deja SOLO Netflix: se pide así y lo que no esté en Netflix no sale
+  assert.match(await p.textContent("#exRes"), /Comedia ligera/, "con todas, sale la de Prime Video");
+  await p.click('[data-epk="nfx"]');
+  await p.waitForFunction(() => /Solo Netflix/.test(document.querySelector(".ex-plat-txt")?.textContent || "") && /Prisoners/.test(document.querySelector("#exRes")?.textContent || ""), null, { timeout: 8000 });
+  assert.doesNotMatch(await p.textContent("#exRes"), /Comedia ligera/, "con solo Netflix, la de Prime Video no sale");
+  assert.ok(!(await p.$('.ec-pl img[title="Prime Video"]')), "ningún logotipo de otra plataforma");
   await p.click('[data-eg="Thriller"]');
   await p.waitForFunction(() => document.querySelector('[data-equita="g:Thriller"]'), null, { timeout: 8000 });
   const ult = e.explorar[e.explorar.length - 1];
