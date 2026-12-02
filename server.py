@@ -29,6 +29,7 @@ import taquilla
 import imdb_notas  # noqa: E402
 import wmcache  # noqa: E402
 import webs  # noqa: E402
+import notasweb  # noqa: E402
 import github_sync  # noqa: E402
 import wiki  # noqa: E402
 from rutas import BACKUPS, CFG_PATH, DATA, DB_PATH, asegurar_db  # noqa: E402
@@ -497,6 +498,8 @@ class Handler(BaseHTTPRequestHandler):
                     return self.send_json(webs.novedades(q1("pk"), int(q1("dias") or 7)))
                 except Exception:
                     return self.send_json([])
+            if parts[1:] == ["notasweb"]:  # nota de las 4 webs de muchas películas (carátulas de «Por ver»)
+                return self.send_json(notasweb.notas_de((q1("tt") or "").split(",")))
             if parts[1:] == ["idsnotas"]:  # ids de FilmAffinity, Letterboxd y SensaCine que le falten a una película
                 tiene = {k: True for k in (q1("tiene") or "").split(",") if k}
                 return self.send_json(webs.ids_notas(q1("t"), q1("y"), q1("imdb"), tiene))

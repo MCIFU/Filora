@@ -600,6 +600,7 @@ await prueba("Colección ampliada: Vistas · Por ver · Todas, plataformas, prem
   assert.match(await p.textContent(".ex-tabs a.on"), /Por ver/);
   await p.waitForFunction(() => /Prisoners/.test(document.querySelector("#exRes")?.textContent || ""), null, { timeout: 8000 });
   assert.ok(await p.$(".ec .ex-pct"), "tu % en cada una");
+  assert.match(await p.textContent('.ec[data-ek="tt1392214"] .ex-web'), /8,2/, "y al lado la nota de las webs (aquí, la de IMDb del catálogo)");
   assert.ok(await p.$('.ec-pl img[title="Netflix"]'), "el logotipo de dónde verla");
   await p.waitForFunction(() => /Recién llegada/.test(document.querySelector("#exFilas")?.textContent || ""), null, { timeout: 8000 });
   assert.ok(await p.$("#exNoche .ex-noche-p .ec"), "¿Qué veo esta noche? propone películas");

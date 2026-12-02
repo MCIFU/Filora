@@ -153,7 +153,8 @@ function logosDe(it) {
 }
 function ecard(it) {
   const m = it.m, mia = it.mia;
-  const insignia = mia ? scoreBadge(prefs().notaTarjeta === "tuya" ? mia.nota : notaFinal(mia)) : m ? `<span class="ex-pct nivel-${m.nivel.cls}" title="${esc(m.nivel.txt)}">${m.pct}%</span>` : "";
+  const insignia = mia ? scoreBadge(prefs().notaTarjeta === "tuya" ? mia.nota : notaFinal(mia))
+    : `<span class="ex-ins">${m ? `<span class="ex-pct nivel-${m.nivel.cls}" title="${esc(m.nivel.txt)} · ${m.pct} % de que te guste">${m.pct}%</span>` : ""}${notaWebsHTML(it)}</span>`;
   const sub = [it.anio, it.imdbNota ? `IMDb ${fmt1(it.imdbNota[0])}` : "", it.duracion ? durTxt(it.duracion) : ""].filter(Boolean).join(" · ");
   const etiqueta = it.fuente === "cine" ? `<span class="ex-tag cine">En cines</span>` : it.estreno ? `<span class="ex-tag prox">${+it.estreno.slice(8)} ${MESES[+it.estreno.slice(5, 7) - 1].slice(0, 3)}</span>`
     : it.nueva ? `<span class="ex-tag nueva">Nueva</span>` : it.pend ? `<span class="ex-tag pend">Pendiente</span>` : mia ? `<span class="ex-tag vista">Vista</span>` : "";
@@ -163,6 +164,46 @@ function ecard(it) {
     <${href ? `a href="${href}"` : "div"} class="ec-c">${posterHTML({ ...it, poster: it.poster })}${insignia}${etiqueta}${premio}<span class="ec-pl">${mia ? "" : logosDe(it)}</span></${href ? "a" : "div"}>
     ${!mia && !it.pend && !ro() ? `<button class="ec-mas" data-epend="${esc(it.titulo)}" title="Guardar en pendientes">${icon("bookmark")}</button>` : ""}
     <div class="ec-t">${esc(it.titulo)}</div><div class="ec-s">${esc(sub)}${it.fuente === "premio" && it.quien.length ? `<br>${esc(it.quien.slice(0, 2).join(", "))}` : ""}</div></div>`;
+}
+
+// ---------------------------------------------------------------- la nota de las webs en cada carátula
+// Media sobre 10 de FilmAffinity, IMDb, Letterboxd y SensaCine (como en la ficha). Al principio, la de IMDb que trae el
+// catálogo; las carátulas que se ven piden las demás al PC por lotes (/api/notasweb; se guardan una semana).
+const NW = new Map();
+function leerNW(tt) { if (!NW.has(tt)) { const c = typeof cacheLeer === "function" ? cacheLeer("nw." + tt, 7) : null; if (c) NW.set(tt, c); } return NW.get(tt); }
+function notaWebsHTML(it) {
+  const tt = (it.ids || {}).imdb, n = tt ? leerNW(tt) : null;
+  const m = n ? mediaWebs(n) : it.imdbNota ? { v: it.imdbNota[0], n: 1 } : null;
+  if (!m) return `<span class="ex-web vacia" data-nwtt="${esc(tt || "")}"></span>`;
+  const webs = n ? ["FilmAffinity", "IMDb", "Letterboxd", "SensaCine"].filter((w, i) => n[["fa", "imdb", "lb", "sc"][i]]) : ["IMDb"];
+  return `<span class="ex-web ${m.n < 2 ? "prov" : ""}" data-nwtt="${esc(tt || "")}" style="--c:${colorNota(m.v)}" title="Nota de las webs: ${fmt1(m.v)} (media de ${webs.join(", ")})">${fmt1(m.v)}</span>`;
+}
+const colorNota = (v) => (v >= 7.5 ? "var(--salida)" : v >= 6.5 ? "#9be3b9" : v >= 5.5 ? "var(--bombilla)" : "var(--telon-2)");
+let OBS_NW = null, COLA_NW = new Set(), T_NW = null;
+function pedirNotasWeb(raiz) {
+  if (STATIC) return; // en la web solo la de IMDb (las demás las pide el PC)
+  OBS_NW = OBS_NW || new IntersectionObserver((E) => {
+    for (const en of E) if (en.isIntersecting) { OBS_NW.unobserve(en.target); const tt = en.target.dataset.nwtt; if (tt && !leerNW(tt)) COLA_NW.add(tt); }
+    clearTimeout(T_NW); T_NW = setTimeout(vaciarNW, 350);
+  }, { rootMargin: "300px" });
+  raiz.querySelectorAll("[data-nwtt]").forEach((el) => { if (el.dataset.nwtt && !leerNW(el.dataset.nwtt)) OBS_NW.observe(el); });
+}
+let NW_EN_CURSO = false;
+async function vaciarNW() {
+  if (NW_EN_CURSO || !COLA_NW.size) return;
+  NW_EN_CURSO = true;
+  const lote = [...COLA_NW].slice(0, 12);
+  lote.forEach((t) => COLA_NW.delete(t));
+  try {
+    const d = await fetch(`${API}/api/notasweb?tt=${lote.join(",")}`, { signal: AbortSignal.timeout(60000) }).then((r) => (r.ok ? r.json() : {}));
+    for (const [tt, n] of Object.entries(d || {})) {
+      NW.set(tt, n);
+      if (typeof cacheGuardar === "function") cacheGuardar("nw." + tt, n);
+      for (const el of document.querySelectorAll(`[data-nwtt="${tt}"]`)) el.outerHTML = notaWebsHTML({ ids: { imdb: tt } });
+    }
+  } catch (e) { /* se queda la de IMDb */ }
+  NW_EN_CURSO = false;
+  if (COLA_NW.size) setTimeout(vaciarNW, 300);
 }
 
 // ---------------------------------------------------------------- cabecera común: Colección · Vistas · Por ver · Todas
@@ -299,10 +340,12 @@ async function vistaPorVer(v, qs, ver) {
       const nuevas = d.items.map(deJW).filter((x) => !vistaYa(x) && pasaFiltros(x) && !vistaPorVer.items.some((y) => norm(y.titulo) === norm(x.titulo))).map(conPct);
       vistaPorVer.items.push(...nuevas);
       $(".ex-rej:last-of-type", res).insertAdjacentHTML("beforeend", nuevas.map(ecard).join(""));
+      pedirNotasWeb(res);
       if (d.tras) { mas.disabled = false; mas.textContent = "Cargar más del catálogo"; } else mas.remove();
     };
     if ($("#exNoche")) { pintarNoche(); pintarFilas(); }
     completarTarjetas(res);
+    pedirNotasWeb(res);
   }
   // ---- «¿Qué veo esta noche?»: tiempo, ánimo y dónde; 3 propuestas (y «otras 3»)
   const ANIMOS = { reir: ["Reír", ["cmy"]], tension: ["Tensión", ["trl", "hrr", "crm"]], emocion: ["Emocionarme", ["drm", "rma"]], pensar: ["Pensar", ["scf", "doc", "drm"]], evadirme: ["Evadirme", ["fnt", "act", "ani"]] };
@@ -324,6 +367,7 @@ async function vistaPorVer(v, qs, ver) {
     const tres = L.slice(ini, ini + 3);
     const p = $(".ex-noche-p", box);
     if (p) p.innerHTML = tres.length ? `${tres.map(ecard).join("")}<button class="btn btn-sm btn-ghost ex-otras" data-enoche="otra:1">Otras 3</button>` : `<p class="dim">Nada con eso esta noche. Prueba otro ánimo.</p>`;
+    if (p) pedirNotasWeb(p);
   }
   // ---- filas: recién llegadas a tus plataformas, y tus cines con los próximos estrenos
   async function pintarFilas() {
@@ -335,6 +379,7 @@ async function vistaPorVer(v, qs, ver) {
     if (!document.body.contains(box)) return;
     box.innerHTML = `${novL.length ? `<h3 class="ex-h">Recién llegadas a tus plataformas <small>esta semana</small></h3><div class="ex-tira">${novL.map(ecard).join("")}</div>` : ""}
       ${cines.length ? `<h3 class="ex-h">En tus cines y próximos estrenos</h3><div class="ex-tira">${cines.map(ecard).join("")}</div>` : ""}`;
+    pedirNotasWeb(box);
     vistaPorVer.items = [...(vistaPorVer.items || []), ...novL, ...cines];
   }
   pintar();

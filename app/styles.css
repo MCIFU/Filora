@@ -2454,3 +2454,10 @@ html.denso .strip, html.denso .posters { gap: 14px; }
   .ex-tabs a { padding: 12px 12px 11px; font-size: 16px; }
 }
 .col-main { min-width: 0; grid-template-columns: minmax(0, 1fr); }
+
+/* tu % y la nota de las webs, juntos en la esquina de la carátula */
+.ex-ins { position: absolute; top: 6px; left: 6px; display: flex; gap: 4px; }
+.ex-ins .ex-pct { position: static; }
+.ex-web { padding: 4px 7px 3px; background: var(--c); color: var(--tinta); font: 800 14px/1 var(--display); font-variant-numeric: tabular-nums; border: 1.5px solid var(--c); }
+.ex-web.prov { background: rgba(var(--bg-rgb), .9); color: var(--c); }
+.ex-web.vacia { display: none; }
