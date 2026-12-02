@@ -615,30 +615,23 @@ await prueba("Afinidad: la crítica, la prensa y los premios suben el % aunque n
   assert.notEqual(r[1][1], "No es para ti");
 });
 
-await prueba("Premios: las cuatro vistas (gala, historia, palmarés y muro) con datos simulados", async (p, e) => {
+await prueba("Premios: año a año, una década cada vez, con filtro y tu ganadora", async (p) => {
   const peli = (n, q, g) => ({ n, q, ...(g ? { g: 1 } : {}) });
-  const D = { id: "oscar", nombre: "Óscar", desde: 2023, hasta: 2025, categorias: [{ id: "Q1", n: "Óscar a la mejor película", persona: false, total: 6 }, { id: "Q2", n: "Óscar al mejor director", persona: true, total: 4 }],
-    ediciones: { 2025: { Q1: [peli("Anora", "Q10", 1), peli("Cónclave", "Q11")], Q2: [{ n: "Sean Baker", q: "Q20", h: 1, g: 1, o: { t: "Anora", q: "Q10" } }] },
-      2024: { Q1: [peli("Oppenheimer", "Q12", 1), peli("Barbie", "Q13")], Q2: [{ n: "Christopher Nolan", q: "Q21", h: 1, g: 1, o: { t: "Oppenheimer", q: "Q12" } }] },
-      2023: { Q1: [peli("Lo imposible", "Q14", 1), peli("Elvis", "Q15")] } } };
+  const D = { id: "oscar", nombre: "Óscar", desde: 2009, hasta: 2025, categorias: [{ id: "Q1", n: "Óscar a la mejor película", persona: false, total: 8 }],
+    ediciones: { 2025: { Q1: [peli("Anora", "Q10", 1), peli("Cónclave", "Q11")] }, 2024: { Q1: [peli("Oppenheimer", "Q12", 1), peli("Barbie", "Q13")] },
+      2012: { Q1: [peli("The Artist", "Q16", 1), peli("Lo imposible", "Q14")] }, 2009: { Q1: [peli("Slumdog Millionaire", "Q17", 1), peli("Milk", "Q18")] } } };
   await p.route("**/data/premios/oscar.json", (r) => r.fulfill({ json: D }));
-  await ir(p, "#/premios?p=oscar&v=gala");
-  await p.waitForSelector(".pv-gala .pv-gc", { timeout: 8000 });
-  assert.match(await p.textContent(".pv-gala-t"), /Óscar 2025/);
-  assert.match(await p.textContent(".pv-gala"), /Anora[\s\S]*Sean Baker/);
-  await p.click('.pv-gala-nav [aria-label="Edición anterior"]');
-  await p.waitForFunction(() => /Óscar 2024/.test(document.querySelector(".pv-gala-t")?.textContent || ""), null, { timeout: 8000 });
-  await ir(p, "#/premios?p=oscar&v=historia");
+  await ir(p, "#/premios?p=oscar");
   await p.waitForSelector(".pv-ha", { timeout: 8000 });
-  assert.equal(await p.$$eval(".pv-ha", (x) => x.length), 3);
-  await ir(p, "#/premios?p=oscar&v=palmares");
-  await p.waitForSelector(".pv-tabla tbody tr", { timeout: 8000 });
-  assert.match(await p.textContent(".pv-tabla tr.vista"), /Lo imposible/, "la que tienes vista, marcada");
+  assert.equal(await p.$(".pv-vistas"), null, "solo una vista");
+  assert.deepEqual(await p.$$eval(".pv-ha .pv-ha-a b", (x) => x.map((y) => y.textContent)), ["2025", "2024"], "solo la década más reciente");
+  assert.deepEqual(await p.$$eval(".pv-decs a", (x) => x.map((y) => y.dataset.pvdec)), ["2020", "2010", "2000"]);
+  await p.click('.pv-decs [data-pvdec="2010"]');
+  await p.waitForFunction(() => document.querySelector(".pv-ha .pv-ha-a b")?.textContent === "2012", null, { timeout: 8000 });
   await p.click('[data-pvf="faltan"]');
-  await p.waitForFunction(() => document.querySelectorAll(".pv-tabla tbody tr").length === 2, null, { timeout: 8000 });
-  await ir(p, "#/premios?p=oscar&v=muro");
-  await p.waitForSelector(".pv-muro .pv-mc", { timeout: 8000 });
-  assert.match(await p.textContent(".pv-muro-res"), /de 3 ganadoras/);
+  await p.waitForFunction(() => document.querySelectorAll(".pv-ha").length === 1, null, { timeout: 8000 });
+  await ir(p, "#/premios?p=oscar&a=2009");
+  await p.waitForFunction(() => document.querySelector(".pv-ha.pr-ir .pv-ha-a b")?.textContent === "2009", null, { timeout: 8000 });
 });
 
 // Una colección del tamaño de la real (650 películas, la mitad este año) para ver que nada se rompe ni va lento
