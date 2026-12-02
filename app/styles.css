@@ -2083,3 +2083,29 @@ html.denso .strip, html.denso .posters { gap: 14px; }
 }
 @media (min-width: 1100px) { .pv-muro { grid-template-columns: repeat(10, minmax(0, 1fr)); } }
 .pv-ha > div, .pv-gc, .pv-rc summary > span { min-width: 0; }
+
+/* Historia, repasada: más grande, a todo el ancho y con «tu ganadora» */
+.pv-hcab { display: flex; justify-content: space-between; align-items: flex-end; gap: 20px; flex-wrap: wrap; margin: 6px 0 10px; }
+.pv-hcab .pv-cat-t { font-size: clamp(30px, 3.4vw, 46px); margin: 0; }
+.pv-hres { display: flex; flex-wrap: wrap; gap: 6px 26px; font-size: 15px; color: var(--papel-3); }
+.pv-hres b { font: 800 26px var(--display); color: var(--papel); margin-right: 4px; }
+.pv-decs { position: sticky; top: 68px; z-index: 6; display: flex; flex-wrap: wrap; gap: 2px; padding: 8px 0; background: var(--sala); border-bottom: 1px solid var(--linea-2); margin-bottom: 6px; }
+.pv-decs a { font: 700 16px var(--creditos); letter-spacing: .06em; padding: 4px 12px; color: var(--papel-3); }
+.pv-decs a:hover { color: var(--papel); background: var(--sala-2); }
+.pv-ha { grid-template-columns: 110px minmax(300px, 380px) minmax(0, 1fr); gap: 32px; padding: 26px 0; content-visibility: auto; contain-intrinsic-size: auto 360px; }
+.pv-ha-a b { font-size: 42px; } .pv-ha-a span { display: block; font-size: 13.5px; color: var(--papel-3); margin: 6px 0 4px; } .pv-ha-a a { font-size: 14px; }
+.pv-ha .pv-gan { grid-template-columns: 150px minmax(0, 1fr); gap: 18px; }
+.pv-ha .pv-gan b { font-size: 22px; } .pv-ha .pv-obra { font-size: 16px; } .pv-ha .pv-sello { margin-bottom: 4px; }
+.pv-ha .pv-tu .pr-nota, .pv-ha .pv-tu .match { font-size: 16px; }
+.pv-juicio { margin: 14px 0 0; padding: 8px 12px; font-size: 14.5px; color: var(--papel-2); border-left: 3px solid var(--bombilla); background: var(--sala-2); }
+.pv-juicio.si { border-color: var(--salida); } .pv-juicio b { color: var(--papel); }
+.pv-rejn { display: grid; grid-template-columns: repeat(auto-fill, minmax(128px, 1fr)); gap: 18px 14px; }
+.pv-rejn .pv-nc-t { font-size: 14.5px; } .pv-rejn .pv-nc-s { font-size: 13px; }
+.pv-rejn .pv-nc-c { box-shadow: 0 12px 24px -16px #000; }
+.pv-lbl { font-size: 14px; }
+@media (max-width: 860px) {
+  .pv-ha { grid-template-columns: 1fr; gap: 14px; } .pv-ha .pv-gan { grid-template-columns: 110px minmax(0, 1fr); }
+  .pv-rejn { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 10px; }
+  .pv-decs { top: 56px; overflow-x: auto; flex-wrap: nowrap; }
+}
+@media (min-width: 861px) { .pv-rejn { grid-template-columns: repeat(var(--cols, 8), minmax(0, 1fr)); } }
