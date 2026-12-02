@@ -2375,3 +2375,82 @@ html.denso .strip, html.denso .posters { gap: 14px; }
   .fd-cifra b { text-wrap: balance; }
   .fd-cifra small { white-space: nowrap; }
 }
+
+/* ============================================================
+   Colección ampliada (app/explorar.js): Vistas · Por ver · Todas
+   ============================================================ */
+.page-head.ex-head { margin-bottom: 26px; }
+.ex-tabs { display: flex; gap: 2px; margin-top: 14px; border-bottom: 1px solid var(--linea-2); }
+.ex-tabs a { position: relative; padding: 12px 18px 11px; font: 700 18px/1 var(--creditos); letter-spacing: .1em; text-transform: uppercase; color: var(--papel-3); }
+.ex-tabs a:first-child { padding-left: 2px; }
+.ex-tabs a small { font: 500 13px var(--texto); letter-spacing: 0; text-transform: none; margin-left: 4px; }
+.ex-tabs a:hover { color: var(--papel); }
+.ex-tabs a.on { color: var(--papel); }
+.ex-tabs a.on::after { content: ""; position: absolute; left: 18px; right: 18px; bottom: -1px; height: 3px; background: var(--telon); }
+.ex-tabs a.on:first-child::after { left: 2px; }
+.ex-logos { display: grid; grid-template-columns: repeat(5, 1fr); gap: 6px; margin: 2px 0 10px; }
+.ex-pl { padding: 0; background: none; border: 0; border-radius: 9px; opacity: .35; transition: opacity .15s, box-shadow .15s; }
+.ex-pl img { width: 100%; aspect-ratio: 1; border-radius: 9px; display: block; }
+.ex-pl:hover { opacity: .75; }
+.ex-pl.on { opacity: 1; box-shadow: 0 0 0 2px var(--papel); }
+.ex-mias { display: flex; flex-wrap: wrap; gap: 6px; margin-bottom: 10px; }
+.ex-mias .chip { font-size: 13px; }
+.ex-seg { display: flex; flex-wrap: wrap; }
+.ex-seg button { font-size: 13px; }
+.ex-premio .select { width: 100%; margin-bottom: 6px; }
+.ex-h { display: flex; align-items: baseline; flex-wrap: wrap; gap: 10px; margin: 30px 0 14px; font: 800 19px/1.1 var(--display); text-transform: uppercase; letter-spacing: .02em; }
+.ex-h:first-child { margin-top: 4px; }
+.ex-h small { font: 500 13.5px var(--texto); text-transform: none; letter-spacing: 0; color: var(--papel-3); }
+.ex-rej { display: grid; grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 28px 16px; }
+.ex-tira { display: grid; grid-auto-flow: column; grid-auto-columns: 150px; gap: 16px; overflow-x: auto; padding: 4px 2px 14px; scroll-snap-type: x proximity; }
+.ex-tira > * { scroll-snap-align: start; }
+.ex-persona { margin: 0 0 6px; padding: 12px 16px; border-left: 3px solid var(--bombilla); background: rgba(var(--fg-rgb), .04); font-size: 15px; }
+.ex-persona a { font-weight: 700; text-decoration: underline; text-underline-offset: 3px; }
+/* carátula */
+.ec { position: relative; min-width: 0; }
+.ec.vista { cursor: pointer; }
+.ec-c { position: relative; display: block; aspect-ratio: 2 / 3; border-radius: 3px; overflow: hidden; background: var(--butaca); box-shadow: 0 14px 30px -14px rgba(0, 0, 0, .9); transition: transform .25s cubic-bezier(.2, .7, .2, 1), box-shadow .25s; }
+.ec:hover .ec-c { transform: translateY(-5px); box-shadow: 0 24px 40px -18px #000, 0 0 0 2px var(--papel); }
+.ec-c img, .ec-c .ph { width: 100%; height: 100%; object-fit: cover; }
+.ec-c .score { position: absolute; top: 0; right: 0; border-radius: 0 3px 0 3px; }
+.ex-pct { position: absolute; top: 6px; left: 6px; padding: 4px 7px 3px; background: rgba(var(--bg-rgb), .9); border: 1.5px solid currentColor; font: 800 14px/1 var(--display); font-variant-numeric: tabular-nums; }
+.ex-pct.nivel-muy { color: var(--salida); } .ex-pct.nivel-si { color: #9be3b9; } .ex-pct.nivel-quiza { color: var(--bombilla); } .ex-pct.nivel-no { color: var(--telon-2); }
+.ex-tag { position: absolute; left: 6px; bottom: 6px; padding: 4px 7px 3px; font: 700 12.5px/1 var(--creditos); letter-spacing: .08em; text-transform: uppercase; background: rgba(var(--bg-rgb), .9); color: var(--papel); }
+.ex-tag.cine { background: var(--salida); color: var(--tinta); } .ex-tag.prox { background: var(--telon); color: #fff; } .ex-tag.nueva { background: var(--bombilla); color: #fff; }
+.ex-premio-s { position: absolute; top: 6px; right: 6px; display: grid; place-items: center; width: 26px; height: 38px; padding: 3px; background: rgba(var(--bg-rgb), .85); color: var(--papel-3); }
+.ex-premio-s.gana { color: #e0b44a; }
+.ex-premio-s svg { width: 100%; height: 100%; }
+.ec-pl { position: absolute; right: 5px; bottom: 5px; display: flex; gap: 3px; }
+.ec-pl img { width: 24px; height: 24px; border-radius: 5px; box-shadow: 0 0 0 1px rgba(0, 0, 0, .45); }
+.ec-pl img.otra { opacity: .55; filter: grayscale(.4); }
+.ex-alq { padding: 3px 6px; background: rgba(var(--bg-rgb), .9); font: 600 11.5px/1 var(--texto); color: var(--papel-2); }
+.ec-mas { position: absolute; top: 6px; right: 6px; display: grid; place-items: center; width: 30px; height: 30px; padding: 0; border: 0; border-radius: 2px; background: rgba(var(--bg-rgb), .85); color: var(--papel); opacity: 0; transition: opacity .15s; }
+.ec-mas svg { width: 15px; height: 15px; }
+.ec:hover .ec-mas, .ec-mas:focus-visible, .ec-mas.on { opacity: 1; }
+.ec-mas.on { color: var(--salida); }
+.ec:has(.ex-premio-s) .ec-mas { top: 48px; }
+.ec-t { margin-top: 9px; font-weight: 600; font-size: 14px; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.ec-s { margin-top: 2px; font-size: 12.5px; color: var(--papel-3); }
+/* ¿Qué veo esta noche? */
+.ex-noche { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 520px); gap: 28px; align-items: center; margin-bottom: 12px; padding: 22px 24px; border: 1px solid var(--linea-2); border-left: 4px solid var(--telon); }
+.ex-noche h2 { margin: 0 0 14px; font: 800 24px/1 var(--display); text-transform: uppercase; }
+.ex-ch { display: flex; flex-wrap: wrap; align-items: center; gap: 6px; margin-top: 10px; }
+.ex-ch b { width: 96px; font: 600 14px/1 var(--creditos); letter-spacing: .1em; text-transform: uppercase; color: var(--papel-3); }
+.ex-ch button { padding: 7px 11px 6px; background: none; border: 1px solid var(--linea-2); border-radius: 2px; font: 600 14px/1 var(--creditos); letter-spacing: .07em; text-transform: uppercase; color: var(--papel-2); }
+.ex-ch button:hover { border-color: var(--papel-2); color: var(--papel); }
+.ex-ch button.on { background: var(--papel); border-color: var(--papel); color: var(--tinta); }
+.ex-noche-p { position: relative; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 14px; }
+.ex-otras { grid-column: 1 / -1; justify-self: end; margin-top: -4px; }
+.ex-elegir p { margin: 6px 0 16px; }
+.ex-logos-g { grid-template-columns: repeat(auto-fill, minmax(150px, 1fr)); gap: 8px; }
+.ex-logos-g .ex-pl { display: flex; align-items: center; gap: 10px; padding: 6px 10px 6px 6px; border: 1.5px solid var(--linea-2); border-radius: 3px; opacity: .55; color: var(--papel); font-weight: 600; font-size: 14px; text-align: left; }
+.ex-logos-g .ex-pl img { width: 36px; border-radius: 8px; }
+.ex-logos-g .ex-pl.on { opacity: 1; border-color: var(--papel); box-shadow: none; background: rgba(var(--fg-rgb), .06); }
+.ex-elegir-pie { margin-top: 18px; display: flex; justify-content: flex-end; }
+@media (max-width: 860px) {
+  .ex-noche { grid-template-columns: 1fr; padding: 16px; }
+  .ex-rej { grid-template-columns: repeat(auto-fill, minmax(112px, 1fr)); gap: 22px 12px; }
+  .ex-tira { grid-auto-columns: 120px; }
+  .ex-tabs a { padding: 12px 12px 11px; font-size: 16px; }
+}
+.col-main { min-width: 0; grid-template-columns: minmax(0, 1fr); }

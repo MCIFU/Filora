@@ -406,6 +406,8 @@ def preferencias_validas(b):
     out = {}
     if isinstance(b.get("cines"), list):
         out["cines"] = b["cines"][:12]
+    if isinstance(b.get("plataformas"), list):
+        out["plataformas"] = [x for x in b["plataformas"] if isinstance(x, str) and re.fullmatch(r"[a-z0-9]{2,4}", x)][:20]
     g = b.get("gustos")
     if g is None and "gustos" in b:
         out["gustos"] = None
@@ -485,6 +487,16 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_json(webs.notas(q1("fa"), q1("lb"), q1("ac")))
             if parts[1:] == ["taquilla"]:
                 return self.send_json(webs.taquilla_imdb(q1("imdb")))
+            if parts[1:] == ["explorar"]:  # catálogo de las plataformas (Colección · Por ver)
+                try:
+                    return self.send_json(webs.explorar(q1("pk"), q1("tipo"), q1("gen"), q1("desde"), q1("hasta"), q1("imdb"), q1("votos"), q1("orden") or "popular", q1("q") or "", q1("n") or 100, q1("tras") or ""))
+                except Exception as e:
+                    return self.send_json({"total": 0, "tras": None, "items": [], "error": str(e)})
+            if parts[1:] == ["novedades"]:
+                try:
+                    return self.send_json(webs.novedades(q1("pk"), int(q1("dias") or 7)))
+                except Exception:
+                    return self.send_json([])
             if parts[1:] == ["idsnotas"]:  # ids de FilmAffinity, Letterboxd y SensaCine que le falten a una película
                 tiene = {k: True for k in (q1("tiene") or "").split(",") if k}
                 return self.send_json(webs.ids_notas(q1("t"), q1("y"), q1("imdb"), tiene))

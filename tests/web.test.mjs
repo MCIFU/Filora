@@ -81,6 +81,10 @@ async function preparar(pagina, estado) {
     if (ruta === "imdb") return r.fulfill({ json: q.get("todo") ? IMDB : IMDB.pelis });
     if (ruta === "poster") return r.fulfill({ json: { poster: POSTER, imdb: q.get("imdb") || "tt1673434" } });
     if (ruta === "taquilla") return r.fulfill({ json: { mundial: 888875751, domestica: 293144686, internacional: 595731065, presupuesto: 120000000 } });
+    if (ruta === "explorar") { estado.explorar = [...(estado.explorar || []), Object.fromEntries(q)]; return r.fulfill({ json: { total: 2, tras: null, items: [
+      { t: "Prisoners", o: "Prisoners", a: 2013, d: 153, g: ["trl", "crm"], c: ["US"], dir: ["Denis Villeneuve"], tt: "tt1392214", i: [8.2, 800000], pl: [{ k: "nfx", t: "suscripcion" }], p: POSTER },
+      { t: "Comedia ligera", o: "Light Comedy", a: 2021, d: 95, g: ["cmy"], c: ["ES"], dir: ["Alguien"], tt: "tt9999001", i: [5.1, 2000], pl: [{ k: "prv", t: "suscripcion" }], p: POSTER }] } }); }
+    if (ruta === "novedades") return r.fulfill({ json: [{ t: "Recién llegada", a: 2025, d: 110, g: ["drm"], tt: "tt9999002", i: [7.0, 9000], pl: [{ k: "nfx", t: "suscripcion" }], p: POSTER, nueva: "2026-12-01" }] });
     if (ruta === "plataformas") return r.fulfill({ json: /sociedad/i.test(q.get("t")) ? [{ plataforma: "Netflix", tipo: "suscripcion" }] : [] });
     if (ruta === "notas") return r.fulfill({ json: q.get("fa") === "400700" ? { fa: { v: 5.3, n: 40000 }, lb: { v: 2.9, n: 90000 } } : {} });
     if (ruta === "demanda") return r.fulfill({ json: { ok: true } });
@@ -588,6 +592,33 @@ await prueba("Ficha: «Dónde verla» con logotipos, notas de las webs arriba y 
   const n = await p.evaluate(() => S.db.peliculas.filter(esTaquillazo).length);
   assert.ok(n >= 1 && n < (await p.evaluate(() => S.db.peliculas.length)), "el filtro deja solo los taquillazos");
   assert.match(await p.textContent("#view"), new RegExp(`${n} películas?\\b`));
+});
+
+await prueba("Colección ampliada: Vistas · Por ver · Todas, plataformas, premios y quitar filtros", async (p, e) => {
+  await ir(p, "#/coleccion?ver=porver");
+  await p.waitForSelector(".ex-tabs a.on", { timeout: 8000 });
+  assert.match(await p.textContent(".ex-tabs a.on"), /Por ver/);
+  await p.waitForFunction(() => /Prisoners/.test(document.querySelector("#exRes")?.textContent || ""), null, { timeout: 8000 });
+  assert.ok(await p.$(".ec .ex-pct"), "tu % en cada una");
+  assert.ok(await p.$('.ec-pl img[title="Netflix"]'), "el logotipo de dónde verla");
+  await p.waitForFunction(() => /Recién llegada/.test(document.querySelector("#exFilas")?.textContent || ""), null, { timeout: 8000 });
+  assert.ok(await p.$("#exNoche .ex-noche-p .ec"), "¿Qué veo esta noche? propone películas");
+  // solo Netflix: el catálogo se pide con esa plataforma
+  await p.evaluate(() => { S.exp.pk = ["nfx"]; });
+  await p.click('[data-eg="Thriller"]');
+  await p.waitForFunction(() => document.querySelector('[data-equita="g:Thriller"]'), null, { timeout: 8000 });
+  const ult = e.explorar[e.explorar.length - 1];
+  assert.equal(ult.pk, "nfx"); assert.equal(ult.gen, "trl");
+  await p.click('[data-equita="g:Thriller"]');
+  await p.waitForFunction(() => !document.querySelector('[data-equita="g:Thriller"]'), null, { timeout: 8000 });
+  // Todas: tu colección y lo que te falta
+  await ir(p, "#/coleccion?ver=todas");
+  await p.waitForFunction(() => /Has visto/.test(document.querySelector("#exRes")?.textContent || "") && /Te faltan/.test(document.querySelector("#exRes").textContent), null, { timeout: 8000 });
+  // Vistas sigue siendo tu colección de siempre, con el filtro de premios
+  await ir(p, "#/coleccion?ver=vistas");
+  await p.waitForSelector("#collRes .pcard", { timeout: 8000 });
+  assert.ok(await p.$("#exPremio"), "filtro de premios también en Vistas");
+  await p.evaluate(() => { S.exp.pk = null; S.coll.ver = "vistas"; });
 });
 
 await prueba("Personalizar: secciones de Inicio, acento, tamaño de texto y nota de las carátulas", async (p) => {

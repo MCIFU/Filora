@@ -10,7 +10,7 @@ import { randomBytes } from "node:crypto";
 import { get, list, put } from "@vercel/blob";
 import { COLECCIONES, actualizar, anotarDemanda, borrar, cinesActivos, crear, fusionar, guardarPreferencias, preferenciasValidas, idsCineValidos, pinValido } from "../lib/filora.mjs";
 import { leerWikimedia } from "../lib/wm.mjs";
-import { plataformas } from "../lib/plataformas.mjs";
+import { plataformas, explorar, novedades } from "../lib/plataformas.mjs";
 import { buscarImdb, buscarTodoImdb, notasExternas, posterImdb, taquillaImdb } from "../lib/notas.mjs";
 import { claveValida, crearSesion, datosSesion, hashClave, normalizarUsuario, nuevaColeccion, verificarClave } from "../lib/cuentas.mjs";
 
@@ -204,6 +204,12 @@ async function manejar(req) {
     if (req.method === "GET" && partes[0] === "plataformas") {
       const r = await plataformas(url.searchParams.get("t"), url.searchParams.get("y")).catch(() => null);
       return new Response(JSON.stringify(r || []), { headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": r ? "public, s-maxage=86400" : "no-store" } });
+    }
+    // ---- catálogo de las plataformas y novedades (Colección · Por ver; caché 6 horas)
+    if (req.method === "GET" && (partes[0] === "explorar" || partes[0] === "novedades")) {
+      const q = Object.fromEntries(url.searchParams);
+      const r = await (partes[0] === "explorar" ? explorar(q) : novedades(q.pk, q.dias)).catch(() => null);
+      return new Response(JSON.stringify(r || (partes[0] === "explorar" ? { total: 0, tras: null, items: [] } : [])), { headers: { "Content-Type": "application/json; charset=utf-8", "Access-Control-Allow-Origin": "*", "Cache-Control": r ? "public, s-maxage=21600" : "no-store" } });
     }
     // ---- Wikidata y Wikipedia a través de Vercel (caché 7 días; si Wikimedia falla, no se guarda)
     if (req.method === "GET" && partes[0] === "wm") {

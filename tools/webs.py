@@ -292,3 +292,113 @@ def plataformas(titulo, anio=None):
             d = json.loads(r.read().decode("utf-8"))
         return elegir_ofertas((((d.get("data") or {}).get("popularTitles")) or {}).get("edges"), titulo, anio)
     return cacheado(f"plat|{titulo}|{anio}", 24, pedir)
+
+
+# ---------------------------------------------------------------- catálogo de las plataformas (Colección · Por ver)
+# JustWatch: películas de las plataformas elegidas, con filtros de tipo, género, años y nota de IMDb; páginas de 100.
+JW_TIPOS = {"suscripcion": ["FLATRATE"], "gratis": ["FREE", "ADS"], "alquiler": ["RENT"], "compra": ["BUY"]}
+JW_ORDEN = {"popular": "POPULAR", "imdb": "IMDB_SCORE", "nuevas": "RELEASE_YEAR", "titulo": "ALPHABETICAL"}
+JW_CAMPOS = ('id ... on MovieOrShow{content(country:ES,language:"es"){title originalTitle originalReleaseYear runtime fullPath posterUrl '
+             'genres{shortName} productionCountries credits(role:DIRECTOR){name} externalIds{imdbId} scoring{imdbScore imdbVotes}} '
+             'offers(country:ES,platform:WEB){monetizationType retailPriceValue package{shortName}}}')
+
+
+def _jw(query, variables=None):
+    req = urllib.request.Request("https://apis.justwatch.com/graphql", method="POST",
+                                 data=json.dumps({"query": query, "variables": variables or {}}).encode(),
+                                 headers={"Content-Type": "application/json", "User-Agent": "Mozilla/5.0"})
+    with urllib.request.urlopen(req, timeout=20) as r:
+        d = json.loads(r.read().decode("utf-8"))
+    if d.get("errors"):
+        raise RuntimeError(d["errors"][0].get("message"))
+    return d["data"]
+
+
+def _jw_peli(n):
+    c = n.get("content") or {}
+    pl, vistos = [], set()
+    for o in n.get("offers") or []:
+        k = (o.get("package") or {}).get("shortName")
+        t = next((t for t, ms in JW_TIPOS.items() if o.get("monetizationType") in ms), None)
+        if not k or not t:
+            continue
+        if (k, t) in vistos:
+            x = next(x for x in pl if x["k"] == k and x["t"] == t)
+            if o.get("retailPriceValue") is not None and (x.get("pr") is None or o["retailPriceValue"] < x["pr"]):
+                x["pr"] = o["retailPriceValue"]
+            continue
+        vistos.add((k, t))
+        pl.append({"k": k, "t": t, **({"pr": o["retailPriceValue"]} if o.get("retailPriceValue") is not None else {})})
+    sc = c.get("scoring") or {}
+    return {k: v for k, v in {
+        "jid": n.get("id"), "t": c.get("title"), "o": c.get("originalTitle"), "a": c.get("originalReleaseYear"), "d": c.get("runtime"),
+        "p": "https://images.justwatch.com" + c["posterUrl"].replace("{profile}", "s332").replace("{format}", "webp") if c.get("posterUrl") else None,
+        "g": [g["shortName"] for g in c.get("genres") or []], "c": c.get("productionCountries") or [],
+        "dir": [x["name"] for x in c.get("credits") or []][:2], "tt": (c.get("externalIds") or {}).get("imdbId"),
+        "i": [sc["imdbScore"], sc.get("imdbVotes") or 0] if sc.get("imdbScore") else None,
+        "jw": "https://www.justwatch.com" + c["fullPath"] if c.get("fullPath") else None, "pl": pl,
+    }.items() if v not in (None, [], "")}
+
+
+def _codigos(texto, patron=r"[a-z0-9]{2,4}"):
+    return [x for x in str(texto or "").split(",") if re.fullmatch(patron, x)][:20]
+
+
+def explorar(pk="", tipo="", gen="", desde=None, hasta=None, imdb=None, votos=None, orden="popular", q="", n=100, tras=""):
+    """Una página del catálogo: {total, tras (siguiente página o null), items}."""
+    f = ["objectTypes:[MOVIE]"]
+    pks = _codigos(pk)
+    if pks:
+        f.append("packages:" + json.dumps(pks))
+    ms = sorted({m for t in str(tipo or "").split(",") for m in JW_TIPOS.get(t, [])})
+    if ms:
+        f.append("monetizationTypes:[" + ",".join(ms) + "]")
+    gs = _codigos(gen, r"[a-z]{3}")
+    if gs:
+        f.append("genres:" + json.dumps(gs))
+    if str(desde or "").isdigit() or str(hasta or "").isdigit():
+        f.append("releaseYear:{" + ",".join(x for x in [f"min:{int(desde)}" if str(desde or "").isdigit() else "", f"max:{int(hasta)}" if str(hasta or "").isdigit() else ""] if x) + "}")
+    if imdb:
+        try:
+            f.append(f"imdbScore:{{min:{float(imdb):.1f}}}")
+        except ValueError:
+            pass
+    f.append(f"imdbVotes:{{min:{int(votos) if str(votos or '').isdigit() else 500}}}")
+    if q:
+        f.append("searchQuery:" + json.dumps(str(q)[:80]))
+    n = max(1, min(100, int(n) if str(n).isdigit() else 100))
+    tras = tras if re.fullmatch(r"[A-Za-z0-9=+/_-]{0,40}", str(tras or "")) else ""
+    query = ("query{popularTitles(country:ES,first:%d%s,sortBy:%s,filter:{%s}){totalCount pageInfo{endCursor hasNextPage} edges{node{%s}}}}"
+             % (n, f',after:{json.dumps(tras)}' if tras else "", JW_ORDEN.get(orden, "POPULAR"), ",".join(f), JW_CAMPOS))
+
+    def pedir():
+        d = _jw(query)["popularTitles"]
+        return {"total": d.get("totalCount") or 0, "tras": d["pageInfo"]["endCursor"] if d["pageInfo"].get("hasNextPage") else None,
+                "items": [_jw_peli(e["node"]) for e in d.get("edges") or []]}
+    return cacheado("explorar|" + query, 6, pedir)
+
+
+def novedades(pk="", dias=7):
+    """Lo que ha llegado a esas plataformas en los últimos días (más reciente primero)."""
+    from datetime import date, timedelta
+    pks = _codigos(pk)
+    filtro = "objectTypes:[MOVIE]" + (",packages:" + json.dumps(pks) if pks else "")
+
+    def pedir():
+        out, vistos = [], set()
+        for i in range(max(1, min(14, int(dias)))):
+            dia = (date.today() - timedelta(days=i)).isoformat()
+            try:
+                d = _jw('query{newTitles(country:ES,date:"%s",first:40,filter:{%s}){edges{node{%s}}}}' % (dia, filtro, JW_CAMPOS))["newTitles"]
+            except Exception:
+                continue
+            for e in d.get("edges") or []:
+                x = _jw_peli(e["node"])
+                if x.get("jid") not in vistos and (x.get("d") or 90) >= 60:
+                    vistos.add(x.get("jid"))
+                    out.append({**x, "nueva": dia})
+            if len(out) >= 40:
+                break
+        return out[:40]
+    return cacheado(f"novedades|{','.join(pks)}|{dias}", 6, pedir)
+

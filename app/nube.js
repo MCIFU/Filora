@@ -36,7 +36,7 @@ function nubeOperar(db, path, method, body) {
   const [col, id] = path.split("/");
   db.actualizado = nubeAhora();
   if (path === "sync" && method === "POST") return nubeFusionar(db, body);
-  if (path === "preferencias" && method === "PUT") { db.preferencias = { ...(db.preferencias || {}), ...(Array.isArray(body.cines) ? { cines: body.cines.slice(0, 12) } : {}), ...("gustos" in body ? { gustos: body.gustos } : {}), mod: nubeAhora() }; return db.preferencias; }
+  if (path === "preferencias" && method === "PUT") { db.preferencias = { ...(db.preferencias || {}), ...(Array.isArray(body.cines) ? { cines: body.cines.slice(0, 12) } : {}), ...("gustos" in body ? { gustos: body.gustos } : {}), ...(Array.isArray(body.plataformas) ? { plataformas: body.plataformas.slice(0, 20) } : {}), mod: nubeAhora() }; return db.preferencias; }
   if (!NUBE_COLS[col]) throw new Error("No encontrado");
   db[col] = db[col] || [];
   if (method === "POST" && !id) {
