@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-01T22:20",
+ "actualizado": "2026-12-02T05:33",
  "fuente": "FilmAffinity",
  "cines": [
   {
@@ -260,30 +260,6 @@
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38643%2Ffatherland%3Fmode%3Dwidget%26change%3D0"
          }
-        ],
-        "2026-12-05": [
-         {
-          "hora": "16:00",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38603%2Ffatherland%3Fmode%3Dwidget%26change%3D0"
-         },
-         {
-          "hora": "18:00",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38604%2Ffatherland%3Fmode%3Dwidget%26change%3D0"
-         }
-        ],
-        "2026-12-06": [
-         {
-          "hora": "16:00",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38520%2Ffatherland%3Fmode%3Dwidget%26change%3D0"
-         },
-         {
-          "hora": "18:00",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38521%2Ffatherland%3Fmode%3Dwidget%26change%3D0"
-         }
         ]
        }
       },
@@ -341,13 +317,6 @@
           "hora": "20:30",
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F37685%2Fdune%3Fmode%3Dwidget%26change%3D0"
-         }
-        ],
-        "2026-12-06": [
-         {
-          "hora": "20:30",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F37688%2Fdune%3Fmode%3Dwidget%26change%3D0"
          }
         ]
        }
@@ -1924,45 +1893,6 @@
           "sala": "Sala 6",
           "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64503&peli=11009&sala=6"
          }
-        ],
-        "2026-12-05": [
-         {
-          "hora": "16:20",
-          "sala": "Sala 8",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64541&peli=11009&sala=8"
-         },
-         {
-          "hora": "20:00",
-          "sala": "Sala 6",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64481&peli=11009&sala=6"
-         },
-         {
-          "hora": "21:45",
-          "sala": "Sala 6",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64482&peli=11009&sala=6"
-         },
-         {
-          "hora": "23:30",
-          "sala": "Sala 6",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64504&peli=11009&sala=6"
-         }
-        ],
-        "2026-12-06": [
-         {
-          "hora": "16:20",
-          "sala": "Sala 8",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64545&peli=11009&sala=8"
-         },
-         {
-          "hora": "20:00",
-          "sala": "Sala 6",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64485&peli=11009&sala=6"
-         },
-         {
-          "hora": "21:45",
-          "sala": "Sala 6",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64486&peli=11009&sala=6"
-         }
         ]
        }
       }
@@ -1999,40 +1929,6 @@
           "hora": "22:30",
           "sala": "Sala 8",
           "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64540&peli=11193&sala=8"
-         }
-        ],
-        "2026-12-05": [
-         {
-          "hora": "16:30",
-          "sala": "Sala 6",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64479&peli=11193&sala=6"
-         },
-         {
-          "hora": "18:15",
-          "sala": "Sala 6",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64480&peli=11193&sala=6"
-         },
-         {
-          "hora": "22:30",
-          "sala": "Sala 8",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64544&peli=11193&sala=8"
-         }
-        ],
-        "2026-12-06": [
-         {
-          "hora": "16:30",
-          "sala": "Sala 6",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64483&peli=11193&sala=6"
-         },
-         {
-          "hora": "18:15",
-          "sala": "Sala 6",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64484&peli=11193&sala=6"
-         },
-         {
-          "hora": "22:30",
-          "sala": "Sala 8",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64548&peli=11193&sala=8"
          }
         ]
        }
@@ -2085,35 +1981,6 @@
           "sala": "Sala 1",
           "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64373&peli=11255&sala=1"
          }
-        ],
-        "2026-12-05": [
-         {
-          "hora": "16:10",
-          "sala": "Sala 2",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64388&peli=11255&sala=2"
-         },
-         {
-          "hora": "18:30",
-          "sala": "Sala 2",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64389&peli=11255&sala=2"
-         },
-         {
-          "hora": "22:15",
-          "sala": "Sala 1",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64375&peli=11255&sala=1"
-         }
-        ],
-        "2026-12-06": [
-         {
-          "hora": "16:10",
-          "sala": "Sala 2",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64391&peli=11255&sala=2"
-         },
-         {
-          "hora": "18:30",
-          "sala": "Sala 2",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64392&peli=11255&sala=2"
-         }
         ]
        }
       }
@@ -2147,25 +2014,6 @@
           "sala": "Sala 9",
           "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64588&peli=11012&sala=9"
          }
-        ],
-        "2026-12-05": [
-         {
-          "hora": "21:15",
-          "sala": "Sala 9",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64571&peli=11012&sala=9"
-         },
-         {
-          "hora": "23:30",
-          "sala": "Sala 9",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64589&peli=11012&sala=9"
-         }
-        ],
-        "2026-12-06": [
-         {
-          "hora": "21:15",
-          "sala": "Sala 9",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64574&peli=11012&sala=9"
-         }
         ]
        }
       },
@@ -2177,20 +2025,6 @@
           "hora": "16:45",
           "sala": "Sala 5",
           "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64453&peli=11262&sala=5"
-         }
-        ],
-        "2026-12-05": [
-         {
-          "hora": "16:45",
-          "sala": "Sala 5",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64456&peli=11262&sala=5"
-         }
-        ],
-        "2026-12-06": [
-         {
-          "hora": "16:45",
-          "sala": "Sala 5",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64459&peli=11262&sala=5"
          }
         ]
        }
@@ -2229,20 +2063,6 @@
           "hora": "16:00",
           "sala": "Sala 1",
           "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64372&peli=11238&sala=1"
-         }
-        ],
-        "2026-12-05": [
-         {
-          "hora": "16:00",
-          "sala": "Sala 1",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64374&peli=11238&sala=1"
-         }
-        ],
-        "2026-12-06": [
-         {
-          "hora": "12:00",
-          "sala": "Sala 1",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64376&peli=11238&sala=1"
          }
         ]
        }
@@ -2342,13 +2162,6 @@
           "hora": "19:00",
           "sala": "Sala 1",
           "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=63779&peli=6273&sala=1"
-         }
-        ],
-        "2026-12-06": [
-         {
-          "hora": "17:00",
-          "sala": "Sala 1",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=63785&peli=6273&sala=1"
          }
         ]
        }
@@ -3828,20 +3641,6 @@
           "sala": "Sala 5",
           "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59754"
          }
-        ],
-        "2026-12-05": [
-         {
-          "hora": "21:15",
-          "sala": "Sala 5",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59780"
-         }
-        ],
-        "2026-12-06": [
-         {
-          "hora": "21:15",
-          "sala": "Sala 5",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59922"
-         }
         ]
        }
       }
@@ -4988,20 +4787,6 @@
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37847%2Ffatherland%3Fmode%3Dwidget%26change%3D0"
          }
-        ],
-        "2026-12-05": [
-         {
-          "hora": "20:30",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37875%2Ffatherland%3Fmode%3Dwidget%26change%3D0"
-         }
-        ],
-        "2026-12-06": [
-         {
-          "hora": "20:30",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37903%2Ffatherland%3Fmode%3Dwidget%26change%3D0"
-         }
         ]
        }
       },
@@ -5131,13 +4916,6 @@
           "hora": "17:15",
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37042%2Fdune%3Fmode%3Dwidget%26change%3D0"
-         }
-        ],
-        "2026-12-06": [
-         {
-          "hora": "17:15",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37047%2Fdune%3Fmode%3Dwidget%26change%3D0"
          }
         ]
        }
@@ -5463,6 +5241,13 @@
           "hora": "19:30",
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37764%2Foro-sin-ley%3Fmode%3Dwidget%26change%3D0"
+         }
+        ],
+        "2026-12-04": [
+         {
+          "hora": "22:40",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37811%2Foro-sin-ley%3Fmode%3Dwidget%26change%3D0"
          }
         ]
        }
