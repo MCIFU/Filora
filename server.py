@@ -27,6 +27,7 @@ sys.path.insert(0, str(ROOT / "tools"))
 import excel  # noqa: E402
 import taquilla
 import imdb_notas  # noqa: E402
+import wmcache  # noqa: E402
 import webs  # noqa: E402
 import github_sync  # noqa: E402
 import wiki  # noqa: E402
@@ -421,6 +422,16 @@ class Handler(BaseHTTPRequestHandler):
         self.end_headers()
         self.wfile.write(body)
 
+    def send_bytes(self, data, code=200, ctype="application/json; charset=utf-8", cache="no-store", extra=None):
+        self.send_response(code)
+        self.send_header("Content-Type", ctype)
+        self.send_header("Content-Length", str(len(data)))
+        self.send_header("Cache-Control", cache)
+        for k, v in (extra or {}).items():
+            self.send_header(k, v)
+        self.end_headers()
+        self.wfile.write(data)
+
     def body(self):
         n = int(self.headers.get("Content-Length") or 0)
         return json.loads(self.rfile.read(n).decode("utf-8")) if n else {}
@@ -444,6 +455,14 @@ class Handler(BaseHTTPRequestHandler):
             q1 = lambda k: (qs.get(k) or [""])[0].strip() or None
             if parts[1:] == ["imdb"]:
                 return self.send_json(webs.buscar_imdb(q1("q") or "", todo=bool(q1("todo"))))
+            # Wikidata y Wikipedia con copia en disco (data/cache/wm): lo ya visto sale al momento
+            if parts[1:] == ["wm"]:
+                code, data, origen = wmcache.leer(q1("u") or "")
+                return self.send_bytes(data, code, "application/json; charset=utf-8", "private, max-age=3600" if code == 200 else "no-store", {"X-Filora-Cache": origen})
+            # notas de IMDb de muchas películas de una vez (en vez de bajar trozos de 140 KB)
+            if parts[1:] == ["imdbnotas"]:
+                ids = [x for x in (q1("ids") or "").split(",") if re.fullmatch(r"tt\d{5,10}", x)][:400]
+                return self.send_json({t: r for t in ids if (r := imdb_notas.nota(t))})
             if parts[1:] == ["poster"]:
                 return self.send_json(webs.poster_imdb(q1("imdb"), q1("t"), q1("y")))
             if parts[1:] == ["notas"]:
@@ -502,6 +521,18 @@ class Handler(BaseHTTPRequestHandler):
                 f = APP / "index.html"
         elif not str(f).startswith(str(APP.resolve())) or not f.is_file():
             f = APP / "index.html"
+        # el navegador guarda los archivos y solo pregunta si cambiaron (304, sin volver a bajarlos);
+        # los datos grandes (premios, notas de IMDb, premios de personas) valen unas horas sin preguntar
+        st = f.stat()
+        etag = f'"{st.st_mtime_ns:x}-{st.st_size:x}"'
+        datos = parts[:1] == ["data"] and f.suffix == ".json"
+        cache = "max-age=21600, stale-while-revalidate=604800" if datos else "no-cache"
+        if self.headers.get("If-None-Match") == etag:
+            self.send_response(304)
+            self.send_header("ETag", etag)
+            self.send_header("Cache-Control", cache)
+            self.end_headers()
+            return
         data = f.read_bytes()
         # tipos fijos: en Windows mimetypes lee el registro y a veces da .js como text/plain y el navegador no lo ejecuta
         ctype = TIPOS.get(f.suffix.lower()) or mimetypes.guess_type(str(f))[0] or "application/octet-stream"
@@ -510,7 +541,8 @@ class Handler(BaseHTTPRequestHandler):
         self.send_response(200)
         self.send_header("Content-Type", ctype)
         self.send_header("Content-Length", str(len(data)))
-        self.send_header("Cache-Control", "no-cache")
+        self.send_header("Cache-Control", cache)
+        self.send_header("ETag", etag)
         self.end_headers()
         self.wfile.write(data)
 
@@ -643,6 +675,10 @@ def poner_al_dia():
     """Al arrancar: taquilla de las películas recientes (aún en cines o recién salidas) cada semana,
     y cartel, ids y datos de las que no se reconocieron todavía (como «Completar mi colección»)."""
     time.sleep(45)
+    try:
+        wmcache.limpiar(60)
+    except Exception:
+        pass
     hoy = date.today()
     with LOCK:
         pelis = [dict(p) for p in load_db()["peliculas"]]

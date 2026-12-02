@@ -49,16 +49,24 @@ function trailerHTML(p, ytId) {
     <a class="trailer" href="${yt(es)}" target="_blank" rel="noopener"><span class="yt">▶</span><span><b>En español</b><small>YouTube</small></span></a></div>`;
 }
 // Wikidata y Wikipedia: en la web, a través de Vercel (caché de una semana); si falla, directo
+// Wikidata y Wikipedia pasan por la pasarela: en el PC, server.py (copia en disco, data/cache/wm: lo ya
+// visto sale al momento); en la web, Vercel (copia de 7 días). Si la pasarela falla, se va directo.
 async function wmFetch(url) {
-  if (STATIC) {
-    try { const r = await fetch(`${API}/api/wm?u=${encodeURIComponent(url)}`); if (r.ok) return r; } catch (e) { /* directo */ }
-  }
+  try { const r = await fetch(`${API}/api/wm?u=${encodeURIComponent(url)}`); if (r.ok) return r; } catch (e) { /* directo */ }
   return fetch(url);
 }
+// JSON de Wikimedia con caché en memoria (la misma consulta a la vez o repetida en esta visita = una sola)
+const WM_MEM = new Map();
+function wmJSON(url) {
+  if (WM_MEM.has(url)) return WM_MEM.get(url);
+  const p = wmFetch(url).then((r) => { if (!r.ok) throw new Error("Wikimedia no responde"); return r.json(); });
+  p.catch(() => WM_MEM.delete(url));
+  WM_MEM.set(url, p);
+  if (WM_MEM.size > 400) WM_MEM.delete(WM_MEM.keys().next().value);
+  return p;
+}
 async function wdApi(params, host = "www.wikidata.org") {
-  const u = `https://${host}/w/api.php?` + new URLSearchParams({ ...params, format: "json", origin: "*" });
-  const r = await wmFetch(u);
-  return r.json();
+  return wmJSON(`https://${host}/w/api.php?` + new URLSearchParams({ ...params, format: "json", origin: "*" }));
 }
 async function wikiBuscar(q) {
   const s = await wdApi({ action: "wbsearchentities", search: q, language: "es", uselang: "es", type: "item", limit: "12" });
@@ -113,10 +121,15 @@ async function wikiDesdeQ(ids) {
 }
 // Póster por IMDb (función de Vercel): el respaldo cuando Wikipedia no tiene cartel
 async function posterWeb(p) {
+  const k = p.ids && p.ids.imdb ? "poster." + p.ids.imdb : null;
+  const hit = k && typeof cacheLeer === "function" ? cacheLeer(k, 30) : null;
+  if (hit) return hit;
   try {
     const q = new URLSearchParams(p.ids && p.ids.imdb ? { imdb: p.ids.imdb } : { t: p.tituloOriginal || p.titulo, ...(p.anio ? { y: p.anio } : {}) });
     const r = await fetch(`${API_WEB}/api/poster?${q}`, { signal: AbortSignal.timeout(6000) });
-    return r.ok ? r.json() : {};
+    const d = r.ok ? await r.json() : {};
+    if (k && d && d.poster) cacheGuardar(k, d);
+    return d || {};
   } catch (e) { return {}; }
 }
 // Completa datos y póster ANTES de guardar: una sola escritura y la película entra ya con su cartel
@@ -357,8 +370,12 @@ async function buscarWeb(q) {
 // Q de Wikidata a partir de un id de IMDb (tt… o nm…)
 async function qPorImdb(id) {
   if (!/^(tt|nm)\d+$/.test(id || "")) return null;
+  const hit = cacheLeer("qimdb." + id, 90);
+  if (hit) return hit;
   const s = await wdApi({ action: "query", list: "search", srsearch: `haswbstatement:P345=${id}`, srlimit: "1" });
-  return (((s.query || {}).search || [])[0] || {}).title || null;
+  const q = (((s.query || {}).search || [])[0] || {}).title || null;
+  if (q) cacheGuardar("qimdb." + id, q);
+  return q;
 }
 const inicialesDe = (n) => esc(String(n || "").split(/\s+/).map((w) => w[0]).slice(0, 2).join(""));
 VIEWS.buscar = (v, qs) => {

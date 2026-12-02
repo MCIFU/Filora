@@ -56,10 +56,14 @@ async function datosPersona(q) {
   const labs = refs.length ? (await wdApi({ action: "wbgetentities", ids: refs.join("|"), props: "labels", languages: "es|en" })).entities || {} : {};
   const P = { q, nombre: lab(ent) || etiqueta(ent), imdb: cv("P345")[0] || null, desc: (ent.descriptions && (ent.descriptions.es || ent.descriptions.en || {}).value) || "" };
   const p18 = cv("P18")[0];
-  // la foto: su retrato de IMDb (suele ser el mejor) y, si no hay, la de Wikimedia
-  const imdbFoto = P.imdb ? await fotoImdb(P.imdb, P.nombre) : null;
+  // la foto: su retrato de IMDb (suele ser el mejor) y, si no hay, la de Wikimedia. No se espera a IMDb:
+  // si en un cuarto de segundo no ha llegado (lo normal es que esté guardada), se pone cuando llegue (P.fotoTarde)
+  const fotoP = P.imdb ? fotoImdb(P.imdb, P.nombre) : Promise.resolve(null);
+  const imdbFoto = await Promise.race([fotoP, new Promise((ok) => setTimeout(() => ok(undefined), 250))]);
   P.foto = imdbFoto ? (w) => fotoGrande(imdbFoto, w) : p18 ? (w) => fotoCommons(p18, w) : null;
   P.fotoRespaldo = imdbFoto && p18 ? fotoCommons(p18, 400) : "";
+  P.fotoTarde = imdbFoto === undefined ? fotoP : null;
+  P.p18 = p18 || null;
   const tn = (cv("P569")[0] || {}).time, tm = (cv("P570")[0] || {}).time;
   const lugar = (p) => lab(labs[(cv(p)[0] || {}).id]);
   P.nace = tn ? { f: fechaWD(tn), a: (partesFecha(tn) || {}).a, l: lugar("P19") } : null;
@@ -166,9 +170,8 @@ async function biografiaPersona(P) {
 }
 // notas de IMDb de una lista de películas (troceadas en app/data/imdb/NN.json; una petición por trozo)
 async function notasImdbLista(L) {
-  const trozos = new Map();
-  for (const x of L) if (/^tt\d+$/.test(x.i || "")) trozos.set(x.i.slice(-2), [...(trozos.get(x.i.slice(-2)) || []), x]);
-  await Promise.all([...trozos].map(async ([t, X]) => { try { const r = await fetch(`${WEB_FILORA()}/data/imdb/${t}.json`); if (!r.ok) return; const d = await r.json(); for (const x of X) if (d[x.i]) x.imdb = d[x.i]; } catch (e) { /* sin notas */ } }));
+  const d = await notasImdbIds(L.map((x) => x.i));
+  for (const x of L) if (d[x.i]) x.imdb = d[x.i];
 }
 // premios agrupados por certamen: [{f, nombre, g, n}]
 // condecoraciones y homenajes (no son premios de cine): aparte, como «Distinciones»
@@ -207,11 +210,15 @@ function filaPremio(x, P, L) {
 S.persona_ = S.persona_ || {};
 VIEWS.persona = async (v, qs) => {
   v.innerHTML = `<div class="cargando"><span class="bobina"></span>Buscando su ficha…</div>`;
+  if (/^nm\d+$/.test(qs.get("imdb") || "")) fotoImdb(qs.get("imdb"), qs.get("n")); // la foto empieza a llegar ya
   let q = qs.get("q");
   try { if (!q && qs.get("imdb")) q = await qPorImdb(qs.get("imdb")); } catch (e) { /* sin Wikidata */ }
   try { if (!q && qs.get("n")) q = await resolverPersona(qs.get("n")); } catch (e) { /* sin conexión */ }
   if (!q) { v.innerHTML = `<div class="empty"><div class="h2">No encuentro a ${esc(qs.get("n") || "esta persona")}</div>Puede que Wikidata no la tenga registrada.</div>`; return; }
   const yo = location.hash;
+  // en cuanto se sabe quién es, todo a la vez: sus datos, su filmografía y sus premios
+  const filmoP = filmografiaRapida(q), premP = premiosPersona(q);
+  filmoP.catch(() => {}); premP.catch(() => {});
   let P;
   try { P = await datosPersona(q); } catch (e) { /* */ }
   if (location.hash !== yo) return;
@@ -238,6 +245,13 @@ VIEWS.persona = async (v, qs) => {
     <div class="pb-panel" data-pbp="filmo"><div id="psFilmo"><div class="cargando"><span class="bobina"></span>Cargando sus películas…</div></div></div>
     <div class="pb-panel" data-pbp="premios"><div id="psPremios"><div class="cargando"><span class="bobina"></span>Buscando sus premios…</div></div></div>
     <div class="pb-panel" data-pbp="bio"><div id="psBio"><div class="cargando"><span class="bobina"></span>Leyendo su biografía…</div></div></div></div>`;
+  if (P.fotoTarde) P.fotoTarde.then((u) => {
+    const caja = $(".pb-foto", v);
+    if (!u || !caja || location.hash !== yo) return;
+    const img = new Image(); img.alt = P.nombre; img.referrerPolicy = "no-referrer";
+    img.onload = () => caja.replaceChildren(img); // se cambia cuando ya está cargada: sin parpadeo
+    img.src = fotoGrande(u, 700);
+  });
   const tab = (k) => { st.tab = k; $$("[data-pbt]").forEach((b) => b.classList.toggle("on", b.dataset.pbt === k)); $$("[data-pbp]").forEach((p) => (p.hidden = p.dataset.pbp !== k)); };
   tab(st.tab);
   $(".pb", v).addEventListener("click", (e) => { const b = e.target.closest("[data-pbt],[data-irtab]"); if (!b) return; e.preventDefault(); tab(b.dataset.pbt || b.dataset.irtab); if (b.dataset.irtab) window.scrollTo({ top: $(".pb-tabs").offsetTop - 80, behavior: "smooth" }); });
@@ -278,10 +292,10 @@ VIEWS.persona = async (v, qs) => {
     pon("#psPremCorto", `<h3 class="pb-h">Premios destacados</h3><div class="pb-pmini">${[...F.filter((g) => !["otro", "honor"].includes(g.f)).slice(0, 7), ...F.filter((g) => g.f === "otro")].map((g) => `<button class="${g.g ? "gana" : ""}" data-irpfam="${g.f}" title="Ver sus ${g.nombre}"><span class="pi">${estatuilla(g.f === "otro" ? "laurel" : g.f)}</span><b>${g.g || g.n}</b><span>${g.nombre}<small>${g.g ? (g.n > g.g ? `de ${g.n} candidaturas` : g.g === 1 ? "ganado" : "ganados") : g.n === 1 ? "candidatura" : "candidaturas"}</small></span></button>`).join("")}</div>
       ${top.length ? `<ul class="pb-prem pb-prem-c">${top.map((x) => filaPremio(x, P, L)).join("")}</ul>` : ""}<a class="pb-mas" href="#" data-irtab="premios">Todos sus premios y candidaturas</a>`);
   };
-  premiosPersona(q).then((r) => { if (location.hash !== yo) return; PR = r; pintaPremios(); }).catch(() => pon("#psPremios", `<p class="dim">No se han podido cargar sus premios.</p>`));
+  premP.then((r) => { if (location.hash !== yo) return; PR = r; pintaPremios(); }).catch(() => pon("#psPremios", `<p class="dim">No se han podido cargar sus premios.</p>`));
 
   // ---- filmografía
-  try { L = (await filmografiaRapida(q)).map((x) => ({ ...x, roles: new Set(x.roles) })); } catch (e) { pon("#psFilmo", `<div class="empty">No se ha podido cargar la filmografía.</div>`); return; }
+  try { L = (await filmoP).map((x) => ({ ...x, roles: new Set(x.roles) })); } catch (e) { pon("#psFilmo", `<div class="empty">No se ha podido cargar la filmografía.</div>`); return; }
   if (location.hash !== yo) return;
   const mia = indiceColeccion();
   for (const x of L) x.m = mia(x.i, x.t);
@@ -290,7 +304,7 @@ VIEWS.persona = async (v, qs) => {
   const suyas = dirige ? L.filter((x) => x.roles.has("Dirección")) : L;
   if (st.rol == null) st.rol = dirige ? "Dirección" : "";
   const roles = ["Dirección", "Reparto", "Guion"].filter((r) => L.some((x) => x.roles.has(r)));
-  const cart = {};
+  const cart = cacheLeer("pcart." + q, 7) || {}; // carteles ya buscados: salen al momento
   const rellenar = () => document.querySelectorAll("#view [data-fq]").forEach((ph) => { const u = cart[ph.dataset.fq]; if (u) ph.outerHTML = `<img src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.outerHTML=this.dataset.ph" data-ph="${esc(ph.outerHTML)}">`; });
   const pinta = () => {
     const hoy = new Date().getFullYear();
@@ -346,8 +360,9 @@ VIEWS.persona = async (v, qs) => {
     const faltan = [...suyas, ...[...L].sort((a, b) => b.sl - a.sl)].filter((x, i, A) => !cart[x.q] && x.i && A.indexOf(x) === i).slice(0, 60);
     for (let i = 0; i < faltan.length; i += 8) {
       await Promise.all(faltan.slice(i, i + 8).map(async (x) => { const r = await posterWeb({ ids: { imdb: x.i } }).catch(() => ({})); if (r.poster) cart[x.q] = r.poster; }));
-      if (location.hash !== yo) return;
+      if (location.hash !== yo) break;
       rellenar();
     }
   }
+  cacheGuardar("pcart." + q, cart);
 };

@@ -19,5 +19,8 @@ node_modules/
 # Base de trabajo del PC (se sincroniza con la web)
 data/local/
 
+# Copia de Wikidata y Wikipedia del PC (tools/wmcache.py)
+data/cache/
+
 # Tu colección es privada: vive en tu PC (data/local/) y en tu cuenta de la web, nunca en GitHub
 data/db.json

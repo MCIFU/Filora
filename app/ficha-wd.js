@@ -158,8 +158,9 @@ VIEWS.pelicula = async (v, qs) => {
   const R = repartoWD(e, 18), dirs = idsDe(e, "P57"), reparto = R.map((r) => r.q), guion = idsDe(e, "P58").slice(0, 4), musica = idsDe(e, "P86").slice(0, 2);
   const otros = [...idsDe(e, "P495"), ...idsDe(e, "P136"), ...idsDe(e, "P364"), ...R.map((r) => r.pq).filter(Boolean)].slice(0, 50);
   if (!idsDe(e, "P31").some((t) => WD_FILM.has(t) || WD_TV.has(t))) { v.innerHTML = `<div class="empty"><div class="h2">Esto no es una película</div>${esc(etiqueta(e))}</div>`; return; }
-  // solo los nombres (rápido); las fotos del reparto llegan después
-  const refs = await entidadesWD([...dirs, ...reparto, ...guion, ...musica, ...otros], "labels", "enwiki");
+  // solo los nombres (rápido) y, a la vez, el cartel de Wikipedia; las fotos del reparto llegan después
+  const enw0 = e.sitelinks && e.sitelinks.enwiki && e.sitelinks.enwiki.title;
+  const [refs, cartW] = await Promise.all([entidadesWD([...dirs, ...reparto, ...guion, ...musica, ...otros], "labels", "enwiki"), enw0 ? cartelesWiki([enw0]).catch(() => ({})) : {}]);
   if (location.hash !== yo) return;
   const titulo = etiqueta(e), original = (valores(e, "P1476")[0] || {}).text;
   const anio = anioDe(e), dur = valores(e, "P2047")[0];
@@ -177,8 +178,10 @@ VIEWS.pelicula = async (v, qs) => {
   const enw = e.sitelinks && e.sitelinks.enwiki && e.sitelinks.enwiki.title, esw = e.sitelinks && e.sitelinks.eswiki && e.sitelinks.eswiki.title;
   const persona = (x, papel) => { const r = refs[x]; if (!r) return "";
     return `<a class="pe-pers" href="#/persona?q=${x}"><span class="pe-foto" data-pq="${x}" data-foto-n="${esc(etiqueta(r))}"><b>${esc(etiqueta(r).split(" ").map((w) => w[0]).slice(0, 2).join(""))}</b></span><span class="pe-n">${esc(etiqueta(r))}</span>${papel ? `<span class="pe-r">${papel}</span>` : ""}</a>`; };
-  peli.poster = enw ? (await cartelesWiki([enw]))[enw] || null : null;
-  if (!peli.poster && STATIC) peli.poster = (await posterWeb(peli)).poster || null;
+  peli.poster = (enw && cartW[enw]) || null;
+  // sin cartel en Wikipedia: el de IMDb, que se pone cuando llega (si ya se guardó, al momento)
+  const posterIMDb = !peli.poster && typeof posterWeb === "function" ? posterWeb(peli) : null;
+  if (posterIMDb) { const r = await Promise.race([posterIMDb, new Promise((ok) => setTimeout(() => ok(null), 150))]); if (r && r.poster) peli.poster = r.poster; }
   if (location.hash !== yo) return;
   const credito = (l, val) => (val ? `<div><dt>${l}</dt><dd>${val}</dd></div>` : "");
   const gente = (L) => L.map((x) => refs[x] ? `<a href="#/persona?q=${x}">${esc(etiqueta(refs[x]))}</a>` : "").filter(Boolean).join("<br>");
@@ -224,15 +227,21 @@ VIEWS.pelicula = async (v, qs) => {
     const { presupuesto, ...t } = r || {}; const box = $("#peTaquilla");
     if (box && (t.mundial || presupuesto)) box.innerHTML = taquillaHTML({ ids, taquilla: t, presupuesto });
   }).catch(() => {});
+  if (posterIMDb && !peli.poster) posterIMDb.then((r) => {
+    if (location.hash !== yo || !r || !r.poster) return;
+    peli.poster = r.poster;
+    const c = $(".pe-cartel", v); if (c) c.innerHTML = posterHTML(peli);
+    const h = $(".pe-hero", v); if (h && !$(".ps-fondo", h)) h.insertAdjacentHTML("afterbegin", `<div class="ps-fondo" style="background-image:url('${esc(r.poster)}')"></div>`);
+  });
   // trama de Wikipedia
   tramaWiki(esw, enw).then((tr) => { const b = $("#peTrama"); if (b && tr) b.innerHTML = tramaHTML(tr); });
-  // predicción y notas/premios
-  if (!mia && S.db.peliculas.length) {
+  cargarExtras({ ...peli, futura });
+  // predicción
+  if (!mia && S.db.peliculas.length) (async () => {
     if (!peli.imdbNota && ids.imdb) try { const r = await notaIMDb(ids.imdb); if (r) peli.imdbNota = [r.v, r.n]; } catch (er) { /* */ }
     const m = predict(peli), box = $("#pePred");
     if (box) box.innerHTML = `${matchTag(m.pct, m.critica)}<div><div class="lbl nivel-txt nivel-${m.nivel.cls}">${m.nivel.txt}</div><div>Predicción: <b>${fmt1(m.nota)}</b>${m.why.length ? ` · ${esc(m.why[0])}` : ""}</div></div>`;
-  }
-  cargarExtras({ ...peli, futura });
+  })();
   // fotos del equipo: el retrato de IMDb (mejorarFotos) y, si no, la de Wikimedia
   if (typeof mejorarFotos === "function") mejorarFotos(v);
   entidadesWD([...dirs, ...guion, ...musica, ...reparto], "claims", "enwiki").then((F) => {

@@ -19,11 +19,33 @@ function cacheGuardar(clave, v, caduca = 0) {
 }
 
 // ---------------------------------------------------------------- notas en otras webs
+// Notas de IMDb [nota, votos] de muchas películas a la vez. En el PC, una sola petición a server.py
+// (/api/imdbnotas); en la web, los trozos app/data/imdb/NN.json, cada uno una vez por visita.
+const IMDB_MEM = new Map(), IMDB_TROZOS = new Map();
+async function notasImdbIds(ids) {
+  const L = [...new Set(ids)].filter((t) => /^tt\d+$/.test(t || ""));
+  let faltan = L.filter((t) => !IMDB_MEM.has(t));
+  if (faltan.length && !STATIC) {
+    await Promise.all(Array.from({ length: Math.ceil(faltan.length / 300) }, (_, i) => faltan.slice(i * 300, i * 300 + 300)).map(async (T) => {
+      try { const r = await fetch(`${API}/api/imdbnotas?ids=${T.join(",")}`); if (!r.ok) return; const d = await r.json(); for (const t of T) IMDB_MEM.set(t, d[t] || null); } catch (e) { /* trozos */ }
+    }));
+    faltan = faltan.filter((t) => !IMDB_MEM.has(t));
+  }
+  if (faltan.length) {
+    await Promise.all([...new Set(faltan.map((t) => t.slice(-2)))].map(async (k) => {
+      if (!IMDB_TROZOS.has(k)) {
+        const p = fetch(`${WEB_FILORA()}/data/imdb/${k}.json`).then((r) => (r.ok ? r.json() : null)).catch(() => null);
+        IMDB_TROZOS.set(k, p);
+        p.then((d) => { if (!d) IMDB_TROZOS.delete(k); });
+      }
+      const d = await IMDB_TROZOS.get(k);
+      if (d) for (const t of faltan) if (t.slice(-2) === k) IMDB_MEM.set(t, d[t] || null);
+    }));
+  }
+  return Object.fromEntries(L.filter((t) => IMDB_MEM.get(t)).map((t) => [t, IMDB_MEM.get(t)]));
+}
 async function notaIMDb(tt) {
-  if (!/^tt\d+$/.test(tt || "")) return null;
-  const r = await fetch(`${WEB_FILORA()}/data/imdb/${tt.slice(-2)}.json`);
-  if (!r.ok) return null;
-  const d = (await r.json())[tt];
+  const d = (await notasImdbIds([tt]))[tt];
   return d ? { v: d[0], n: d[1] } : null;
 }
 async function notasDe(p) {
@@ -106,9 +128,7 @@ async function premiosDe(p) {
     { wd:${q} p:P166 ?s . ?s ps:P166 ?premio . BIND("g" AS ?tipo) } UNION { wd:${q} p:P1411 ?s . ?s ps:P1411 ?premio . BIND("n" AS ?tipo) }
     OPTIONAL { ?s pq:P585 ?fecha }
     SERVICE wikibase:label { bd:serviceParam wikibase:language "es,en". } }`;
-  const r = await wmFetch("https://query.wikidata.org/sparql?format=json&query=" + encodeURIComponent(sparql));
-  if (!r.ok) return null;
-  const filas = (await r.json()).results.bindings;
+  const filas = await sparqlWD(sparql);
   const lista = [];
   const visto = new Set();
   for (const b of filas) {
@@ -147,12 +167,19 @@ function premiosHTML(lista) {
 async function cargarExtras(p) {
   const box = document.getElementById("fExtras");
   if (!box) return;
-  const [n, pr] = await Promise.all([p.futura ? {} : notasDe(p).catch(() => ({})), premiosDe(p).catch(() => null)]); // sin estrenar: sin notas
-  if (!document.body.contains(box)) return;
-  if (p.id && typeof fichaAbierta === "function" && !fichaAbierta(p.id)) return; // ya se abrió otra ficha
-  const html = notasHTML(p, n || {}) + premiosHTML(pr);
-  box.innerHTML = html;
-  box.classList.toggle("vacio", !html);
+  // cada parte se pinta en cuanto llega (las notas de las webs tardan más que los premios, que suelen estar guardados)
+  let n = null, pr, listos = 0;
+  const pinta = () => {
+    if (!document.body.contains(box)) return;
+    if (p.id && typeof fichaAbierta === "function" && !fichaAbierta(p.id)) return; // ya se abrió otra ficha
+    const html = (n ? notasHTML(p, n) : listos < 2 && !p.futura ? `<div class="dim cargando-mini">Consultando notas de IMDb, FilmAffinity, Letterboxd y SensaCine…</div>` : "") + premiosHTML(pr);
+    box.innerHTML = html;
+    box.classList.toggle("vacio", !html);
+  };
+  await Promise.all([
+    (p.futura ? Promise.resolve({}) : notasDe(p).catch(() => ({}))).then((x) => { n = x || {}; listos++; pinta(); }), // sin estrenar: sin notas
+    premiosDe(p).catch(() => null).then((x) => { pr = x; listos++; if (listos < 2) pinta(); }),
+  ]);
 }
 
 // ---------------------------------------------------------------- importar desde otras webs
@@ -381,14 +408,7 @@ async function completarNotasImdb() {
   completarNotasImdb.hecho = true;
   const faltan = S.db.peliculas.filter((p) => !p.imdbNota && /^tt\d+$/.test((p.ids || {}).imdb || ""));
   if (!faltan.length) return;
-  const trozos = [...new Set(faltan.map((p) => p.ids.imdb.slice(-2)))];
-  const datos = {};
-  const cola = [...trozos];
-  await Promise.all([0, 1, 2, 3].map(async () => {
-    for (let t = cola.shift(); t; t = cola.shift()) {
-      try { const r = await fetch(`${WEB_FILORA()}/data/imdb/${t}.json`); if (r.ok) Object.assign(datos, await r.json()); } catch (e) { /* se reintentará otro día */ }
-    }
-  }));
+  const datos = await notasImdbIds(faltan.map((p) => p.ids.imdb)).catch(() => ({}));
   const ahora = new Date().toISOString().slice(0, 19);
   const cambiadas = faltan.filter((p) => datos[p.ids.imdb]).map((p) => ({ ...p, imdbNota: datos[p.ids.imdb], mod: ahora }));
   if (!cambiadas.length) return;

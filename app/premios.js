@@ -307,11 +307,16 @@ VIEWS.premios = async (v, qs) => {
 
 // ---------------------------------------------------------------- Persona (director, intérprete…)
 async function sparqlWD(q) {
-  const r = await wmFetch("https://query.wikidata.org/sparql?format=json&query=" + encodeURIComponent(q));
-  if (!r.ok) throw new Error("Wikidata no responde");
-  return (await r.json()).results.bindings;
+  return (await wmJSON("https://query.wikidata.org/sparql?format=json&query=" + encodeURIComponent(q))).results.bindings;
 }
 async function resolverPersona(nombre) {
+  const k = "qnom." + norm(nombre), hit = cacheLeer(k, 60);
+  if (hit) return hit;
+  const q = await resolverPersona0(nombre);
+  if (q) cacheGuardar(k, q);
+  return q;
+}
+async function resolverPersona0(nombre) {
   const s = await wdApi({ action: "wbsearchentities", search: nombre, language: "es", uselang: "es", type: "item", limit: "8" });
   const ids = (s.search || []).map((x) => x.id);
   if (!ids.length) return null;
