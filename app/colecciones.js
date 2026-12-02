@@ -38,7 +38,7 @@ VIEWS.inicio = (v, qs) => {
 };
 
 // ---------------------------------------------------------------- Colección (películas y series, con panel lateral)
-const FILTROS_P = { q: "", generos: [], decade: "", country: "", saga: "", min: 0, fav: false };
+const FILTROS_P = { q: "", generos: [], decade: "", country: "", saga: "", min: 0, fav: false, taq: false };
 for (const [k, v] of Object.entries(FILTROS_P)) if (S.coll[k] === undefined || (k === "generos" && !Array.isArray(S.coll[k]))) S.coll[k] = Array.isArray(v) ? [] : v;
 S.collS = { q: "", tipos: [], min: 0, country: "", sort: "nota" };
 function filtered() {
@@ -52,6 +52,7 @@ function filtered() {
     if (c.saga && p.saga !== c.saga) return false;
     if (c.min && !(notaFinal(p) >= +c.min)) return false;
     if (c.fav && !p.favorita) return false;
+    if (c.taq && !esTaquillazo(p)) return false;
     return true;
   });
   const by = {
@@ -107,7 +108,7 @@ VIEWS.coleccion = (v, qs) => {
           <input type="range" id="fmin" min="0" max="10" step="0.5" value="${c.min || 0}" aria-label="Nota mínima"><div class="cl-ndx"><span>0</span><span>5</span><span>10</span></div></div>
         ${!series ? `<div class="cl-grupo"><h4>Década</h4><div class="cl-decadas">${[...dC].sort((a, b) => a[0] - b[0]).map(([d, n]) => `<button class="${String(c.decade) === String(d) ? "on" : ""}" data-dec="${d}" title="${n} películas">${String(d).slice(2)}s</button>`).join("")}</div></div>` : ""}
         <div class="cl-grupo"><h4>País</h4><select class="select" id="fcountry"><option value="">Todos</option>${[...cC].sort((a, b) => b[1] - a[1]).map(([k, n]) => `<option value="${esc(k)}" ${c.country === k ? "selected" : ""}>${esc(k)} (${n})</option>`).join("")}</select></div>
-        ${!series ? `<label class="cl-check cl-fav"><input type="checkbox" id="ffav" ${c.fav ? "checked" : ""}><span>Solo favoritas ★</span></label>` : ""}
+        ${!series ? `<label class="cl-check cl-fav"><input type="checkbox" id="ffav" ${c.fav ? "checked" : ""}><span>Solo favoritas ★</span></label><label class="cl-check cl-fav"><input type="checkbox" id="ftaq" ${c.taq ? "checked" : ""}><span>Solo taquillazos</span></label>` : ""}
         <button class="btn btn-sm btn-ghost" id="fclear">Quitar filtros</button>
       </details>
     </aside>
@@ -121,13 +122,13 @@ VIEWS.coleccion = (v, qs) => {
     </div>
   </div>`;
   if (!series) pintarCompletar();
-  const activos = () => (c.q ? 1 : 0) + sel.length + (c.min ? 1 : 0) + (c.country ? 1 : 0) + (!series && c.decade ? 1 : 0) + (!series && c.fav ? 1 : 0) + (!series && c.saga ? 1 : 0);
+  const activos = () => (c.q ? 1 : 0) + sel.length + (c.min ? 1 : 0) + (c.country ? 1 : 0) + (!series && c.decade ? 1 : 0) + (!series && c.fav ? 1 : 0) + (!series && c.taq ? 1 : 0) + (!series && c.saga ? 1 : 0);
   const draw = () => {
     const n = activos();
     $("#nFiltros").textContent = n ? ` · ${n}` : "";
     const quita = (k, val, txt) => `<button class="chip on cl-quita" data-quita="${k}" ${val != null ? `data-v="${esc(val)}"` : ""}>${esc(txt)} ×</button>`;
     const chips = [...sel.map((g) => quita("g", g, g)), c.min ? quita("min", null, `desde ${fmt1(c.min)}`) : "", c.country ? quita("country", null, c.country) : "",
-      !series && c.decade ? quita("decade", null, `años ${String(c.decade).slice(2)}`) : "", !series && c.fav ? quita("fav", null, "favoritas") : "", !series && c.saga ? quita("saga", null, c.saga) : ""].join("");
+      !series && c.decade ? quita("decade", null, `años ${String(c.decade).slice(2)}`) : "", !series && c.fav ? quita("fav", null, "favoritas") : "", !series && c.taq ? quita("taq", null, "taquillazos") : "", !series && c.saga ? quita("saga", null, c.saga) : ""].join("");
     if (series) {
       const L = seriesFiltradas(), con = L.filter((x) => x.nota != null);
       $("#collRes").innerHTML = `<div class="result-line"><b>${L.length}</b> ${L.length === 1 ? "serie" : "series"}${con.length ? ` · media <b>${fmt2(mean(con.map((x) => x.nota)))}</b>` : ""}</div>${chips ? `<div class="chips cl-activos">${chips}</div>` : ""}
@@ -150,6 +151,7 @@ VIEWS.coleccion = (v, qs) => {
       if (k === "g") { const i = sel.indexOf(b.dataset.v); if (i >= 0) sel.splice(i, 1); const cb = v.querySelector(`[data-g="${CSS.escape(b.dataset.v)}"]`); if (cb) cb.checked = false; }
       else if (k === "min") { c.min = 0; $("#fmin").value = 0; $("#minV").textContent = "cualquiera"; }
       else if (k === "fav") { c.fav = false; $("#ffav").checked = false; }
+      else if (k === "taq") { c.taq = false; $("#ftaq").checked = false; }
       else { c[k] = ""; if (k === "country") $("#fcountry").value = ""; if (k === "decade") $$("[data-dec]", v).forEach((x) => x.classList.remove("on")); }
       draw();
     }));
@@ -163,7 +165,8 @@ VIEWS.coleccion = (v, qs) => {
   $("#fsort").onchange = (e) => { c.sort = e.target.value; if (!series) saveUI(); otra(); };
   $$("[data-dec]", v).forEach((b) => (b.onclick = () => { c.decade = String(c.decade) === b.dataset.dec ? "" : b.dataset.dec; $$("[data-dec]", v).forEach((x) => x.classList.toggle("on", String(c.decade) === x.dataset.dec)); otra(); }));
   const fav = $("#ffav"); if (fav) fav.onchange = () => { c.fav = fav.checked; otra(); };
-  $("#fclear").onclick = () => { Object.assign(c, { q: "", min: 0, country: "" }, series ? { tipos: [] } : { generos: [], decade: "", saga: "", fav: false }); if (location.hash !== (series ? "#/coleccion?t=series" : "#/coleccion")) location.hash = series ? "#/coleccion?t=series" : "#/coleccion"; else { render._keep = true; render(); } };
+  const taq = $("#ftaq"); if (taq) taq.onchange = () => { c.taq = taq.checked; otra(); };
+  $("#fclear").onclick = () => { Object.assign(c, { q: "", min: 0, country: "" }, series ? { tipos: [] } : { generos: [], decade: "", saga: "", fav: false, taq: false }); if (location.hash !== (series ? "#/coleccion?t=series" : "#/coleccion")) location.hash = series ? "#/coleccion?t=series" : "#/coleccion"; else { render._keep = true; render(); } };
   $$("[data-mode]", v).forEach((b) => (b.onclick = () => { c.mode = b.dataset.mode; saveUI(); $$("[data-mode]", v).forEach((x) => x.classList.toggle("on", x === b)); draw(); }));
   const sa = $("#sAdd"); if (sa) sa.onclick = () => openSerieForm();
   draw();
@@ -186,14 +189,18 @@ function openFilm(id) {
   const pagina = (p.ids || {}).wikidata ? `#/pelicula?q=${p.ids.wikidata}` : (p.ids || {}).imdb ? `#/pelicula?imdb=${p.ids.imdb}&pagina=1` : `#/buscar?q=${encodeURIComponent(p.titulo)}`;
   const orig = p.tituloOriginal && norm(p.tituloOriginal) !== norm(p.titulo) ? p.tituloOriginal : p.tituloEn && norm(p.tituloEn) !== norm(p.titulo) ? p.tituloEn : "";
   const durT = p.duracion ? `${Math.floor(p.duracion / 60)} h ${String(p.duracion % 60).padStart(2, "0")} min` : "";
+  const webs = notasWebDe(p), mw = webs.length ? Math.round(mean(webs.map((x) => x[1])) * 10) / 10 : null;
   const B = {
     modo: "rapida", titulo: p.titulo, orig, fav: !!p.favorita, poster: posterHTML(p), posterUrl: p.poster || "",
-    datos: [p.anio, durT, esc(p.pais || "")].filter(Boolean), dirs: dirs ? dirs.replace(/, /g, " y ") : "",
-    gen: (p.generos || []).length ? `<div class="fd-gen">${p.generos.map((g) => `<a href="#/coleccion?genre=${encodeURIComponent(g)}" data-close>${esc(g)}</a>`).join("")}</div>` : "",
+    etiquetas: esTaquillazo(p) ? `<div class="fd-etiq"><span class="fd-tag-taq">Taquillazo</span></div>` : "",
     estado: "", cuenta: "",
+    ficha: fdDl([fdCredito("Dirección", dirs.replace(/, /g, " · ")), fdCredito("Duración", durT), fdCredito("Año", p.anio || ""), fdCredito("País", esc(p.pais || "")),
+      fdCredito("Género", (p.generos || []).map((g) => `<a href="#/coleccion?genre=${encodeURIComponent(g)}" data-close>${esc(g)}</a>`).join(" · "))]),
     cifras: `<div class="fd-cifra fd-tu">${scoreBadge(p.nota, "lg")}<span><small>Tu nota</small><b>${veredicto(p.nota)}</b></span></div>
-      ${fin != null ? `<div class="fd-cifra" data-tip="${esc(desgloseFinal(p))}">${scoreBadge(fin)}<span><small>Nota final</small><b>${((d) => Math.abs(d) < 0.25 ? "como las webs" : `${d > 0 ? "+" : "−"}${fmt1(Math.abs(d))} que las webs`)(p.nota - mean(notasWebDe(p).map((x) => x[1])))}</b></span></div>` : ""}
-      ${pct ? `<div class="fd-cifra fd-puesto"><em>${rank}º</em><span><small>de ${pr.N}</small><b>top ${Math.max(1, 101 - pct)} %</b></span></div>` : ""}`,
+      <div class="fd-cifra" id="fdWebs">${cifraWebs(mw, webs.length)}</div>
+      <div class="fd-cifra" id="fdFinal" ${fin != null ? `data-tip="${esc(desgloseFinal(p))}"` : ""}>${cifraFinal(fin)}</div>`,
+    puesto: rank ? `<div class="fd-puesto">${rank === 1 ? `<b>Tu favorita</b> de las ${pr.N} que has visto` : `<b>La ${rank}.ª</b> que más te ha gustado de las ${pr.N} que has visto`}</div>` : "",
+    notas: B_NOTAS,
     vista: visto || "",
     acciones: `<a class="btn btn-sm fc-pagina" href="${pagina}" data-close>${icon("film")}Página completa</a>
       <button class="icon-btn" data-edit="${p.id}" title="Editar">${icon("edit")}</button>
@@ -205,12 +212,10 @@ function openFilm(id) {
     reparto: `<section id="fReparto" class="fx-sec" hidden></section>`,
     trailer: `<section id="fTrailer" class="fx-sec">${trailerHTML(p)}</section>`,
     taquilla: `<section id="fTaquilla" class="fx-sec">${taquillaHTML(p)}</section>`,
-    ficha: fdDl([fdCredito("Dirección", dirs.replace(/, /g, "<br>")), fdCredito("Duración", durT), fdCredito("Año", p.anio || ""), fdCredito("País", esc(p.pais || "")),
-      fdCredito("Género", esc((p.generos || []).join(" · "))), fdCredito("La viste", p.fechaVisto ? fechaLarga(p.fechaVisto) + " " + p.fechaVisto.slice(0, 4) : ""), fdCredito("Dónde", esc(p.lugar || ""))]),
     enlaces: linksHTML(p),
     similares: similares.length ? `<div class="sub">Del mismo director en tu colección</div><div class="strip">${similares.map((x) => pcard(x)).join("")}</div>` : "",
   };
-  modal(`<div class="sheet-body fc">${pintaFicha(B)}</div>`, `narrow fc-sheet fd-sheet fd-sheet-${fichaDiseno()}`);
+  modal(`<div class="sheet-body fc">${pintaFicha(B)}</div>`, "narrow fc-sheet fd-sheet");
   if (typeof cargarExtras === "function") cargarExtras(p);
   $("#modal").dataset.film = p.id;
   cargarDonde(p, p.id);
@@ -522,29 +527,28 @@ async function completarFicha(p, forzar = false) {
     return S.db.peliculas[i];
   } catch (e) { return null; }
 }
-// Taquilla: cifra total con veredicto y barras comparables (presupuesto, EE. UU., resto del mundo, total)
+// Taquilla compacta: total mundial, estreno (primer fin de semana en EE. UU.), nacional (EE. UU. y Canadá)
+// e internacional, con una barra que los reparte; sello «Taquillazo» si arrasó (esTaquillazo, fichas.js)
 function taquillaHTML(p) {
   const t = p.taquilla || {};
   if (!t.mundial && !p.presupuesto) return "";
   const dom = t.domestica || 0, int = t.internacional || Math.max(0, (t.mundial || 0) - dom), tot = t.mundial || dom + int;
-  const max = Math.max(tot, p.presupuesto || 0, 1);
-  const x = p.presupuesto && tot ? tot / p.presupuesto : null;
-  const ver = x == null ? null : x >= 4 ? ["Exitazo", "exito"] : x >= 2 ? ["Rentable", "exito"] : x >= 1 ? ["Recuperó lo invertido", "justo"] : ["Fracaso en taquilla", "fracaso"];
   const conTaq = S.db.peliculas.filter((y) => (y.taquilla || {}).mundial).sort((a, b) => b.taquilla.mundial - a.taquilla.mundial);
   const puesto = tot ? conTaq.findIndex((y) => y.id === p.id) + 1 : 0;
-  const fila = (cls, l, v, extra = "") => (v ? `<div class="tq-fila ${cls}"><span class="tq-l">${l}</span><span class="tq-b"><i style="width:${Math.max(1, (100 * v) / max).toFixed(1)}%"></i></span><b>${money(v)}</b>${extra}</div>` : "");
+  const cifra = (cls, l, v, pie = "") => (v ? `<div class="tq-c ${cls}"><small>${l}</small><b>${money(v)}</b>${pie ? `<span>${pie}</span>` : ""}</div>` : "");
+  const pc = (v) => (tot ? `${Math.round((100 * v) / tot)} %` : "");
   return `<div class="sub">Taquilla${(p.ids || {}).imdb ? ` · <a href="https://www.boxofficemojo.com/title/${p.ids.imdb}/" target="_blank" rel="noopener">Box Office Mojo</a>` : ""}</div>
-    <div class="tq">
-      ${tot ? `<div class="tq-cab"><div><b class="tq-cifra">${money(tot)}</b><span>recaudados en todo el mundo</span></div>
-        ${ver ? `<div class="tq-ver tq-${ver[1]}"><b>${fmt1(x)}×</b><span>${ver[0]}</span></div>` : ""}</div>` : ""}
-      <div class="tq-filas">
-        ${fila("tq-pre", "Presupuesto", p.presupuesto)}
-        ${fila("tq-ap", "Primer fin de semana en EE. UU.", t.apertura)}
-        ${fila("tq-dom", "EE. UU. y Canadá", dom, tot ? `<small>${Math.round((100 * dom) / tot)} %</small>` : "")}
-        ${fila("tq-int", "Resto del mundo", int, tot ? `<small>${Math.round((100 * int) / tot)} %</small>` : "")}
-        ${fila("tq-tot", "Total", tot)}
+    <div class="tq tq2">
+      ${esTaquillazo(p) ? `<span class="tq-sello" title="${p.presupuesto ? `Recaudó ${fmt1(tot / p.presupuesto)} veces su presupuesto` : "Más de 1.000 millones de dólares"}">Taquillazo</span>` : ""}
+      ${tot ? `<div class="tq-total"><b class="tq-cifra">${money(tot)}</b><span>en todo el mundo</span></div>` : ""}
+      <div class="tq-cifras">
+        ${cifra("tq-ap", "Estreno en EE. UU.", t.apertura, "primer fin de semana")}
+        ${cifra("tq-dom", "Nacional", dom, `EE. UU. y Canadá · ${pc(dom)}`)}
+        ${cifra("tq-int", "Internacional", int, `resto del mundo · ${pc(int)}`)}
+        ${cifra("tq-pre", "Presupuesto", p.presupuesto)}
       </div>
-      ${puesto && conTaq.length > 1 ? `<div class="tq-pie">Puesto ${puesto} de ${conTaq.length} en tu colección por taquilla${puesto === 1 ? " · la más taquillera que has visto" : ""}</div>` : ""}
+      ${tot && dom ? `<div class="tq-reparto" title="Nacional ${pc(dom)} · Internacional ${pc(int)}"><i class="d" style="width:${((100 * dom) / tot).toFixed(1)}%"></i><i class="n"></i></div>` : ""}
+      ${puesto && conTaq.length > 1 ? `<div class="tq-pie">${puesto === 1 ? "La más taquillera que has visto" : `La ${puesto}.ª más taquillera de las ${conTaq.length} que has visto`}</div>` : ""}
     </div>`;
 }
 // Si aún no se consultó, la taquilla se pide una vez a Box Office Mojo y se guarda en la película
@@ -569,7 +573,7 @@ async function cargarTrama(p) {
     const t = document.getElementById("fTrailer"); if (t && yt && fichaAbierta(p.id)) t.innerHTML = trailerHTML(p, yt);
     const tr = await tramaWiki(sl.eswiki && sl.eswiki.title, sl.enwiki && sl.enwiki.title);
     const box = document.getElementById("fTrama");
-    if (box && tr && fichaAbierta(p.id)) { box.innerHTML = tramaHTML(tr); box.hidden = false; const t = box.querySelector(".trama"); if (t) t.onclick = () => t.classList.add("abierta"); }
+    if (box && tr && fichaAbierta(p.id)) { box.innerHTML = tramaHTML(tr, true); box.hidden = false; }
   } catch (e) { /* sin trama */ }
 }
 // Reparto con fotos y personajes (Wikidata): el guardado, completado con su ficha de Wikidata

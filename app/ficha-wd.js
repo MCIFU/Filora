@@ -86,11 +86,10 @@ function paginaProxima(v, f) {
   const dirsP = peli.director ? splitDir(peli.director).map((d) => `<a href="#/persona?n=${encodeURIComponent(d)}">${esc(d)}</a>`) : [];
   const B = {
     modo: "pagina", titulo: peli.titulo, orig: f.original && norm(f.original) !== norm(f.titulo) ? f.original : "", poster: posterHTML(peli), posterUrl: peli.poster || "",
-    datos: [peli.anio, peli.duracion ? durTxt(peli.duracion) : "", esc(peli.pais)].filter(Boolean), dirs: dirsP.join(" y "),
-    gen: peli.generos.length ? `<div class="fd-gen">${peli.generos.map((g) => `<span>${esc(g)}</span>`).join("")}</div>` : "",
     estado: estrenada ? (f.enCines && f.enCines.length ? "En cines" : "Estrenada") : "Próximamente",
     cuenta: estrenada ? "" : `<div class="px-cuenta"><b>${fecha ? `${fechaLarga(fecha)} ${fecha.slice(0, 4)}` : peli.anio ? `En ${peli.anio}` : "Sin fecha"}</b><span>${fecha ? `Estreno en cines en España · ${faltaPara(fecha)}` : "Fecha de estreno aún sin confirmar"}</span></div>`,
-    cifras: m ? `<div class="fd-cifra pe-pred">${predCifra(m)}</div>` : "",
+    cifras: `${m ? `<div class="fd-cifra pe-pred">${predCifra(m)}</div>` : ""}${estrenada ? `<div class="fd-cifra" id="fdWebs"></div>` : ""}`,
+    notas: estrenada ? B_NOTAS : "",
     vista: "",
     acciones: ro() ? "" : `${estrenada ? `<button class="btn btn-primary btn-sm" id="pxVista">${icon("plus")}La he visto</button>` : ""}${yaPend ? `<a class="btn btn-sm" href="#/pendientes">${icon("bookmark")}Ya está en tus pendientes</a>` : `<button class="btn btn-sm ${estrenada ? "" : "btn-primary"}" id="pxPend">${icon("bookmark")}Guardar en pendientes</button>`}`,
     resena: "",
@@ -98,7 +97,7 @@ function paginaProxima(v, f) {
     trama: f.sinopsis ? `<section><div class="sub">Sinopsis</div><p class="ps-bio pe-sin">${esc(f.sinopsis)}</p></section>` : "",
     reparto: reparto.length ? `<section><div class="sub">Reparto</div><div class="fx-reparto">${reparto.slice(0, 12).map((n) => `<a class="pe-pers" href="#/persona?n=${encodeURIComponent(n)}"><span class="pe-foto" data-foto-n="${esc(n)}"><b>${esc(n.split(" ").map((w) => w[0]).slice(0, 2).join(""))}</b></span><span class="pe-n">${esc(n)}</span></a>`).join("")}</div></section>` : "",
     trailer: `<section>${trailerHTML(peli)}</section>`, taquilla: "",
-    ficha: fdDl([fdCredito("Dirección", dirsP.join("<br>")), fdCredito("Duración", peli.duracion ? durTxt(peli.duracion) : ""),
+    ficha: fdDl([fdCredito("Dirección", dirsP.join(" · ")), fdCredito("Duración", peli.duracion ? durTxt(peli.duracion) : ""),
       fdCredito("Estreno", fecha ? `${fechaLarga(fecha)} ${fecha.slice(0, 4)}` : peli.anio || ""), fdCredito("País", esc(peli.pais)), fdCredito("Género", esc(peli.generos.join(" · ")))]),
     enlaces: linksHTML(peli), similares: "",
   };
@@ -171,16 +170,15 @@ VIEWS.pelicula = async (v, qs) => {
   const posterIMDb = !peli.poster && typeof posterWeb === "function" ? posterWeb(peli) : null;
   if (posterIMDb) { const r = await Promise.race([posterIMDb, new Promise((ok) => setTimeout(() => ok(null), 150))]); if (r && r.poster) peli.poster = r.poster; }
   if (location.hash !== yo) return;
-  const gente = (L) => L.map((x) => refs[x] ? `<a href="#/persona?q=${x}">${esc(etiqueta(refs[x]))}</a>` : "").filter(Boolean).join("<br>");
+  const gente = (L) => L.map((x) => refs[x] ? `<a href="#/persona?q=${x}">${esc(etiqueta(refs[x]))}</a>` : "").filter(Boolean).join(" · ");
   const idiomas = idsDe(e, "P364").map((x) => etiqueta(refs[x])).filter(Boolean);
   const B = {
     modo: "pagina", titulo, orig: original && norm(original) !== norm(titulo) ? original : "", poster: posterHTML(peli), posterUrl: peli.poster || "",
-    datos: [anio, peli.duracion ? durTxt(peli.duracion) : "", esc(pais.slice(0, 2).join(", ") + (pais.length > 2 ? "…" : ""))].filter(Boolean),
-    dirs: dirs.map((x) => `<a href="#/persona?q=${x}">${esc(etiqueta(refs[x]))}</a>`).join(" y "),
-    gen: peli.generos.length ? `<div class="fd-gen">${peli.generos.map((g) => `<span>${esc(g)}</span>`).join("")}</div>` : "",
     estado: futura ? "Próximamente" : "",
     cuenta: futura ? `<div class="px-cuenta"><b>${fechas[0] && fechas[0] > todayISO() ? `${fechaLarga(fechas[0])} ${fechas[0].slice(0, 4)}` : anio ? `En ${anio}` : "Sin fecha"}</b><span>${fechas[0] && fechas[0] > todayISO() ? `Estreno · ${faltaPara(fechas[0])}` : "Fecha de estreno aún sin confirmar"}</span></div>` : "",
-    cifras: mia ? `<div class="fd-cifra fd-tu">${scoreBadge(mia.nota, "lg")}<span><small>Tu nota</small><b>${veredicto(mia.nota)}</b></span></div>` : `<div class="fd-cifra pe-pred" id="pePred"></div>`,
+    cifras: `${mia ? `<div class="fd-cifra fd-tu">${scoreBadge(mia.nota, "lg")}<span><small>Tu nota</small><b>${veredicto(mia.nota)}</b></span></div>` : `<div class="fd-cifra pe-pred" id="pePred"></div>`}
+      ${futura ? "" : `<div class="fd-cifra" id="fdWebs"></div>${mia ? `<div class="fd-cifra" id="fdFinal"></div>` : ""}`}`,
+    notas: futura ? "" : B_NOTAS,
     vista: "",
     acciones: mia ? `<button class="btn btn-primary btn-sm" data-open="${mia.id}">${icon("check")}La has visto · abrir tu ficha</button>`
       : ro() ? "" : futura ? `<button class="btn btn-primary btn-sm" id="pePend">${icon("bookmark")}Guardar en pendientes</button>` : `<button class="btn btn-primary btn-sm" id="peVista">${icon("plus")}La he visto</button><button class="btn btn-sm" id="pePend">${icon("bookmark")}A pendientes</button>`,
@@ -209,7 +207,7 @@ VIEWS.pelicula = async (v, qs) => {
   });
   // trama de Wikipedia
   tramaWiki(esw, enw).then((tr) => { const b = $("#peTrama"); if (b && tr) b.innerHTML = tramaHTML(tr); });
-  cargarExtras({ ...peli, futura });
+  cargarExtras({ ...peli, futura, nota: mia ? mia.nota : null });
   // predicción
   if (!mia && S.db.peliculas.length) (async () => {
     if (!peli.imdbNota && ids.imdb) try { const r = await notaIMDb(ids.imdb); if (r) peli.imdbNota = [r.v, r.n]; } catch (er) { /* */ }

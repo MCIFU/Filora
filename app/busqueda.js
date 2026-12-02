@@ -12,8 +12,8 @@ const WD_GEN = [[/superh[ée]ro|superhero/, "Superhéroes"], [/terror|horror|sla
 function repartoWD(e, n = 12) {
   return (((e && e.claims) || {}).P161 || []).filter((c) => c.rank !== "deprecated" && c.mainsnak && c.mainsnak.datavalue).slice(0, n).map((c) => {
     const ql = c.qualifiers || {}, v = (k) => ((ql[k] || [])[0] || {}).datavalue;
-    return { q: c.mainsnak.datavalue.value.id, pq: (v("P453") || {}).value?.id || null, ps: (v("P4633") || {}).value || null };
-  });
+    return { q: c.mainsnak.datavalue.value.id, pq: (v("P453") || {}).value?.id || null, ps: (v("P4633") || {}).value || null, o: +((v("P1545") || {}).value) || null };
+  }).map((r, i) => ({ ...r, i })).sort((a, b) => (a.o ?? 1e3 + a.i) - (b.o ?? 1e3 + b.i)); // por protagonismo: el orden de los créditos (P1545) si lo hay
 }
 // Trama de una película: sección «Argumento» de Wikipedia (es, si no en) o, si no hay, el resumen inicial
 const SECC_TRAMA = /^(argumento|sinopsis|trama|historia|plot|synopsis|premise)$/i;
@@ -30,14 +30,18 @@ async function tramaWiki(esw, enw) {
   }
   return null;
 }
-function tramaHTML(tr) {
+function tramaHTML(tr, corta = false) {
   if (!tr) return "";
+  if (corta) { // la ficha rápida: una sinopsis breve (el texto largo queda para la página de la película)
+    let t = tr.texto.split(/\n+/).map((x) => x.trim()).filter(Boolean)[0] || "";
+    if (t.length > 420) { const c = t.slice(0, 420), f = Math.max(c.lastIndexOf(". "), c.lastIndexOf("."), 0); t = f > 160 ? c.slice(0, f + 1) : c.replace(/\s\S*$/, "") + "…"; }
+    return `<div class="sub">Sinopsis</div><p class="sinopsis">${esc(t)}</p>`;
+  }
   const parr = tr.texto.split(/\n+/).filter((x) => x.trim());
   const corto = parr.join(" ").length > 900;
   return `<div class="sub">${tr.completa ? "Trama" : "Sobre la película"}${tr.lengua === "en" ? " · en inglés" : ""}</div>
     <div class="trama ${corto ? "plegada" : ""}">${parr.map((x) => `<p>${esc(x)}</p>`).join("")}</div>
-    ${corto ? `<button class="btn btn-sm btn-ghost trama-mas" onclick="this.previousElementSibling.classList.remove('plegada');this.remove()">Leer la trama completa</button>` : ""}
-    <div class="dim trama-fuente">Fuente: <a href="https://${tr.lengua}.wikipedia.org/wiki/${encodeURIComponent(tr.titulo)}" target="_blank" rel="noopener">Wikipedia</a></div>`;
+    ${corto ? `<button class="btn btn-sm btn-ghost trama-mas" onclick="this.previousElementSibling.classList.remove('plegada');this.remove()">Leer la trama completa</button>` : ""}`;
 }
 // Tráiler en YouTube: el oficial de Wikidata (P1651) si lo hay, y búsquedas en versión original y en español
 function trailerHTML(p, ytId) {

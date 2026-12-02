@@ -2,7 +2,7 @@
 //   «Ficha rápida»: la ventana que se abre al tocar una película de TU colección (colecciones.js openFilm).
 //   «Página de la película»: la página entera (#/pelicula) para cualquier otra película (recomendaciones,
 //   buscador, personas, premios, cartelera y estrenos) y desde el botón «Página completa» de la ficha rápida.
-// Las dos se montan con los mismos bloques (B) y se pintan con uno de los 4 diseños (fichaDiseno).
+// Las dos se montan con los mismos bloques (B) y se pintan con el diseño «Cartel» (pintaFicha).
 // Aquí también «Dónde verla»: tus cines (cartelera), su estreno y las plataformas de España (JustWatch).
 
 // ---------------------------------------------------------------- Dónde verla
@@ -46,10 +46,12 @@ function dondeVerHTML(p, l, cine, est) {
   else if (l === null) filas.push(`<p class="dv-nada">No he podido consultar JustWatch ahora mismo.</p>`);
   else if (!l.length) filas.push(`<p class="dv-nada">${cine || est ? "Aún no está en plataformas." : "Ahora mismo no está en ninguna plataforma de España, ni para alquilar."}</p>`);
   else for (const tipo of Object.keys(TIPO_PLAT)) {
+    // logotipos en fila (el nombre sale al pasar el ratón) y, en alquiler y compra, el precio debajo
     const L = l.filter((x) => x.tipo === tipo);
     if (!L.length) continue;
-    filas.push(`<div class="dv-fila"><div class="dv-t">${TIPO_PLAT[tipo]}</div><div class="dv-plats">${L.slice(0, 6).map((x) => `<a class="dv-p" href="${esc(x.url || x.jw || "#")}" target="_blank" rel="noopener" title="Ver en ${esc(x.plataforma)}">
-      ${x.icono ? `<img src="${esc(x.icono)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<span class="dv-ini">${esc(x.plataforma.slice(0, 2))}</span>`}<span class="dv-n">${esc(x.plataforma)}</span>${x.precio != null ? `<b>${euros(x.precio)}</b>` : ""}</a>`).join("")}</div></div>`);
+    const precios = L.map((x) => x.precio).filter((x) => x != null);
+    filas.push(`<div class="dv-fila"><div class="dv-t">${TIPO_PLAT[tipo]}${precios.length ? ` <small>desde ${euros(Math.min(...precios))}</small>` : ""}</div><div class="dv-logos">${L.slice(0, 8).map((x) => `<a class="dv-l" href="${esc(x.url || x.jw || "#")}" target="_blank" rel="noopener" title="Ver en ${esc(x.plataforma)}${x.precio != null ? ` · ${euros(x.precio)}` : ""}">
+      ${x.icono ? `<img src="${esc(x.icono)}" alt="${esc(x.plataforma)}" loading="lazy" referrerpolicy="no-referrer">` : `<span class="dv-ini">${esc(x.plataforma.slice(0, 2))}</span>`}${x.precio != null ? `<small>${euros(x.precio).replace(",00", "")}</small>` : ""}</a>`).join("")}</div></div>`);
   }
   const jw = (l && l[0] && l[0].jw) || `https://www.justwatch.com/es/buscar?q=${encodeURIComponent(p.titulo)}`;
   const fa = (p.ids || {}).filmaffinity ? `https://www.filmaffinity.com/es/film${p.ids.filmaffinity}.html` : `https://www.filmaffinity.com/es/search.php?stext=${encodeURIComponent(p.titulo)}`;
@@ -66,96 +68,59 @@ async function cargarDonde(p, idFicha) {
   if (vivo()) box.innerHTML = dondeVerHTML(p, l, cine, est);
 }
 
-// ---------------------------------------------------------------- los 4 diseños (propuestas, dic-2026)
-const DISENOS = [["cartel", "Cartel"], ["dossier", "Dossier"], ["pantalla", "Pantalla"], ["panel", "Panel"]];
-function fichaDiseno() {
-  try { const d = localStorage.getItem("filora.ficha.diseno"); return DISENOS.some(([k]) => k === d) ? d : "cartel"; } catch (e) { return "cartel"; }
-}
-const eligeDiseno = () => `<div class="fd-elige"><span>Propuesta</span>${DISENOS.map(([k, n], i) => `<button class="${k === fichaDiseno() ? "on" : ""}" data-fdis="${k}">${i + 1} · ${n}</button>`).join("")}</div>`;
-document.addEventListener("click", (e) => {
-  const b = e.target.closest("[data-fdis]");
-  if (b) {
-    try { localStorage.setItem("filora.ficha.diseno", b.dataset.fdis); } catch (er) { /* */ }
-    const m = $("#modal");
-    if (m && !m.hidden && m.dataset.film) openFilm(m.dataset.film); else { render._keep = true; render(); }
-    return;
-  }
-  const t = e.target.closest("[data-fdpt]"); // pestañas del diseño «Pantalla»
-  if (t) {
-    const raiz = t.closest(".fd");
-    raiz.querySelectorAll("[data-fdpt]").forEach((x) => x.classList.toggle("on", x === t));
-    raiz.querySelectorAll("[data-fdp]").forEach((x) => (x.hidden = x.dataset.fdp !== t.dataset.fdpt));
-  }
-});
-
+// ---------------------------------------------------------------- diseño «Cartel» (elegido por el usuario, dic-2026)
+// El cartel manda: a la izquierda, grande, con «Dónde verla» debajo; a la derecha el título, los créditos, las notas
+// (tuya o tu %, la de las webs y la final) y luego sinopsis, reparto, tráiler, taquilla y premios.
 const fdTitulo = (B) => `<h1 class="fd-t">${esc(B.titulo)}${B.fav ? ` <span class="fc-fav" title="Favorita">★</span>` : ""}</h1>${B.orig ? `<div class="fd-orig">${esc(B.orig)}</div>` : ""}`;
-const fdMeta = (B) => `<div class="fd-meta">${[...B.datos, B.dirs ? `de ${B.dirs}` : ""].filter(Boolean).join("<i>·</i>")}</div>`;
-const fdId = (B) => `${B.estado ? `<div class="fd-estado">${B.estado}</div>` : ""}${fdTitulo(B)}${fdMeta(B)}${B.gen}${B.cuenta}`;
 const fdBarra = (B) => (B.vista || B.acciones ? `<div class="fd-barra"><span class="fd-vista">${B.vista ? `${icon("eye")}${esc(B.vista)}` : ""}</span><span class="fd-acts">${B.acciones}</span></div>` : "");
 const fdResena = (B) => (B.resena ? `<blockquote class="review">${esc(B.resena)}</blockquote>` : "");
-const fdFondo = (B) => (B.posterUrl ? `<div class="fd-fondo"><img src="${esc(B.posterUrl)}" alt="" referrerpolicy="no-referrer"></div>` : "");
-
-const PINTA_FICHA = {
-  // 1 · Cartel: el cartel manda; a su lado todo lo demás y abajo los créditos como en un cartel de cine
-  cartel: (B) => `<article class="fd fd-cartel fd-${B.modo}">${eligeDiseno()}
+const pintaFicha = (B) => `<article class="fd fd-${B.modo}">
+    <div class="fd-tipo">${B.modo === "rapida" ? "Ficha rápida" : "Página de la película"}</div>
     <div class="fdc-grid">
       <aside class="fdc-izq"><div class="fd-cartel-img">${B.poster}</div>${B.donde}</aside>
       <div class="fdc-der">
-        ${fdId(B)}
-        <div class="fd-cifras">${B.cifras}</div>
+        ${B.estado ? `<div class="fd-estado">${B.estado}</div>` : ""}${fdTitulo(B)}${B.etiquetas || ""}
+        ${B.ficha}${B.cuenta}
+        <div class="fd-cifras">${B.cifras}</div>${B.puesto || ""}
+        ${B.notas || ""}
         ${fdBarra(B)}${fdResena(B)}
-        ${B.trama}${B.extras}${B.reparto}${B.trailer}${B.taquilla}
-        <footer class="fdc-creditos">${B.ficha.replace(/<br>/g, " · ")}${B.enlaces}</footer>
+        ${B.trama}${B.reparto}${B.trailer}${B.taquilla}${B.extras}
+        <footer class="fdc-pie"><div class="sub">Más información</div>${B.enlaces}</footer>
       </div>
-    </div>${B.similares}</article>`,
-  // 2 · Dossier: como la hoja de una filmoteca; sin adornos, todo a la vista en tres columnas
-  dossier: (B) => `<article class="fd fd-dossier fd-${B.modo}">${eligeDiseno()}
-    <header class="fdd-cab">
-      <div class="fd-cartel-img">${B.poster}</div>
-      <div class="fdd-id">${fdId(B)}</div>
-      <div class="fd-cifras">${B.cifras}</div>
-    </header>
-    ${fdBarra(B)}
-    <div class="fdd-cols">
-      <div class="fdd-a"><div class="sub">Ficha</div>${B.ficha}${B.taquilla}</div>
-      <div class="fdd-b">${fdResena(B)}${B.trama}${B.reparto}${B.trailer}</div>
-      <div class="fdd-c">${B.donde}${B.extras}<div class="sub">Más información</div>${B.enlaces}</div>
-    </div>${B.similares}</article>`,
-  // 3 · Pantalla: portada de cine con el cartel de fondo, franja de datos y pestañas
-  pantalla: (B) => `<article class="fd fd-pantalla fd-${B.modo}">${eligeDiseno()}
-    <header class="fdp-hero">${fdFondo(B)}
-      <div class="fdp-in"><div class="fd-cartel-img">${B.poster}</div>
-        <div class="fdp-id">${fdId(B)}<div class="fd-cifras">${B.cifras}</div></div></div>
-    </header>
-    <div class="fdp-datos">${B.ficha}</div>
-    ${fdBarra(B)}
-    <nav class="fdp-tabs" role="tablist">${[["resumen", "Resumen"], ["reparto", "Reparto"], ["notas", "Notas y premios"], ["taquilla", "Taquilla"]].map(([k, n], i) => `<button role="tab" class="${i ? "" : "on"}" data-fdpt="${k}">${n}</button>`).join("")}</nav>
-    <div data-fdp="resumen" class="fdp-res"><div>${fdResena(B)}${B.trama}${B.trailer}</div><div>${B.donde}</div></div>
-    <div data-fdp="reparto" hidden>${B.reparto}</div>
-    <div data-fdp="notas" hidden>${B.extras}</div>
-    <div data-fdp="taquilla" hidden>${B.taquilla}<div class="sub">Más información</div>${B.enlaces}</div>
-    ${B.similares}</article>`,
-  // 4 · Panel: cabecera corta y un tablero de casillas, cada dato en su sitio
-  panel: (B) => `<article class="fd fd-panel fd-${B.modo}">${eligeDiseno()}
-    <header class="fdx-cab"><div class="fd-cartel-img">${B.poster}</div><div class="fdx-id">${fdId(B)}</div></header>
-    ${fdBarra(B)}
-    <div class="fdx-grid">
-      <section class="fdx-t fdx-tu"><div class="sub">${B.modo === "rapida" ? "Tú" : "Para ti"}</div><div class="fd-cifras">${B.cifras}</div></section>
-      <section class="fdx-t fdx-donde">${B.donde}</section>
-      <section class="fdx-t fdx-webs">${B.extras}</section>
-      <section class="fdx-t fdx-trama">${fdResena(B)}${B.trama}</section>
-      <section class="fdx-t fdx-ficha"><div class="sub">Ficha</div>${B.ficha}</section>
-      <section class="fdx-t fdx-taq">${B.taquilla}</section>
-      <section class="fdx-t fdx-rep">${B.reparto}</section>
-      <section class="fdx-t fdx-trailer">${B.trailer}<div class="sub">Más información</div>${B.enlaces}</section>
-    </div>${B.similares}</article>`,
-};
-const pintaFicha = (B) => PINTA_FICHA[fichaDiseno()](B);
+    </div>${B.similares}</article>`;
 
 // bloques comunes
 const fdCredito = (l, val) => (val ? `<div><dt>${l}</dt><dd>${val}</dd></div>` : "");
-const fdDl = (filas) => `<dl class="fx-cred fd-dl">${filas.join("")}</dl>`;
-const B_EXTRAS = `<div id="fExtras" class="extras-ficha"><div class="dim cargando-mini">Consultando notas de IMDb, FilmAffinity, Letterboxd y SensaCine…</div></div>`;
+const fdDl = (filas) => `<dl class="fd-creditos">${filas.join("")}</dl>`;
+const B_EXTRAS = `<div id="fExtras" class="extras-ficha"></div>`; // premios
+const B_NOTAS = `<div id="fNotas" class="fd-notas"><div class="dim cargando-mini">Consultando FilmAffinity, IMDb, Letterboxd y SensaCine…</div></div>`;
 const B_DONDE = `<section id="fDonde" class="fx-sec dv"></section>`;
 // la afinidad de una película que no has visto, como cifra de la cabecera
-const predCifra = (m) => `${matchTag(m.pct, m.critica)}<span><small class="nivel-txt nivel-${m.nivel.cls}">${m.nivel.txt}</small><b>Predicción ${fmt1(m.nota)}</b>${m.why.length ? `<em class="fd-porque">${esc(m.why[0])}</em>` : ""}</span>`;
+const predCifra = (m) => `${matchTag(m.pct, m.critica)}<span><small class="nivel-txt nivel-${m.nivel.cls}">${m.nivel.txt}</small><b>Para ti</b>${m.why.length ? `<em class="fd-porque">${esc(m.why[0])}</em>` : ""}</span>`;
+// cifras: la nota de las webs (media sobre 10 de FilmAffinity, IMDb, Letterboxd y SensaCine) y la nota final
+const cifraWebs = (v, n) => (v == null ? "" : `${scoreBadge(v)}<span><small>Nota de las webs</small><b>de ${n} webs</b></span>`);
+const cifraFinal = (v) => (v == null ? "" : `${scoreBadge(v)}<span><small>Nota final</small><b>tuya + webs</b></span>`);
+function pintaNotaWebs(p, n) {
+  const m = mediaWebs(n || {});
+  const w = document.getElementById("fdWebs");
+  if (!m || !w || (p.id && !fichaAbierta(p.id) && document.getElementById("modal") && !document.getElementById("modal").hidden)) return;
+  w.innerHTML = cifraWebs(m.v, m.n);
+  const f = document.getElementById("fdFinal"), mia = p.nota != null ? p.nota : null;
+  if (f && mia != null) f.innerHTML = cifraFinal(Math.round((0.5 * mia + 0.5 * m.v) * 10) / 10);
+}
+// tus notas en las webs, compactas: logotipo, nota y votos
+function notasCompactasHTML(p, n) {
+  const L = Object.fromEntries(extLinks(p).map((l) => [l.n, l]));
+  const t = (web, nota, escala, pie) => { const l = L[web]; return `<a class="nw" href="${esc(l.u)}" target="_blank" rel="noopener" title="${web}">${logoWeb(l.l, l.c)}<b>${nota}</b><small>/${escala}</small>${pie ? `<span>${String(pie).replace(" votos", "")}</span>` : ""}</a>`; };
+  const x = [];
+  if (n.fa) x.push(t("FilmAffinity", fmt1(n.fa.v), 10, votos(n.fa.n)));
+  if (n.imdb) x.push(t("IMDb", fmt1(n.imdb.v), 10, votos(n.imdb.n)));
+  if (n.lb) x.push(t("Letterboxd", n.lb.v.toLocaleString("es-ES", { minimumFractionDigits: 1, maximumFractionDigits: 2 }), 5, votos(n.lb.n)));
+  if (n.sc) x.push(t("SensaCine", fmt1(n.sc.prensa ?? n.sc.usuarios), 5, n.sc.prensa != null ? "prensa" : "usuarios"));
+  return x.join("");
+}
+// Taquillazo: recaudó al menos 5 veces su presupuesto (y más de 50 M$), o más de 1.000 M$
+function esTaquillazo(p) {
+  const t = (p.taquilla || {}).mundial || 0, b = p.presupuesto || 0;
+  return !!t && ((b && t >= 5 * b && t >= 5e7) || t >= 1e9);
+}

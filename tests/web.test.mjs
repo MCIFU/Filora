@@ -150,16 +150,18 @@ await prueba("Añadir: reconoce un título aproximado y guarda cartel, géneros,
 
 await prueba("Ficha: créditos, reparto y taquilla", async (p) => {
   await ir(p, "#/coleccion?ficha=p1");
-  await p.waitForSelector(".fd .fd-meta", { timeout: 8000 });
-  assert.match(await p.textContent(".fd .fd-meta"), /1 h 54 min/);
+  await p.waitForSelector(".fd .fd-creditos", { timeout: 8000 });
+  assert.match(await p.textContent(".fd .fd-creditos"), /1 h 54 min/);
+  assert.equal(await p.textContent(".fd-tipo"), "Ficha rápida");
   await p.waitForSelector("#fReparto .pe-n", { timeout: 8000 });
   assert.match(await p.textContent("#fReparto"), /Naomi Watts/);
   assert.match(await p.textContent("#fTaquilla"), /198,1 M/);
-  assert.ok(await p.$(".tq-fila.tq-dom"));
-  assert.match(await p.textContent(".tq-ver"), /4,4×\s*Exitazo/);
+  assert.ok(await p.$(".tq-c.tq-dom"));
+  assert.ok(!(await p.$(".tq-sello")), "4,4 veces su presupuesto: buena taquilla, pero no taquillazo");
   await p.waitForSelector("#fReparto .pe-r", { timeout: 8000 });
   assert.match(await p.textContent("#fReparto"), /María Bennett/, "personaje junto al actor");
-  await p.waitForSelector("#fTrama .trama", { timeout: 8000 });
+  await p.waitForSelector("#fTrama .sinopsis", { timeout: 8000 });
+  assert.doesNotMatch(await p.textContent(".fc"), /Fuente:/);
   assert.match(await p.textContent("#fTrama"), /tsunami de 2004/);
   assert.ok(await p.$('#fTrailer a[href*="watch?v=abc123XYZ"]'), "tráiler oficial");
   assert.ok(await p.$('#fTrailer a[href*="espa%C3%B1ol"]'), "tráiler en español");
@@ -199,7 +201,7 @@ await prueba("Página de película (desde el id de IMDb)", async (p) => {
   await ir(p, "#/pelicula?imdb=tt1673434");
   await p.waitForSelector(".pg .fd", { timeout: 8000 });
   assert.match(await p.textContent("h1"), /Amanecer parte 2/i);
-  assert.match(await p.textContent(".pg .fd-dl"), /Bill Condon/);
+  assert.match(await p.textContent(".pg .fd-creditos"), /Bill Condon/);
   assert.match(await p.textContent(".pg .fd"), /Kristen Stewart/);
   await p.waitForSelector("#peTaquilla .tq-cifra", { timeout: 8000 });
 });
@@ -260,8 +262,9 @@ await prueba("Para ti: película para hoy y bloques que abren su ficha, ordenado
 
 await prueba("Película no vista ya estrenada: nota de las webs (sin la tuya)", async (p) => {
   await ir(p, "#/pelicula?q=Q1");
-  await p.waitForSelector(".media-webs", { timeout: 8000 });
-  assert.match(await p.textContent(".media-webs"), /5,6/, "media de FilmAffinity 5,3 y Letterboxd 2,9×2");
+  await p.waitForFunction(() => /Nota de las webs/.test(document.querySelector("#fdWebs")?.textContent || ""), null, { timeout: 8000 });
+  assert.match(await p.textContent("#fdWebs"), /5,6/, "media de FilmAffinity 5,3 y Letterboxd 2,9×2");
+  assert.ok(!(await p.$("#fdFinal")), "sin tu nota no hay nota final");
 });
 
 await prueba("Cartelera con pestaña de estrenos; los estrenos y las sesiones abren su ficha", async (p) => {
@@ -563,21 +566,24 @@ await prueba("Ficha pequeña: «Página completa» abre la página grande de la 
   assert.match(await p.textContent(".pg .fd-acts"), /La has visto/);
 });
 
-await prueba("Ficha: «Dónde verla» con plataformas y las 4 propuestas de diseño se cambian al momento", async (p) => {
+await prueba("Ficha: «Dónde verla» con logotipos, notas de las webs arriba y sello de taquillazo", async (p) => {
   await ir(p, "#/coleccion");
   await p.waitForFunction(() => typeof S !== "undefined" && S.db && S.db.peliculas.length, null, { timeout: 8000 });
-  await p.evaluate(() => { S.db.peliculas[0] = { ...S.db.peliculas[0], titulo: "La sociedad de la nieve", anio: 2023 }; });
+  await p.evaluate(() => { S.db.peliculas[0] = { ...S.db.peliculas[0], titulo: "La sociedad de la nieve", anio: 2023, presupuesto: 1e7, taquilla: { mundial: 3e8, domestica: 1e8, apertura: 2e7 } }; });
   await p.evaluate(() => openFilm(S.db.peliculas[0].id));
-  await p.waitForFunction(() => /Netflix/.test(document.querySelector("#fDonde")?.textContent || ""), null, { timeout: 8000 });
+  await p.waitForFunction(() => document.querySelector("#fDonde .dv-l img[alt='Netflix'], #fDonde .dv-l .dv-ini"), null, { timeout: 8000 });
   assert.match(await p.textContent("#fDonde"), /Suscripción/);
-  for (const d of ["dossier", "pantalla", "panel", "cartel"]) {
-    await p.click(`[data-fdis="${d}"]`);
-    await p.waitForSelector(`.fd-${d}`, { timeout: 5000 });
-    assert.equal(await p.evaluate(() => document.querySelectorAll("#fDonde, #fExtras, #fTaquilla, #fTrailer").length), 4, d);
-  }
-  await p.click('[data-fdis="pantalla"]');
-  await p.click('[data-fdpt="taquilla"]');
-  assert.ok(await p.evaluate(() => !document.querySelector('[data-fdp="taquilla"]').hidden && document.querySelector('[data-fdp="resumen"]').hidden));
+  assert.match(await p.textContent(".tq-sello"), /Taquillazo/);
+  assert.match(await p.textContent(".fd-etiq"), /Taquillazo/);
+  assert.match(await p.textContent("#fTaquilla"), /Nacional/);
+  assert.match(await p.textContent("#fTaquilla"), /Internacional/);
+  assert.equal(await p.evaluate(() => document.querySelectorAll(".fd-creditos").length), 1, "los créditos solo arriba");
+  await p.evaluate(() => closeModal());
+  await p.check("#ftaq");
+  await p.waitForFunction(() => /taquillazos/i.test(document.querySelector("#view").textContent), null, { timeout: 5000 });
+  const n = await p.evaluate(() => S.db.peliculas.filter(esTaquillazo).length);
+  assert.ok(n >= 1 && n < (await p.evaluate(() => S.db.peliculas.length)), "el filtro deja solo los taquillazos");
+  assert.match(await p.textContent("#view"), new RegExp(`${n} películas?\\b`));
 });
 
 await prueba("Personalizar: secciones de Inicio, acento, tamaño de texto y nota de las carátulas", async (p) => {

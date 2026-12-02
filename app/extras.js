@@ -165,20 +165,25 @@ function premiosHTML(lista) {
 
 // Rellena la ficha abierta cuando llegan las notas y los premios.
 async function cargarExtras(p) {
-  const box = document.getElementById("fExtras");
-  if (!box) return;
-  // cada parte se pinta en cuanto llega (las notas de las webs tardan más que los premios, que suelen estar guardados)
-  let n = null, pr, listos = 0;
+  const box = document.getElementById("fExtras"), nb = document.getElementById("fNotas");
+  if (!box && !nb) return;
+  // las notas de las webs (compactas, bajo tus cifras) y los premios se pintan cada uno en cuanto llegan
+  let n = null, pr = null, listos = 0;
+  const vivo = (el) => el && document.body.contains(el) && !(p.id && typeof fichaAbierta === "function" && !fichaAbierta(p.id));
   const pinta = () => {
-    if (!document.body.contains(box)) return;
-    if (p.id && typeof fichaAbierta === "function" && !fichaAbierta(p.id)) return; // ya se abrió otra ficha
-    const html = (n ? notasHTML(p, n) : listos < 2 && !p.futura ? `<div class="dim cargando-mini">Consultando notas de IMDb, FilmAffinity, Letterboxd y SensaCine…</div>` : "") + premiosHTML(pr);
-    box.innerHTML = html;
-    box.classList.toggle("vacio", !html);
+    if (vivo(nb)) {
+      const h = n ? notasCompactasHTML(p, n) : listos < 2 && !p.futura ? nb.innerHTML : "";
+      nb.innerHTML = h; nb.hidden = !h;
+      if (n && typeof pintaNotaWebs === "function") pintaNotaWebs(p, n);
+    }
+    if (vivo(box)) {
+      const h = (nb ? "" : n ? notasHTML(p, n) : "") + premiosHTML(pr);
+      box.innerHTML = h; box.classList.toggle("vacio", !h);
+    }
   };
   await Promise.all([
     (p.futura ? Promise.resolve({}) : notasDe(p).catch(() => ({}))).then((x) => { n = x || {}; listos++; pinta(); }), // sin estrenar: sin notas
-    premiosDe(p).catch(() => null).then((x) => { pr = x; listos++; if (listos < 2) pinta(); }),
+    premiosDe(p).catch(() => null).then((x) => { pr = x; listos++; pinta(); }),
   ]);
 }
 
