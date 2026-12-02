@@ -87,6 +87,7 @@ async function preparar(pagina, estado) {
     if (ruta === "db") return estado.lento ? setTimeout(() => r.fulfill({ json: estado.db }), 3000) : r.fulfill({ json: estado.db });
     if (ruta === "peliculas" && m === "POST") { const b = JSON.parse(r.request().postData()); estado.post = b; const p = { ...b, id: "p9", "añadido": new Date().toISOString() }; estado.db.peliculas.push(p); return r.fulfill({ json: p }); }
     if (ruta === "sync" && m === "POST") { const b = JSON.parse(r.request().postData()); for (const col of ["peliculas", "series", "pendientes"]) for (const it of b[col] || []) { const i = estado.db[col].findIndex((x) => x.id === it.id); if (i >= 0) estado.db[col][i] = it; else estado.db[col].push(it); } estado.syncs = (estado.syncs || 0) + 1; return r.fulfill({ json: estado.db }); }
+    if (ruta === "preferencias" && m === "PUT") { const b = JSON.parse(r.request().postData()); estado.db.preferencias = { ...(estado.db.preferencias || {}), ...(Array.isArray(b.cines) ? { cines: b.cines } : {}), ...("gustos" in b ? { gustos: b.gustos } : {}), mod: new Date().toISOString() }; return r.fulfill({ json: estado.db.preferencias }); }
     if (ruta === "pendientes" && m === "POST") { const w = { ...JSON.parse(r.request().postData()), id: "w" + (estado.db.pendientes.length + 9) }; estado.db.pendientes.push(w); return r.fulfill({ json: w }); }
     if (ruta.startsWith("pendientes/") && m === "DELETE") { const id = ruta.split("/")[1]; estado.db.pendientes = estado.db.pendientes.filter((x) => x.id !== id); return r.fulfill({ json: { ok: true } }); }
     if (ruta.startsWith("pendientes/") && m === "PUT") { const id = ruta.split("/")[1], w = estado.db.pendientes.find((x) => x.id === id); if (!w) return r.fulfill({ status: 404, json: { error: "No existe" } }); Object.assign(w, JSON.parse(r.request().postData())); return r.fulfill({ json: w }); }
@@ -651,7 +652,15 @@ await prueba("Afinidad mitad y mitad y test de gustos: los pulgares cambian la m
   await p.click('[data-k="g:Terror"] [data-v="1"]'); // volver a pulsar lo quita (me da igual)
   assert.equal(await p.$$eval('[data-k="g:Terror"] .tg-b.on', (x) => x.length), 0);
   assert.match(await p.textContent("#tgCuenta"), /^1 de/);
-  await ir(p, "#/test?ver=resultado");
+  // se guarda en tu perfil (la colección), sin tocar tus cines
+  await p.waitForFunction(() => true, null, { timeout: 100 });
+  for (let i = 0; i < 30 && !(e.db.preferencias.gustos && e.db.preferencias.gustos.w); i++) await p.waitForTimeout(100);
+  assert.deepEqual(e.db.preferencias.gustos.w, { "g:Superhéroes": 2 }, "el test va en tu perfil");
+  assert.equal(e.db.preferencias.cines[0].id, 402, "tus cines siguen ahí");
+  // en otro ordenador (navegador vacío) tu test te sigue
+  await p.evaluate(() => { const pin = localStorage.getItem("cine.pin"); localStorage.clear(); localStorage.setItem("cine.pin", pin); });
+  await p.goto(p.url().replace(/#.*$/, "#/test?ver=resultado"));
+  await p.reload();
   await p.waitForSelector(".tg-res", { timeout: 8000 });
   assert.match(await p.textContent(".tg-res"), /Superhéroes/);
   const despues = await p.evaluate(() => predict({ titulo: "Prueba", anio: 2024, generos: ["Superhéroes"], faNota: [7.8, 20000] }).pctTu);

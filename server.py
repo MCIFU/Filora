@@ -384,6 +384,20 @@ TIPOS = {".html": "text/html", ".js": "text/javascript", ".mjs": "text/javascrip
          ".webmanifest": "application/manifest+json", ".woff2": "font/woff2"}
 
 
+def preferencias_validas(b):
+    """Solo lo que llega y bien formado: tus cines (hasta 12) y tu test de gustos ({v, w: {clave: -2…2}, fecha})."""
+    out = {}
+    if isinstance(b.get("cines"), list):
+        out["cines"] = b["cines"][:12]
+    g = b.get("gustos")
+    if g is None and "gustos" in b:
+        out["gustos"] = None
+    elif isinstance(g, dict) and isinstance(g.get("w"), dict):
+        w = {str(k)[:60]: max(-2, min(2, int(x))) for k, x in list(g["w"].items())[:200] if isinstance(x, (int, float)) and x}
+        out["gustos"] = {"v": 2, "w": w, "fecha": str(g.get("fecha") or "")[:10]}
+    return out
+
+
 class Servidor(ThreadingHTTPServer):
     # Python deja solo 5 conexiones en espera; en Windows el navegador pide ~20 archivos a la vez al abrir
     # Filora y las que no caben se rechazan («No carga descubrir.js…»). Con 128 caben todas.
@@ -580,7 +594,7 @@ class Handler(BaseHTTPRequestHandler):
             if parts == ["api", "preferencias"]:
                 with LOCK:
                     db = load_db()
-                    db["preferencias"] = {**(db.get("preferencias") or {}), "cines": (self.body().get("cines") or [])[:12], "mod": ahora()}
+                    db["preferencias"] = {**(db.get("preferencias") or {}), **preferencias_validas(self.body()), "mod": ahora()}
                     save_db(db)
                 return self.send_json(db["preferencias"])
             if len(parts) == 3 and parts[0] == "api" and parts[1] in self.COLLS:

@@ -1,7 +1,7 @@
 // Filora · Test de gustos (#/test): todo a la vista y cada cosa se valora con pulgares:
 // 👎👎 nada (−2) · 👎 no (−1) · sin pulgar = me da igual (0) · 👍 sí (+1) · 👍👍 mucho (+2).
-// Seis apartados: géneros, emociones, historias, épocas, orígenes y estilo. Se guarda al momento en este
-// navegador (localStorage filora.test) y entra en la mitad «para ti» del % (app.js predict → ajusteTest),
+// Seis apartados: géneros, emociones, historias, épocas, orígenes y estilo. Se guarda en tu perfil
+// (preferencias.gustos de tu colección) y entra en la mitad «para ti» del % (app.js predict → ajusteTest),
 // pesando más en lo que aún has visto poco.
 
 const G_TODOS = Object.keys(GEN_HUE);
@@ -41,19 +41,35 @@ const APARTADOS = [
   ["Estilo", ESTILOS.map(([k, t, s]) => ["s:" + k, t, s])],
 ];
 
-function leerTest() { try { return JSON.parse(localStorage.getItem("filora.test") || "null"); } catch (e) { return null; } }
-let TEST_GUSTOS = leerTest();
-if (TEST_GUSTOS && !TEST_GUSTOS.v) TEST_GUSTOS = null; // el test antiguo (duelos) no se mezcla con el nuevo
+// Tu test va en tu perfil (preferencias.gustos de tu colección): te sigue de un ordenador a otro y cada cuenta
+// tiene el suyo. Sin cuenta (web de solo lectura) se queda en este navegador.
+function leerTestLocal() { try { const t = JSON.parse(localStorage.getItem("filora.test") || "null"); return t && t.v ? t : null; } catch (e) { return null; } }
+function gustosTest() {
+  const p = S.db && S.db.preferencias;
+  if (!ro() && p && "gustos" in p) return p.gustos || null;
+  return leerTestLocal();
+}
+let TEST_GUARDANDO = null;
 function guardarTest(w) {
   const limpio = Object.fromEntries(Object.entries(w).filter(([, x]) => x));
-  TEST_GUSTOS = Object.keys(limpio).length ? { v: 2, w: limpio, fecha: todayISO() } : null;
-  try { TEST_GUSTOS ? localStorage.setItem("filora.test", JSON.stringify(TEST_GUSTOS)) : localStorage.removeItem("filora.test"); } catch (e) { /* */ }
+  const g = Object.keys(limpio).length ? { v: 2, w: limpio, fecha: todayISO() } : null;
   S.prof = null; S.cartIdx = null; // las recomendaciones se recalculan con el test
+  if (ro()) { try { g ? localStorage.setItem("filora.test", JSON.stringify(g)) : localStorage.removeItem("filora.test"); } catch (e) { /* */ } return; }
+  S.db.preferencias = { ...(S.db.preferencias || {}), gustos: g };
+  clearTimeout(TEST_GUARDANDO); // se guarda medio segundo después del último pulgar
+  TEST_GUARDANDO = setTimeout(() => enFondo(api("preferencias", { method: "PUT", body: { gustos: g } }).then((p) => { if (p && p.mod) S.db.preferencias = { ...S.db.preferencias, mod: p.mod }; }), "No se ha guardado tu test"), 600);
+}
+// el test que hiciste antes en este navegador sube a tu perfil la primera vez
+function subirTestLocal() {
+  const t = leerTestLocal(), p = S.db && S.db.preferencias;
+  if (!t || ro() || (p && p.gustos)) return;
+  guardarTest(t.w);
+  try { localStorage.removeItem("filora.test"); } catch (e) { /* */ }
 }
 
 // ajuste a la nota «para ti» de una película (en puntos): géneros (+ emociones e historias), época, origen y estilo
 function ajusteTest(it, pr) {
-  const T = TEST_GUSTOS;
+  const T = gustosTest();
   if (!T || !T.w) return { s: 0 };
   const w = T.w, poco = (n) => 8 / (8 + (n || 0)); // con muchas notas tuyas en eso, el test cuenta poco
   let s = 0, mejor = null, mejorV = 0;
@@ -87,14 +103,16 @@ const OPCIONES = [[-2, "No me interesa nada", pulgar(2, true)], [-1, "No me inte
 
 S.test_ = S.test_ || {};
 VIEWS.test = (v, qs) => {
-  if (qs && qs.get("ver") === "resultado" && TEST_GUSTOS) return resultadoTest(v);
-  const w = { ...((TEST_GUSTOS && TEST_GUSTOS.w) || {}) };
+  subirTestLocal();
+  const T0 = gustosTest();
+  if (qs && qs.get("ver") === "resultado" && T0) return resultadoTest(v);
+  const w = { ...((T0 && T0.w) || {}) };
   const total = APARTADOS.reduce((n, [, L]) => n + L.length, 0);
   const fila = ([k, t, s]) => `<li class="tg-f ${w[k] ? (w[k] > 0 ? "si" : "no") : ""}" data-k="${esc(k)}"><span class="tg-ft"><b>${esc(t)}</b>${s ? `<small>${esc(s)}</small>` : ""}</span>
     <span class="tg-pul" role="group" aria-label="${esc(t)}">${OPCIONES.map(([x, l, svg]) => `<button class="tg-b ${x < 0 ? "abajo" : "arriba"} ${w[k] === x ? "on" : ""}" data-v="${x}" title="${l}" aria-label="${l}" aria-pressed="${w[k] === x}">${svg}</button>`).join("")}</span></li>`;
   v.innerHTML = `<div class="tg tg2">
     <div class="page-head"><div><div class="eyebrow">Test de gustos</div><h1 class="h1">¿Qué te interesa?</h1>
-      <p>Marca lo que quieras: un pulgar arriba es «me interesa», dos «me interesa mucho»; uno abajo «no me interesa», dos «no me interesa nada». Sin pulgar, te da igual. Se guarda al momento y pesa más en lo que aún has visto poco.</p></div>
+      <p>Marca lo que quieras: un pulgar arriba es «me interesa», dos «me interesa mucho»; uno abajo «no me interesa», dos «no me interesa nada». Sin pulgar, te da igual. ${ro() ? "Sin cuenta se guarda solo en este navegador." : "Se guarda al momento en tu perfil (te sigue en cualquier ordenador)"} y pesa más en lo que aún has visto poco.</p></div>
       <div class="ph-acc"><a class="btn btn-primary" href="#/test?ver=resultado" id="tgVer">Ver mis recomendaciones</a></div></div>
     <div class="tg-ley">${OPCIONES.map(([x, l, svg]) => `<span class="${x < 0 ? "abajo" : "arriba"}">${svg}${l}</span>`).join("")}<span class="tg-cuenta" id="tgCuenta"></span></div>
     <nav class="tg-ir">${APARTADOS.map(([t]) => `<a href="#" data-tgir="${esc(t)}">${esc(t)}</a>`).join("")}</nav>
@@ -113,13 +131,13 @@ VIEWS.test = (v, qs) => {
   $("#tgBorrar").onclick = () => { for (const k of Object.keys(w)) w[k] = 0; guardarTest(w); toast("Test borrado: Filora vuelve a fiarse solo de tus notas", "x"); VIEWS.test(v); };
 };
 function resultadoTest(v) {
-  const w = (TEST_GUSTOS && TEST_GUSTOS.w) || {};
+  const T = gustosTest(), w = (T && T.w) || {};
   const nombres = Object.fromEntries(APARTADOS.flatMap(([, L]) => L.map(([k, t]) => [k, t])));
   const L = Object.entries(w).filter(([k]) => nombres[k]).sort((a, b) => b[1] - a[1]);
   const chip = ([k, x]) => `<span class="tg-chip ${x > 0 ? "si" : "no"}">${x === 2 || x === -2 ? pulgar(2, x < 0) : pulgar(1, x < 0)}${esc(nombres[k])}</span>`;
   const recs = topRecs(16, { variedad: 1 }).filter((r) => !r.pend).slice(0, 10);
   v.innerHTML = `<div class="tg tg-res">
-    <div class="eyebrow">Test de gustos${TEST_GUSTOS && TEST_GUSTOS.fecha ? ` · ${fechaLarga(TEST_GUSTOS.fecha)}` : ""}</div>
+    <div class="eyebrow">Test de gustos${T && T.fecha ? ` · ${fechaLarga(T.fecha)}` : ""}</div>
     <h1 class="tg-p">Tu perfil</h1>
     <div class="tg-cols"><div><h3 class="pb-h">Te interesa</h3><div class="tg-chips">${L.filter(([, x]) => x > 0).map(chip).join("") || `<span class="dim">Nada marcado</span>`}</div></div>
       <div><h3 class="pb-h">No te interesa</h3><div class="tg-chips">${L.filter(([, x]) => x < 0).reverse().map(chip).join("") || `<span class="dim">Nada marcado</span>`}</div></div></div>

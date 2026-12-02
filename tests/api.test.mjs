@@ -1,6 +1,6 @@
 // Pruebas de la lógica de fusión y edición: node tests/api.test.mts
 import assert from "node:assert/strict";
-import { actualizar, anotarDemanda, borrar, cinesActivos, crear, fusionar, idsCineValidos, nuevoId, pinValido } from "../lib/filora.mjs";
+import { actualizar, anotarDemanda, borrar, cinesActivos, crear, fusionar, guardarPreferencias, idsCineValidos, nuevoId, pinValido, preferenciasValidas } from "../lib/filora.mjs";
 
 const base = () => ({
   peliculas: [
@@ -147,3 +147,16 @@ console.log("✓ Todas las pruebas de la API pasan");
   assert.deepEqual(elegirOfertas(edges, { titulo: "Dune", anio: 1999 }), []);
   console.log("✓ Plataformas");
 }
+
+// ---- test de gustos en tu perfil: guardar los gustos no borra tus cines (y al revés); valores acotados
+{
+  const db = { peliculas: [], preferencias: { cines: [{ id: 402 }] } };
+  guardarPreferencias(db, preferenciasValidas({ gustos: { v: 2, w: { "g:Drama": 2, "g:Terror": -7, "g:Nada": 0 }, fecha: "2026-12-02" } }));
+  assert.deepEqual(db.preferencias.cines, [{ id: 402 }], "los gustos no tocan los cines");
+  assert.deepEqual(db.preferencias.gustos.w, { "g:Drama": 2, "g:Terror": -2 }, "de −2 a 2 y sin ceros");
+  guardarPreferencias(db, preferenciasValidas({ cines: [{ id: 1269 }] }));
+  assert.equal(db.preferencias.gustos.w["g:Drama"], 2, "los cines no tocan los gustos");
+  guardarPreferencias(db, preferenciasValidas({ gustos: null }));
+  assert.equal(db.preferencias.gustos, null, "borrar el test");
+}
+console.log("✓ preferencias: test de gustos y cines por separado");

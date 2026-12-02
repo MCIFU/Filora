@@ -36,7 +36,7 @@ function nubeOperar(db, path, method, body) {
   const [col, id] = path.split("/");
   db.actualizado = nubeAhora();
   if (path === "sync" && method === "POST") return nubeFusionar(db, body);
-  if (path === "preferencias" && method === "PUT") { db.preferencias = { ...(db.preferencias || {}), cines: (body.cines || []).slice(0, 12), mod: nubeAhora() }; return db.preferencias; }
+  if (path === "preferencias" && method === "PUT") { db.preferencias = { ...(db.preferencias || {}), ...(Array.isArray(body.cines) ? { cines: body.cines.slice(0, 12) } : {}), ...("gustos" in body ? { gustos: body.gustos } : {}), mod: nubeAhora() }; return db.preferencias; }
   if (!NUBE_COLS[col]) throw new Error("No encontrado");
   db[col] = db[col] || [];
   if (method === "POST" && !id) {
@@ -99,7 +99,7 @@ async function nubeApi(path, opts = {}) {
     const res = nubeOperar(db, path, method, opts.body);
     const guardar = path === "sync" ? res : db;
     if (await nubeEscribirArchivo(repo, "db.json", guardar, sha, `Filora: ${method} ${path}`)) {
-      if (path === "preferencias") nubeAvisarCines(guardar.preferencias).catch(() => {});
+      if (path === "preferencias" && Array.isArray((opts.body || {}).cines)) nubeAvisarCines(guardar.preferencias).catch(() => {});
       return path === "sync" ? { ...res, estado: { web: true, nube: true } } : res;
     }
   }

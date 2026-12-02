@@ -8,7 +8,7 @@
 // Rutas (vercel.json): /api/<ruta> -> ?ruta=<ruta>
 import { randomBytes } from "node:crypto";
 import { get, list, put } from "@vercel/blob";
-import { COLECCIONES, actualizar, anotarDemanda, borrar, cinesActivos, crear, fusionar, guardarPreferencias, idsCineValidos, pinValido } from "../lib/filora.mjs";
+import { COLECCIONES, actualizar, anotarDemanda, borrar, cinesActivos, crear, fusionar, guardarPreferencias, preferenciasValidas, idsCineValidos, pinValido } from "../lib/filora.mjs";
 import { leerWikimedia } from "../lib/wm.mjs";
 import { plataformas } from "../lib/plataformas.mjs";
 import { buscarImdb, buscarTodoImdb, notasExternas, posterImdb, taquillaImdb } from "../lib/notas.mjs";
@@ -154,7 +154,7 @@ async function leerDemanda() {
 async function operar(req, partes, db, guardarEn) {
   if (req.method === "PUT" && partes[0] === "preferencias") {
     const b = await req.json().catch(() => ({}));
-    const prefs = guardarPreferencias(db, { cines: Array.isArray(b.cines) ? b.cines.slice(0, 12) : [] });
+    const prefs = guardarPreferencias(db, preferenciasValidas(b));
     await guardarEn(db);
     return json(prefs);
   }
