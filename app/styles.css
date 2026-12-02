@@ -2134,3 +2134,25 @@ html.denso .strip, html.denso .posters { gap: 14px; }
   .pv-rejn { grid-template-columns: repeat(4, minmax(0, 1fr)); }
   .pv-decs { grid-template-columns: repeat(5, 1fr); }
 }
+
+/* Premios · la ganadora, el doble que cada candidata (misma rejilla) */
+.pv-ha2 { display: grid; grid-template-columns: 130px minmax(0, 1fr); gap: 22px; padding: 16px 0; border-top: 1px solid var(--linea); }
+.pv-ha2 .pv-ha-a b { display: block; font: 800 30px/1 var(--display); }
+.pv-ha2 .pv-ha-a span { display: block; font-size: 13px; color: var(--papel-3); margin-top: 5px; }
+.pv-ha2 .pv-juicio { margin-top: 12px; font-size: 13px; padding: 6px 8px; }
+.pv-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(104px, 1fr)); grid-auto-flow: row dense; gap: 14px 12px; align-items: start; }
+.pv-w { grid-column: span 2; grid-row: span 2; display: grid; gap: 3px; align-content: start; min-width: 0; }
+.pv-w-c { position: relative; display: block; aspect-ratio: 2 / 3; overflow: hidden; background: var(--butaca); box-shadow: 0 0 0 2px #e0b44a, 0 18px 34px -18px #000; }
+.pv-w.es-persona .pv-w-c { aspect-ratio: 2 / 3; }
+.pv-w-c .pv-img img, .pv-w-c .pv-img .ph, .pv-w-c .fp img { object-position: 50% 20%; }
+.pv-w-c .pv-sello { position: absolute; left: 0; top: 0; padding: 4px 8px 4px 6px; background: rgba(19, 16, 46, .88); }
+.pv-w-t { font-size: 17px; line-height: 1.2; margin-top: 7px; } .pv-w-t a:hover { color: var(--bombilla); }
+.pv-w .pv-obra { font-size: 14px; } .pv-w .pv-tu .pr-nota, .pv-w .pv-tu .match { font-size: 15px; }
+.pv-w-no .pv-w-c { box-shadow: none; border: 1px dashed var(--linea-2); background: none; }
+.pv-grid .pv-nc-c { opacity: .85; box-shadow: 0 10px 20px -14px #000; } .pv-grid .pv-nc.vista .pv-nc-c, .pv-grid .pv-nc:hover .pv-nc-c { opacity: 1; }
+.pv-grid .pv-nc-t { font-size: 13px; } .pv-grid .pv-nc-s { font-size: 12px; } .pv-grid .pv-nc .pv-tu .match { font-size: 12.5px; }
+@media (max-width: 860px) {
+  .pv-ha2 { grid-template-columns: 1fr; gap: 10px; }
+  .pv-ha2 .pv-ha-a { display: flex; flex-wrap: wrap; align-items: baseline; gap: 4px 12px; } .pv-ha2 .pv-ha-a span { margin: 0; } .pv-ha2 .pv-juicio { flex-basis: 100%; margin-top: 4px; }
+  .pv-grid { grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 12px 8px; }
+}

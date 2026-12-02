@@ -622,16 +622,18 @@ await prueba("Premios: año a año, una década cada vez, con filtro y tu ganado
       2012: { Q1: [peli("The Artist", "Q16", 1), peli("Lo imposible", "Q14")] }, 2009: { Q1: [peli("Slumdog Millionaire", "Q17", 1), peli("Milk", "Q18")] } } };
   await p.route("**/data/premios/oscar.json", (r) => r.fulfill({ json: D }));
   await ir(p, "#/premios?p=oscar");
-  await p.waitForSelector(".pv-ha", { timeout: 8000 });
+  await p.waitForSelector(".pv-ha2", { timeout: 8000 });
   assert.equal(await p.$(".pv-vistas"), null, "solo una vista");
-  assert.deepEqual(await p.$$eval(".pv-ha .pv-ha-a b", (x) => x.map((y) => y.textContent)), ["2025", "2024"], "solo la década más reciente");
+  const [w, n] = await p.$$eval(".pv-ha2:first-child .pv-w-c, .pv-ha2:first-child .pv-nc-c", (x) => x.slice(0, 2).map((y) => y.getBoundingClientRect().width));
+  assert.ok(w > n * 1.8, `la ganadora (${w}px) es el doble que una candidata (${n}px)`);
+  assert.deepEqual(await p.$$eval(".pv-ha2 .pv-ha-a b", (x) => x.map((y) => y.textContent)), ["2025", "2024"], "solo la década más reciente");
   assert.deepEqual(await p.$$eval(".pv-decs a", (x) => x.map((y) => y.dataset.pvdec)), ["2020", "2010", "2000"]);
   await p.click('.pv-decs [data-pvdec="2010"]');
-  await p.waitForFunction(() => document.querySelector(".pv-ha .pv-ha-a b")?.textContent === "2012", null, { timeout: 8000 });
+  await p.waitForFunction(() => document.querySelector(".pv-ha2 .pv-ha-a b")?.textContent === "2012", null, { timeout: 8000 });
   await p.click('[data-pvf="faltan"]');
-  await p.waitForFunction(() => document.querySelectorAll(".pv-ha").length === 1, null, { timeout: 8000 });
+  await p.waitForFunction(() => document.querySelectorAll(".pv-ha2").length === 1, null, { timeout: 8000 });
   await ir(p, "#/premios?p=oscar&a=2009");
-  await p.waitForFunction(() => document.querySelector(".pv-ha.pr-ir .pv-ha-a b")?.textContent === "2009", null, { timeout: 8000 });
+  await p.waitForFunction(() => document.querySelector(".pv-ha2.pr-ir .pv-ha-a b")?.textContent === "2009", null, { timeout: 8000 });
 });
 
 // Una colección del tamaño de la real (650 películas, la mitad este año) para ver que nada se rompe ni va lento

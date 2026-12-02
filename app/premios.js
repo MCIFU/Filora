@@ -234,12 +234,15 @@ VIEWS.premios = async (v, qs) => {
     if (!decadas.includes(dec)) dec = decadas[0];
     st.dec = { ...(st.dec || {}), [clave]: dec };
     const enDec = L.filter((a) => Math.floor(a / 10) * 10 === dec), di = decadas.indexOf(dec);
+    // cada año, una sola rejilla: la ganadora ocupa el doble (2 columnas × 2 filas) que cada candidata
     const fila = (a) => { const T = D.ediciones[a][cat.id], G = T.filter((e) => e.g), N = T.filter((e) => !e.g), tg = tuGanadora(a);
-      return `<section class="pv-ha ${a === anioIr ? "pr-ir" : ""}" id="pra-${a}">
-        <div class="pv-ha-a"><b>${a}</b><span>${conCat.length - conCat.indexOf(a)}.ª entrega</span></div>
-        <div class="pv-ha-g">${G.map((e) => `<div class="pv-gan ${e.h ? "es-persona" : ""}">${imagenE(e)}<div><span class="pv-sello">${estatuilla(id)} Ganador${e.h ? "" : "a"}</span><b>${tituloE(e)}</b>${obraE(e) ? `<span class="pv-obra">${obraE(e)}</span>` : ""}<span class="pv-tu">${tuyaE(e, a)}</span></div></div>`).join("") || `<p class="dim">Sin ganador registrado</p>`}
-          ${tg ? `<p class="pv-juicio ${tg.coincide ? "si" : ""}">${tg.coincide ? "Coincides: también es tu favorita de ese año" : `Tú habrías premiado a <b>${esc(tg.top.f.t || tg.top.f.n || tg.top.e.n)}</b> (${fmt1(tg.top.m.nota)})`}</p>` : ""}</div>
-        <div class="pv-ha-n">${N.length ? `<span class="pv-lbl">Candidat${quien} · ${N.length}</span><div class="pv-rejn" style="--cols:${N.length <= 10 ? Math.max(7, N.length) : Math.ceil(N.length / Math.ceil(N.length / 10))}">${N.map((e) => `<div class="pv-nc ${verPeli(e).m ? "vista" : ""}"><span class="pv-nc-c">${imagenE(e)}</span><span class="pv-nc-t">${tituloE(e)}</span>${obraE(e) ? `<span class="pv-nc-s">${obraE(e)}</span>` : ""}<span class="pv-tu">${tuyaE(e, a)}</span></div>`).join("")}</div>` : `<span class="dim">Sin más candidat${quien} registrad${quien}</span>`}</div></section>`; };
+      return `<section class="pv-ha2 ${a === anioIr ? "pr-ir" : ""}" id="pra-${a}">
+        <div class="pv-ha-a"><b>${a}</b><span>${conCat.length - conCat.indexOf(a)}.ª entrega</span><span>${T.length} candidat${quien}</span>
+          ${tg ? `<p class="pv-juicio ${tg.coincide ? "si" : ""}">${tg.coincide ? "Coincides: también es tu favorita" : `Tú habrías premiado a <b>${esc(tg.top.f.t || tg.top.f.n || tg.top.e.n)}</b> (${fmt1(tg.top.m.nota)})`}</p>` : ""}</div>
+        <div class="pv-grid">
+          ${G.map((e) => `<div class="pv-w ${e.h ? "es-persona" : ""} ${verPeli(e).m ? "vista" : ""}"><span class="pv-w-c">${imagenE(e)}<span class="pv-sello">${estatuilla(id)} Ganador${e.h ? "" : "a"}</span></span><b class="pv-w-t">${tituloE(e)}</b>${obraE(e) ? `<span class="pv-obra">${obraE(e)}</span>` : ""}<span class="pv-tu">${tuyaE(e, a)}</span></div>`).join("") || `<div class="pv-w pv-w-no"><span class="pv-w-c"></span><span class="dim">Sin ganador registrado</span></div>`}
+          ${N.map((e) => `<div class="pv-nc ${verPeli(e).m ? "vista" : ""}"><span class="pv-nc-c">${imagenE(e)}</span><span class="pv-nc-t">${tituloE(e)}</span>${obraE(e) ? `<span class="pv-nc-s">${obraE(e)}</span>` : ""}<span class="pv-tu">${tuyaE(e, a)}</span></div>`).join("")}
+        </div></section>`; };
     return `<div class="pv-ctrl">${chipsCat}<div class="pv-ctrl-d">${selCat}${segFiltro}</div></div>
       <div class="pv-hcab"><h2 class="pv-cat-t">${esc(corto(cat.n))}</h2>
         <div class="pv-hres"><span><b>${conCat.length}</b> años</span><span><b>${vistas}</b> ganador${cat.persona ? "es" : "as"} vist${quien}</span>${juicios.length ? `<span><b>${coinciden}</b> de ${juicios.length} años coincides con el premio</span>` : ""}</div></div>
