@@ -56,6 +56,7 @@
 window.__fallos = [];
 addEventListener("error", (e) => {
   const sinCargar = !e.message && e.target && e.target.tagName === "SCRIPT";
+  if (!e.message && e.target && !/^(SCRIPT|LINK)$/.test(e.target.tagName || "")) return; // un cartel o una foto que no carga no es un fallo de la app
   window.__fallos.push(e.message ? `${e.message} (${String(e.filename || "").split("/").pop()}:${e.lineno})` : `No carga ${e.target && (e.target.src || e.target.href) || "un archivo"}`);
   // un archivo de la app que no llega (el servidor iba con prisa): se recarga sola una vez antes de avisar
   try { if (sinCargar && !sessionStorage.getItem("filora.reintento")) { sessionStorage.setItem("filora.reintento", "1"); setTimeout(() => location.reload(), 600); } } catch (x) { /* */ }
@@ -64,7 +65,7 @@ addEventListener("load", () => setTimeout(() => { try { if (!window.__fallos.len
 addEventListener("unhandledrejection", (e) => window.__fallos.push(String((e.reason && e.reason.message) || e.reason)));
 setTimeout(() => {
   const v = document.getElementById("view");
-  if (!v || !v.querySelector(".cargando")) return;
+  if (window.__arrancada || !v || !v.querySelector(".cargando")) return; // ya arrancó: un apartado lento (p. ej. una biografía) no es esto
   const f = window.__fallos;
   v.innerHTML = '<div class="empty"><div class="h2">Filora no termina de arrancar</div>' + (f.length ? "Ha fallado esto:<br><code>" + f.slice(0, 5).map((x) => x.replace(/[<&]/g, "")).join("<br>") + "</code>" : "El servidor no responde a tiempo.") + '<br><span class="dim">Recarga con Ctrl+F5. Si sigue igual, haz una captura y pásasela a Claude.</span></div>';
 }, 20000);

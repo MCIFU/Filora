@@ -703,6 +703,7 @@ function render() {
   render._keep = false;
   const pintar = () => {
     v.onclick = null; // cada página pone el suyo (si no, el de la anterior seguiría escuchando)
+    window.__arrancada = true; // index.html: ya no hace falta el aviso de «Filora no termina de arrancar»
     VIEWS[name](v, qs);
     if (qs.get("ficha")) openFilm(qs.get("ficha"));
     if (!keep) window.scrollTo(0, 0);
