@@ -492,6 +492,8 @@ await prueba("Para ti: filmografías por completar (has visto 3 de 5 de Bayona)"
     window.filmografiaRapida = async () => [["El orfanato", 2007], ["Lo imposible", 2012], ["Un monstruo viene a verme", 2016], ["Jurassic World: El reino caído", 2018], ["La sociedad de la nieve", 2023]]
       .map(([t, anio], i) => ({ t, anio, q: "Q9" + i, roles: new Set(["Dirección"]) }));
     window.cartelesWiki = async () => ({});
+    // Inicio ya calculó las filmografías antes de simular Wikidata: se olvida lo guardado
+    for (const k of Object.keys(localStorage)) if (k.includes("filmdir1.")) localStorage.removeItem(k);
   });
   await p.evaluate(() => { location.hash = "#/recomendaciones"; });
   await p.waitForSelector(".fl-dir", { timeout: 8000 });
@@ -645,17 +647,19 @@ await prueba("Personalizar: secciones de Inicio, acento, tamaño de texto y nota
   await p.click("#prReset").catch(() => {});
 });
 
-await prueba("Inicio: tus 3 películas para hoy se cambian con las flechas y no hay Olimpo", async (p, e) => {
+await prueba("Inicio: tus 5 películas para hoy se cambian con las flechas, con «Tu mes» y sin Olimpo", async (p, e) => {
   coleccionGrande(e);
   await ir(p, "#/inicio");
   await p.waitForSelector("#iaHoy .ia-t", { timeout: 8000 });
-  assert.match(await p.textContent("#iaHoy .eyebrow"), /Tus películas para hoy · 1 de 3/);
+  assert.match(await p.textContent("#iaHoy .eyebrow"), /Tus películas para hoy · 1 de 5/);
   const t1 = await p.textContent("#iaHoy .ia-t");
   await p.click("#iaHoy .ia-sig");
-  assert.match(await p.textContent("#iaHoy .eyebrow"), /2 de 3/);
+  assert.match(await p.textContent("#iaHoy .eyebrow"), /2 de 5/);
   assert.notEqual(await p.textContent("#iaHoy .ia-t"), t1);
   await p.click("#iaHoy .ia-ant"); await p.click("#iaHoy .ia-ant");
-  assert.match(await p.textContent("#iaHoy .eyebrow"), /3 de 3/);
+  assert.match(await p.textContent("#iaHoy .eyebrow"), /5 de 5/);
+  assert.match(await p.textContent(".ia-mes"), /semanas? seguidas?/, "Tu mes con la racha");
+  assert.ok(await p.$("#iaApunta"), "apuntar lo que viste ayer");
   await p.click('#iaHoy [data-hoyn="0"]');
   assert.equal(await p.textContent("#iaHoy .ia-t"), t1);
   assert.doesNotMatch(await p.textContent(".ini-sala"), /Olimpo/);

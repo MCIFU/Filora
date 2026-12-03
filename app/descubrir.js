@@ -291,6 +291,7 @@ async function filmografiasDirectores() {
   const pr = profile(), seen = seenSet(), hoy = new Date().getFullYear();
   const dirs = [...pr.directors.values()].filter((d) => d.n >= 3 && d.adj > 0.2).sort((a, b) => b.adj - a.adj).slice(0, 8);
   const out = [];
+  let fallos = 0;
   for (const d of dirs) {
     try {
       const q = await resolverPersona(d.key);
@@ -299,9 +300,10 @@ async function filmografiasDirectores() {
       const faltan = pelis.filter((x) => !isSeen({ titulo: x.t, anio: x.anio }, seen))
         .map((x) => ({ titulo: x.t, anio: x.anio, director: d.key, ids: { wikidata: x.q, ...(x.i ? { imdb: x.i } : {}) }, w: x.w, sl: x.sl }));
       if (pelis.length) out.push({ director: d.key, q, total: pelis.length, vistas: pelis.length - faltan.length, media: d.mean, faltan });
-    } catch (e) { /* ese director no se encuentra */ }
+    } catch (e) { fallos++; /* ese director no se encuentra (o falló la red) */ }
   }
-  if (typeof cacheGuardar === "function") cacheGuardar(k, out);
+  // si falló la red no se guarda: un resultado vacío se quedaría 3 días
+  if (typeof cacheGuardar === "function" && !fallos) cacheGuardar(k, out);
   return out;
 }
 async function recsDirectores() {

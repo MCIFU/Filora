@@ -732,13 +732,24 @@ const desgloseFinal = (p) => [`Tú ${fmt1(p.nota)}`, ...notasWebDe(p).map(([n, v
 // ---------------------------------------------------------------- personalización (se guarda en este navegador)
 // filas de Inicio (inicio.js); prefs().inicio2 guarda las elegidas y su orden
 const SECCIONES_INICIO = [
-  ["hoy", "Tus 3 películas para hoy"], ["cines", "Hoy en tus cines"], ["avisos", "Pendientes que ya puedes ver"], ["encantar", "Te van a encantar"],
-  ["ultimas", "Lo último que has visto"], ["estrenos", "Próximos estrenos"],
+  ["hoy", "Tus 5 películas para hoy"], ["mes", "Tu mes y apuntar lo que viste"], ["cines", "Hoy en tus cines"], ["avisos", "Ya puedes ver (pendientes y novedades)"],
+  ["encantar", "Te van a encantar en tus plataformas"], ["sigue", "Sigue con… (directores a medias)"], ["pronto", "Se estrenan pronto y te interesan"],
+  ["ultimas", "Lo último que has visto"], ["taldia", "Tal día como hoy"], ["premios", "Temporada de premios"], ["estrenos", "Todos los próximos estrenos"],
 ];
 const ACENTOS = { coral: "#ff6b4a", rojo: "#e5383b", ambar: "#f2a33a", verde: "#2fa36b", azul: "#3d7ff5", violeta: "#8f7cff", rosa: "#e75fa0" };
-const PREF_BASE = { inicio2: ["hoy", "cines", "avisos", "encantar", "ultimas"], acento: "coral", texto: 100, densidad: "comoda", notaTarjeta: "final" };
+const PREF_BASE = { inicio2: ["hoy", "mes", "cines", "avisos", "encantar", "sigue", "pronto", "ultimas", "taldia", "premios"], acento: "coral", texto: 100, densidad: "comoda", notaTarjeta: "final" };
 function prefs() {
   if (!prefs.v) { try { prefs.v = { ...PREF_BASE, ...JSON.parse(localStorage.getItem("filora.prefs") || "{}") }; } catch (e) { prefs.v = { ...PREF_BASE }; } }
+  // dic-2026: secciones nuevas de Inicio; a quien ya tenía su orden se le añaden en su sitio (sin tocar lo demás)
+  if (!prefs.v.inicioV2) {
+    const L = [...prefs.v.inicio2];
+    for (const k of ["mes", "sigue", "pronto", "taldia", "premios"]) {
+      if (L.includes(k)) continue;
+      const base = PREF_BASE.inicio2, ant = base.slice(0, base.indexOf(k)).reverse().find((x) => L.includes(x));
+      L.splice(ant ? L.indexOf(ant) + 1 : 0, 0, k);
+    }
+    prefs.v = { ...prefs.v, inicio2: L, inicioV2: 1 };
+  }
   return prefs.v;
 }
 function guardarPrefs(cambios) {
