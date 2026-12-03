@@ -475,7 +475,7 @@ async function personaDe(q) {
     if (!x) return null;
     const Q = await qPorImdb(x.imdb).catch(() => null);
     if (!Q) return null;
-    const L = (await filmografiaRapida(Q)).filter((f) => f.anio && f.anio <= new Date().getFullYear());
+    const L = (await filmografiaRapida(Q)).filter((f) => f.anio && f.anio <= new Date().getFullYear() && (f.roles || []).some((r) => PAPELES_PROPIOS.has(r)));
     const faltan = [], vistas = [];
     for (const f of L) { const it = { titulo: f.t, anio: f.anio, ids: { wikidata: f.q, ...(f.i ? { imdb: f.i } : {}) }, director: (f.roles || []).includes("Dirección") ? x.nombre : "", fuente: "persona" }; (vistaYa(it) ? vistas : faltan).push(it); }
     if (typeof notasImdbLista === "function") { const T = faltan.map((y) => ({ i: y.ids.imdb, y })); await notasImdbLista(T).catch(() => {}); for (const t of T) if (t.imdb) t.y.imdbNota = t.imdb; }

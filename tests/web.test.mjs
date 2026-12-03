@@ -250,7 +250,7 @@ await prueba("Página de persona «Ficha»: datos, filmografía, colaboradores, 
   const ent = (q) => ({ value: "http://www.wikidata.org/entity/" + q });
   await p.route("https://query.wikidata.org/**", (r) => {
     const q = new URL(r.request().url()).searchParams.get("query") || "";
-    const B = /wdt:P58 wd:Q2 \. BIND/.test(q) ? [["Q1", "Dirección"], ["Q40", "Dirección"], ["Q20", "Reparto"], ["Q50", "Reparto"]].map(([f, rol]) => ({ f: ent(f), rol: { value: rol } }))
+    const B = /\?f \?prop wd:Q2 \}/.test(q) ? [["Q1", "Dirección"], ["Q40", "Dirección"], ["Q20", "Reparto"], ["Q20", "Producción"], ["Q50", "Reparto"]].map(([f, rol]) => ({ f: ent(f), rol: { value: rol } }))
       : /SAMPLE\(\?ok\)/.test(q) ? [["Q1", 2012, "tt1673434", 60], ["Q40", 2002, "tt0120804", 50], ["Q20", 2012, "tt1649419", 40], ["Q50", new Date().getFullYear() + 2, "tt9999901", 5]].map(([f, a, i, n]) => ({ f: ent(f), anio: { value: String(a) }, imdb: { value: i }, n: { value: String(n) }, peli: { value: "1" } }))
       : /VALUES \(\?prop \?rol\)/.test(q) ? [{ p: ent("Q3"), rol: { value: "rep" }, n: { value: "2" }, nes: { value: "Kristen Stewart" }, nm: { value: "nm0829576" }, fs: { value: "Q1 Q40" } }]
       : /wdt:P136/.test(q) ? [{ g: ent("Q6"), n: { value: "2" }, nes: { value: "cine fantástico" } }] : [];
@@ -265,6 +265,8 @@ await prueba("Página de persona «Ficha»: datos, filmografía, colaboradores, 
   // Películas: filmografía (con la que has visto marcada), tú, géneros y cifras
   await p.waitForFunction(() => document.querySelectorAll(".pz-filmo tbody tr:not(.pz-dec)").length === 4, null, { timeout: 8000 });
   assert.equal((await p.$$(".pz-filmo tr.vista")).length, 1, "Lo imposible: ya la has visto");
+  assert.match(await p.textContent(".pb-ffil .seg"), /Dirección · 2[\s\S]*Reparto · 2[\s\S]*Producción · 1/, "todos sus papeles, no solo dirección, reparto y guion");
+  assert.match(await p.textContent('.pz-filmo tr:has-text("Lo imposible") small'), /Producción/, "lo que además hizo en esa película");
   assert.deepEqual(await p.$$eval(".pz-filmo thead th", (t) => t.map((x) => x.textContent)), ["Año", "", "Título", "Webs", "Tú"], "nota de las webs, no solo IMDb");
   assert.ok(await p.$(".pz-filmo .ex-web[data-nwtt]"), "cada película pide la nota de las webs");
   assert.ok(!(await p.$(".pz-disp, .pz-disp-caja")), "sin el gráfico «Su carrera en IMDb»");

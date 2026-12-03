@@ -3260,3 +3260,6 @@ td .pz-gana { position: static; display: inline-grid; width: 20px; height: 20px;
 .pe-varios .pe-caras .ph b { font-size: 10px; }
 .pe-varios .pe-quienes { font: 600 15.5px/1.4 var(--texto); }
 .pe-varios .pe-quienes a { text-decoration: underline; text-underline-offset: 2px; }
+/* papeles de la filmografía de una persona (dirección, reparto, producción, música…) */
+.pb-ffil > .seg { flex-wrap: wrap; height: auto; }
+.pb-ffil > .seg button { white-space: nowrap; }

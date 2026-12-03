@@ -40,13 +40,19 @@ const fotoCommons = (f, w = 300) => `https://commons.wikimedia.org/wiki/Special:
 
 // ---------------------------------------------------------------- filmografía rápida (con caché de 7 días)
 // Una consulta mínima a Wikidata (sin etiquetas: es lo lento) y luego los datos en paralelo.
+// todos los papeles de una persona en una película (Wikidata), en el orden en que se enseñan
+const PAPELES_WD = [["P57", "Dirección"], ["P161", "Reparto"], ["P725", "Voz"], ["P58", "Guion"], ["P1877", "Obra original"], ["P162", "Producción"],
+  ["P1431", "Producción ejecutiva"], ["P86", "Música"], ["P344", "Fotografía"], ["P1040", "Montaje"], ["P2554", "Diseño de producción"], ["P2515", "Vestuario"]];
+// los que hacen «suya» una película (para las cuentas de la persona y la búsqueda por persona): no lo que solo produjo o musicó
+const PAPELES_PROPIOS = new Set(["Dirección", "Reparto", "Voz", "Guion"]);
 async function filmografiaRapida(q) {
-  const k = "filmo4." + q; // filmo4: ya con los proyectos (películas por estrenar)
+  const k = "filmo5." + q; // filmo5: todos sus papeles (producción, música, voz…); filmo4 ya traía los proyectos
   const hit = cacheLeer(k, 7);
   if (hit) return hit;
   // 1) qué películas (consulta mínima: medio segundo)
   const filas = await sparqlWD(`SELECT ?f ?rol WHERE {
-    { ?f wdt:P57 wd:${q} . BIND("Dirección" AS ?rol) } UNION { ?f wdt:P161 wd:${q} . BIND("Reparto" AS ?rol) } UNION { ?f wdt:P58 wd:${q} . BIND("Guion" AS ?rol) } }`);
+    VALUES (?prop ?rol) { ${PAPELES_WD.map(([p, r]) => `(wdt:${p} "${r}")`).join(" ")} }
+    ?f ?prop wd:${q} }`);
   const roles = new Map();
   for (const b of filas) { const f = b.f.value.split("/").pop(); roles.set(f, [...new Set([...(roles.get(f) || []), b.rol.value])]); }
   const ids = [...roles.keys()];

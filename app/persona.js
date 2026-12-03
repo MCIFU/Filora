@@ -246,7 +246,7 @@ const PZ = {
   // cifras: [valor, etiqueta, clave]
   cifras: (M) => {
     const c = [];
-    if (M.L) c.push([M.suyas.length, M.dirige ? "dirigidas" : "películas", "pel"]);
+    if (M.L) c.push([M.suyas.length, M.dirige ? "dirigidas" : M.principal ? `de ${M.principal.toLowerCase()}` : "películas", "pel"]);
     if (M.carrera) c.push([M.carrera, "en el cine", "car"]);
     if (M.PR) c.push([M.PR.ganados, M.PR.ganados === 1 ? "premio" : "premios", "pre"], [M.PR.nominaciones, "candidaturas", "can"]);
     if (M.L) c.push([`${M.vistas.length}<small>/${M.suyas.length}</small>`, "vistas por ti", "vis"]);
@@ -265,7 +265,11 @@ const PZ = {
   },
   // carátula de una película suya: tu nota o tu %, estatuilla si ganó algo por ella, año y personaje o papel
   insignia: (x) => (x.m ? notaDe(x) : x.pct != null ? matchTag(x.pct, x.crit) : ""),
-  sub: (M, x) => { const pj = M.X && M.X.pers[x.q]; return pj ? `como ${esc(pj[0])}` : M.dirige && !x.roles.has("Dirección") ? esc([...x.roles].join(" · ")) : ""; },
+  // su personaje y, si además hizo otras cosas en esa película (dirigir, producir, la música…), cuáles
+  sub: (M, x, R = "") => { const pj = M.X && M.X.pers[x.q];
+    const base = R || (M.dirige ? "Dirección" : M.principal || "Reparto");
+    const otros = [...x.roles].filter((r) => r !== base && !(pj && (r === "Reparto" || r === "Voz")));
+    return [pj ? `como ${esc(pj[0])}` : "", esc(otros.join(" · "))].filter(Boolean).join(" · "); },
   premioDe: (M, x) => { const r = M.porPeli && M.porPeli.get(x.q); return r ? `<span class="pz-gana ${r.g ? "" : "cand"}" title="${esc(r.txt)}">${estatuilla(r.f)}</span>` : ""; },
   // nota de las webs (media sobre 10 de FilmAffinity, IMDb, Letterboxd y SensaCine): la de la caché nw.<tt>, la guardada en
   // tu colección si la viste o, mientras llegan las demás, la de IMDb (en el PC se piden al verse, como en «Por ver»)
@@ -321,7 +325,7 @@ const PZ = {
     const verMas = todas > 18 ? `<button class="pz-mas pz-ver" data-pzmas="filmoTodo">${st.filmoTodo ? "Ver menos" : `Ver las ${todas}`}</button>` : "";
     let dec = null;
     const filas = F.map((x) => { const d = x.anio ? Math.floor(x.anio / 10) * 10 : null, cab = decadas && d !== dec ? `<tr class="pz-dec"><td colspan="5">${d ? `Años ${d}` : "Sin fecha"}</td></tr>` : ""; dec = d;
-      return `${cab}<tr class="${x.m ? "vista" : ""}" ${abrirX(x)}><td>${x.anio || "—"}</td><td><span class="pb-mc">${cartelP(x)}</span></td><td><b>${esc(x.t)}</b>${PZ.premioDe(M, x)}<small>${PZ.sub(M, x) || (R ? "" : esc([...x.roles].join(" · ")))}</small></td><td>${PZ.webs(x)}</td><td>${tu(x)}</td></tr>`; }).join("");
+      return `${cab}<tr class="${x.m ? "vista" : ""}" ${abrirX(x)}><td>${x.anio || "—"}</td><td><span class="pb-mc">${cartelP(x)}</span></td><td><b>${esc(x.t)}</b>${PZ.premioDe(M, x)}<small>${PZ.sub(M, x, R)}</small></td><td>${PZ.webs(x)}</td><td>${tu(x)}</td></tr>`; }).join("");
     const lista = `<table class="pb-tabla pz-filmo"><thead><tr><th>Año</th><th></th><th>Título</th><th title="Media sobre 10 de FilmAffinity, IMDb, Letterboxd y SensaCine">Webs</th><th>Tú</th></tr></thead><tbody>${filas}</tbody></table>`;
     const rej = `<div class="pz-rej">${F.map((x) => PZ.carta(M, x)).join("")}</div>`;
     return `<div class="pb-ffil">${M.roles.length > 1 ? `<div class="seg"><button class="${!R ? "on" : ""}" data-psrol="">Todo · ${M.L.length}</button>${M.roles.map((r) => `<button class="${R === r ? "on" : ""}" data-psrol="${r}">${r} · ${M.L.filter((x) => x.roles.has(r)).length}</button>`).join("")}</div>` : ""}
@@ -436,9 +440,17 @@ VIEWS.persona = async (v, qs) => {
     const L = M.L; if (!L) return;
     const hoy = new Date().getFullYear();
     M.dirige = L.filter((x) => x.roles.has("Dirección")).length >= 4;
-    M.suyas = M.dirige ? L.filter((x) => x.roles.has("Dirección")) : L;
-    M.roles = ["Dirección", "Reparto", "Guion"].filter((r) => L.some((x) => x.roles.has(r)));
-    if (st.rol == null) st.rol = M.dirige ? "Dirección" : "";
+    // sus películas «de verdad»: las que dirige; si no, en las que actúa (con lo que escribió o dirigió);
+    // y si no es ni una cosa ni otra (compositor, productor, director de fotografía…), las de su oficio principal
+    const cuantas = (r) => L.filter((x) => x.roles.has(r)).length;
+    const actua = L.filter((x) => x.roles.has("Reparto") || x.roles.has("Voz")).length;
+    const otro = PAPELES_WD.map(([, r]) => r).filter((r) => !PAPELES_PROPIOS.has(r)).sort((a, b) => cuantas(b) - cuantas(a))[0];
+    M.principal = M.dirige ? "Dirección" : actua >= 4 || actua >= cuantas(otro) ? "" : otro;
+    M.suyas = M.dirige ? L.filter((x) => x.roles.has("Dirección")) : M.principal ? L.filter((x) => x.roles.has(M.principal))
+      : L.filter((x) => [...x.roles].some((r) => PAPELES_PROPIOS.has(r)));
+    if (!M.suyas.length) M.suyas = L;
+    M.roles = PAPELES_WD.map(([, r]) => r).filter((r) => L.some((x) => x.roles.has(r)));
+    if (st.rol == null) st.rol = M.dirige ? "Dirección" : M.principal || "";
     const pendT = new Set(S.db.pendientes.map((w) => norm(w.titulo))), pendI = new Set(S.db.pendientes.map((w) => w.ids && w.ids.imdb).filter(Boolean));
     for (const x of L) {
       x.pend = (x.i && pendI.has(x.i)) || pendT.has(norm(x.t));
