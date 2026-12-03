@@ -81,7 +81,11 @@ async function preparar(pagina, estado) {
     if (ruta === "imdb" && q.get("q") === "tt99999") return r.fulfill({ json: { pelis: [{ imdb: "tt99999", titulo: "Avengers: Doomsday", anio: anio + 1, reparto: "Robert Downey Jr.", poster: POSTER }], personas: [] } });
     if (ruta === "imdb") return r.fulfill({ json: q.get("todo") ? IMDB : IMDB.pelis });
     if (ruta === "poster") return r.fulfill({ json: { poster: POSTER, imdb: q.get("imdb") || "tt1673434" } });
-    if (ruta === "taquilla") return r.fulfill({ json: { mundial: 888875751, domestica: 293144686, internacional: 595731065, presupuesto: 120000000 } });
+    if (ruta === "taquilla") return r.fulfill({ json: { mundial: 888875751, domestica: 293144686, internacional: 595731065, presupuesto: 120000000, ...(q.get("detalle") ? {
+      apertura: 141067634, distribuidora: "Lionsgate", cinesMax: 4070, enCartel: ["2012-11-16", "2013-02-21"],
+      paises: [{ p: "United Kingdom", region: "EMEA", total: 40000000 }, { p: "Spain", region: "EMEA", total: 21000000 }, { p: "Brazil", region: "LATAM", total: 30000000 }],
+      semanas: [{ f: "Nov 16-18", puesto: 1, bruto: 141067634, cines: 4070, media: 34660, acum: 141067634, n: 1 }, { f: "Nov 23-25", puesto: 1, bruto: 43000000, cambio: "-69.5%", cines: 4070, media: 10565, acum: 227000000, n: 2 }],
+      mercados: [{ p: "Spain", fecha: "2012-11-16", apertura: 5000000, total: 21000000 }] } : {}) } });
     if (ruta === "explorar") { estado.explorar = [...(estado.explorar || []), Object.fromEntries(q)]; return r.fulfill({ json: { total: 2, tras: null, items: [
       { t: "Prisoners", o: "Prisoners", a: 2013, d: 153, g: ["trl", "crm"], c: ["US"], dir: ["Denis Villeneuve"], tt: "tt1392214", i: [8.2, 800000], pl: [{ k: "nfx", t: "suscripcion" }], p: POSTER },
       { t: "Comedia ligera", o: "Light Comedy", a: 2021, d: 95, g: ["cmy"], c: ["ES"], dir: ["Alguien"], tt: "tt9999001", i: [5.1, 2000], pl: [{ k: "prv", t: "suscripcion" }], p: POSTER }] } }); }
@@ -204,11 +208,42 @@ await prueba("Buscador: tu colección al instante y personas y películas de IMD
 
 await prueba("Página de película (desde el id de IMDb)", async (p) => {
   await ir(p, "#/pelicula?imdb=tt1673434");
-  await p.waitForSelector(".pg .fd", { timeout: 8000 });
+  await p.waitForSelector(".pgc .fd", { timeout: 8000 });
   assert.match(await p.textContent("h1"), /Amanecer parte 2/i);
-  assert.match(await p.textContent(".pg .fd-creditos"), /Bill Condon/);
-  assert.match(await p.textContent(".pg .fd"), /Kristen Stewart/);
+  assert.match(await p.textContent(".pgc .fd-creditos"), /Bill Condon/);
+  assert.match(await p.textContent(".pgc-res"), /Kristen Stewart/);
   await p.waitForSelector("#peTaquilla .tq-cifra", { timeout: 8000 });
+});
+
+await prueba("Página de la película: pestañas de reparto, taquilla, premios, notas y datos", async (p) => {
+  await ir(p, "#/pelicula?q=Q1&tab=reparto"); // se puede llegar directamente a una pestaña
+  await p.waitForSelector(".pgr-rej .pgr-a", { timeout: 8000 });
+  assert.match(await p.textContent(".pgr-rej"), /Kristen Stewart/);
+  assert.match(await p.textContent(".pgr-eq"), /Dirección.*Bill Condon/);
+  assert.ok(await p.isHidden('[data-panel="resumen"]'), "solo se ve la pestaña elegida");
+  await p.fill("#pgrQ", "pattinson");
+  assert.ok(await p.isHidden('.pgr-a[href="#/persona?q=Q3"]'), "el buscador del reparto filtra");
+  await p.click('[data-pgt="taquilla"]');
+  await p.waitForSelector(".pgq-total", { timeout: 8000 });
+  assert.match(await p.evaluate(() => location.hash), /&tab=taquilla$/);
+  assert.match(await p.textContent(".pgq-total"), /888,9 M/);
+  assert.match(await p.textContent(".pgq-total"), /Taquillazo/, "7,4 veces el presupuesto");
+  assert.match(await p.textContent(".pgq-paises"), /España/, "países en español");
+  assert.ok(await p.$(".pgq-graf rect"), "gráfico de los fines de semana");
+  assert.match(await p.textContent(".pgq-es"), /España/);
+  await p.click('[data-pgt="premios"]');
+  await p.waitForSelector(".pgc-premios .empty", { timeout: 8000 });
+  await p.click('[data-pgt="notas"]');
+  await p.waitForSelector(".pgn-web", { timeout: 8000 });
+  assert.match(await p.textContent(".pgn-webs"), /FilmAffinity\s*5,3/);
+  await p.click('[data-pgt="datos"]');
+  await p.waitForSelector(".pgd", { timeout: 8000 });
+  assert.match(await p.textContent(".pgd"), /Wikidata\s*Q1/);
+  assert.match(await p.textContent(".pgd"), /Bill Condon|Estados Unidos/);
+  await p.click('[data-pgt="resumen"]');
+  assert.doesNotMatch(await p.evaluate(() => location.hash), /tab=/);
+  await p.click('.pgc-ir[data-ir="reparto"]');
+  assert.ok(await p.isVisible('[data-panel="reparto"]'), "«Todo el reparto» lleva a su pestaña");
 });
 
 await prueba("Página de persona «Ficha»: datos, filmografía, colaboradores, biografía y tú", async (p, e) => {
@@ -608,9 +643,9 @@ await prueba("Ficha pequeña: «Página completa» abre la página grande de la 
   await p.waitForSelector(".fc-pagina", { timeout: 8000 });
   await p.click(".fc-pagina");
   await p.waitForFunction(() => location.hash.startsWith("#/pelicula") && document.querySelector("#modal").hidden, null, { timeout: 5000 });
-  await p.waitForSelector(".pg .fd-t", { timeout: 8000 });
-  assert.match(await p.textContent(".pg .fd-t"), /Lo imposible/i);
-  assert.match(await p.textContent(".pg .fd-acts"), /La has visto/);
+  await p.waitForSelector(".pgc .fd-t", { timeout: 8000 });
+  assert.match(await p.textContent(".pgc .fd-t"), /Lo imposible/i);
+  assert.match(await p.textContent(".pgc .fd-acts"), /La has visto/);
 });
 
 await prueba("Ficha: «Dónde verla» con logotipos, notas de las webs arriba y sello de taquillazo", async (p) => {

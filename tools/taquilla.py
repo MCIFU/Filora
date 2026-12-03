@@ -94,5 +94,107 @@ def main():
     print(f"Hecho: {ok} películas con taquilla de Box Office Mojo")
 
 
+# ---------------------------------------------------------------- detalle (pestaña «Taquilla» de la página de la película)
+# Tres páginas de Box Office Mojo: la de la película (resumen, distribuidora, lanzamientos y países), la del estreno
+# original (cada mercado con su fecha, apertura y total) y la de sus fines de semana en EE. UU.
+MESES = {m: i for i, m in enumerate(["Jan", "Feb", "Mar", "Apr", "May", "Jun", "Jul", "Aug", "Sep", "Oct", "Nov", "Dec"], 1)}
+
+
+def _bajar(ruta):
+    req = urllib.request.Request("https://www.boxofficemojo.com" + ruta, headers={"User-Agent": UA, "Accept-Language": "en-US"})
+    with urllib.request.urlopen(req, timeout=30) as r:
+        return r.read().decode("utf-8", errors="replace")
+
+
+def _texto(h):
+    return re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", h))).strip()
+
+
+def _celdas(fila):
+    return [_texto(c) for c in re.findall(r"<t[dh][^>]*>(.*?)</t[dh]>", fila, re.S)]
+
+
+def _fecha(txt):
+    """«Fri Jul 16, 2010» → 2010-07-16"""
+    m = re.search(r"([A-Z][a-z]{2}) (\d{1,2}), (\d{4})", txt or "")
+    return f"{m[3]}-{MESES.get(m[1], 1):02d}-{int(m[2]):02d}" if m else None
+
+
+def detalle(imdb_id):
+    if not re.fullmatch(r"tt\d+", str(imdb_id or "")):
+        return {}
+    try:
+        h = _bajar(f"/title/{imdb_id}/")
+    except urllib.error.HTTPError as e:
+        if e.code == 404:
+            return {}
+        raise
+    t = _texto(h)
+    g = lambda rx: (re.search(rx, t) or [None, None])[1]
+    out = {
+        "domestica": _num(g(r"All Releases Domestic (?:\( ?[\d.<–-]+% ?\) )?(\$[\d,]+)")),
+        "internacional": _num(g(r"International (?:\( ?[\d.<–-]+% ?\) )?(\$[\d,]+)")),
+        "mundial": _num(g(r"Worldwide (\$[\d,]+)")),
+        "apertura": _num(g(r"Domestic Opening (\$[\d,]+)")),
+        "presupuesto": _num(g(r"Budget (\$[\d,]+)")),
+        "distribuidora": g(r"Domestic Distributor (.+?) See full company"),
+        "mpa": g(r"MPA ([A-Z0-9-]+) "),
+        "primerEstreno": _fecha(g(r"Earliest Release Date (\w{3} \w{3} \d{1,2}, \d{4})")),
+    }
+    # lanzamientos (estreno original y reestrenos) y países con lo que recaudó en total
+    lanz, paises, grupo = [], [], None
+    for tabla in re.findall(r"<table[^>]*>(.*?)</table>", h, re.S):
+        filas = re.findall(r"<tr[^>]*>(.*?)</tr>", tabla, re.S)
+        cab = _celdas(filas[0]) if filas else []
+        if cab[:2] == ["Release Group", "Rollout"]:
+            for f in filas[1:]:
+                c = _celdas(f)
+                if len(c) >= 6:
+                    lanz.append({"n": c[0], "fechas": c[1], "areas": c[2], "dom": _num(c[3]) if "$" in c[3] else None, "int": _num(c[4]) if "$" in c[4] else None, "total": _num(c[5]) if "$" in c[5] else None})
+                    m = re.search(r'href="(/releasegroup/gr\d+/)', f)
+                    if m and c[0] == "Original Release":
+                        grupo = m[1]
+        elif len(cab) >= 4 and cab[1:4] == ["# Releases", "Lifetime Gross", "Rank"]:
+            for f in filas[1:]:
+                c = _celdas(f)
+                if len(c) >= 4 and "$" in c[2]:
+                    paises.append({"p": c[0], "region": cab[0], "total": _num(c[2]), "puesto": _num(c[3])})
+    out["lanzamientos"] = lanz
+    out["paises"] = sorted(paises, key=lambda x: -(x["total"] or 0))
+    # estreno original: cada mercado con su fecha, apertura y total; y la ficha del estreno en EE. UU.
+    rl = None
+    if grupo:
+        try:
+            hg = _bajar(grupo)
+            mercados = []
+            for f in re.findall(r"<tr[^>]*>(.*?)</tr>", hg, re.S):
+                c = _celdas(f)
+                if len(c) >= 4 and _fecha(c[1]):
+                    mercados.append({"p": c[0], "fecha": _fecha(c[1]), "apertura": _num(c[2]) if "$" in c[2] else None, "total": _num(c[3]) if "$" in c[3] else None})
+                    m = re.search(r'href="(/release/rl\d+/)', f)
+                    if c[0] == "Domestic" and m:
+                        rl = m[1]
+            out["mercados"] = mercados
+        except Exception:
+            pass
+    if rl:
+        try:
+            hr = _texto(_bajar(rl))
+            out["cinesMax"] = _num((re.search(r"Widest Release ([\d,]+) theaters", hr) or [None, None])[1])
+            fechas = re.search(r"Release Date (\w{3} \w{3} \d{1,2}, \d{4})(?: - (\w{3} \w{3} \d{1,2}, \d{4}))?", hr)
+            if fechas:
+                out["enCartel"] = [_fecha(fechas[1]), _fecha(fechas[2]) if fechas[2] else None]
+            hw = _bajar(rl + "weekend/")
+            sem = []
+            for f in re.findall(r"<tr[^>]*>(.*?)</tr>", hw, re.S):
+                c = _celdas(f)
+                if len(c) >= 9 and "$" in c[2]:
+                    sem.append({"f": c[0], "puesto": _num(c[1]), "bruto": _num(c[2]), "cambio": c[3] if c[3] not in ("-", "") else None, "cines": _num(c[4]), "media": _num(c[6]), "acum": _num(c[7]), "n": _num(c[8])})
+            out["semanas"] = sem[:40]
+        except Exception:
+            pass
+    return {k: v for k, v in out.items() if v not in (None, [], "")}
+
+
 if __name__ == "__main__":
     main()

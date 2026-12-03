@@ -241,6 +241,13 @@ def taquilla_imdb(imdb):
     return cacheado(f"taq|{imdb}", 24 * 7, lambda: {k: v for k, v in (taquilla.consultar(imdb) or {}).items() if v})
 
 
+def taquilla_detalle(imdb):
+    """Todo lo de Box Office Mojo para la pestaña «Taquilla»: lanzamientos, países, mercados y fines de semana."""
+    if not re.fullmatch(r"tt\d+", str(imdb or "")):
+        return {}
+    return cacheado(f"taqd|{imdb}", 24 * 3, lambda: taquilla.detalle(imdb))
+
+
 # ---------------------------------------------------------------- plataformas (JustWatch)
 TIPOS = {"FLATRATE": "suscripcion", "FREE": "gratis", "ADS": "gratis", "RENT": "alquiler", "BUY": "compra"}
 ORDEN = ["suscripcion", "gratis", "alquiler", "compra"]

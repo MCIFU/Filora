@@ -512,8 +512,8 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_json(webs.poster_imdb(q1("imdb"), q1("t"), q1("y")))
             if parts[1:] == ["notas"]:
                 return self.send_json(webs.notas(q1("fa"), q1("lb"), q1("ac")))
-            if parts[1:] == ["taquilla"]:
-                return self.send_json(webs.taquilla_imdb(q1("imdb")))
+            if parts[1:] == ["taquilla"]:  # &detalle=1: todo para la pestaña «Taquilla» de la página de la película
+                return self.send_json(webs.taquilla_detalle(q1("imdb")) if q1("detalle") else webs.taquilla_imdb(q1("imdb")))
             if parts[1:] == ["explorar"]:  # catálogo de las plataformas (Colección · Por ver)
                 try:
                     return self.send_json(webs.explorar(q1("pk"), q1("tipo"), q1("gen"), q1("desde"), q1("hasta"), q1("imdb"), q1("votos"), q1("orden") or "popular", q1("q") or "", q1("n") or 100, q1("tras") or ""))

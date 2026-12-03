@@ -121,7 +121,8 @@ VIEWS.pelicula = async (v, qs, rapida = false) => {
     if (e || c) return paginaProxima(v, { ...(c || {}), ...(e || {}), enCines: c ? c.cines.map((x) => x.nombre) : null, ids: { filmaffinity: String(fa) } }, rapida, qs);
   }
   v.innerHTML = `<div class="cargando"><span class="bobina"></span>Abriendo la ficha…</div>`;
-  const yo = location.hash, vivo = () => (rapida ? v.isConnected : location.hash === yo); // en la ventana: mientras siga abierta
+  // en la ventana: mientras siga abierta; en la página: mientras sigas en ella (cambiar de pestaña, &tab=, no cuenta)
+  const sinTab = (h) => h.replace(/&tab=[^&]*/, ""), yo = sinTab(location.hash), vivo = () => (rapida ? v.isConnected : sinTab(location.hash) === yo);
   let q = qs.get("q");
   const tt = qs.get("imdb");
   if (!q && tt) {
@@ -198,7 +199,8 @@ VIEWS.pelicula = async (v, qs, rapida = false) => {
       fdCredito("Estreno", anio || ""), fdCredito("País", esc(pais.slice(0, 4).join(", "))), fdCredito("Idioma", esc(idiomas.slice(0, 3).join(", "))), fdCredito("Género", esc(peli.generos.join(" · ")))]),
     enlaces: linksHTML(peli), similares: "",
   };
-  v.innerHTML = rapida ? pintaFicha(B) : `<div class="pg">${pintaFicha(B)}</div>`;
+  if (rapida) v.innerHTML = pintaFicha(B);
+  else paginaCompleta(v, { B, e, q, peli, ids, mia, futura, vivo, tab: qs.get("tab") });
   cargarDonde({ ...peli, futura });
   if (ids.imdb) fetch(`${API_WEB}/api/taquilla?imdb=${ids.imdb}`).then((r) => r.json()).then((r) => {
     const { presupuesto, ...t } = r || {}; const box = $("#peTaquilla", v);
@@ -208,7 +210,7 @@ VIEWS.pelicula = async (v, qs, rapida = false) => {
     if (!vivo() || !r || !r.poster) return;
     peli.poster = r.poster;
     const c = $(".fd-cartel-img", v); if (c) c.innerHTML = posterHTML(peli);
-    const h = $(".fdp-hero", v); if (h && !$(".fd-fondo", h)) h.insertAdjacentHTML("afterbegin", `<div class="fd-fondo"><img src="${esc(r.poster)}" alt="" referrerpolicy="no-referrer"></div>`);
+    const h = $(".pgc-hero", v); if (h && !$(".pgc-fondo", h)) h.insertAdjacentHTML("afterbegin", `<div class="pgc-fondo"><img src="${esc(r.poster)}" alt="" referrerpolicy="no-referrer"></div>`);
   });
   // trama de Wikipedia
   tramaWiki(esw, enw).then((tr) => { const b = $("#peTrama", v); if (b && tr) b.innerHTML = tramaHTML(tr, rapida); });
