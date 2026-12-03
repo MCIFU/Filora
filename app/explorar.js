@@ -165,9 +165,9 @@ function ecard(it) {
   const insignia = mia ? scoreBadge(prefs().notaTarjeta === "tuya" ? mia.nota : notaFinal(mia))
     : `<span class="ex-ins">${m ? `<span class="ex-pct nivel-${m.nivel.cls}" title="${esc(m.nivel.txt)} · ${m.pct} % de que te guste">${m.pct}%</span>` : ""}${notaWebsHTML(it)}</span>`;
   const sub = [it.anio, it.imdbNota ? `IMDb ${fmt1(it.imdbNota[0])}` : "", it.duracion ? durTxt(it.duracion) : ""].filter(Boolean).join(" · ");
-  const etiqueta = it.fuente === "cine" ? `<span class="ex-tag cine">En cines</span>` : it.estreno ? `<span class="ex-tag prox">${+it.estreno.slice(8)} ${MESES[+it.estreno.slice(5, 7) - 1].slice(0, 3)}</span>`
+  const etiqueta = it.fuente === "cine" ? `<span class="ex-tag cine">En cines</span>` : it.estreno ? `<span class="ex-tag prox"><b>${+it.estreno.slice(8)}</b>${MESES[+it.estreno.slice(5, 7) - 1].slice(0, 3)}</span>`
     : it.nueva ? `<span class="ex-tag nueva">Nueva</span>` : it.pend ? `<span class="ex-tag pend">Pendiente</span>` : mia ? `<span class="ex-tag vista">Vista</span>` : "";
-  const premio = it.fuente === "premio" ? `<span class="ex-premio-s ${it.gano ? "gana" : ""}" title="${it.gano ? "Ganadora" : "Nominada"} ${it.edicion}${it.quien.length ? ` · ${esc(it.quien.slice(0, 2).join(", "))}` : ""}">${estatuilla(S.exp.premio)}</span>` : "";
+  const premio = it.fuente === "premio" ? `<span class="ex-premio-s ${it.gano ? "gana" : ""}" title="${it.gano ? "Ganadora" : "Nominada"} ${it.edicion}${it.quien.length ? ` · ${esc(it.quien.slice(0, 2).join(", "))}` : ""}">${estatuilla(S.exp.premio)}<em>${it.gano ? "Ganadora" : "Nominada"}</em></span>${it.gano ? `<span class="ia-marco"></span>` : ""}` : "";
   const href = enlaceDe(it);
   return `<div class="ec ${mia ? "vista" : ""}" ${mia ? `data-open="${mia.id}"` : ""} data-ek="${esc((it.ids || {}).imdb || "")}" ${!mia && !it.plOk && (it.fuente === "premio" || it.fuente === "persona") ? "data-sinpl=\"1\"" : ""}>
     <${href ? `a href="${href}"` : "div"} class="ec-c">${posterHTML({ ...it, poster: it.poster })}${insignia}${etiqueta}${premio}<span class="ec-pl">${mia ? "" : logosDe(it)}</span></${href ? "a" : "div"}>

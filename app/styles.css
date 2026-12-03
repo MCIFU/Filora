@@ -2500,3 +2500,49 @@ html.denso .strip, html.denso .posters { gap: 14px; }
   .ia-apunta .input { width: 100%; flex: 1; }
   .ia-hero-in.ia-cargando { min-height: 200px; }
 }
+
+/* ---------- dic-2026: carátulas algo más grandes en toda la app y etiquetas que se leen ---------- */
+.posters { grid-template-columns: repeat(auto-fill, minmax(200px, 1fr)); }
+.strip { grid-auto-columns: 200px; }
+.rms { grid-template-columns: repeat(auto-fill, minmax(184px, 1fr)); }
+.pd2-grid { grid-template-columns: repeat(auto-fill, minmax(192px, 1fr)); }
+.pd3-grid { grid-template-columns: repeat(auto-fill, minmax(192px, 1fr)); }
+.ia-tira { grid-auto-columns: 176px; gap: 18px; }
+.ex-rej { grid-template-columns: repeat(auto-fill, minmax(176px, 1fr)); }
+.pb-rej { grid-template-columns: repeat(auto-fill, minmax(182px, 1fr)); }
+.pv-grid { grid-template-columns: repeat(auto-fill, minmax(120px, 1fr)); }
+.pv-rejn { grid-template-columns: repeat(auto-fill, minmax(146px, 1fr)); }
+.pv-muro { grid-template-columns: repeat(auto-fill, minmax(142px, 1fr)); }
+.pv-tira { grid-auto-columns: 110px; }
+.pr-noms { grid-template-columns: repeat(auto-fill, minmax(124px, 1fr)); }
+.pr-faltan { grid-template-columns: repeat(auto-fill, minmax(102px, 1fr)); }
+.fc .strip { grid-auto-columns: 138px; }
+.ia-c-t { font-size: 15px; } .ia-c-s { font-size: 13.5px; }
+.ia-c-cartel .ph b { font-size: 17px; }
+@media (max-width: 1100px) and (min-width: 761px) { .posters { grid-template-columns: repeat(auto-fill, minmax(160px, 1fr)); } }
+@media (max-width: 760px) {
+  /* móvil: siguen 3 por fila, pero algo más anchas (menos hueco entre ellas) */
+  .posters, .ex-rej, .rms, .pd3-grid, .pd2-grid, .pb-rej { grid-template-columns: repeat(auto-fill, minmax(106px, 1fr)); column-gap: 10px; }
+  .strip { grid-auto-columns: 146px; }
+  .ia-tira { grid-auto-columns: 138px; gap: 14px; }
+  .pv-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+  .ia-c-cartel .ph b { font-size: 14px; }
+}
+/* etiquetas sobre el cartel: más grandes */
+.ia-tag, .ex-tag { left: 7px; bottom: 7px; padding: 6px 9px 5px; font-size: 14.5px; letter-spacing: .06em; box-shadow: 0 6px 14px -6px rgba(0, 0, 0, .7); }
+/* fecha de estreno: el día grande y el mes debajo */
+.ia-tag.prox, .ex-tag.prox { display: grid; justify-items: center; gap: 2px; min-width: 46px; padding: 6px 8px 6px; font-size: 14px; letter-spacing: .1em; }
+.ia-tag.prox b, .ex-tag.prox b { font: 800 26px/.9 var(--display); letter-spacing: 0; }
+/* premios: ganadora en dorado con marco; candidata en plata */
+.ia-tag.premio { display: flex; align-items: center; gap: 6px; width: auto; height: auto; padding: 5px 9px 5px 6px; font-size: 14px; color: var(--papel); background: rgba(var(--bg-rgb), .92); }
+.ia-tag.premio i { display: block; width: 20px; height: 32px; color: #c9c6d8; }
+.ia-tag.premio i svg { width: 100%; height: 100%; display: block; }
+.ia-tag.premio.gana { background: #e0b44a; color: #1b1405; }
+.ia-tag.premio.gana i { color: #1b1405; }
+.ia-marco { position: absolute; inset: 0; border: 3px solid #e0b44a; box-shadow: inset 0 0 22px rgba(224, 180, 74, .35); pointer-events: none; }
+.ex-premio-s { top: 38px; left: 6px; right: auto; display: flex; align-items: center; gap: 5px; width: auto; height: auto; padding: 4px 8px 4px 5px; color: #c9c6d8; }
+.ex-premio-s svg { width: 18px; height: 30px; flex: none; }
+.ex-premio-s em { font: 700 13px/1 var(--creditos); letter-spacing: .06em; text-transform: uppercase; font-style: normal; color: var(--papel); }
+.ex-premio-s.gana { background: #e0b44a; color: #1b1405; } .ex-premio-s.gana em { color: #1b1405; }
+.ec:has(.ex-premio-s) .ec-mas { top: 6px; }
+.ia-tag.prox { top: 7px; bottom: auto; left: 7px; } /* arriba a la izquierda: no tapa el título del cartel */

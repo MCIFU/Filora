@@ -151,7 +151,7 @@ function prontoHTML(pr, hoy) {
   const anioDe = (e) => e.anio || (idx.get(e.fa) || idx.get(+e.fa) || idx.get(String(e.fa)) || {}).anio || null;
   return upcoming().filter((e) => e.fecha > hoy && e.fecha <= addDays(hoy, 60)).map((e) => ({ ...e, anio: anioDe(e), m: predict(e), tuyo: splitDir(e.director).some((d) => dirs.has(d)) }))
     .filter((e) => (e.tuyo || e.m.pct >= 60) && !vistaYa(e) && !(e.anio && e.anio < +hoy.slice(0, 4) - 1)).sort((a, b) => a.fecha.localeCompare(b.fecha)).slice(0, 14)
-    .map((e) => `<a class="ia-c" href="${e.fa ? `#/pelicula?fa=${e.fa}` : "#/cartelera?t=estrenos"}"><span class="ia-c-cartel">${posterHTML(e)}${matchTag(e.m.pct, e.m.critica)}<span class="ia-tag prox">${+e.fecha.slice(8)} ${MESES[+e.fecha.slice(5, 7) - 1].slice(0, 3)}</span></span>
+    .map((e) => `<a class="ia-c" href="${e.fa ? `#/pelicula?fa=${e.fa}` : "#/cartelera?t=estrenos"}"><span class="ia-c-cartel">${posterHTML(e)}${matchTag(e.m.pct, e.m.critica)}<span class="ia-tag prox"><b>${+e.fecha.slice(8)}</b>${MESES[+e.fecha.slice(5, 7) - 1].slice(0, 3)}</span></span>
       <span class="ia-c-t">${esc(e.titulo)}</span><span class="ia-c-s">${esc(faltaPara(e.fecha))}${e.tuyo ? ` · de ${esc(splitDir(e.director)[0])}` : ""}</span></a>`).join("");
 }
 // «Sigue con…»: de cada director que te gusta, la que más te encaja de las que te faltan
@@ -173,10 +173,11 @@ async function premiosTemporadaHTML() {
       const cat = (D.categorias.find((c) => !c.persona) || {}).id;
       const L = await pelisDePremio(id, cat, false);
       const ult = Math.max(...L.map((x) => x.edicion));
-      for (const x of L.filter((y) => y.edicion === ult && !vistaYa(y))) out.push({ ...conPct(x), premio: id, nombre: `${PREMIOS_ORDEN.find(([k]) => k === id)[1]} ${ult}` });
+      // la ganadora primero
+      for (const x of L.filter((y) => y.edicion === ult && !vistaYa(y)).sort((u, v) => (v.gano ? 1 : 0) - (u.gano ? 1 : 0))) out.push({ ...conPct(x), premio: id, nombre: `${PREMIOS_ORDEN.find(([k]) => k === id)[1]} ${ult}` });
     } catch (e) { /* sin datos de ese premio */ }
   }
-  return out.slice(0, 14).map((x) => tarjetaIni(x, `${x.gano ? "Ganadora" : "Candidata"} · ${esc(x.nombre)}`, `<span class="ia-tag premio ${x.gano ? "gana" : ""}">${estatuilla(x.premio)}</span>`)).join("");
+  return out.slice(0, 14).map((x) => tarjetaIni(x, esc(x.nombre), `<span class="ia-tag premio ${x.gano ? "gana" : ""}"><i>${estatuilla(x.premio)}</i>${x.gano ? "Ganadora" : "Candidata"}</span>${x.gano ? `<span class="ia-marco"></span>` : ""}`)).join("");
 }
 
 function inicioSala(v) {
