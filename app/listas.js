@@ -1,8 +1,8 @@
 // ---------------------------------------------------------------- Listas (dic-2026)
 // Listas de películas (app/data/listas.json, de tools/listas.py: IMDb + Wikidata + temas elegidos por Filora),
 // dos que salen de tus datos («Estrenos más esperados» y «Hechas para ti») y TUS listas (preferencias.listas de tu
-// perfil; sin cuenta, localStorage filora.listas). Dos propuestas para elegir: ?d=a «Estantería» y ?d=b «Ranking».
-S.lis = Object.assign({ f: "", orden: "puesto", vista: "", q: "", d: "" }, S.lis || {});
+// perfil; sin cuenta, localStorage filora.listas). Diseño «Estantería» (dic-2026, elegido por el usuario entre 2).
+S.lis = Object.assign({ f: "", orden: "puesto", q: "", abiertos: {} }, S.lis || {});
 let LISTAS = null;
 async function cargarListas() {
   if (LISTAS) return LISTAS;
@@ -152,37 +152,68 @@ function filtrarLista(L) {
   return P;
 }
 
-// ---------------------------------------------------------------- piezas comunes
+// ---------------------------------------------------------------- cabecera de una lista
+// fondo: sus carteles difuminados detrás del título
+const fondoLista = (L) => { const P = pelisDe(L).filter((p) => p.poster).slice(0, 8);
+  return P.length >= 3 ? `<div class="ls-fondo" aria-hidden="true">${P.map((p) => `<img src="${esc(p.poster)}" alt="" loading="lazy" referrerpolicy="no-referrer">`).join("")}</div>` : ""; };
+// lo que te falta: cuántas y, si se sabe la duración de casi todas, cuántas horas
+function faltan(L) {
+  const F = pelisDe(L).filter((p) => !p.mia), D = F.filter((p) => p.duracion > 0);
+  const h = F.length && D.length >= F.length * 0.6 ? Math.round((D.reduce((s, p) => s + p.duracion, 0) / D.length) * F.length / 60) : null;
+  return { n: F.length, h };
+}
 function cabeceraLista(L, R, volver) {
-  const st = S.lis, tuya = L.tuya;
-  const pct = R.n ? Math.round((R.vistas / R.n) * 100) : 0;
+  const st = S.lis, tuya = L.tuya, pct = R.n ? Math.round((R.vistas / R.n) * 100) : 0, f = faltan(L);
   const seg = (k, ops) => `<div class="seg ls-seg">${ops.map(([v, l]) => `<button type="button" class="${st[k] === v ? "on" : ""}" data-ls="${k}:${v}">${l}</button>`).join("")}</div>`;
-  return `<header class="ls-cab">
+  return `<div class="ls-cab-w">${fondoLista(L)}<header class="ls-cab">
     ${volver}
-    <div class="ls-cab-t"><h1 class="ls-h">${esc(L.nombre)}</h1>${L.desc ? `<p class="ls-desc">${esc(L.desc)}</p>` : ""}<div class="ls-fuente">${esc(L.fuente || "")}</div></div>
-    <div class="ls-cifras"><div><b>${R.n}</b><small>películas</small></div><div><b>${R.vistas}</b><small>has visto</small></div><div><b>${R.encajan}</b><small>te encajan ≥ 70 %</small></div>
-      <div class="ls-prog" title="Has visto el ${pct} %"><span style="width:${pct}%"></span></div></div>
-    <div class="ls-acc">${tuya ? `<button class="btn btn-sm" id="lsAnadir">${icon("plus")}Añadir películas</button><button class="icon-btn" id="lsEditar" title="Cambiar nombre o descripción">${icon("edit")}</button><button class="icon-btn btn-danger" id="lsBorrar" title="Borrar la lista">${icon("trash")}</button>` : ""}
-      <button class="icon-btn" id="lsCopiar" title="Copiar la lista como texto">${icon("download")}</button></div>
-  </header>
+    <div class="ls-cab-t"><h1 class="ls-h">${esc(L.nombre)}</h1>${L.desc ? `<p class="ls-desc">${esc(L.desc)}</p>` : ""}<div class="ls-fuente">${esc(L.fuente || "")}</div>
+      <div class="ls-acc">${tuya ? `<button class="btn btn-sm btn-primary" id="lsAnadir">${icon("plus")}Añadir películas</button><button class="btn btn-sm" id="lsEditar">${icon("edit")}Editar</button>` : ""}
+        <button class="btn btn-sm" id="lsCopiar" title="Copiar la lista como texto para pegarla donde quieras">${icon("download")}Copiar la lista</button>${tuya ? `<button class="icon-btn btn-danger" id="lsBorrar" title="Borrar la lista">${icon("trash")}</button>` : ""}</div></div>
+    <div class="ls-cifras"><div><b>${R.n}</b><small>películas</small></div><div><b>${R.vistas}</b><small>has visto</small></div>
+      <div><b>${f.n}</b><small>te faltan${f.h ? ` · ≈ ${f.h} h` : ""}</small></div><div><b>${R.encajan}</b><small>te encajan ≥ 70 %</small></div>
+      <div class="ls-prog" title="Has visto el ${pct} %"><span style="width:${pct}%"></span></div>
+      <div class="ls-pct">${R.n && R.vistas === R.n ? `${icon("check")}¡Lista completada!` : `Has visto el ${pct} %`}</div></div>
+  </header></div>
   ${tuya ? `<div id="lsBusca" class="ls-busca" hidden><input class="input" id="lsBq" placeholder="Busca una película para añadirla (de tu colección o de IMDb)…" autocomplete="off"><div id="lsBr" class="ls-br"></div></div>` : ""}
-  <div class="ls-barra">${seg("f", [["", "Todas"], ["faltan", "Te faltan"], ["vistas", "Vistas"]])}
+  <div class="ls-barra">${seg("f", [["", "Todas"], ["faltan", `Te faltan <small>${f.n}</small>`], ["vistas", `Vistas <small>${R.vistas}</small>`]])}
     <label class="ls-orden">Orden <select class="select" id="lsOrden">${[["puesto", tuya ? "Como la hiciste" : "Puesto"], ["parati", "Para ti"], ["webs", "Nota de las webs"], ["anio", "Año"], ["titulo", "Título"]].map(([v, l]) => `<option value="${v}" ${st.orden === v ? "selected" : ""}>${l}</option>`).join("")}</select></label></div>`;
 }
-function enlazarLista(v, L, P) {
+// «Empieza por esta»: la que más te encaja de las que te faltan
+function empiezaPor(L) {
+  const orden = pelisDe(L).filter((p) => !p.mia && p.m).sort((a, b) => b.m.pct - a.m.pct), c = orden[0], sig = orden.slice(1, 5);
+  if (!c || S.lis.f === "vistas") return "";
+  const href = hrefPeli(c), por = ((c.m.why || []).find((w) => !/^Para ti \d/.test(w)) || "");
+  return `<section class="ls-emp">
+    <a class="ls-emp-c" href="${href}" ${!c.poster && (c.ids || {}).imdb ? `data-lstt="${c.ids.imdb}"` : ""}>${posterHTML(c)}</a>
+    <div class="ls-emp-b"><small class="ls-emp-e">${icon("spark")}Empieza por esta</small>
+      <a class="ls-emp-t" href="${href}">${esc(c.titulo)}</a>
+      <div class="ls-emp-m">${esc(metaPeli(c))}</div>
+      <div class="ls-emp-n">${matchTag(c.m.pct, c.m.critica)}<span class="tk-web"><small>Webs</small>${notaWebsHTML(c)}</span>${!L.tuya ? `<span class="ls-emp-p">n.º ${c._i + 1} de la lista</span>` : ""}</div>
+      ${por ? `<p class="ls-emp-w">${esc(por)}</p>` : ""}
+      <div class="ls-emp-acc"><a class="btn btn-sm" href="${href}">Ver la película</a>${!c.pend && !ro() ? `<button class="btn btn-sm" data-lspend="${c._i}">${icon("bookmark")}A pendientes</button>` : c.pend ? `<span class="ls-emp-ya">${icon("bookmark", true)}En tus pendientes</span>` : ""}</div></div>
+    ${sig.length ? `<div class="ls-emp-sig"><small>Y después</small><div>${sig.map((p) => `<a href="${hrefPeli(p)}" title="${esc(p.titulo)}${p.anio ? ` (${p.anio})` : ""}"><span class="c" ${!p.poster && (p.ids || {}).imdb ? `data-lstt="${p.ids.imdb}"` : ""}>${posterHTML(p)}</span><b>${p.m.pct} %</b></a>`).join("")}</div></div>` : ""}
+  </section>`;
+}
+function enlazarLista(v, L) {
   const st = S.lis, otra = () => { render._keep = true; render(); };
   $$("[data-ls]", v).forEach((b) => (b.onclick = () => { const [k, val] = b.dataset.ls.split(":"); st[k] = val; otra(); }));
   const o = $("#lsOrden", v); if (o) o.onchange = () => { st.orden = o.value; otra(); };
   const c = $("#lsCopiar", v);
   if (c) c.onclick = async () => {
-    const txt = `${L.nombre}\n\n${pelisDe(L).map((p, i) => `${i + 1}. ${p.titulo}${p.anio ? ` (${p.anio})` : ""}${p.director ? ` · ${p.director}` : ""}`).join("\n")}\n\n— Filora`;
+    const txt = `${L.nombre}\n\n${pelisDe(L).map((p, i) => `${i + 1}. ${p.titulo}${p.anio ? ` (${p.anio})` : ""}${p.director ? ` · ${p.director}` : ""}${p.mia ? " ✓" : ""}`).join("\n")}\n\n— Filora`;
     try { await navigator.clipboard.writeText(txt); toast("Lista copiada: pégala donde quieras", "check"); } catch (e) { toast("No se ha podido copiar", "x"); }
   };
   v.onclick = async (ev) => { // onclick y no addEventListener: #view es el mismo en cada repintado y se acumularían
     const q = ev.target.closest("[data-lsquita]");
     if (q) { ev.preventDefault(); const k = q.dataset.lsquita; cambiarLista(L.tuya.id, (l) => (l.items = l.items.filter((x) => claveItem(x) !== k))); toast("Quitada de la lista", "x"); otra(); return; }
+    const mv = ev.target.closest("[data-lsmov]");
+    if (mv) { ev.preventDefault(); const [k, d] = mv.dataset.lsmov.split("|");
+      cambiarLista(L.tuya.id, (l) => { const i = l.items.findIndex((x) => claveItem(x) === k), j = i + +d; if (i < 0 || j < 0 || j >= l.items.length) return; [l.items[i], l.items[j]] = [l.items[j], l.items[i]]; });
+      otra(); return; }
     const p = ev.target.closest("[data-lspend]");
-    if (p) { ev.preventDefault(); const it = P.find((x) => String(x._i) === p.dataset.lspend); if (it) { p.disabled = true; await addPending({ titulo: it.titulo, tituloOriginal: it.tituloOriginal, anio: it.anio, poster: it.poster, ids: it.ids, director: it.director, generos: it.generos, imdbNota: it.imdbNota, fecha: it.estreno }, `Desde la lista «${L.nombre}»`); p.classList.add("on"); } }
+    if (p) { ev.preventDefault(); const it = pelisDe(L).find((x) => String(x._i) === p.dataset.lspend);
+      if (it) { p.disabled = true; await addPending({ titulo: it.titulo, tituloOriginal: it.tituloOriginal, anio: it.anio, poster: it.poster, ids: it.ids, director: it.director, generos: it.generos, imdbNota: it.imdbNota, fecha: it.estreno }, `Desde la lista «${L.nombre}»`); it.pend = true; p.classList.add("on"); } }
   };
   if (!L.tuya) return;
   $("#lsBorrar", v).onclick = () => { if (!confirm(`¿Borrar la lista «${L.nombre}»? Las películas no se tocan.`)) return; guardarListas(misListas().filter((l) => l.id !== L.tuya.id)); toast("Lista borrada", "trash"); location.hash = "#/listas"; };
@@ -248,87 +279,87 @@ function collage(L) {
   return `<span class="ls-col n${Q.length}">${Q.map((p) => `<span class="ls-col-i" ${!p.poster && (p.ids || {}).imdb ? `data-lstt="${p.ids.imdb}"` : ""}>${posterHTML(p)}</span>`).join("") || `<span class="ls-col-vacia">${icon("list")}</span>`}</span>`;
 }
 
-// ---------------------------------------------------------------- propuesta A «Estantería»: portada con listas como estantes y lista en carátulas
+// ---------------------------------------------------------------- portada: las listas como estantes
 function tarjetaLista(L) {
-  const R = resumenLista(L), pct = R.n ? Math.round((R.vistas / R.n) * 100) : 0;
-  return `<a class="lsa-l" href="#/listas?l=${encodeURIComponent(L.id)}">${collage(L)}
+  const R = resumenLista(L), pct = R.n ? Math.round((R.vistas / R.n) * 100) : 0, hecha = R.n && R.vistas === R.n;
+  return `<a class="lsa-l ${hecha ? "hecha" : ""}" href="#/listas?l=${encodeURIComponent(L.id)}">${collage(L)}${hecha ? `<span class="lsa-hecha">${icon("check")}Completada</span>` : ""}
     <span class="lsa-t">${esc(L.nombre)}</span>
     <span class="lsa-s">${R.n} ${R.n === 1 ? "película" : "películas"}${R.vistas ? ` · has visto ${R.vistas}` : ""}${R.encajan ? ` · <em>${R.encajan} te encajan</em>` : ""}</span>
     <span class="ls-prog"><span style="width:${pct}%"></span></span></a>`;
 }
-function cartaPeli(p, i, L) {
-  const href = hrefPeli(p), tag = href ? "a" : "div";
+// la lista del día: una de las de Filora, distinta cada día (la misma para todo el día)
+function listaDelDia(T) {
+  const F = T.filter((L) => !["tuyas", "parati"].includes(L.grupo) && (L.items || []).length >= 12);
+  if (!F.length) return null;
+  let h = 0; for (const ch of todayISO()) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return F[h % F.length];
+}
+function heroLista(L) {
+  const R = resumenLista(L), P = pelisDe(L).filter((p) => p.poster).slice(0, 8), f = faltan(L);
+  return `<a class="lsa-hero" href="#/listas?l=${encodeURIComponent(L.id)}">
+    <span class="lsa-hero-b"><small>${icon("star")}Lista del día</small><b>${esc(L.nombre)}</b>${L.desc ? `<span class="lsa-hero-d">${esc(L.desc)}</span>` : ""}
+      <span class="lsa-hero-s">${R.n} películas${R.vistas ? ` · has visto ${R.vistas}` : ""}${R.encajan ? ` · <em>${R.encajan} te encajan</em>` : ""}${f.h && R.vistas ? ` · te quedan ≈ ${f.h} h` : ""}</span>
+      <span class="btn btn-primary">Ver la lista</span></span>
+    <span class="lsa-hero-tira">${P.map((p, i) => `<span class="lsa-hero-p" style="--i:${i}">${posterHTML(p)}${i < 3 ? `<i>${i + 1}</i>` : ""}</span>`).join("")}</span></a>`;
+}
+function cartaPeli(p, L) {
+  const href = hrefPeli(p), tag = href ? "a" : "div", st = S.lis, k = claveItem(itemDe(p));
+  const n = st.orden === "puesto" ? p._i + 1 : 0, mover = L.tuya && st.orden === "puesto" && !st.f;
   return `<div class="lsa-c ${p.mia ? "vista" : ""}" ${p.mia ? `data-open="${p.mia.id}"` : ""}>
     <${tag} class="lsa-cc" ${href ? `href="${href}"` : ""} ${!p.poster && (p.ids || {}).imdb ? `data-lstt="${p.ids.imdb}"` : ""}>${posterHTML(p)}${notaPeli(p)}
-      ${!L.tuya && S.lis.orden === "puesto" ? `<span class="lsa-n">${p._i + 1}</span>` : ""}${p.mia ? `<span class="ex-tag vista">Vista</span>` : p.estreno ? `<span class="ex-tag prox"><b>${+p.estreno.slice(8)}</b>${MESES[+p.estreno.slice(5, 7) - 1].slice(0, 3)}</span>` : p.pend ? `<span class="ex-tag pend">Pendiente</span>` : ""}</${tag}>
-    <span class="lsa-bt">${L.tuya ? `<button class="icon-btn" data-lsquita="${esc(claveItem(itemDe(p)))}" title="Quitar de la lista">${icon("x")}</button>` : botonAListas(p)}${!p.mia && !p.pend && !ro() ? `<button class="icon-btn" data-lspend="${p._i}" title="Guardar en pendientes">${icon("bookmark")}</button>` : ""}</span>
+      ${n ? `<span class="lsa-n ${!L.tuya && n <= 3 ? "p" + n : ""}">${n}</span>` : ""}${p.mia ? `<span class="ex-tag vista">${icon("check")}Vista</span>` : p.estreno ? `<span class="ex-tag prox"><b>${+p.estreno.slice(8)}</b>${MESES[+p.estreno.slice(5, 7) - 1].slice(0, 3)}</span>` : p.pend ? `<span class="ex-tag pend">Pendiente</span>` : ""}</${tag}>
+    <span class="lsa-bt">${L.tuya ? `${mover ? `<button class="icon-btn" data-lsmov="${esc(k)}|-1" title="Subir un puesto">${icon("chevleft")}</button><button class="icon-btn" data-lsmov="${esc(k)}|1" title="Bajar un puesto">${icon("chevright")}</button>` : ""}<button class="icon-btn" data-lsquita="${esc(k)}" title="Quitar de la lista">${icon("x")}</button>` : botonAListas(p)}${!p.mia && !p.pend && !ro() ? `<button class="icon-btn" data-lspend="${p._i}" title="Guardar en pendientes">${icon("bookmark")}</button>` : ""}</span>
     <div class="lsa-ti">${esc(p.titulo)}</div><div class="lsa-me">${esc([p.anio, p.director].filter(Boolean).join(" · "))}</div></div>`;
 }
-function portadaA(v, D, T) {
+const LIM_GRUPO = 10;
+function portada(v, D, T) {
   CARTEL_USADO.clear();
-  const q = norm(S.lis.q || "");
+  const q = norm(S.lis.q || ""), abiertos = (S.lis.abiertos = S.lis.abiertos || {});
   const vis = T.filter((L) => !q || norm(L.nombre + " " + (L.desc || "")).includes(q));
   const grupos = GRUPOS_LIS(D).map(([g, n]) => [g, n, vis.filter((L) => L.grupo === g)]).filter(([g, , L]) => L.length || (g === "tuyas" && !q));
+  const dia = !q ? listaDelDia(T) : null;
+  if (dia) CARTEL_USADO.add((pelisDe(dia).find((p) => p.poster) || {}).poster);
+  const nFil = T.filter((L) => L.grupo !== "tuyas").length, hechas = T.filter((L) => { const R = resumenLista(L); return R.n && R.vistas === R.n; }).length;
+  const tuyas = (L) => L.length ? `<button class="lsa-l lsa-nueva" id="lsNueva"><span class="ls-col">${icon("plus")}</span><span class="lsa-t">Nueva lista</span><span class="lsa-s">Junta las películas que quieras</span></button>${L.map(tarjetaLista).join("")}`
+    : `<button class="lsa-vacia" id="lsNueva"><span class="lsa-vacia-i">${icon("listadd")}</span><span><b>Crea tu primera lista</b><small>«Para ver en Navidad», «Las de mi infancia», «Terror para el sábado»… Añade películas desde aquí o con el botón de lista ${icon("listadd")} de cualquier ficha.</small></span><span class="btn btn-primary">${icon("plus")}Nueva lista</span></button>`;
   v.innerHTML = `<div class="lsa">
-    <header class="ls-portada"><div><h1 class="h1">Listas</h1><p class="muted">${T.length - misListas().length} listas de las mejores películas por temas, géneros, épocas y países, y las tuyas.</p></div>
+    <header class="ls-portada"><div><h1 class="h1">Listas</h1><p class="muted">${nFil} listas de las mejores películas por temas, géneros, épocas y países${hechas ? ` · <b class="ls-hechas">${icon("check")}has completado ${hechas}</b>` : ""}.</p></div>
       <label class="ls-q">${icon("search")}<input class="input" id="lsQ" placeholder="Busca una lista: terror, giros, coreano…" value="${esc(S.lis.q || "")}"></label></header>
-    ${grupos.map(([g, n, L]) => `<section class="lsa-g"><div class="lsa-gh"><h2>${esc(n)}</h2><span>${g === "tuyas" ? (L.length ? `${L.length}` : "crea la primera") : `${L.length} listas`}</span></div>
-      <div class="lsa-rej">${g === "tuyas" ? `<button class="lsa-l lsa-nueva" id="lsNueva"><span class="ls-col">${icon("plus")}</span><span class="lsa-t">Nueva lista</span><span class="lsa-s">Junta las películas que quieras</span></button>` : ""}${L.map(tarjetaLista).join("")}</div></section>`).join("")}
+    <nav class="lsa-nav">${grupos.map(([g, n, L]) => `<button type="button" data-lsir="${g}">${esc(n)}${g !== "tuyas" || L.length ? ` <small>${L.length}</small>` : ""}</button>`).join("")}</nav>
+    ${dia ? heroLista(dia) : ""}
+    ${!grupos.length ? `<div class="empty"><div class="h2">Ninguna lista con «${esc(S.lis.q)}»</div>Prueba con un género, un país o una década.</div>` : ""}
+    ${grupos.map(([g, n, L]) => { const todo = g === "tuyas" || q || abiertos[g] || L.length <= LIM_GRUPO + 2;
+      return `<section class="lsa-g" id="lsg-${g}"><div class="lsa-gh"><h2>${esc(n)}</h2><span>${g === "tuyas" ? (L.length ? `${L.length}` : "") : `${L.length} listas`}</span></div>
+      <div class="lsa-rej ${g === "tuyas" && !L.length ? "sin" : ""}">${g === "tuyas" ? tuyas(L) : (todo ? L : L.slice(0, LIM_GRUPO)).map(tarjetaLista).join("")}</div>
+      ${!todo ? `<button class="btn lsa-vermas" data-lsabre="${g}">${icon("chevdown")}Ver las ${L.length} listas de ${esc(n.toLowerCase())}</button>` : ""}</section>`; }).join("")}
   </div>`;
+  $$("[data-lsir]", v).forEach((b) => (b.onclick = () => { const s = $(`#lsg-${b.dataset.lsir}`); if (s) s.scrollIntoView({ behavior: "smooth", block: "start" }); }));
+  $$("[data-lsabre]", v).forEach((b) => (b.onclick = () => { abiertos[b.dataset.lsabre] = true; render._keep = true; render(); }));
 }
-function listaA(v, L) {
+function lista(v, L, T) {
   const R = resumenLista(L), P = filtrarLista(L);
   const g = GRUPOS_LIS(LISTAS || {}).find(([k]) => k === L.grupo);
+  CARTEL_USADO.clear();
+  const otras = T.filter((x) => x.grupo === L.grupo && x.id !== L.id).slice(0, 5);
+  const vacia = L.tuya && !pelisDe(L).length;
   v.innerHTML = `<div class="lsa">${cabeceraLista(L, R, `<a class="ls-volver" href="#/listas">${icon("chevleft")}Listas${g ? ` · ${esc(g[1])}` : ""}</a>`)}
-    ${P.length ? `<div class="lsa-pelis">${P.map((p, i) => cartaPeli(p, i, L)).join("")}</div>` : `<div class="empty"><div class="h2">${L.tuya && !pelisDe(L).length ? "Tu lista está vacía" : "Nada con ese filtro"}</div>${L.tuya && !pelisDe(L).length ? "Pulsa «Añadir películas» o usa el botón de lista en la ficha de cualquier película." : ""}</div>`}</div>`;
-  enlazarLista(v, L, P);
-}
-
-// ---------------------------------------------------------------- propuesta B «Ranking»: índice a la izquierda y la lista como clasificación
-function indiceB(D, T, actual) {
-  return `<aside class="lsb-idx"><div class="lsb-idx-h"><h1 class="h1">Listas</h1><label class="ls-q">${icon("search")}<input class="input" id="lsQ" placeholder="Buscar lista…" value="${esc(S.lis.q || "")}"></label></div>
-    ${GRUPOS_LIS(D).map(([g, n]) => { const q = norm(S.lis.q || ""), L = T.filter((x) => x.grupo === g && (!q || norm(x.nombre).includes(q)));
-      if (!L.length && g !== "tuyas") return "";
-      return `<div class="lsb-g"><h3>${esc(n)}</h3>${L.map((x) => { const R = resumenLista(x);
-        return `<a class="lsb-i ${x.id === actual ? "on" : ""}" href="#/listas?l=${encodeURIComponent(x.id)}"><span>${esc(x.nombre)}</span><small>${R.vistas ? `${R.vistas}/` : ""}${R.n}</small></a>`; }).join("")}
-        ${g === "tuyas" ? `<button class="lsb-i lsb-nueva" id="lsNueva">${icon("plus")}Nueva lista</button>` : ""}</div>`; }).join("")}</aside>`;
-}
-function filaB(p, L) {
-  const href = hrefPeli(p), tag = href ? "a" : "div";
-  return `<article class="lsb-f ${p.mia ? "vista" : ""}" ${p.mia ? `data-open="${p.mia.id}"` : ""}>
-    <span class="lsb-n">${!L.tuya && S.lis.orden === "puesto" ? p._i + 1 : ""}</span>
-    <${tag} class="lsb-c" ${href ? `href="${href}"` : ""} ${!p.poster && (p.ids || {}).imdb ? `data-lstt="${p.ids.imdb}"` : ""}>${posterHTML(p)}</${tag}>
-    <div class="lsb-b"><${tag} class="lsb-t" ${href ? `href="${href}"` : ""}>${esc(p.titulo)}</${tag}>${p.tituloOriginal && norm(p.tituloOriginal) !== norm(p.titulo) ? `<div class="lsb-o">${esc(p.tituloOriginal)}</div>` : ""}
-      <div class="lsb-m">${esc(metaPeli(p))}</div>${p.generos && p.generos.length ? `<div class="lsb-g2">${esc(p.generos.join(" · "))}</div>` : ""}
-      ${p.estreno ? `<div class="lsb-est">${icon("calendar")}Se estrena el ${fechaLarga(p.estreno)}</div>` : ""}</div>
-    <div class="lsb-nota">${p.mia ? `<span class="lsb-vista">${icon("check")}Vista</span>${scoreBadge(p.mia.nota)}` : `${p.m ? matchTag(p.m.pct, p.m.critica) : ""}<span class="tk-web lsb-web"><small>Webs</small>${notaWebsHTML(p)}</span>`}</div>
-    <div class="lsb-acc">${L.tuya ? `<button class="icon-btn" data-lsquita="${esc(claveItem(itemDe(p)))}" title="Quitar de la lista">${icon("x")}</button>` : botonAListas(p)}${!p.mia && !p.pend && !ro() ? `<button class="icon-btn" data-lspend="${p._i}" title="Guardar en pendientes">${icon("bookmark")}</button>` : p.pend ? `<span class="icon-btn on" title="En tus pendientes">${icon("bookmark", true)}</span>` : ""}</div>
-  </article>`;
-}
-function vistaB(v, D, T, L) {
-  const R = resumenLista(L), P = filtrarLista(L);
-  v.innerHTML = `<div class="lsb">${indiceB(D, T, L.id)}<div class="lsb-main">${cabeceraLista(L, R, "")}
-    ${P.length ? `<div class="lsb-lista">${P.map((p) => filaB(p, L)).join("")}</div>` : `<div class="empty"><div class="h2">${L.tuya && !pelisDe(L).length ? "Tu lista está vacía" : "Nada con ese filtro"}</div>${L.tuya && !pelisDe(L).length ? "Pulsa «Añadir películas» o usa el botón de lista en la ficha de cualquier película." : ""}</div>`}</div></div>`;
-  enlazarLista(v, L, P);
+    ${empiezaPor(L)}
+    ${P.length ? `<div class="lsa-pelis">${P.map((p) => cartaPeli(p, L)).join("")}</div>` : `<div class="empty"><div class="h2">${vacia ? "Tu lista está vacía" : "Nada con ese filtro"}</div>${vacia ? "Pulsa «Añadir películas» o usa el botón de lista en la ficha de cualquier película." : ""}</div>`}
+    ${otras.length ? `<section class="lsa-g lsa-mas"><div class="lsa-gh"><h2>${L.tuya ? "Tus otras listas" : `Más listas · ${esc(g ? g[1] : "")}`}</h2><a href="#/listas">Ver todas las listas</a></div><div class="lsa-rej">${otras.map(tarjetaLista).join("")}</div></section>` : ""}</div>`;
+  enlazarLista(v, L);
 }
 
 // ---------------------------------------------------------------- la página
 VIEWS.listas = async (v, qs) => {
-  if (qs.get("d")) S.lis.d = qs.get("d") === "b" ? "b" : "a";
-  const d = S.lis.d || "a", yo = location.hash;
+  const yo = location.hash;
   if (!LISTAS) v.innerHTML = `<div class="empty"><div class="spinner"></div></div>`;
   const D = await cargarListas();
   if (location.hash !== yo) return;
   if (qs.get("l") !== S.lis.ultima) { S.lis.ultima = qs.get("l"); S.lis.f = ""; S.lis.orden = "puesto"; }
   const T = todasListas(D);
-  let L = qs.get("l") ? T.find((x) => x.id === qs.get("l")) : null;
+  const L = qs.get("l") ? T.find((x) => x.id === qs.get("l")) : null;
   if (qs.get("l") && !L) { v.innerHTML = `<div class="empty"><div class="h2">Esa lista ya no existe</div><a class="btn" href="#/listas">Ver todas las listas</a></div>`; return; }
-  if (d === "b" && !L) L = T.find((x) => x.grupo === "parati") || T.find((x) => x.grupo !== "tuyas") || T[0];
-  if (!L) portadaA(v, D, T);
-  else if (d === "b") vistaB(v, D, T, L);
-  else listaA(v, L);
-  // propuesta (mientras eliges)
-  v.insertAdjacentHTML("afterbegin", `<div class="ls-prop"><span>Propuesta:</span><a class="${d === "a" ? "on" : ""}" href="#/listas?d=a${L ? `&l=${encodeURIComponent(L.id)}` : ""}">A · Estantería</a><a class="${d === "b" ? "on" : ""}" href="#/listas?d=b${L ? `&l=${encodeURIComponent(L.id)}` : ""}">B · Ranking</a></div>`);
+  if (L) lista(v, L, T); else portada(v, D, T);
   const q = $("#lsQ", v);
   if (q) q.oninput = () => { clearTimeout(q.t); q.t = setTimeout(() => { S.lis.q = q.value; render._keep = true; render(); setTimeout(() => { const n = $("#lsQ"); if (n) { n.focus(); n.setSelectionRange(n.value.length, n.value.length); } }); }, 250); };
   const nueva = $("#lsNueva", v);

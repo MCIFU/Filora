@@ -640,12 +640,18 @@ await prueba("Listas A «Estantería»: portada, una lista con puestos y filtros
   assert.match(await p.textContent(".lsa"), /Por temas/);
   assert.match(await p.textContent(".lsa"), /Los mejores giros de guion/);
   assert.ok(await p.$("#lsNueva"), "botón para crear tu lista");
-  assert.match(await p.textContent(".ls-prop a.on"), /Estantería/, "se ve qué propuesta es");
+  assert.equal(await p.$(".ls-prop"), null, "ya no hay selector de propuestas");
+  await p.click('[data-lsir="temas"]');
   await ir(p, "#/listas?l=giros");
   await p.waitForFunction(() => document.querySelectorAll(".lsa-c").length === 3, null, { timeout: 8000 });
   assert.deepEqual(await p.$$eval(".lsa-n", (x) => x.map((y) => y.textContent)), ["1", "2", "3"], "con su puesto");
   assert.equal((await p.$$(".lsa-c.vista")).length, 1, "Lo imposible: ya la has visto");
-  assert.match(await p.textContent(".ls-cifras"), /3\s*películas[\s\S]*1\s*has visto/);
+  assert.match(await p.textContent(".ls-cifras"), /3\s*películas[\s\S]*1\s*has visto[\s\S]*2\s*te faltan · ≈ 4 h/);
+  assert.match(await p.textContent(".ls-emp"), /Empieza por esta/, "la que más te encaja de las que te faltan");
+  assert.deepEqual(await p.$$eval(".lsa-n.p1, .lsa-n.p2, .lsa-n.p3", (x) => x.length), 3, "podio");
+  await p.selectOption("#lsOrden", "titulo");
+  await p.waitForFunction(() => /El truco final/.test(document.querySelector(".lsa-c .lsa-ti")?.textContent || ""), null, { timeout: 8000 });
+  await p.selectOption("#lsOrden", "puesto");
   await p.click('[data-ls="f:faltan"]');
   await p.waitForFunction(() => document.querySelectorAll(".lsa-c").length === 2, null, { timeout: 8000 });
   assert.doesNotMatch(await p.textContent(".lsa-pelis"), /Lo imposible/);
@@ -675,24 +681,21 @@ await prueba("Listas A «Estantería»: portada, una lista con puestos y filtros
   assert.equal(L.length, 1); assert.equal(L[0].nombre, "Para Navidad");
   assert.deepEqual(L[0].items.map((x) => x.t), ["El orfanato", "Sospechosos habituales"]);
   assert.equal(L[0].items[1].tt, "tt0114814", "con su id de IMDb");
+  // en tu lista, mover una película un puesto
+  await ir(p, `#/listas?l=u:${L[0].id}`);
+  await p.waitForFunction(() => document.querySelectorAll(".lsa-c").length === 2, null, { timeout: 8000 });
+  await p.click('.lsa-c:nth-child(2) [data-lsmov$="|-1"]');
+  await p.waitForFunction(() => /Sospechosos/.test(document.querySelector(".lsa-c .lsa-ti")?.textContent || ""), null, { timeout: 8000 });
+  await p.waitForTimeout(600);
+  assert.deepEqual(e.db.preferencias.listas[0].items.map((x) => x.t), ["Sospechosos habituales", "El orfanato"]);
+  await ir(p, "#/listas?l=giros");
+  await p.waitForSelector(".lsa-c", { timeout: 8000 });
   // guardar en pendientes desde una lista: una sola vez aunque la página se haya repintado
   await p.click('[data-ls="f:faltan"]'); await p.click('[data-ls="f:"]');
   const antes = e.db.pendientes.length;
   await p.click(".lsa-c:first-child [data-lspend]");
   await p.waitForTimeout(400);
   assert.equal(e.db.pendientes.length, antes + 1, "una sola vez");
-});
-
-await prueba("Listas B «Ranking»: índice a la izquierda y la lista como clasificación", async (p) => {
-  await p.route("**/data/listas.json", (r) => r.fulfill({ json: LISTAS_D }));
-  await ir(p, "#/listas?d=b&l=giros");
-  await p.waitForFunction(() => document.querySelectorAll(".lsb-f").length === 3, null, { timeout: 8000 });
-  assert.match(await p.textContent(".lsb-i.on"), /giros/);
-  assert.match(await p.textContent(".ls-prop a.on"), /Ranking/);
-  assert.deepEqual(await p.$$eval(".lsb-n", (x) => x.map((y) => y.textContent.trim())), ["1", "2", "3"]);
-  assert.match(await p.textContent(".lsb-f:first-child"), /The Usual Suspects[\s\S]*1995 · Bryan Singer/);
-  await p.selectOption("#lsOrden", "titulo");
-  await p.waitForFunction(() => /El truco final/.test(document.querySelector(".lsb-f:first-child")?.textContent || ""), null, { timeout: 8000 });
 });
 
 await prueba("Colección: filtro por año concreto y por año en que la viste", async (p) => {
