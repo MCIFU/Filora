@@ -408,25 +408,6 @@ function openCat(i) {
 // ---------------------------------------------------------------- Estrenos
 function addDays(iso, n) { const d = new Date(iso + "T12:00:00"); d.setDate(d.getDate() + n); return d.toISOString().slice(0, 10); }
 function upcoming() { const t = addDays(todayISO(), -6); return (S.est.estrenos || []).filter((e) => e.fecha >= t); }
-function relCard(e) {
-  const m = e.m || predict(e);
-  const seen = isSeen({ titulo: e.titulo, anio: +e.fecha.slice(0, 4), original: e.original, fecha: e.fecha }, seenSet());
-  const pendiente = S.db.pendientes.some((w) => norm(w.titulo) === norm(e.titulo));
-  const avisar = seen || ro() ? "" : pendiente ? `<span class="chip gold rel-avisar">${icon("bookmark")}Te aviso</span>`
-    : `<button class="chip rel-avisar" data-relwant="${esc(e.fecha + "|" + e.titulo)}" title="Guardar en pendientes y avisarme cuando llegue a mis cines">${icon("bookmark")}Avisarme</button>`;
-  return `<div class="card rel rel2" ${e.fa ? `onclick="if(!event.target.closest('[data-relwant]'))location.hash='#/pelicula?fa=${e.fa}'"` : `data-rel="${esc(e.fecha + "|" + e.titulo)}"`} style="cursor:pointer">
-    <div class="frame">${posterHTML({ ...e, anio: e.fecha.slice(0, 4) })}</div>
-    <div class="rel-cuerpo">
-      <div class="cfilm-head"><div style="min-width:0"><div class="rel-fecha">${diaSemana(e.fecha)} ${fechaLarga(e.fecha)}${e.provisional ? " · provisional" : ""}</div>
-        <div class="t">${esc(e.titulo)}${e.destacado ? ` <span class="dest" title="Estreno destacado">●</span>` : ""}</div>
-        <div class="s">${esc([e.director, e.pais].filter(Boolean).join(" · ") || "—")}</div></div>
-        ${seen ? `<span class="chip on">${icon("check")}Vista</span>` : matchTag(m.pct, m.critica)}</div>
-      ${avisar}
-      ${e.reparto && !/loading|movie card/i.test(e.reparto) ? `<div class="rel-rep">Con ${esc(e.reparto)}</div>` : ""}
-      ${e.sinopsis ? `<p class="rel-sin">${esc(e.sinopsis)}</p>` : ""}
-      ${(e.generos || []).length ? `<div class="chips">${e.generos.slice(0, 3).map((g) => `<span class="chip">${g}</span>`).join("")}</div>` : ""}
-    </div></div>`;
-}
 function openRel(key) {
   const e = (S.est.estrenos || []).find((x) => x.fecha + "|" + x.titulo === key);
   if (!e) return;
@@ -453,74 +434,7 @@ function openRel(key) {
       <div class="dl-actions"><button class="btn btn-primary" data-relwant="${esc(key)}">${icon("bookmark")}Guardar en pendientes</button>${e.fa ? `<a class="btn" href="#/pelicula?fa=${e.fa}" data-close>Ficha completa</a>` : ""}${e.fecha <= todayISO() ? `<button class="btn" data-relseen="${esc(key)}">${icon("eye")}Ya la vi</button>` : ""}</div>
     </div></div></div>`);
 }
-SUB.estrenos = (v) => {
-  const st = S.est_;
-  const all = upcoming().map((e) => ({ ...e, m: predict(e) }));
-  const filt = (L) => st.filter === "parami" ? L.filter((e) => e.m.pct >= 62) : st.filter === "destacados" ? L.filter((e) => e.destacado) : L;
-  const L = filt(all);
-  const upd = S.est.actualizado ? new Date(S.est.actualizado + "T12:00").toLocaleDateString("es-ES", { day: "numeric", month: "long" }) : "";
-  if (!st.month) st.month = todayISO().slice(0, 7);
-  v.innerHTML = `
-  <div class="page-head"><div><h1 class="h1">Estrenos en España</h1>
-    <p>Fechas de estreno en cines españoles${upd ? `, actualizadas el ${upd}` : ""}. El % es lo que encaja contigo.</p></div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap">${S.db.estado?.tmdb ? `<button class="btn" id="estUpd">${icon("refresh")}Actualizar desde TMDb</button>` : ""}
-      <div class="seg" id="estMode"><button data-m="lista" class="${st.mode === "lista" ? "on" : ""}">Lista</button><button data-m="cal" class="${st.mode === "cal" ? "on" : ""}">Calendario</button></div></div></div>
-  <div class="cinemas">${misCines().map((c) => `<div class="card cinema"><div class="n">${esc(c.nombre)}</div><div class="c">${icon("pin")} ${esc([c.ciudad, c.direccion].filter(Boolean).join(" · "))}</div>
-    <div class="a"><a class="btn btn-sm" href="#/cartelera">${icon("ticket")}Sesiones</a><a class="btn btn-sm btn-ghost" href="https://www.filmaffinity.com/es/theater-showtimes.php?id=${c.id}" target="_blank" rel="noopener">Horarios FA</a></div></div>`).join("")}</div>
-  <div class="toolbar" style="position:static;margin-top:20px">
-    <div class="seg" id="estF">${[["todos", "Todos"], ["parami", "Encajan conmigo"], ["destacados", "Los grandes"]].map(([k, l]) => `<button data-f="${k}" class="${st.filter === k ? "on" : ""}">${l}</button>`).join("")}</div>
-    <span class="dim" style="font-size:13px">${L.length} estrenos</span>
-  </div>
-  <div id="estBody"></div>`;
-  const body = $("#estBody");
-  if (st.mode === "cal") {
-    const [yy, mm] = st.month.split("-").map(Number);
-    const first = new Date(yy, mm - 1, 1);
-    const start = new Date(first); start.setDate(1 - ((first.getDay() + 6) % 7));
-    const days = [];
-    for (let i = 0; i < 42; i++) { const d = new Date(start); d.setDate(start.getDate() + i); days.push(d); }
-    const iso = (d) => `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-    const byDay = {};
-    filt((S.est.estrenos || []).map((e) => ({ ...e, m: predict(e) }))).forEach((e) => (byDay[e.fecha] = byDay[e.fecha] || []).push(e));
-    const shift = (n) => { const d = new Date(yy, mm - 1 + n, 1); st.month = `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}`; render._keep = true; SUB.estrenos(v); };
-    body.innerHTML = `<div class="section-head" style="margin-top:6px"><div class="cal-nav"><button class="icon-btn" id="cPrev">${icon("left")}</button><h2 class="h2">${MESES[mm - 1]} ${yy}</h2><button class="icon-btn" id="cNext">${icon("right")}</button></div>
-      <div class="legend"><span><i style="background:var(--gold)"></i>Destacado</span><span><i style="background:var(--green)"></i>Encaja contigo</span></div></div>
-      <div class="cal">${["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"].map((d) => `<div class="dow">${d}</div>`).join("")}
-      ${days.map((d) => { const k = iso(d); const es = (byDay[k] || []).sort((a, b) => b.m.pct - a.m.pct); return `<div class="day ${d.getMonth() !== mm - 1 ? "out" : ""} ${k === todayISO() ? "today" : ""}"><span class="d">${d.getDate()}</span>${es.map((e) => `<div class="pill ${e.destacado ? "hot" : e.m.pct >= 62 ? "hi" : ""}" data-rel="${esc(e.fecha + "|" + e.titulo)}" data-tip="${esc(e.titulo)} · ${e.m.pct}%">${esc(e.titulo)}</div>`).join("")}</div>`; }).join("")}</div>`;
-    $("#cPrev").onclick = () => shift(-1);
-    $("#cNext").onclick = () => shift(1);
-  } else {
-    const groups = [];
-    for (const e of L) {
-      const d = new Date(e.fecha + "T12:00:00");
-      const soon = e.fecha <= addDays(todayISO(), 70);
-      const key = soon ? e.fecha : e.fecha.slice(0, 7);
-      const label = soon ? `${diaSemana(e.fecha)} ${fechaLarga(e.fecha)}` : `${MESES[d.getMonth()]} ${d.getFullYear()}`;
-      let g = groups.find((x) => x.key === key);
-      if (!g) groups.push((g = { key, label, soon, items: [] }));
-      g.items.push(e);
-    }
-    // primero las próximas 4 semanas; lo que viene después, con un botón (la lista entera ocupaba muchas pantallas)
-    const lim = addDays(todayISO(), 28);
-    const cerca = groups.filter((g) => g.soon && g.key <= lim), luego = groups.filter((g) => !cerca.includes(g));
-    const verGroups = st.todo || !cerca.length ? groups : cerca;
-    const nLuego = luego.reduce((t, g) => t + g.items.length, 0);
-    body.innerHTML = groups.length ? verGroups.map((g) => `<div class="week"><div class="week-h"><h2 class="h2">${g.label.charAt(0).toUpperCase() + g.label.slice(1)}</h2><span class="dim">${g.items.length} ${g.items.length === 1 ? "estreno" : "estrenos"}${g.soon && g.key < todayISO() ? " · ya en cines" : ""}</span></div>
-      <div class="rels">${g.items.sort((a, b) => (b.destacado ? 1 : 0) - (a.destacado ? 1 : 0) || b.m.pct - a.m.pct).map(relCard).join("")}</div></div>`).join("")
-      + (verGroups !== groups && nLuego ? `<div class="more"><button class="btn" id="estMas">Ver más adelante · ${nLuego} ${nLuego === 1 ? "estreno" : "estrenos"} después del ${fechaLarga(lim)}</button></div>` : "")
-      : `<div class="empty"><div class="h2">Sin estrenos con ese filtro</div></div>`;
-    const mas = $("#estMas");
-    if (mas) mas.onclick = () => { st.todo = true; render._keep = true; SUB.estrenos(v); };
-  }
-  $$("#estMode button", v).forEach((b) => (b.onclick = () => { st.mode = b.dataset.m; render._keep = true; SUB.estrenos(v); }));
-  $$("#estF button", v).forEach((b) => (b.onclick = () => { st.filter = b.dataset.f; render._keep = true; SUB.estrenos(v); }));
-  const up = $("#estUpd");
-  if (up) up.onclick = async () => {
-    up.disabled = true; up.innerHTML = `${icon("refresh")}Actualizando…`;
-    try { const r = await api("estrenos/actualizar", { method: "POST" }); S.est = await api("estrenos"); toast(`${r.estrenos} estrenos actualizados`); SUB.estrenos(v); }
-    catch (e) { toast(e.message, "x"); up.disabled = false; }
-  };
-};
+// la página de próximos estrenos está en cartel.js (SUB.estrenos)
 
 // ---------------------------------------------------------------- Pendientes
 S.pend_ = { f: "" };

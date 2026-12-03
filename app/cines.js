@@ -208,54 +208,7 @@ function hoyHTML() {
   return `<section class="section">${sectionHead(titulo, "#/cartelera", "Todas las sesiones")}
     <div class="cfilms cartel-fija">${L.map((p) => carteleraCard(p, dias[0], "")).join("")}</div></section>`;
 }
-SUB.cartelera = (v) => {
-  const st = S.cart_;
-  const dias = diasCartelera();
-  const finde = (() => { const sab = dias.find((d) => new Date(d + "T12:00").getDay() === 6); const dom = sab ? addDays(sab, 1) : dias.find((d) => new Date(d + "T12:00").getDay() === 0); return [sab, dom].filter((d) => d && dias.includes(d)); })();
-  if (!st.dia || (st.dia !== "finde" && !dias.includes(st.dia)) || (st.dia === "finde" && !finde.length)) st.dia = dias[0];
-  const diaSel = st.dia === "finde" ? finde : st.dia;
-  const cines = ((S.cart && S.cart.cines) || []).filter((c) => (c.peliculas || []).length);
-  const act = S.cart && S.cart.actualizado ? new Date(S.cart.actualizado) : null;
-  const viejo = act && Date.now() - act.getTime() > 2.5 * 864e5;
-  const L = st.dia ? enCartelera(diaSel, st.cine) : [];
-  const hoy = todayISO();
-  const etiqueta = (d) => (d === hoy ? "Hoy" : d === addDays(hoy, 1) ? "Mañana" : `${diaSemana(d).slice(0, 3)} ${+d.slice(8)}`);
-  const lim = addDays(hoy, 8);
-  const preventa = [...carteleraIdx().values()]
-    .map((p) => ({ p, first: p.cines.flatMap((c) => c.versiones.flatMap((x) => Object.keys(x.dias))).sort()[0] }))
-    .filter((x) => x.first > lim).sort((a, b) => a.first.localeCompare(b.first));
-  const cineCorto = (n) => n.replace("Premium ", "").replace("Yelmo Cines ", "Yelmo ");
-  const mis = misCines();
-  const pendientes = cinesSinSesiones();
-  const ciudades = [...new Set(mis.map((c) => c.ciudad).filter(Boolean))];
-  if (!mis.length) {
-    v.innerHTML = `<div class="page-head"><div><h1 class="h1">Cartelera</h1><p>Sesiones reales de los cines que elijas, con enlace para comprar la entrada.</p></div></div>${elegirCinesHTML("Elige tus cines")}`;
-    return;
-  }
-  v.innerHTML = `
-  <div class="page-head"><div><div class="eyebrow">${esc(ciudades.join(" · "))} · ${esc(mis.map((c) => cineCorto(c.nombre)).join(", "))}</div><h1 class="h1">Cartelera</h1>
-    <p>Sesiones reales de tus cines. Pulsa una hora para comprar la entrada.${act ? ` <span class="dim">Actualizado el ${act.toLocaleDateString("es-ES", { day: "numeric", month: "long" })} a las ${act.toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" })} · fuente FilmAffinity.</span>` : ""}</p>
-    ${viejo ? `<p style="color:var(--gold)">⚠ Estos horarios tienen más de dos días; pueden haber cambiado.</p>` : ""}</div>
-    <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" data-cines>${icon("pin")}Cambiar cines</button>${!STATIC ? `<button class="btn" id="cartUpd">${icon("refresh")}Actualizar ahora</button>` : ""}</div></div>
-  ${pendientes.length ? `<div class="card aviso-cines">${icon("clock")}<span>${S.descargandoHasta > Date.now()
-    ? `Descargando las sesiones de <b>${esc(pendientes.map((c) => c.nombre).join(", "))}</b>. Suelen tardar unos minutos; esta página se actualizará sola.`
-    : `Las sesiones de <b>${esc(pendientes.map((c) => c.nombre).join(", "))}</b> llegarán en la próxima actualización (cada 3 horas, de 7:00 a 22:00).`}</span></div>` : ""}
-  ${dias.length ? `
-  <div class="toolbar" style="position:static">
-    <div class="chips">${dias.map((d) => `<button class="chip ${d === st.dia ? "on" : ""}" data-cday="${d}">${etiqueta(d)}</button>`).join("")}${finde.length ? `<button class="chip chip-finde ${st.dia === "finde" ? "on" : ""}" data-cday="finde">Fin de semana</button>` : ""}</div>
-    <div class="seg"><button data-ccine="" class="${!st.cine ? "on" : ""}">Todos</button>${cines.map((c) => `<button data-ccine="${c.id}" class="${st.cine === c.id ? "on" : ""}">${esc(cineCorto(c.nombre))}</button>`).join("")}</div>
-  </div>
-  <div class="result-line"><b>${L.length}</b> películas ${st.dia === "finde" ? "este fin de semana" : st.dia === hoy ? "hoy" : `el ${etiqueta(st.dia).toLowerCase()}`} · ordenadas por lo que encajan contigo</div>
-  <div class="cfilms cartel-fija">${L.map((p) => carteleraCard(p, diaSel, st.cine)).join("")}</div>`
-  : pendientes.length === mis.length ? "" : `<div class="empty"><div class="h2">Sin sesiones cargadas</div>${STATIC ? "Vuelve a intentarlo más tarde." : "Pulsa «Actualizar ahora» para descargarlas."}</div>`}
-  ${preventa.length ? `<section class="section">${sectionHead("Entradas ya a la venta (preventa)")}<div class="cfilms cartel-fija">${preventa.map(({ p }) => carteleraCard({ ...p, info: infoCartelera(p) }, null, "")).join("")}</div></section>` : ""}`;
-  const up = $("#cartUpd");
-  if (up) up.onclick = async () => {
-    up.disabled = true; up.innerHTML = `${icon("refresh")}Descargando… (1-2 min)`;
-    try { await api("estrenos/actualizar", { method: "POST" }); await loadAll(); toast("Cartelera y estrenos actualizados"); SUB.cartelera(v); }
-    catch (err) { toast(err.message, "x"); up.disabled = false; }
-  };
-};
+// la página de la cartelera está en cartel.js (SUB.cartelera)
 
 // ---------------------------------------------------------------- Menú «Más» (móvil)
 function openMore() {

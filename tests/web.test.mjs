@@ -275,7 +275,7 @@ await prueba("Cartelera con pestaña de estrenos; los estrenos y las sesiones ab
   await ir(p, "#/estrenos");
   await p.waitForSelector(".pestanas a.on", { timeout: 8000 });
   assert.match(await p.textContent(".pestanas a.on"), /Próximos estrenos/);
-  await p.click(".rel2");
+  await p.click(".tke-e[data-href]");
   await p.waitForSelector(".px-cuenta", { timeout: 8000 });
   await ir(p, "#/cartelera");
   await p.waitForSelector(".pestanas", { timeout: 8000 });
@@ -459,7 +459,7 @@ await prueba("Cartelera: «Fin de semana» junta las sesiones del sábado y el d
   await ir(p, "#/cartelera");
   await p.waitForSelector('[data-cday="finde"]', { timeout: 8000 });
   await p.click('[data-cday="finde"]');
-  await p.waitForFunction(() => document.querySelectorAll(".cfilm").length === 2, null, { timeout: 8000 });
+  await p.waitForFunction(() => document.querySelectorAll(".tke").length === 2, null, { timeout: 8000 });
   const txt = await p.textContent("#view");
   assert.match(txt, /este fin de semana/);
   assert.match(txt, /18:00/); assert.match(txt, /20:30/);
