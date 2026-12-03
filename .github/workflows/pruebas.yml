@@ -3,7 +3,7 @@ name: Pruebas
 on:
   push:
     branches: [main]
-    paths: ["app/**", "api/**", "lib/**", "tests/**", "package*.json", ".github/workflows/pruebas.yml"]
+    paths: ["app/**", "api/**", "lib/**", "tests/**", "tools/**", "server.py", "requirements.txt", "package*.json", ".github/workflows/pruebas.yml"]
   pull_request:
   workflow_dispatch:
 
@@ -17,6 +17,10 @@ jobs:
         with:
           node-version: 22
           cache: npm
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt   # openpyxl: sin él server.py no arranca (tests/test_rapido.py)
       - run: npm ci
       - name: API
         run: npm test
