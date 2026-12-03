@@ -185,12 +185,14 @@ const conHistoria = (f) => PREMIOS_ORDEN.some(([k]) => k === f); // premios con 
 const cartelP = (x) => `<div class="ph" data-fq="${x.q}"><b>${esc(x.t)}</b><span>${x.anio || ""}</span></div>`;
 const notaDe = (x) => (x.m && x.m.nota != null ? scoreBadge(x.m.nota) : "");
 // (un botón dentro de la tarjeta, como «A pendientes», no abre la película)
-const abrirX = (x) => (x.m ? `data-open="${x.m.id}"` : `onclick="if(!event.target.closest('button'))location.hash='#/pelicula?q=${x.q}&pagina=1'"`);
+// una película suya: tu ficha si la viste; si no, su ficha rápida (con Ctrl/Cmd, la página completa en otra pestaña)
+const abrirX = (x) => { if (x.m) return `data-open="${x.m.id}"`; const h = x.href || `#/pelicula?q=${x.q}`;
+  return `onclick="if(event.target.closest('button'))return;event.ctrlKey||event.metaKey?open('${h}'):abrirRapida('${h}')"`; };
 const enlacesP = (P) => `${P.titEs ? `<a class="ext" href="https://es.wikipedia.org/wiki/${encodeURIComponent(P.titEs)}" target="_blank" rel="noopener"><span class="logo" style="background:#4b4573">W</span>Wikipedia</a>` : ""}${P.imdb ? `<a class="ext" href="https://www.imdb.com/es-es/name/${P.imdb}/" target="_blank" rel="noopener">${logoWeb("IMDb")}IMDb</a>` : ""}<a class="ext" href="https://www.filmaffinity.com/es/search.php?stype=director&stext=${encodeURIComponent(P.nombre)}" target="_blank" rel="noopener">${logoWeb("FA")}FilmAffinity</a>`;
 // un premio: certamen, categoría, por qué película, cuándo, y enlace a esa edición en Premios
 function filaPremio(x, P, L) {
   const peli = x.oq && L ? L.find((y) => y.q === x.oq) : null;
-  const obra = x.obra ? (peli ? `<a ${abrirX(peli)} href="javascript:void 0">${esc(x.obra)}</a>` : x.oq ? `<a href="#/pelicula?q=${x.oq}&pagina=1">${esc(x.obra)}</a>` : esc(x.obra)) : "";
+  const obra = x.obra ? (peli ? `<a ${abrirX(peli)} href="javascript:void 0">${esc(x.obra)}</a>` : x.oq ? `<a href="#/pelicula?q=${x.oq}">${esc(x.obra)}</a>` : esc(x.obra)) : "";
   const edicion = conHistoria(x.f) && x.a ? `<a class="pb-ed" href="#/premios?p=${x.f}&c=${x.c}&a=${x.a}" title="Ver la edición de ${x.a}">Edición ${x.a}</a>` : "";
   return `<li class="${x.g ? "gana" : ""}"><span class="pi">${["otro", "honor"].includes(x.f) ? estatuilla("laurel") : estatuilla(x.f)}</span>
     <span class="pb-pr-t"><b>${esc(x.n)}</b>${obra ? `<span>por ${obra}</span>` : ""}</span>
@@ -273,7 +275,7 @@ const PZ = {
   },
   carta: (M, x, cls = "") => `<div class="pz-pc ${x.m ? "vista" : ""} ${cls}" ${abrirX(x)}><span class="pz-pc-c">${cartelP(x)}${PZ.insignia(x)}${PZ.premioDe(M, x)}</span>
     <b>${esc(x.t)}</b><small class="pz-pc-a">${x.anio || ""}${PZ.webs(x)}</small>${PZ.sub(M, x) ? `<small class="pz-pj">${PZ.sub(M, x)}</small>` : ""}</div>`,
-  conocido: (M, n = 6) => (M.L ? `<div class="pz-tira">${M.conocido.slice(0, n).map((x) => PZ.carta(M, x)).join("")}</div>` : `<div class="pz-cargando">Cargando sus películas…</div>`),
+  conocido: (M, n = 6) => (M.L ? `<div class="pz-tira">${M.conocido.filter((x) => !(M.proximas || []).includes(x)).slice(0, n).map((x) => PZ.carta(M, x)).join("")}</div>` : `<div class="pz-cargando">Cargando sus películas…</div>`),
   // tú y esta persona: cuántas has visto, tu media frente a IMDb, la que más te gustó y la siguiente
   tu: (M) => {
     if (!M.L) return "";
@@ -344,6 +346,13 @@ const PZ = {
     const fuente = `<p class="pb-fuente">De <a href="${url}" target="_blank" rel="noopener">Wikipedia${M.bio.dom === "en" ? " (en inglés)" : ""}</a> (CC BY-SA)</p>`;
     return `<article class="pb-bio pz-bio">${M.bio.secciones.map((s) => `${s.t ? `<h3 class="${s.nivel > 2 ? "sub3" : ""}">${esc(s.t)}</h3>` : ""}${s.p.map((x) => `<p>${esc(x)}</p>`).join("")}`).join("")}${fuente}</article>`;
   },
+  // próximamente: carátula, fecha (la de España si está en los estrenos) y cuánto falta; guardar en pendientes
+  proximas: (M) => {
+    if (!M.L || !(M.proximas || []).length) return "";
+    const cuando = (x) => (x.fecha ? `<b>${fechaLarga(x.fecha)} ${x.fecha.slice(0, 4)}</b><small>${faltaPara(x.fecha)} · en cines</small>` : x.anio ? `<b>${x.anio}</b><small>sin fecha en España</small>` : `<b>Anunciada</b><small>aún sin fecha</small>`);
+    return `<h3 class="pz-h3">Próximamente <small class="dim">${M.proximas.length}</small></h3><div class="pz-prox">${M.proximas.slice(0, 8).map((x) => `<div class="pz-px" ${abrirX(x)}>
+      <span class="pz-px-c">${cartelP(x)}</span><span class="pz-px-t"><b class="pz-px-n">${esc(x.tEs || x.t)}</b>${PZ.sub(M, x) ? `<small class="pz-pj">${PZ.sub(M, x)}</small>` : ""}<span class="pz-px-f">${cuando(x)}</span></span>${PZ.pendBtn(x)}</div>`).join("")}</div>`;
+  },
   pendBtn: (x) => (ro() ? "" : x.pend ? `<span class="pz-ya" title="En tus pendientes">${icon("bookmark", true)}</span>` : `<button class="icon-btn" data-pzpend="${x.q}" title="Guardar en pendientes">${icon("bookmark")}</button>`),
 };
 // la nota de las webs de una película suya como número (para ordenar y para «Tú»)
@@ -367,6 +376,7 @@ function pzFicha(M, st) {
     P.paises.length && ["Nacionalidad", esc(P.paises.join(" y "))]].filter(Boolean);
   const cuerpo = {
     pelis: () => (M.L ? `<h3 class="pz-h3">${P.mujer ? "Conocida" : "Conocido"} por</h3>${PZ.conocido(M, 6)}
+      ${PZ.proximas(M)}
       ${PZ.tu(M)}
       <h3 class="pz-h3">Filmografía</h3>${PZ.filmo(M, st)}` : `<div class="pz-cargando">Cargando sus películas…</div>`),
     premios: () => PZ.premios(M, st),
@@ -439,6 +449,26 @@ VIEWS.persona = async (v, qs) => {
     const conocidas = faltan.filter((x) => (x.imdb ? x.imdb[1] >= 3000 : x.sl >= 15));
     M.faltan = conocidas.length >= Math.min(3, faltan.length) ? conocidas : faltan;
     M.conocido = [...M.suyas].sort((a, b) => b.sl - a.sl);
+    // sus próximas películas: año que viene o más, o con estreno en España aún por llegar (estrenos de FilmAffinity)
+    const H = todayISO();
+    for (const x of L) { const e = typeof estrenoDe === "function" ? estrenoDe(x.t, (x.w || x.t).replace(/\s*\([^)]*\)$/, ""), x.anio) : null; x.fecha = e && e.fecha > H ? e.fecha : null; if (e && e.fa) x.fa = e.fa; if (x.fecha) x.tEs = e.titulo; }
+    // anunciadas sin fecha: sin año y sin notas en IMDb (cuando ya se han pedido), como «Bond 26»
+    const sinFecha = (x) => !x.anio && x.i && !x.imdb && M.imdbHecho;
+    M.proximas = (M.dirige ? L.filter((x) => x.roles.has("Dirección") || x.fecha) : L).filter((x) => !x.m && (x.fecha || (x.anio && x.anio > hoy) || sinFecha(x)));
+    // y los próximos estrenos de FilmAffinity en los que dirige o sale, aunque Wikidata aún no los tenga en su filmografía
+    const nP = norm(P.nombre), esta = (e) => L.some((x) => (e.ids && (x.q === e.ids.wikidata || (x.i && x.i === e.ids.imdb))) || norm(x.t) === norm(e.titulo) || (x.w && norm(x.w) === norm(e.original)));
+    for (const e of ((S.est && S.est.estrenos) || [])) {
+      if (!(e.fecha > H) || esta(e) || M.proximas.some((x) => x.fa && String(x.fa) === String(e.fa))) continue;
+      // un reestreno (como «Dune: Parte dos» en 2026) no es una película nueva: ya tiene votos o premios de años antes
+      if ((e.faNota && e.faNota[1] >= 1000) || (e.premios || []).some((t) => +String(t).slice(0, 4) < +e.fecha.slice(0, 4) - 1)) continue;
+      const dir = String(e.director || "").split(/\s*(?:,|\/| y )\s*/).some((d) => norm(d) === nP), rep = (Array.isArray(e.reparto) ? e.reparto.map((r) => r.n || r) : String(e.reparto || "").split(/,\s*/)).some((r) => norm(r) === nP);
+      if (!dir && !rep) continue;
+      const ids = typeof e.ids === "object" && e.ids ? e.ids : {}, k = ids.wikidata || `fa${e.fa}`;
+      if (e.poster && !cart[k]) cart[k] = e.poster;
+      M.proximas.push({ q: k, t: e.titulo, anio: +e.fecha.slice(0, 4), fecha: e.fecha, fa: e.fa, i: ids.imdb || null, sl: 0, roles: new Set([dir ? "Dirección" : "Reparto"]),
+        href: e.fa ? `#/pelicula?fa=${e.fa}` : `#/pelicula?q=${ids.wikidata}`, /* la de FilmAffinity: fecha en España, sinopsis y reparto */ pend: pendT.has(norm(e.titulo)) });
+    }
+    M.proximas.sort((a, b) => (a.fecha || `${a.anio || 9999}-12-31`).localeCompare(b.fecha || `${b.anio || 9999}-12-31`));
     const anios = M.suyas.map((x) => x.anio).filter((a) => a && a <= hoy + 1);
     M.carrera = anios.length ? (Math.min(...anios) === Math.max(...anios) ? String(anios[0]) : `${Math.min(...anios)}–${Math.max(...anios) >= hoy - 1 ? "hoy" : Math.max(...anios)}`) : null;
     // premios por película (la estatuilla de la carátula): el mejor (ganado antes que candidatura; Óscar antes que el resto)
@@ -462,9 +492,9 @@ VIEWS.persona = async (v, qs) => {
     if ("pg" in d) { st.soloG = !!d.pg; pintar(); return; }
     if (d.pzpfam) { st.pfam = d.pzpfam; st.tab = "premios"; pintar(); requestAnimationFrame(() => irA("pzTabs")); return; }
     if (d.pzmas) { st[d.pzmas] = !st[d.pzmas]; pintar(); return; }
-    if (d.pzpend) { const x = M.L && M.L.find((y) => y.q === d.pzpend); if (!x || x.pend) return;
+    if (d.pzpend) { const x = M.L && (M.L.find((y) => y.q === d.pzpend) || (M.proximas || []).find((y) => y.q === d.pzpend)); if (!x || x.pend) return;
       b.disabled = true; x.pend = true;
-      await addPending({ titulo: x.t, anio: x.anio, ids: x.i ? { imdb: x.i, wikidata: x.q } : { wikidata: x.q }, poster: cart[x.q] || "", director: x.roles.has("Dirección") ? P.nombre : "", imdbNota: x.imdb }, `Desde la página de ${P.nombre}`);
+      await addPending({ titulo: x.t, anio: x.anio, ids: { ...(x.i ? { imdb: x.i } : {}), ...(/^Q\d+$/.test(x.q) ? { wikidata: x.q } : {}), ...(x.fa ? { filmaffinity: String(x.fa) } : {}) }, poster: cart[x.q] || "", director: x.roles.has("Dirección") ? P.nombre : "", imdbNota: x.imdb, fecha: x.fecha || null, ...(x.fa ? { fa: x.fa } : {}) }, x.fecha ? `Se estrena el ${fechaLarga(x.fecha)} ${x.fecha.slice(0, 4)}` : `Desde la página de ${P.nombre}`);
       pintar(); }
   };
   v.onchange = (e) => { if (e.target.id === "psOrden") { st.orden = e.target.value; pintar(); } };
@@ -484,6 +514,7 @@ VIEWS.persona = async (v, qs) => {
   extraPersona(q, M.suyas).then((X) => { M.X = X; programar(); }).catch(() => { M.X = { colab: [], generos: [], pers: {} }; programar(); });
   await notasImdbLista([...new Set([...M.suyas, ...[...M.L].sort((a, b) => b.sl - a.sl).slice(0, 30)])]);
   if (!aqui()) return;
+  M.imdbHecho = true;
   calcular(); programar();
   const L = M.L;
   const lote = await cartelesWiki([...L].sort((a, b) => b.sl - a.sl).map((x) => x.w).filter(Boolean).slice(0, 300)).catch(() => ({}));
@@ -491,7 +522,7 @@ VIEWS.persona = async (v, qs) => {
   if (!aqui()) return;
   rellenar();
   if (typeof posterWeb === "function") {
-    const faltan = [...M.suyas, ...[...L].sort((a, b) => b.sl - a.sl)].filter((x, i, A) => !cart[x.q] && x.i && A.indexOf(x) === i).slice(0, 60);
+    const faltan = [...(M.proximas || []), ...M.suyas, ...[...L].sort((a, b) => b.sl - a.sl)].filter((x, i, A) => !cart[x.q] && x.i && A.indexOf(x) === i).slice(0, 60);
     for (let i = 0; i < faltan.length; i += 8) {
       await Promise.all(faltan.slice(i, i + 8).map(async (x) => { const r = await posterWeb({ ids: { imdb: x.i } }).catch(() => ({})); if (r.poster) cart[x.q] = r.poster; }));
       if (!aqui()) break;

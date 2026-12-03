@@ -51,6 +51,7 @@ const WD = {
   Q20: { labels: L("Lo imposible"), sitelinks: { eswiki: { title: "Lo imposible" } },
     claims: { ...cl({ P31: ["Q11424"], P1651: ["abc123XYZ"] }), P161: [{ rank: "normal", mainsnak: { datavalue: { value: it("Q30") } }, qualifiers: { P453: [{ datavalue: { value: it("Q31") } }] } }] } },
   Q40: { labels: L("Resident Evil"), claims: cl({ P31: ["Q11424"], P57: ["Q41"], P161: ["Q42"], P136: ["Q6"], P345: ["tt0120804"], P577: [{ time: "+2002-03-15T00:00:00Z" }], P2047: [{ amount: "+100" }] }) },
+  Q50: { labels: L("El regreso"), claims: cl({ P31: ["Q11424"], P577: [{ time: `+${new Date().getFullYear() + 2}-05-01T00:00:00Z` }] }) },
   Q41: { labels: L("Paul W. S. Anderson") }, Q42: { labels: L("Milla Jovovich") },
   Q30: { labels: L("Naomi Watts") }, Q31: { labels: L("María Bennett") },
   Q6: { labels: { es: { value: "cine fantástico" }, en: { value: "fantasy film" } } }, Q7: { labels: L("director de cine") },
@@ -214,8 +215,8 @@ await prueba("Página de persona «Ficha»: datos, filmografía, colaboradores, 
   const ent = (q) => ({ value: "http://www.wikidata.org/entity/" + q });
   await p.route("https://query.wikidata.org/**", (r) => {
     const q = new URL(r.request().url()).searchParams.get("query") || "";
-    const B = /wdt:P58 wd:Q2 \. BIND/.test(q) ? [["Q1", "Dirección"], ["Q40", "Dirección"], ["Q20", "Reparto"]].map(([f, rol]) => ({ f: ent(f), rol: { value: rol } }))
-      : /SAMPLE\(\?ok\)/.test(q) ? [["Q1", 2012, "tt1673434", 60], ["Q40", 2002, "tt0120804", 50], ["Q20", 2012, "tt1649419", 40]].map(([f, a, i, n]) => ({ f: ent(f), anio: { value: String(a) }, imdb: { value: i }, n: { value: String(n) }, peli: { value: "1" } }))
+    const B = /wdt:P58 wd:Q2 \. BIND/.test(q) ? [["Q1", "Dirección"], ["Q40", "Dirección"], ["Q20", "Reparto"], ["Q50", "Reparto"]].map(([f, rol]) => ({ f: ent(f), rol: { value: rol } }))
+      : /SAMPLE\(\?ok\)/.test(q) ? [["Q1", 2012, "tt1673434", 60], ["Q40", 2002, "tt0120804", 50], ["Q20", 2012, "tt1649419", 40], ["Q50", new Date().getFullYear() + 2, "tt9999901", 5]].map(([f, a, i, n]) => ({ f: ent(f), anio: { value: String(a) }, imdb: { value: i }, n: { value: String(n) }, peli: { value: "1" } }))
       : /VALUES \(\?prop \?rol\)/.test(q) ? [{ p: ent("Q3"), rol: { value: "rep" }, n: { value: "2" }, nes: { value: "Kristen Stewart" }, nm: { value: "nm0829576" }, fs: { value: "Q1 Q40" } }]
       : /wdt:P136/.test(q) ? [{ g: ent("Q6"), n: { value: "2" }, nes: { value: "cine fantástico" } }] : [];
     return r.fulfill({ json: { results: { bindings: B } } });
@@ -227,14 +228,14 @@ await prueba("Página de persona «Ficha»: datos, filmografía, colaboradores, 
   assert.ok(!(await p.$("[data-pzd]")), "ya no hay selector de diseños");
   assert.deepEqual(await p.$$eval("[data-pzt]", (b) => b.map((x) => x.dataset.pzt)), ["pelis", "premios", "colab", "bio"]);
   // Películas: filmografía (con la que has visto marcada), tú, géneros y cifras
-  await p.waitForFunction(() => document.querySelectorAll(".pz-filmo tbody tr:not(.pz-dec)").length === 3, null, { timeout: 8000 });
+  await p.waitForFunction(() => document.querySelectorAll(".pz-filmo tbody tr:not(.pz-dec)").length === 4, null, { timeout: 8000 });
   assert.equal((await p.$$(".pz-filmo tr.vista")).length, 1, "Lo imposible: ya la has visto");
   assert.deepEqual(await p.$$eval(".pz-filmo thead th", (t) => t.map((x) => x.textContent)), ["Año", "", "Título", "Webs", "Tú"], "nota de las webs, no solo IMDb");
   assert.ok(await p.$(".pz-filmo .ex-web[data-nwtt]"), "cada película pide la nota de las webs");
   assert.ok(!(await p.$(".pz-disp, .pz-disp-caja")), "sin el gráfico «Su carrera en IMDb»");
-  assert.match(await p.textContent(".pz-tu"), /Has visto 1 de sus 3 películas/);
+  assert.match(await p.textContent(".pz-tu"), /Has visto 1 de sus 4 películas/);
   await p.waitForFunction(() => /Fantástico/.test(document.querySelector(".pzb-lado")?.textContent || ""), null, { timeout: 8000 });
-  assert.match(await p.textContent(".pz-cifras"), /3\s*películas[\s\S]*1\/3\s*vistas por ti/);
+  assert.match(await p.textContent(".pz-cifras"), /4\s*películas[\s\S]*1\/4\s*vistas por ti/);
   assert.ok(!(await p.$(".pzb-main .pz-bio-c, .pzb-lema")), "la biografía no se repite arriba");
   // la siguiente para ti, a pendientes (una vez y sin abrir la película)
   const antes = e.db.pendientes.length;
@@ -243,6 +244,18 @@ await prueba("Página de persona «Ficha»: datos, filmografía, colaboradores, 
   assert.equal(e.db.pendientes.length, antes + 1);
   assert.match(e.db.pendientes.at(-1).titulo, /Crepúsculo|Resident Evil/);
   assert.match(await p.evaluate(() => location.hash), /persona/, "sigue en la página de la persona");
+  // próximamente: la de dentro de dos años, aparte y fuera de «Conocido por»
+  assert.deepEqual(await p.$$eval(".pz-prox .pz-px-n", (x) => x.map((y) => y.textContent)), ["El regreso"]);
+  assert.ok(!/El regreso/.test(await p.textContent(".pz-tira")), "una por estrenar no es «conocido por»");
+  // tocar una que no has visto abre su FICHA RÁPIDA (ventana) y te quedas en la persona
+  await p.click('.pz-filmo tr:has-text("Resident Evil") b');
+  await p.waitForSelector("#modal:not([hidden]) .fd-rapida .fd-t", { timeout: 8000 });
+  assert.match(await p.textContent("#modal .fd-tipo"), /Ficha rápida/);
+  assert.match(await p.textContent("#modal .fd-t"), /Resident Evil/);
+  assert.ok(await p.$('#modal a[data-pagina][href="#/pelicula?q=Q40"]'), "con «Página completa»");
+  assert.match(await p.evaluate(() => location.hash), /persona/, "sin salir de la persona");
+  await p.keyboard.press("Escape");
+  await p.waitForSelector("#modal[hidden]", { state: "attached", timeout: 4000 });
   // colaboradores y biografía
   await p.click('[data-pzt="colab"]');
   await p.waitForFunction(() => /Kristen Stewart[\s\S]*2 películas/.test(document.querySelector(".pz-panel")?.textContent || ""), null, { timeout: 8000 });

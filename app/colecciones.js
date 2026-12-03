@@ -216,7 +216,7 @@ function openFilm(id) {
     puesto: rank ? `<div class="fd-puesto">${rank === 1 ? `<b>Tu favorita</b> de las ${pr.N} que has visto` : `<b>La ${rank}.ª</b> que más te ha gustado de las ${pr.N} que has visto`}</div>` : "",
     notas: B_NOTAS,
     vista: visto || "",
-    acciones: `<a class="btn btn-sm fc-pagina" href="${pagina}" data-close>${icon("film")}Página completa</a>
+    acciones: `<a class="btn btn-sm fc-pagina" href="${pagina}" data-pagina data-close>${icon("film")}Página completa</a>
       ${botonAListas(p)}<button class="icon-btn" data-edit="${p.id}" title="Editar">${icon("edit")}</button>
       <button class="icon-btn ${p.favorita ? "on" : ""}" data-fav="${p.id}" title="${p.favorita ? "Quitar de favoritas" : "Marcar como favorita"}">${icon("star", p.favorita)}</button>
       <button class="icon-btn btn-danger" data-del="${p.id}" title="Eliminar">${icon("trash")}</button>`,

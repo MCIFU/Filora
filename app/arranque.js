@@ -1,5 +1,22 @@
 // Filora · Eventos globales, tema, PWA y arranque: va el último, cuando ya están todas las vistas. Comparte el ámbito global con app.js (se cargan en orden desde index.html).
 // ---------------------------------------------------------------- eventos globales
+// Tocar una película abre su FICHA RÁPIDA (ficha-wd.js abrirRapida; la tuya si ya la viste) y te quedas donde estabas.
+// La página entera: «Página completa» (data-pagina), Ctrl/Cmd/rueda (pestaña nueva) o un enlace que llega de fuera.
+document.addEventListener("click", (e) => {
+  if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey) return;
+  const a = e.target.closest('a[href^="#/pelicula?"], a[href^="#/coleccion?ficha="]');
+  if (!a || a.hasAttribute("data-pagina") || /[?&]pagina=1/.test(a.getAttribute("href"))) return;
+  const b = e.target.closest("button, input, select, label");
+  if (b && a.contains(b)) return; // un botón dentro de la carátula (pendientes, a una lista…) hace lo suyo
+  e.preventDefault();
+  const h = a.getAttribute("href");
+  if (h.startsWith("#/coleccion?ficha=")) {
+    const id = decodeURIComponent(h.split("ficha=")[1].split("&")[0]);
+    if (S.db.peliculas.some((p) => p.id === id)) return openFilm(id);
+    location.hash = h; return;
+  }
+  abrirRapida(h);
+}, true);
 document.addEventListener("click", async (e) => {
   const t = e.target.closest("[data-open],[data-cat],[data-rel],[data-edit],[data-del],[data-fav],[data-close],[data-action],[data-want],[data-seen],[data-nope],[data-wseen],[data-wdel],[data-relwant],[data-relseen],[data-serie],[data-sedit],[data-sdel],[data-more],[data-cday],[data-ccine],[data-login],[data-logout],[data-cuenta],[data-cines],[data-importar]");
   if (!t) return;

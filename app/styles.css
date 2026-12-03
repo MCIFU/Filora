@@ -2990,3 +2990,16 @@ td .pz-gana { position: static; display: inline-grid; width: 20px; height: 20px;
 .pz-pc-a .ex-web, .pz-filmo .ex-web { font-size: 13px; padding: 3px 6px 2px; }
 .pz-filmo td:nth-child(4) { text-align: center; }
 .pzb-main .pz-tu { margin-top: 24px; } .pzb-main .pz-tu-dl { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px 28px; }
+/* persona: próximamente (dic-2026) */
+.pz-h3 small { font: 600 13px var(--texto); letter-spacing: 0; margin-left: 6px; }
+.pz-prox { display: grid; grid-template-columns: repeat(auto-fill, minmax(300px, 1fr)); gap: 10px 18px; }
+.pz-px { display: grid; grid-template-columns: 58px minmax(0, 1fr) auto; gap: 12px; align-items: center; padding: 8px 10px 8px 8px; background: var(--sala-2); border-left: 3px solid var(--bombilla); cursor: pointer; }
+.pz-px-c { aspect-ratio: 2/3; overflow: hidden; background: var(--butaca); display: block; }
+.pz-px-c img, .pz-px-c .ph { width: 100%; height: 100%; object-fit: cover; display: block; }
+.pz-px-t { display: grid; gap: 2px; min-width: 0; }
+.pz-px-n { font-weight: 600; font-size: 15px; line-height: 1.2; } .pz-px:hover .pz-px-n { color: var(--bombilla); }
+.pz-px-f { display: flex; flex-wrap: wrap; align-items: baseline; gap: 2px 8px; margin-top: 2px; }
+.pz-px-f b { font: 800 14px var(--display); text-transform: uppercase; color: var(--papel); } .pz-px-f small { font-size: 12.5px; color: var(--papel-3); }
+@media (max-width: 760px) { .pz-prox { grid-template-columns: 1fr; } }
+
+.pz-px-c .ph { padding: 4px; } .pz-px-c .ph b { font-size: 9px; letter-spacing: 0; line-height: 1.1; } .pz-px-c .ph span { display: none; }

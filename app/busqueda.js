@@ -1,6 +1,6 @@
 // Filora · Wikidata, cuentas, añadir y buscador. Comparte el ámbito global con app.js (se cargan en orden desde index.html).
 // ---------------------------------------------------------------- Búsqueda en Wikidata desde el navegador (web publicada)
-const WD_FILM = new Set(["Q11424", "Q202866", "Q24869", "Q229390", "Q506240", "Q17517379", "Q93204", "Q20650540", "Q226730", "Q1261214", "Q336144", "Q110956863", "Q24862"]);
+const WD_FILM = new Set(["Q11424", "Q202866", "Q24869", "Q229390", "Q506240", "Q17517379", "Q93204", "Q20650540", "Q226730", "Q1261214", "Q336144", "Q110956863", "Q24862", "Q18011172"]); // Q18011172: proyecto cinematográfico (las que aún no se han estrenado)
 const WD_TV = new Set(["Q5398426", "Q1259759", "Q15416", "Q526877", "Q63952888", "Q117467246", "Q3464665", "Q21191270", "Q1366112", "Q581714"]);
 const WD_GEN = [[/superh[ée]ro|superhero/, "Superhéroes"], [/terror|horror|slasher/, "Terror"], [/ciencia ficci|science fiction/, "Ciencia ficción"],
   [/animaci|animad|animated|anime/, "Animación"], [/document/, "Documental"], [/comedia|comedy|parod|sátira|satire/, "Comedia"],
