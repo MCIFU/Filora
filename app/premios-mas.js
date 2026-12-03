@@ -171,11 +171,51 @@ const edadTxt = (x) => `${x.anios} años${x.anios < 30 || x.anios > 75 ? ` y ${x
 const NO_RECORD = /cient[ií]fic|t[eé]cnic|honor|gordon|bonner|juvenil|thalberg|humanitar|scientific|technical|honorary|premio especial|special award|special achievement|trayectoria|lifetime|career|de oro honor|m[eé]rito|merit|commendation|hersholt|memorial|award of/i;
 const VARIANTE = /color|blanco y negro|black.and.white/i;
 const catBase = (n) => corto(n).toLowerCase().replace(/\s*[(-]?\s*(en )?(color|blanco y negro|black.and.white)\)?/g, "").trim();
+// oficio de cada categoría, para ver los récords solo de actores, directores, compositores…
+// (el orden importa: «dirección de fotografía» es fotografía y «edición de sonido», sonido)
+const OFICIOS = [
+  ["int", "Interpretación", /\bactor|actriz|actress|interpretaci|performance|estrella|newcomer|revelaci[oó]n|jameson|young actor/i],
+  ["actriz", "Actrices", /actriz|actress|interpretaci[oó]n femenina|estrella del a[nñ]o.?-?\s*actriz/i],
+  ["actor", "Actores", /\bactor\b(?! o actriz)|interpretaci[oó]n masculina|estrella del a[nñ]o.?-?\s*actor/i],
+  ["foto", "Fotografía", /fotograf|cinematograph/i],
+  ["arte", "Diseño de producción", /dise[nñ]o de producci|direcci[oó]n art|art direction|decorado|escenograf|production design/i],
+  ["vest", "Vestuario", /vestuario|costume/i],
+  ["maq", "Maquillaje y peluquería", /maquillaje|make-?up|peluquer/i],
+  ["son", "Sonido", /sonido|\bsound/i],
+  ["efe", "Efectos", /efectos|effects/i],
+  ["dir", "Dirección", /director(?! de (fotograf|arte))|direcci[oó]n(?! (art|de (producci|fotograf|arte)))|directing|[oó]pera prima|novel|c[aá]mara de oro/i],
+  ["gui", "Guion", /gui[oó]n|guionista|argumento|screenplay|writing|adaptaci[oó]n|story/i],
+  ["mus", "Música", /m[uú]sic|banda sonora|canci[oó]n|score|\bsong|compositor|partitura/i],
+  ["mon", "Montaje", /montaje|film editing|\bediting/i],
+  ["prod", "Producción", /productor|producci[oó]n|thalberg/i],
+];
+const NOMBRE_OFICIO = Object.fromEntries(OFICIOS.map(([k, n]) => [k, n]));
+// los oficios de una categoría: «actriz de reparto» es interpretación y actrices; fotografía, arte, vestuario… van antes
+// que dirección para que «dirección de fotografía» no cuente como dirección
+function oficiosCat(nombre) {
+  const n = corto(nombre || "");
+  if (/casting|mejor reparto$/i.test(n)) return ["cast"];
+  if (/variedades o m[uú]sica|variety, music/i.test(n)) return []; // programas de variedades: sus productores, no compositores
+  const [, , INT] = OFICIOS[0], [, , AZ] = OFICIOS[1], [, , AC] = OFICIOS[2];
+  if (INT.test(n)) return ["int", ...(AZ.test(n) ? ["actriz"] : AC.test(n) ? ["actor"] : [])];
+  const k = OFICIOS.slice(3).find(([, , rx]) => rx.test(n));
+  return k ? [k[0]] : [];
+}
+// oficio de una persona: el de la mayoría de sus candidaturas
+function oficioPersona(C, nombres) {
+  const n = new Map();
+  for (const c of C) { const o = oficiosCat(nombres[c.cid]); const k = o.includes("int") ? "int" : o[0]; if (k) n.set(k, (n.get(k) || 0) + 1); }
+  const k = [...n].sort((a, b) => b[1] - a[1])[0];
+  return k ? k[0] : "";
+}
+// alcance: "" (todo), "of:<oficio>" o el id de una categoría
 function recordsPremio(D, alcance) {
   const nombres = Object.fromEntries(D.categorias.map((c) => [c.id, c.n]));
   const tipo = Object.fromEntries(D.categorias.map((c) => [c.id, c.persona]));
-  const usar = (cid) => (alcance ? cid === alcance : !NO_RECORD.test(nombres[cid] || ""));
-  const anios = Object.keys(D.ediciones).map(Number).filter((a) => Object.keys(D.ediciones[a]).some(usar)).sort((a, b) => a - b);
+  const oficio = String(alcance || "").startsWith("of:") ? alcance.slice(3) : "";
+  const usar = (cid) => (oficio ? !NO_RECORD.test(nombres[cid] || "") && oficiosCat(nombres[cid]).includes(oficio) : alcance ? cid === alcance : !NO_RECORD.test(nombres[cid] || ""));
+  // (las ediciones futuras son errores de año en las tablas de Wikipedia, como los efectos especiales del Goya)
+  const anios = Object.keys(D.ediciones).map(Number).filter((a) => a <= new Date().getFullYear() && Object.keys(D.ediciones[a]).some(usar)).sort((a, b) => a - b);
   const idx = new Map(anios.map((a, i) => [a, i]));
   const personas = new Map(), pelis = new Map();
   let candidaturas = 0, premios = 0;
@@ -237,13 +277,13 @@ function recordsPremio(D, alcance) {
       return { n: mej, desde: mejDesde }; };
     const porEd = new Map(); for (const x of G) porEd.set(x.a, (porEd.get(x.a) || 0) + 1);
     const mejorEd = [...porEd].sort((x, y) => y[1] - x[1])[0] || [null, 0];
-    return { ...o, C, g: G.length, c: C.length, A, primera: A[0], ultima: A[A.length - 1], primeraG, antes, rachaC: racha(A), rachaG: racha(AG), mejorEd };
+    return { ...o, C, g: G.length, c: C.length, A, primera: A[0], ultima: A[A.length - 1], primeraG, antes, rachaC: racha(A), rachaG: racha(AG), mejorEd, of: oficioPersona(C, nombres) };
   });
   const ord = (L, f) => L.slice().sort(f);
   const ganadores = P.filter((x) => x.g);
   const F = [...pelis.values()];
   return {
-    alcance, anios, candidaturas, premios, personas: P, pelis: F,
+    alcance, oficio, anios, candidaturas, premios, personas: P, pelis: F,
     masPremios: ord(ganadores, (a, b) => b.g - a.g || a.c - b.c),
     masCandidaturas: ord(P, (a, b) => b.c - a.c || b.g - a.g),
     sinGanar: ord(P.filter((x) => !x.g && x.c >= 2), (a, b) => b.c - a.c),
@@ -299,8 +339,17 @@ const rangoAnios = (x) => (x.primera === x.ultima ? `${x.primera}` : `${x.primer
 const peliCand = (c) => (c.o && c.o.t ? esc(c.o.t) : "");
 
 // el cuerpo de la vista Récords (las edades llegan después: #rkEdades)
+// cuántas personas hay de cada oficio (para los botones de los récords)
+function oficiosPremio(D) {
+  const R = recordsPremio(D, ""), n = new Map();
+  const nombres = Object.fromEntries(D.categorias.map((c) => [c.id, c.n]));
+  for (const p of R.personas) for (const k of new Set(p.C.flatMap((c) => oficiosCat(nombres[c.cid])))) n.set(k, (n.get(k) || 0) + 1);
+  const orden = ["int", "actriz", "actor", "dir", "gui", "mus", "foto", "mon", "arte", "vest", "maq", "son", "efe", "prod"]; // para enseñarlos
+  return orden.map((k) => [k, NOMBRE_OFICIO[k], n.get(k) || 0]).filter((x) => x[2] > 0);
+}
 function recordsHTML(D, R, alcance, id) {
-  const cat = alcance ? D.categorias.find((c) => c.id === alcance) : null;
+  const cat = alcance && !R.oficio ? D.categorias.find((c) => c.id === alcance) : null;
+  const ofi = (x) => (!R.oficio && !cat && x.of ? `<em class="rk-of">${esc(NOMBRE_OFICIO[x.of])}</em> · ` : ""); // en el total, de qué es cada uno
   const dePersonas = R.personas.length > 0, dePelis = !cat || !cat.persona;
   const hito = (v, l, s) => `<div class="rk-h"><b>${v}</b><span class="l">${l}</span><span class="s">${s}</span></div>`;
   const nomP = (x) => `<a href="#/persona?q=${x.q}">${esc(x.n)}</a>`;
@@ -317,10 +366,10 @@ function recordsHTML(D, R, alcance, id) {
     </div>
     ${dePersonas ? `<h2 class="rk-h2">Personas</h2>
     <div class="rk-cols">
-      ${rkLista("Más premios", "", R.masPremios, (x) => x.g, (v) => pl(v, "premio", "premios"), (x) => `${x.c} ${pl(x.c, "candidatura", "candidaturas")} · ${rangoAnios(x)}`)}
-      ${rkLista("Más candidaturas", "", R.masCandidaturas, (x) => x.c, (v) => pl(v, "candidatura", "candidaturas"), (x) => `${x.g ? `${x.g} ${pl(x.g, "premio", "premios")}` : "ningún premio"} · ${rangoAnios(x)}`)}
-      ${rkLista("Más candidaturas sin ganar nunca", "", R.sinGanar, (x) => x.c, (v) => pl(v, "candidatura", "candidaturas"), (x) => rangoAnios(x))}
-      ${rkLista("Ganaron tras más candidaturas", "Las veces que se quedaron sin él antes de ganarlo por primera vez", R.masEspero, (x) => x.antes, (v) => pl(v, "vez sin él", "veces sin él"), (x) => `primer premio en ${primeraT(x)}`)}
+      ${rkLista("Más premios", "", R.masPremios, (x) => x.g, (v) => pl(v, "premio", "premios"), (x) => `${ofi(x)}${x.c} ${pl(x.c, "candidatura", "candidaturas")} · ${rangoAnios(x)}`)}
+      ${rkLista("Más candidaturas", "", R.masCandidaturas, (x) => x.c, (v) => pl(v, "candidatura", "candidaturas"), (x) => `${ofi(x)}${x.g ? `${x.g} ${pl(x.g, "premio", "premios")}` : "ningún premio"} · ${rangoAnios(x)}`)}
+      ${rkLista("Más candidaturas sin ganar nunca", "", R.sinGanar, (x) => x.c, (v) => pl(v, "candidatura", "candidaturas"), (x) => `${ofi(x)}${rangoAnios(x)}`)}
+      ${rkLista("Ganaron tras más candidaturas", "Las veces que se quedaron sin él antes de ganarlo por primera vez", R.masEspero, (x) => x.antes, (v) => pl(v, "vez sin él", "veces sin él"), (x) => `${ofi(x)}primer premio en ${primeraT(x)}`)}
     </div>
     <div class="rk-hitos">
       ${ganadores ? hito(`${Math.round((100 * R.aLaPrimera.length) / ganadores)} %`, "Ganaron a la primera", `${fmtInt(R.aLaPrimera.length)} de ${fmtInt(ganadores)} ganadores lo consiguieron en su primera candidatura${R.aLaPrimera.length ? `: ${R.aLaPrimera.slice().sort((a, b) => b.primeraG - a.primeraG).slice(0, 4).map(nomP).join(", ")}…` : ""}`) : ""}
@@ -342,7 +391,7 @@ function recordsHTML(D, R, alcance, id) {
 }
 function edadesHTML(D, R, nac) {
   const A = edadesPremio(D, R, nac);
-  const det = (y) => `${y.c.a}${peliCand(y.c) ? ` · ${peliCand(y.c)}` : ""}${!R.alcance ? ` · ${esc(corto((D.categorias.find((c) => c.id === y.c.cid) || {}).n || ""))}` : ""}`;
+  const det = (y) => `${y.c.a}${peliCand(y.c) ? ` · ${peliCand(y.c)}` : ""}${!R.alcance || R.oficio ? ` · ${esc(corto((D.categorias.find((c) => c.id === y.c.cid) || {}).n || ""))}` : ""}`;
   const val = (y) => y.e.anios, uni = () => "años";
   const lista = (t, L) => rkLista(t, "", L.map((y) => ({ ...y, persona: y.p })), val, uni, (y) => `${edadTxt(y.e)} · ${det(y)}`);
   const conFecha = R.personas.filter((p) => nac[p.q]).length;

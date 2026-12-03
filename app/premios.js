@@ -268,11 +268,17 @@ VIEWS.premios = async (v, qs) => {
       ${decadas.length > 1 ? `<div class="pv-pag">${decadas[di + 1] != null ? `<a href="#" class="btn" data-pvdec="${decadas[di + 1]}">${icon("chevleft")}Años ${decadas[di + 1]}</a>` : "<span></span>"}<span class="dim">Años ${dec} · ${di + 1} de ${decadas.length}</span>${di > 0 ? `<a href="#" class="btn" data-pvdec="${decadas[di - 1]}">Años ${decadas[di - 1]}${icon("chevright")}</a>` : "<span></span>"}</div>` : ""}`;
   };
   // ---- Récords: de todo el premio o de una categoría
-  const alcance = cats.some((c) => c.id === qs.get("rc")) ? qs.get("rc") : "";
+  // ---- Récords: de todo el premio, de un oficio (actores, directores, compositores…) o de una categoría
+  const OF = ver === "records" ? oficiosPremio(D) : [];
+  const rc = qs.get("rc") || "";
+  const alcance = cats.some((c) => c.id === rc) || OF.some(([k]) => "of:" + k === rc) ? rc : "";
   const R = ver === "records" ? recordsPremio(D, alcance) : null;
-  const records = () => `<div class="pv-ctrl rk-ctrl"><div class="pv-cats">${[["", "Todo el premio"], ...cats.slice(0, 7).map((c) => [c.id, corto(c.n)])].map(([k, l]) => `<a class="chip ${k === alcance ? "on" : ""}" href="${enlace({ ver: "records", rc: k, a: "" })}">${esc(l)}</a>`).join("")}</div>
-      <div class="pv-ctrl-d"><label class="pv-sel">Récords de <select class="select" id="rkAlc"><option value="">Todo el premio</option>${cats.map((c) => `<option value="${c.id}" ${c.id === alcance ? "selected" : ""}>${esc(corto(c.n))}</option>`).join("")}</select></label></div></div>
-    <div class="pv-hcab"><h2 class="pv-cat-t">${alcance ? esc(corto(cats.find((c) => c.id === alcance).n)) : `Récords de ${esc(nombre)}`}</h2>${alcance ? "" : `<div class="pv-hres"><span>Sin las categorías técnicas ni honoríficas</span></div>`}</div>
+  const ofSel = alcance.startsWith("of:") ? alcance.slice(3) : "";
+  const catsOf = ofSel ? cats.filter((c) => !NO_RECORD.test(c.n) && oficiosCat(c.n).includes(ofSel)) : [];
+  const records = () => `<div class="pv-ctrl rk-ctrl"><div class="pv-cats rk-oficios" aria-label="Oficio">${[["", "Total", null], ...OF.map(([k, l, n]) => ["of:" + k, l, n])].map(([k, l, n]) => `<a class="chip ${k === alcance ? "on" : ""} ${["of:actriz", "of:actor"].includes(k) ? "rk-sub-of" : ""}" href="${enlace({ ver: "records", rc: k, a: "" })}">${esc(l)}${n ? `<small>${fmtInt(n)}</small>` : ""}</a>`).join("")}</div>
+      <div class="pv-ctrl-d"><label class="pv-sel">Una categoría <select class="select" id="rkAlc"><option value="">—</option>${cats.map((c) => `<option value="${c.id}" ${c.id === alcance ? "selected" : ""}>${esc(corto(c.n))}</option>`).join("")}</select></label></div></div>
+    <div class="pv-hcab"><h2 class="pv-cat-t">${ofSel ? `${esc(NOMBRE_OFICIO[ofSel])} · ${esc(nombre)}` : alcance ? esc(corto(cats.find((c) => c.id === alcance).n)) : `Récords de ${esc(nombre)} · total`}</h2>
+      <div class="pv-hres">${ofSel ? `<span>${catsOf.length} ${catsOf.length === 1 ? "categoría" : "categorías"}: ${catsOf.slice(0, 6).map((c) => esc(corto(c.n))).join(", ")}${catsOf.length > 6 ? "…" : ""}</span>` : alcance ? "" : `<span>Todos los oficios juntos, sin las categorías técnicas ni honoríficas</span>`}</div></div>
     <div class="rk">${recordsHTML(D, R, alcance, id)}</div>`;
   // ---- Edición: un año, todas las categorías
   const anioEd = masCerca(anios, irA) || anios[0];

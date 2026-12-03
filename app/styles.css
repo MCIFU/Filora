@@ -3269,3 +3269,8 @@ td .pz-gana { position: static; display: inline-grid; width: 20px; height: 20px;
 /* papeles de la filmografía de una persona (dirección, reparto, producción, música…) */
 .pb-ffil > .seg { flex-wrap: wrap; height: auto; }
 .pb-ffil > .seg button { white-space: nowrap; }
+/* Récords por oficio: Total · Interpretación · Actrices · Actores · Dirección · Guion · Música… */
+.rk-oficios .chip small { margin-left: 6px; font: 600 12px var(--creditos); letter-spacing: .04em; color: var(--papel-3); }
+.rk-oficios .chip.on small { color: inherit; opacity: .8; }
+.rk-oficios .chip.rk-sub-of { font-size: 13px; padding-inline: 10px; opacity: .9; }
+.rk-of { font-style: normal; color: var(--bombilla); }

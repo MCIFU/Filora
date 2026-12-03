@@ -911,9 +911,9 @@ await prueba("Premios: año a año, una década cada vez, con filtro y tu ganado
 await prueba("Premios: récords, edición de un año, directorio y cualquier otro premio desde Wikidata", async (p) => {
   const per = (n, q, g, o) => ({ n, q, h: 1, o: { t: o, q: "F" + q }, ...(g ? { g: 1 } : {}) });
   const D = { id: "oscar", nombre: "Óscar", desde: 2022, hasta: 2024,
-    categorias: [{ id: "Q1", n: "Óscar a la mejor película", persona: false, total: 3 }, { id: "Q2", n: "Óscar a la mejor actriz", persona: true, total: 6 }],
-    ediciones: { 2024: { Q1: [{ n: "Oppenheimer", q: "Q12", g: 1 }], Q2: [per("Ana Gana", "Q50", 1, "Una"), per("Berta Nunca", "Q51", 0, "Dos")] },
-      2023: { Q1: [{ n: "Todo a la vez", q: "Q13", g: 1 }], Q2: [per("Ana Gana", "Q50", 1, "Tres"), per("Berta Nunca", "Q51", 0, "Cuatro")] },
+    categorias: [{ id: "Q1", n: "Óscar a la mejor película", persona: false, total: 3 }, { id: "Q2", n: "Óscar a la mejor actriz", persona: true, total: 6 }, { id: "Q3", n: "Óscar al mejor director", persona: true, total: 3 }],
+    ediciones: { 2024: { Q1: [{ n: "Oppenheimer", q: "Q12", g: 1 }], Q2: [per("Ana Gana", "Q50", 1, "Una"), per("Berta Nunca", "Q51", 0, "Dos")], Q3: [per("Dani Dirige", "Q60", 1, "Una"), per("Eva Espera", "Q61", 0, "Dos")] },
+      2023: { Q1: [{ n: "Todo a la vez", q: "Q13", g: 1 }], Q2: [per("Ana Gana", "Q50", 1, "Tres"), per("Berta Nunca", "Q51", 0, "Cuatro")], Q3: [per("Dani Dirige", "Q60", 0, "Tres")] },
       2022: { Q1: [{ n: "Coda", q: "Q14", g: 1 }], Q2: [per("Ana Gana", "Q50", 0, "Cinco"), per("Carla Primera", "Q52", 1, "Seis")] } } };
   await p.route("**/data/premios/oscar.json", (r) => r.fulfill({ json: D }));
   await p.route("**/data/nacimientos.json", (r) => r.fulfill({ json: { Q50: ["1950-01-10", ""], Q52: ["2010-06-01", ""] } }));
@@ -927,9 +927,18 @@ await prueba("Premios: récords, edición de un año, directorio y cualquier otr
   assert.match(de("Ganadores más jóvenes"), /Carla Primera.*11 años/, "edad el día de la ceremonia");
   assert.match(de("Ganadores de más edad"), /Ana Gana.*74 años/);
   assert.match(await p.textContent(".rk-hitos"), /Ganaron a la primera/);
+  // récords por oficio: el total dice de qué es cada uno; «Dirección» solo trae directores
+  assert.match(await p.textContent(".rk-oficios"), /Total[\s\S]*Interpretación\s*3[\s\S]*Actrices\s*3[\s\S]*Dirección\s*2/);
+  assert.match(de("Más premios"), /Interpretación · /, "en el total, el oficio de cada persona");
+  await p.click('.rk-oficios a:has-text("Dirección")');
+  await p.waitForFunction(() => /Dirección · Óscar/.test(document.querySelector(".pv-cat-t")?.textContent || ""), null, { timeout: 8000 });
+  const top = await p.$$eval(".rk-l", (x) => x.map((l) => [l.querySelector("h3").textContent, l.textContent]));
+  const masP = (top.find(([h]) => h === "Más premios") || [])[1] || "";
+  assert.match(masP, /Dani Dirige/);
+  assert.doesNotMatch(masP, /Ana Gana|Interpretación · /, "no se mezclan actrices y directores");
   await ir(p, "#/premios?p=oscar&ver=edicion&a=2023");
   await p.waitForSelector(".pe-lista", { timeout: 8000 });
-  assert.equal(await p.$$eval(".pe-cat", (x) => x.length), 2, "todas las categorías del año");
+  assert.equal(await p.$$eval(".pe-cat", (x) => x.length), 3, "todas las categorías del año");
   assert.match(await p.textContent(".pv-cat-t"), /2023/);
   await ir(p, "#/premios?ver=todos");
   await p.waitForSelector(".pd-grupos", { timeout: 8000 });
