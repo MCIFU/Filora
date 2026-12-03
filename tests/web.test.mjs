@@ -888,6 +888,52 @@ await prueba("Premios: año a año, una década cada vez, con filtro y tu ganado
   await p.waitForFunction(() => document.querySelector(".pv-ha2.pr-ir .pv-ha-a b")?.textContent === "2009", null, { timeout: 8000 });
 });
 
+await prueba("Premios: récords, edición de un año, directorio y cualquier otro premio desde Wikidata", async (p) => {
+  const per = (n, q, g, o) => ({ n, q, h: 1, o: { t: o, q: "F" + q }, ...(g ? { g: 1 } : {}) });
+  const D = { id: "oscar", nombre: "Óscar", desde: 2022, hasta: 2024,
+    categorias: [{ id: "Q1", n: "Óscar a la mejor película", persona: false, total: 3 }, { id: "Q2", n: "Óscar a la mejor actriz", persona: true, total: 6 }],
+    ediciones: { 2024: { Q1: [{ n: "Oppenheimer", q: "Q12", g: 1 }], Q2: [per("Ana Gana", "Q50", 1, "Una"), per("Berta Nunca", "Q51", 0, "Dos")] },
+      2023: { Q1: [{ n: "Todo a la vez", q: "Q13", g: 1 }], Q2: [per("Ana Gana", "Q50", 1, "Tres"), per("Berta Nunca", "Q51", 0, "Cuatro")] },
+      2022: { Q1: [{ n: "Coda", q: "Q14", g: 1 }], Q2: [per("Ana Gana", "Q50", 0, "Cinco"), per("Carla Primera", "Q52", 1, "Seis")] } } };
+  await p.route("**/data/premios/oscar.json", (r) => r.fulfill({ json: D }));
+  await p.route("**/data/nacimientos.json", (r) => r.fulfill({ json: { Q50: ["1950-01-10", ""], Q52: ["2010-06-01", ""] } }));
+  await ir(p, "#/premios?p=oscar&ver=records");
+  await p.waitForSelector("#rkEdades .rk-cols", { timeout: 8000 });
+  const listas = await p.$$eval(".rk-l", (x) => x.map((l) => [l.querySelector("h3").textContent, l.querySelector(".rk-ol li")?.textContent.replace(/\s+/g, " ")]));
+  const de = (t) => (listas.find(([h]) => h === t) || [])[1] || "";
+  assert.match(de("Más premios"), /Ana Gana.*2premios/, "ranking de premios");
+  assert.match(de("Más candidaturas sin ganar nunca"), /Berta Nunca.*2candidaturas/);
+  assert.match(de("Ganaron tras más candidaturas"), /Ana Gana/, "ganó tras quedarse sin él");
+  assert.match(de("Ganadores más jóvenes"), /Carla Primera.*11 años/, "edad el día de la ceremonia");
+  assert.match(de("Ganadores de más edad"), /Ana Gana.*74 años/);
+  assert.match(await p.textContent(".rk-hitos"), /Ganaron a la primera/);
+  await ir(p, "#/premios?p=oscar&ver=edicion&a=2023");
+  await p.waitForSelector(".pe-lista", { timeout: 8000 });
+  assert.equal(await p.$$eval(".pe-cat", (x) => x.length), 2, "todas las categorías del año");
+  assert.match(await p.textContent(".pv-cat-t"), /2023/);
+  await ir(p, "#/premios?ver=todos");
+  await p.waitForSelector(".pd-grupos", { timeout: 8000 });
+  assert.ok(await p.$$eval(".pd-g li", (x) => x.length) >= 30, "directorio de premios");
+  // otro premio (Berlín) desde Wikidata: categorías y candidaturas por SPARQL
+  await p.route("https://query.wikidata.org/**", (r) => {
+    const q = decodeURIComponent(new URL(r.request().url()).searchParams.get("query") || "");
+    const b = (o) => Object.fromEntries(Object.entries(o).map(([k, v]) => [k, { value: v }]));
+    const W = "http://www.wikidata.org/entity/";
+    if (/GROUP BY \?cat/.test(q)) return r.fulfill({ json: { results: { bindings: [b({ cat: W + "Q900", catLabel: "Oso de Oro", n: "3" })] } } });
+    if (/VALUES \?cat/.test(q)) return r.fulfill({ json: { results: { bindings: [
+      b({ cat: W + "Q900", s: "s1", x: W + "Q70", xLabel: "Alcarràs", tipo: "g", fecha: "2022-02-16T00:00:00Z" }),
+      b({ cat: W + "Q900", s: "s2", x: W + "Q71", xLabel: "Otra", tipo: "n", fecha: "2022-02-16T00:00:00Z" }),
+      b({ cat: W + "Q900", s: "s3", x: W + "Q72", xLabel: "La de 2021", tipo: "g", pub: "2021-03-01T00:00:00Z" })] } } });
+    return r.fulfill({ json: { results: { bindings: [] } } });
+  });
+  await ir(p, "#/premios?p=Q130871");
+  await p.waitForSelector(".pv-ha2", { timeout: 8000 });
+  assert.match(await p.textContent(".pv-cab h1"), /Berlín/);
+  assert.match(await p.textContent(".pv-ha2:first-child"), /2022[\s\S]*Alcarràs/);
+  assert.deepEqual(await p.$$eval(".pv-ha2 .pv-ha-a b", (x) => x.map((y) => y.textContent)), ["2022", "2021"]);
+  assert.ok(await p.$(".pr-est-mas.on"), "el laurel, sin estatuilla propia");
+});
+
 await prueba("Afinidad mitad y mitad y test de gustos: los pulgares cambian la mitad «para ti»", async (p, e) => {
   coleccionGrande(e);
   await ir(p, "#/inicio");

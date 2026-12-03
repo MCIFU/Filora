@@ -320,7 +320,8 @@ async function premiosPg(C, box) {
   const grupos = [...G.values()].map((g) => ({ ...g, g: g.L.filter((x) => x.g).length })).sort((a, b) => (a.nombre === "Otros premios") - (b.nombre === "Otros premios") || b.g - a.g || b.L.length - a.L.length);
   const tg = L.filter((x) => x.g).length;
   const fila = (g, x) => {
-    const cat = x.f && conHistoria.has(x.f) ? `<a href="#/premios?p=${x.f}&c=${x.c}${x.a ? `&a=${x.a}` : ""}">${esc(corto(x.n))}</a>` : esc(x.f || x.cert ? corto(x.n) : x.n);
+    const txt = esc(x.f || x.cert ? corto(x.n) : x.n), anio = x.a ? `&a=${x.a}` : "";
+    const cat = x.f && conHistoria.has(x.f) ? `<a href="#/premios?p=${x.f}&c=${x.c}${anio}">${esc(corto(x.n))}</a>` : /^Q\d+$/.test(x.c || "") ? `<a href="#/premios?p=${x.c}${anio}" title="Historia de este premio">${txt}</a>` : txt;
     const quien = x.quien.map((p) => `<a href="#/persona?q=${p.q}">${esc(p.n)}</a>`).join(", ");
     return `<tr class="${x.g ? "gana" : ""}"><td class="pgp-a">${x.a || ""}</td><td class="pgp-res">${x.g ? "Ganó" : "Candidata"}</td><td class="pgp-cat">${cat}${quien ? `<small>${quien}</small>` : ""}</td>
       <td class="pgp-vs">${x.g ? "" : x.gana && x.gana.length ? `<small>Se lo llevó</small>${esc(x.gana.join(" · "))}` : ""}</td></tr>`;

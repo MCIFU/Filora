@@ -15,6 +15,7 @@ app/data/*
 !app/data/directores.json
 !app/data/ppersonas/
 !app/data/listas.json
+!app/data/nacimientos.json
 
 # Node / Netlify
 node_modules/

@@ -193,9 +193,11 @@ const enlacesP = (P) => `${P.titEs ? `<a class="ext" href="https://es.wikipedia.
 function filaPremio(x, P, L) {
   const peli = x.oq && L ? L.find((y) => y.q === x.oq) : null;
   const obra = x.obra ? (peli ? `<a ${abrirX(peli)} href="javascript:void 0">${esc(x.obra)}</a>` : x.oq ? `<a href="#/pelicula?q=${x.oq}">${esc(x.obra)}</a>` : esc(x.obra)) : "";
-  const edicion = conHistoria(x.f) && x.a ? `<a class="pb-ed" href="#/premios?p=${x.f}&c=${x.c}&a=${x.a}" title="Ver la edición de ${x.a}">Edición ${x.a}</a>` : "";
+  // cada premio lleva a su historia (los 9 de Filora con sus datos; cualquier otro, desde Wikidata)
+  const base = x.f === "honor" ? "" : conHistoria(x.f) ? `#/premios?p=${x.f}&c=${x.c}` : /^Q\d+$/.test(x.c || "") ? `#/premios?p=${x.c}` : "";
+  const edicion = base && x.a ? `<a class="pb-ed" href="${base}&a=${x.a}&ver=edicion" title="Todas las categorías de ${x.a}">Edición ${x.a}</a>` : "";
   return `<li class="${x.g ? "gana" : ""}"><span class="pi">${["otro", "honor"].includes(x.f) ? estatuilla("laurel") : estatuilla(x.f)}</span>
-    <span class="pb-pr-t"><b>${esc(x.n)}</b>${obra ? `<span>por ${obra}</span>` : ""}</span>
+    <span class="pb-pr-t">${base ? `<a class="pb-pr-n" href="${base}${x.a ? `&a=${x.a}` : ""}" title="Historia de este premio"><b>${esc(x.n)}</b></a>` : `<b>${esc(x.n)}</b>`}${obra ? `<span>por ${obra}</span>` : ""}</span>
     <span class="pb-gan ${x.g ? "si" : ""}">${x.f === "honor" ? "Distinción" : x.g ? "Ganado" : "Candidatura"}</span>${edicion}</li>`;
 }
 
