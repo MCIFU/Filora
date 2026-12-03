@@ -250,6 +250,11 @@ await prueba("Página de persona «Ficha»: datos, filmografía, colaboradores, 
   const ent = (q) => ({ value: "http://www.wikidata.org/entity/" + q });
   await p.route("https://query.wikidata.org/**", (r) => {
     const q = new URL(r.request().url()).searchParams.get("query") || "";
+    // sus premios: los de broma o de fans (Razzie, MTV) no salen y los menores (Saturn) no suman
+    const PR = [["Q901", "Premio Feroz a la mejor dirección", "g", "Q20"], ["Q902", "Premio Golden Raspberry al peor director", "g", "Q1"], ["Q903", "MTV Movie Award a la mejor pelea", "g", "Q1"],
+      ["Q904", "Premio Saturn a la mejor película de fantasía", "n", "Q1"], ["Q905", "Premio del Sindicato de Directores de Estados Unidos al mejor director", "n", "Q20"]]
+      .map(([c, n, t, o]) => ({ premio: ent(c), premioLabel: { value: n }, tipo: { value: t }, fecha: { value: "2013-01-01T00:00:00Z" }, obra: ent(o), obraLabel: { value: o === "Q20" ? "Lo imposible" : "Crepúsculo" } }));
+    if (/pq:P1686/.test(q)) return r.fulfill({ json: { results: { bindings: PR } } });
     const B = /\?f \?prop wd:Q2 \}/.test(q) ? [["Q1", "Dirección"], ["Q40", "Dirección"], ["Q20", "Reparto"], ["Q20", "Producción"], ["Q50", "Reparto"]].map(([f, rol]) => ({ f: ent(f), rol: { value: rol } }))
       : /SAMPLE\(\?ok\)/.test(q) ? [["Q1", 2012, "tt1673434", 60], ["Q40", 2002, "tt0120804", 50], ["Q20", 2012, "tt1649419", 40], ["Q50", new Date().getFullYear() + 2, "tt9999901", 5]].map(([f, a, i, n]) => ({ f: ent(f), anio: { value: String(a) }, imdb: { value: i }, n: { value: String(n) }, peli: { value: "1" } }))
       : /VALUES \(\?prop \?rol\)/.test(q) ? [{ p: ent("Q3"), rol: { value: "rep" }, n: { value: "2" }, nes: { value: "Kristen Stewart" }, nm: { value: "nm0829576" }, fs: { value: "Q1 Q40" } }]
@@ -274,6 +279,19 @@ await prueba("Página de persona «Ficha»: datos, filmografía, colaboradores, 
   await p.waitForFunction(() => /Fantástico/.test(document.querySelector(".pzb-lado")?.textContent || ""), null, { timeout: 8000 });
   assert.match(await p.textContent(".pz-cifras"), /4\s*películas[\s\S]*1\/4\s*vistas por ti/);
   assert.ok(!(await p.$(".pzb-main .pz-bio-c, .pzb-lema")), "la biografía no se repite arriba");
+  // solo cuentan los premios de referencia: Feroz (ganado) y Sindicato de Directores (candidatura)
+  await p.waitForFunction(() => /premio/.test(document.querySelector(".pz-cifras")?.textContent || ""), null, { timeout: 8000 });
+  assert.match(await p.textContent(".pz-cifras"), /1\s*premio(?!s)[\s\S]*2\s*candidaturas/);
+  assert.doesNotMatch(await p.textContent(".pz-estante"), /Saturn|Otros premios|Raspberry|MTV/);
+  await p.click('[data-pzt="premios"]');
+  await p.waitForSelector(".pb-pfam", { timeout: 8000 });
+  const txtPr = await p.textContent(".pzb-main");
+  assert.doesNotMatch(txtPr, /Raspberry|MTV/, "Razzie y MTV ni aparecen");
+  assert.match(await p.textContent(".pb-pfam"), /Otros premios[\s\S]*no suman/);
+  assert.doesNotMatch(await p.textContent(".pb-anios"), /Saturn/, "los menores, solo con su botón");
+  await p.click('[data-pfam="menor"]');
+  assert.match(await p.textContent(".pb-anios"), /Saturn/);
+  await p.click('[data-pzt="pelis"]');
   // la siguiente para ti, a pendientes (una vez y sin abrir la película)
   const antes = e.db.pendientes.length;
   await p.click(".pz-tu [data-pzpend]");

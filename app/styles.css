@@ -3117,6 +3117,12 @@ td .pz-gana { position: static; display: inline-grid; width: 20px; height: 20px;
 .pgp-cert h3 { margin: 0; font: 800 22px/1.1 var(--display); text-transform: uppercase; } .pgp-cert header small { color: var(--papel-3); font-size: 13px; }
 .pgp-score { margin-left: auto; font: 700 17px var(--creditos); letter-spacing: .08em; text-transform: uppercase; color: var(--papel-2); white-space: nowrap; }
 .pgp-cert.con .pgp-score { color: #e8c15a; }
+/* premios menores (no suman): al final, más discretos */
+.pgp-menores { margin: 46px 0 6px; padding-top: 18px; border-top: 3px solid var(--linea-2); font: 800 18px/1.2 var(--display); text-transform: uppercase; color: var(--papel-2); }
+.pgp-menores small { display: block; margin-top: 4px; font: 400 13px/1.4 var(--texto); text-transform: none; color: var(--papel-3); }
+.pgp-menores + .pgp-cert { margin-top: 14px; }
+.pgp-cert.menor h3 { font-size: 17px; } .pgp-cert.menor header .pi { width: 26px; height: 34px; } .pgp-cert.menor .pgp-t { opacity: .85; }
+.pb-pfam button.nocuenta { opacity: .72; border-style: dashed; }
 .pgp-t td { text-align: left !important; }
 .pgp-a { width: 64px; font: 700 15px var(--creditos); color: var(--papel-3); }
 .pgp-res { width: 104px; font: 700 13px var(--creditos); letter-spacing: .12em; text-transform: uppercase; color: var(--papel-3); white-space: nowrap; }

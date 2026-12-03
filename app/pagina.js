@@ -258,7 +258,7 @@ function graficoFindes(S2) {
 // ---------------------------------------------------------------- Premios (todos, con quién y contra quién)
 async function premiosDetalle(q) {
   if (!/^Q\d+$/.test(q || "")) return [];
-  const hit = cacheLeer("premiosd1." + q, 30);
+  const hit = cacheLeer("premiosd2." + q, 30);
   if (hit) return hit;
   const filas = await sparqlWD(`SELECT ?premio ?premioLabel ?fecha ?tipo ?quien ?quienLabel ?cert ?certLabel WHERE {
     { wd:${q} p:P166 ?s . ?s ps:P166 ?premio . BIND("g" AS ?tipo) OPTIONAL { ?s pq:P1346 ?quien } }
@@ -268,18 +268,18 @@ async function premiosDetalle(q) {
   const M = new Map();
   for (const b of filas) {
     const n = b.premioLabel.value;
-    if (/^Q\d+$/.test(n)) continue;
+    if (/^Q\d+$/.test(n) || clasePremio(n) === "basura") continue; // Razzie, MTV, Kids' Choice…: fuera
     const c = b.premio.value.split("/").pop(), a = b.fecha ? +b.fecha.value.slice(0, 4) : null, k = `${c}|${a}`;
     const x = M.get(k) || { c, n, a, g: false, quien: [], cert: "" };
     if (b.tipo.value === "g") x.g = true;
     const qq = b.quien && b.quien.value.split("/").pop();
     if (qq && qq !== q && b.quienLabel && !/^Q\d+$/.test(b.quienLabel.value) && !x.quien.some((y) => y.q === qq)) x.quien.push({ q: qq, n: b.quienLabel.value });
     if (!x.cert && b.certLabel && !/^Q\d+$/.test(b.certLabel.value)) x.cert = b.certLabel.value;
-    x.f = (FAMILIAS.find(([, , rx]) => rx.test(n.toLowerCase())) || [])[0] || null;
+    x.f = clasePremio(n); // su certamen (FAMILIAS o PRESTIGIO) o "menor" (se enseña al final y no suma)
     M.set(k, x);
   }
   const L = [...M.values()];
-  cacheGuardar("premiosd1." + q, L);
+  cacheGuardar("premiosd2." + q, L);
   return L;
 }
 // de los certámenes con historia en Filora (data/premios): cada candidatura con su categoría y la que ganó
@@ -311,14 +311,16 @@ async function premiosPg(C, box) {
   if (!C.vivo()) return;
   const cubiertas = new Set(loc.map((x) => x.f)), ya = new Set(loc.map((x) => `${x.c}|${x.a}`));
   const L = [...loc, ...W.filter((x) => !cubiertas.has(x.f) || !ya.has(`${x.c}|${x.a}`))];
-  const nT = $("#pgN-premios"); if (nT) { const g = L.filter((x) => x.g).length; nT.textContent = L.length ? (g ? `${g} / ${L.length}` : String(L.length)) : ""; }
+  const S = L.filter((x) => x.f !== "menor"); // los que suman
+  const nT = $("#pgN-premios"); if (nT) { const g = S.filter((x) => x.g).length; nT.textContent = S.length ? (g ? `${g} / ${S.length}` : String(S.length)) : ""; }
   if (!L.length) { box.innerHTML = `<div class="empty"><div class="h2">Sin premios registrados</div>Wikidata no recoge premios ni candidaturas de esta película.</div>`; return; }
   // agrupar por certamen
-  const nomFam = Object.fromEntries([...FAMILIAS.map(([f, n]) => [f, n]), ...PREMIOS_ORDEN]);
+  const nomFam = { ...NOMBRE_PREMIO, ...Object.fromEntries(PREMIOS_ORDEN) };
   const G = new Map();
-  for (const x of L) { const k = x.f || norm(x.cert || "otros"); const g = G.get(k) || { f: x.f, nombre: x.f ? nomFam[x.f] : x.cert || "Otros premios", L: [] }; g.L.push(x); G.set(k, g); }
-  const grupos = [...G.values()].map((g) => ({ ...g, g: g.L.filter((x) => x.g).length })).sort((a, b) => (a.nombre === "Otros premios") - (b.nombre === "Otros premios") || b.g - a.g || b.L.length - a.L.length);
-  const tg = L.filter((x) => x.g).length;
+  for (const x of L) { const menor = !x.f || x.f === "menor", k = menor ? "m:" + norm(x.cert || "otros") : x.f;
+    const g = G.get(k) || { f: menor ? null : x.f, menor, nombre: menor ? x.cert || "Otros premios" : nomFam[x.f], L: [] }; g.L.push(x); G.set(k, g); }
+  const grupos = [...G.values()].map((g) => ({ ...g, g: g.L.filter((x) => x.g).length })).sort((a, b) => a.menor - b.menor || (a.nombre === "Otros premios") - (b.nombre === "Otros premios") || b.g - a.g || b.L.length - a.L.length);
+  const tg = S.filter((x) => x.g).length, nCert = grupos.filter((g) => !g.menor).length;
   const fila = (g, x) => {
     const txt = esc(x.f || x.cert ? corto(x.n) : x.n), anio = x.a ? `&a=${x.a}` : "";
     const cat = x.f && conHistoria.has(x.f) ? `<a href="#/premios?p=${x.f}&c=${x.c}${anio}">${esc(corto(x.n))}</a>` : /^Q\d+$/.test(x.c || "") ? `<a href="#/premios?p=${x.c}${anio}" title="Historia de este premio">${txt}</a>` : txt;
@@ -327,14 +329,15 @@ async function premiosPg(C, box) {
       <td class="pgp-vs">${x.g ? "" : x.gana && x.gana.length ? `<small>Se lo llevó</small>${esc(x.gana.join(" · "))}` : ""}</td></tr>`;
   };
   box.innerHTML = `<div class="pgp">
-    <div class="pgp-resumen"><div><b>${fmtInt(tg)}</b><span>${tg === 1 ? "premio" : "premios"}</span></div><div><b>${fmtInt(L.length)}</b><span>${L.length === 1 ? "candidatura" : "candidaturas"}</span></div><div><b>${fmtInt(grupos.length)}</b><span>${grupos.length === 1 ? "certamen" : "certámenes"}</span></div></div>
+    <div class="pgp-resumen"><div><b>${fmtInt(tg)}</b><span>${tg === 1 ? "premio" : "premios"}</span></div><div><b>${fmtInt(S.length)}</b><span>${S.length === 1 ? "candidatura" : "candidaturas"}</span></div><div><b>${fmtInt(nCert)}</b><span>${nCert === 1 ? "certamen" : "certámenes"}</span></div></div>
     ${grupos.map((g) => { const R = g.L.slice().sort((a, b) => (a.a || 0) - (b.a || 0) || b.g - a.g || (a.orden ?? 99) - (b.orden ?? 99));
       const anios = [...new Set(R.map((x) => x.a).filter(Boolean))];
-      return `<section class="pgp-cert ${g.g ? "con" : ""}">
-        <header><span class="pi">${g.f ? estatuilla(g.f) : iconoPremio("laurel")}</span><div><h3>${esc(g.nombre)}</h3><small>${anios.join(", ")}</small></div>
+      const ant = g.menor && !grupos[grupos.indexOf(g) - 1]?.menor ? `<h3 class="pgp-menores">Otros premios <small>no suman: festivales pequeños, asociaciones de críticos de cada ciudad, premios del público o de revistas</small></h3>` : "";
+      return `${ant}<section class="pgp-cert ${g.g ? "con" : ""} ${g.menor ? "menor" : ""}">
+        <header><span class="pi">${g.f ? estatuilla(FAMILIAS.some(([k]) => k === g.f) ? g.f : "laurel") : iconoPremio("laurel")}</span><div><h3>${esc(g.nombre)}</h3><small>${anios.join(", ")}</small></div>
           <b class="pgp-score">${g.g ? `${g.g} de ${g.L.length}` : plural(g.L.length, "candidatura", "candidaturas")}</b></header>
         <table class="pgt pgp-t"><tbody>${R.map((x) => fila(g, x)).join("")}</tbody></table></section>`; }).join("")}
-    <p class="pgc-fuente dim">Candidaturas de Wikidata; en los ${PREMIOS_ORDEN.length} certámenes con historia en Filora, también quién ganó cada categoría.</p>
+    <p class="pgc-fuente dim">Candidaturas de Wikidata (sin premios de broma ni de fans, como los Razzie o los MTV); en los ${PREMIOS_ORDEN.length} certámenes con historia en Filora, también quién ganó cada categoría.</p>
   </div>`;
 }
 

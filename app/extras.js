@@ -126,15 +126,85 @@ const FAMILIAS = [
   ["venecia", "Venecia", /venecia|venice|le[oó]n de oro|golden lion|copa volpi/],
   ["berlin", "Berlín", /berl[ií]n|oso de (oro|plata)|(golden|silver) bear/],
   ["sansebastian", "San Sebastián", /san sebasti[aá]n|concha de oro/],
-  ["feroz", "Feroz", /feroz/],
-  ["emmy", "Emmy", /emmy/],
+  ["feroz", "Feroz", /\bferoz\b/],
+  ["emmy", "Emmy", /\bemmy\b/],
   ["cesar", "César", /\bc[ée]sar\b/],
   ["europeo", "Cine Europeo", /cine europeo|european film award/],
-  ["critics", "Critics' Choice", /critics.? choice/],
+  ["critics", "Critics' Choice", /critics.? choice|cr[ií]tica cinematogr[aá]fica/],
   ["sag", "Sindicato de Actores", /screen actors guild|sindicato de actores/],
   ["annie", "Annie", /\bannie\b/],
-  ["saturn", "Saturn", /\bsaturn\b/],
 ];
+// Premios que no cuentan nada: los de broma (Razzie), los que vota el público de una revista o una cadena juvenil
+// (MTV, Kids' Choice, Teen Choice, People's Choice…). Fuera en todas partes.
+const PREMIOS_BASURA = /razzie|golden raspberr|frambuesa|\b(peor|peores|worst)\b|kids.? choice|teen choice|\bmtv\b|people.?s choice|nickelodeon|golden schmoes|stinkers|young artist|blockbuster entertainment|hasty pudding|bravo otto|golden apple|harvard lampoon|yoga award|choice movie|favorite movie|actor favorito|actriz favorita|película favorita|irish film and television audience/i;
+// Además de FAMILIAS, los premios serios que sí cuentan: festivales, sindicatos de Hollywood, la crítica de referencia,
+// las academias de otros países y los grandes del teatro y la música. Todo lo demás (Saturn, Satellite, Empire, asociaciones
+// de críticos de cada ciudad, festivales pequeños…) se enseña aparte como «Otros premios» y no suma.
+const PRESTIGIO = [
+  ["p_sundance", "Sundance", /sundance/],
+  ["p_locarno", "Locarno", /locarno|leopardo de oro|pardo d.oro|golden leopard/],
+  ["p_karlovy", "Karlovy Vary", /karlovy/],
+  ["p_toronto", "Toronto", /toronto international film festival|festival (internacional )?de (cine de )?toronto|\btiff\b/],
+  ["p_rotterdam", "Róterdam", /r[oó]t?terdam|tiger award/],
+  ["p_malaga", "Málaga", /festival de m[aá]laga|biznaga/],
+  ["p_sitges", "Sitges", /sitges/],
+  ["p_seminci", "Seminci", /seminci|espiga de oro/],
+  ["p_annecy", "Annecy", /annecy/],
+  ["p_dga", "Sindicato de Directores", /directors guild|sindicato de directores/],
+  ["p_pga", "Sindicato de Productores", /producers guild|sindicato de productores/],
+  ["p_wga", "Sindicato de Guionistas", /writers guild|sindicato de guionistas/],
+  ["p_oficios", "Sindicatos de oficios", /american society of cinematographers|american cinema editors|\beddie award|art directors guild|costume designers guild|visual effects society|cinema audio society|golden reel|motion picture sound editors|make-?up artists and hair stylists guild/],
+  ["p_nbr", "National Board of Review", /national board of review/],
+  ["p_nyfcc", "Críticos de Nueva York", /new york film critics circle|cr[ií]ticos de (cine de )?nueva york/],
+  ["p_lafca", "Críticos de Los Ángeles", /los angeles film critics|cr[ií]ticos de (cine de )?los [aá]ngeles/],
+  ["p_nsfc", "National Society of Film Critics", /national society of film critics/],
+  ["p_london", "Críticos de Londres", /london film critics|cr[ií]ticos de (cine de )?londres/],
+  ["p_spirit", "Independent Spirit", /independent spirit|esp[ií]ritu independiente/],
+  ["p_gotham", "Gotham", /gotham/],
+  ["p_bifa", "Cine independiente británico", /british independent film/],
+  ["p_cec", "Círculo de Escritores Cinematográficos", /escritores cinematogr|medallas? del cec/],
+  ["p_fotogramas", "Fotogramas de Plata", /fotogramas de plata/],
+  ["p_forque", "Forqué", /forqu[eé]/],
+  ["p_platino", "Platino", /premios? platino|platino award/],
+  ["p_gaudi", "Gaudí", /gaud[ií]/],
+  ["p_union", "Unión de Actores", /uni[oó]n de actores/],
+  ["p_nastro", "Nastro d'Argento", /nastro d.argento|cinta de plata/],
+  ["p_david", "David di Donatello", /donatello/],
+  ["p_lola", "Cine alemán (Lola)", /deutscher filmpreis|german film award|premio del cine alem/],
+  ["p_ariel", "Ariel", /premios? ariel|ariel award/],
+  ["p_japon", "Academia de Japón", /japan academy|academia (de cine )?(de )?jap[oó]n|academia japonesa/],
+  ["p_hk", "Hong Kong Film Awards", /hong kong film award/],
+  ["p_horse", "Caballo de Oro", /golden horse|caballo de oro/],
+  ["p_dragon", "Dragón Azul", /blue dragon|drag[oó]n azul/],
+  ["p_bell", "Grand Bell", /grand bell/],
+  ["p_magritte", "Magritte", /magritte/],
+  ["p_guldbagge", "Guldbagge", /guldbagge/],
+  ["p_nordicos", "Academias nórdicas", /^(premios? )?(robert|bodil|amanda|jussi)( award| prize|\b(?! altman))/],
+  ["p_nika", "Nika", /nika award|premios? nika/],
+  ["p_lumieres", "Lumières", /lumi[eè]res? award|premios? lumi[eè]re/],
+  ["p_aacta", "Academia australiana", /aacta|australian film institute|academia australiana/],
+  ["p_canada", "Cine canadiense", /canadian screen|genie award|premios? genie/],
+  ["p_asia", "Asian Film Awards", /asian film award/],
+  ["p_checo", "León Checo", /czech lion|le[oó]n checo/],
+  ["p_sur", "Sur", /premios? sur\b/],
+  ["p_fenix", "Fénix", /premios? f[eé]nix/],
+  ["p_condor", "Cóndor de Plata", /c[oó]ndor de plata|silver condor/],
+  ["p_tony", "Tony", /tony award|premios? tony\b(?! leblanc)/],
+  ["p_olivier", "Laurence Olivier", /laurence olivier|olivier award/],
+  ["p_max", "Premios Max", /premios? max\b/],
+  ["p_grammy", "Grammy", /grammy/],
+  ["p_pulitzer", "Pulitzer", /pulitzer/],
+  ["p_nobel", "Nobel", /\bnobel\b/],
+];
+const NOMBRE_PREMIO = Object.fromEntries([...FAMILIAS, ...PRESTIGIO].map(([f, n]) => [f, n]));
+// clase de un premio por su nombre: "basura" (no se enseña), su certamen (FAMILIAS o PRESTIGIO) o "menor" (se ve, no suma)
+function clasePremio(nombre) {
+  const n = String(nombre || "").toLowerCase();
+  if (PREMIOS_BASURA.test(n) && !/toronto|\btiff\b/.test(n)) return "basura";
+  const f = FAMILIAS.find(([, , rx]) => rx.test(n)) || PRESTIGIO.find(([, , rx]) => rx.test(n));
+  return f ? f[0] : "menor";
+}
+const cuentaPremio = (x) => x.f !== "menor" && x.f !== "honor";
 const ICONOS_PREMIO = {
   oscar: '<circle cx="12" cy="4.4" r="1.9"/><path d="M10.4 7h3.2l-.4 3.6.9 1-1 5.4h-2.2l-1-5.4.9-1z"/><path d="M8.5 20.5h7M9.5 18h5"/>',
   goya: '<circle cx="12" cy="7" r="3.2"/><path d="M7 19.5c0-4 2.2-6.4 5-6.4s5 2.4 5 6.4"/><path d="M6 20.5h12"/>',
@@ -148,7 +218,7 @@ const iconoPremio = (f) => `<svg viewBox="0 0 24 24" fill="none" stroke="current
 async function premiosDe(p) {
   const q = (p.ids || {}).wikidata;
   if (!/^Q\d+$/.test(q || "")) return null;
-  const hit = cacheLeer("premios2." + q, 30);
+  const hit = cacheLeer("premios3." + q, 30);
   if (hit) return hit;
   const sparql = `SELECT ?premio ?premioLabel ?fecha ?tipo WHERE {
     { wd:${q} p:P166 ?s . ?s ps:P166 ?premio . BIND("g" AS ?tipo) } UNION { wd:${q} p:P1411 ?s . ?s ps:P1411 ?premio . BIND("n" AS ?tipo) }
@@ -161,14 +231,14 @@ async function premiosDe(p) {
     const nombre = b.premioLabel.value;
     if (/^Q\d+$/.test(nombre)) continue;
     const fam = FAMILIAS.find(([, , rx]) => rx.test(nombre.toLowerCase()));
-    if (!fam) continue;
+    if (!fam || clasePremio(nombre) === "basura") continue;
     const anio = b.fecha ? +b.fecha.value.slice(0, 4) : null;
     const k = `${b.premio.value}|${anio}|${b.tipo.value}`;
     if (visto.has(k)) continue;
     visto.add(k);
     lista.push({ f: fam[0], n: nombre, a: anio, g: b.tipo.value === "g" });
   }
-  cacheGuardar("premios2." + q, lista);
+  cacheGuardar("premios3." + q, lista);
   return lista;
 }
 // Premios, compactos: por certamen, su estatuilla, el nombre, cuántos ganó y de cuántas candidaturas

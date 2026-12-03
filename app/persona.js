@@ -88,7 +88,7 @@ async function premiosLocales(q) {
 }
 // premios y candidaturas: premio, categoría (para enlazar con su historia), año y película
 async function premiosPersona(q) {
-  const hit = cacheLeer("ppremios3." + q, 14);
+  const hit = cacheLeer("ppremios4." + q, 14);
   if (hit) return hit;
   const filas = await sparqlWD(`SELECT ?premio ?premioLabel ?fecha ?tipo ?obra ?obraLabel WHERE {
     { wd:${q} p:P166 ?s . ?s ps:P166 ?premio . BIND("g" AS ?tipo) } UNION { wd:${q} p:P1411 ?s . ?s ps:P1411 ?premio . BIND("n" AS ?tipo) }
@@ -107,8 +107,10 @@ async function premiosPersona(q) {
     if (visto.has(k)) continue;
     visto.add(k);
     const limpio = nom.replace(/^Anexo:/, "").replace(/^./, (x) => x.toUpperCase());
-    const fam = DISTINCION.test(limpio) ? ["honor"] : FAMILIAS.find(([, , rx]) => rx.test(limpio.toLowerCase()));
-    lista.push({ f: fam ? fam[0] : "otro", n: limpio, c, a, g, oq, obra: b.obraLabel && !/^Q\d+$/.test(b.obraLabel.value) ? b.obraLabel.value : "" });
+    // los de broma o de fans (Razzie, MTV, Kids' Choice…) ni se enseñan; los que no son de referencia, aparte y sin sumar
+    const f = DISTINCION.test(limpio) ? "honor" : clasePremio(limpio);
+    if (f === "basura") continue;
+    lista.push({ f, n: limpio, c, a, g, oq, obra: b.obraLabel && !/^Q\d+$/.test(b.obraLabel.value) ? b.obraLabel.value : "" });
   }
   // las tablas de Filora sustituyen a lo que Wikidata tenga de esas mismas categorías (±1 año: la candidatura
   // se anuncia en diciembre y el premio llega en enero o febrero)
@@ -122,14 +124,15 @@ async function premiosPersona(q) {
     if (!x.g && lista.some((y) => y !== x && y.g && y.c === x.c && (!obraDe(x) || !obraDe(y) || obraDe(y) === obraDe(x)) && mismoAnio(x, y))) lista.splice(i, 1); }
   // «Premios Óscar» a secas el mismo año que un Óscar concreto: sobra
   for (let i = lista.length - 1; i >= 0; i--) { const x = lista[i];
-    if (/^Premios? /i.test(x.n) && !/ (al|a la|a los|a las|a|de honor|honor[ií]fico)\b/i.test(x.n.replace(/^Premios? (del |de la |de los )?/i, "")) && x.f !== "otro" && x.f !== "honor" && lista.some((y) => y !== x && y.f === x.f && y.a === x.a)) lista.splice(i, 1); }
+    if (/^Premios? /i.test(x.n) && !/ (al|a la|a los|a las|a|de honor|honor[ií]fico)\b/i.test(x.n.replace(/^Premios? (del |de la |de los )?/i, "")) && FAMILIAS.some(([k]) => k === x.f) && lista.some((y) => y !== x && y.f === x.f && y.a === x.a)) lista.splice(i, 1); }
   // películas sin título en español ni inglés en Wikidata: el de su artículo de Wikipedia
   const sin = [...new Set(lista.filter((x) => x.oq && !x.obra).map((x) => x.oq))];
   if (sin.length) { const E = await entidadesWD(sin, "labels|sitelinks", "eswiki|enwiki").catch(() => ({})); for (const x of lista) if (x.oq && !x.obra) x.obra = etiqueta(E[x.oq]); }
   lista.sort((x, y) => (y.a || 0) - (x.a || 0) || y.g - x.g);
-  const cine = lista.filter((x) => x.f !== "honor");
-  const out = { lista, ganados: cine.filter((x) => x.g).length, nominaciones: cine.length };
-  cacheGuardar("ppremios3." + q, out);
+  // solo suman los premios de referencia (FAMILIAS y PRESTIGIO): ni distinciones ni premios menores
+  const cuentan = lista.filter(cuentaPremio);
+  const out = { lista, ganados: cuentan.filter((x) => x.g).length, nominaciones: cuentan.length };
+  cacheGuardar("ppremios4." + q, out);
   return out;
 }
 // biografía de Wikipedia: la entrada y los apartados de vida y carrera (no filmografía, premios ni referencias)
@@ -176,9 +179,11 @@ async function notasImdbLista(L) {
 }
 // premios agrupados por certamen: [{f, nombre, g, n}]
 // condecoraciones y homenajes (no son premios de cine): aparte, como «Distinciones»
-const DISTINCION = /^(orden|comendador|oficial de la|caballero|miembro de|estrella del paseo|doctor honoris|medalla|hijo predilecto|socio de honor)|orden del m[ée]rito|orden de las artes/i;
-const familiasPremios = (lista) => [...FAMILIAS.map(([f, nombre]) => [f, nombre]), ["otro", "Otros premios"], ["honor", "Distinciones"]].map(([f, nombre]) => { const L = lista.filter((x) => x.f === f); return L.length ? { f, nombre, g: L.filter((x) => x.g).length, n: L.length } : null; })
-  .filter(Boolean).sort((a, b) => ["otro", "honor"].indexOf(a.f) - ["otro", "honor"].indexOf(b.f) || b.g - a.g || b.n - a.n);
+const DISTINCION = /^(orden|comendador|oficial de la|caballero|miembro de|estrella (del|en el) paseo|doctor honoris|medalla|hijo predilecto|socio de honor)|orden del m[ée]rito|orden de las artes|hollywood walk of fame|kennedy center|afi life achievement|presidential medal|l[ée]gion d.honneur|legi[oó]n de honor|national medal of arts|princesa de asturias|pr[ií]ncipe de asturias|princess of asturias|disney legend/i;
+// primero los de FAMILIAS y PRESTIGIO (los que suman), después «Otros premios» (menores, no suman) y las distinciones
+const familiasPremios = (lista) => [...FAMILIAS.map(([f, nombre]) => [f, nombre]), ...PRESTIGIO.map(([f, nombre]) => [f, nombre]), ["menor", "Otros premios"], ["honor", "Distinciones"]].map(([f, nombre]) => { const L = lista.filter((x) => x.f === f); return L.length ? { f, nombre, g: L.filter((x) => x.g).length, n: L.length } : null; })
+  .filter(Boolean).sort((a, b) => ["menor", "honor"].indexOf(a.f) - ["menor", "honor"].indexOf(b.f) || b.g - a.g || b.n - a.n);
+const estatuillaDe = (f) => estatuilla(FAMILIAS.some(([k]) => k === f) ? f : "laurel");
 const conHistoria = (f) => PREMIOS_ORDEN.some(([k]) => k === f); // premios con historia completa en Filora
 
 // ---------------------------------------------------------------- piezas
@@ -196,7 +201,7 @@ function filaPremio(x, P, L) {
   // cada premio lleva a su historia (los 9 de Filora con sus datos; cualquier otro, desde Wikidata)
   const base = x.f === "honor" ? "" : conHistoria(x.f) ? `#/premios?p=${x.f}&c=${x.c}` : /^Q\d+$/.test(x.c || "") ? `#/premios?p=${x.c}` : "";
   const edicion = base && x.a ? `<a class="pb-ed" href="${base}&a=${x.a}&ver=edicion" title="Todas las categorías de ${x.a}">Edición ${x.a}</a>` : "";
-  return `<li class="${x.g ? "gana" : ""}"><span class="pi">${["otro", "honor"].includes(x.f) ? estatuilla("laurel") : estatuilla(x.f)}</span>
+  return `<li class="${x.g ? "gana" : ""}"><span class="pi">${estatuillaDe(x.f)}</span>
     <span class="pb-pr-t">${base ? `<a class="pb-pr-n" href="${base}${x.a ? `&a=${x.a}` : ""}" title="Historia de este premio"><b>${esc(x.n)}</b></a>` : `<b>${esc(x.n)}</b>`}${obra ? `<span>por ${obra}</span>` : ""}</span>
     <span class="pb-gan ${x.g ? "si" : ""}">${x.f === "honor" ? "Distinción" : x.g ? "Ganado" : "Candidatura"}</span>${edicion}</li>`;
 }
@@ -259,9 +264,9 @@ const PZ = {
   // premios por certamen: estatuilla, ganados y candidaturas (lleva a Premios filtrado por ese certamen)
   estante: (M, max = 9) => {
     if (!M.PR) return `<div class="pz-cargando">Buscando sus premios…</div>`;
-    const F = familiasPremios(M.PR.lista).filter((g) => g.f !== "honor").slice(0, max);
+    const F = familiasPremios(M.PR.lista.filter(cuentaPremio)).slice(0, max);
     if (!F.length) return `<p class="dim">Sin premios registrados.</p>`;
-    return `<div class="pz-estante">${F.map((g) => `<button class="${g.g ? "gana" : ""}" data-pzpfam="${g.f}" title="Ver sus ${esc(g.nombre)}"><span class="pi">${estatuilla(g.f === "otro" ? "laurel" : g.f)}</span><b>${g.g || g.n}</b><span>${esc(g.nombre)}<small>${g.g ? (g.n > g.g ? `de ${g.n} candidaturas` : g.g === 1 ? "ganado" : "ganados") : g.n === 1 ? "candidatura" : "candidaturas"}</small></span></button>`).join("")}</div>`;
+    return `<div class="pz-estante">${F.map((g) => `<button class="${g.g ? "gana" : ""}" data-pzpfam="${g.f}" title="Ver sus ${esc(g.nombre)}"><span class="pi">${estatuillaDe(g.f)}</span><b>${g.g || g.n}</b><span>${esc(g.nombre)}<small>${g.g ? (g.n > g.g ? `de ${g.n} candidaturas` : g.g === 1 ? "ganado" : "ganados") : g.n === 1 ? "candidatura" : "candidaturas"}</small></span></button>`).join("")}</div>`;
   },
   // carátula de una película suya: tu nota o tu %, estatuilla si ganó algo por ella, año y personaje o papel
   insignia: (x) => (x.m ? notaDe(x) : x.pct != null ? matchTag(x.pct, x.crit) : ""),
@@ -338,10 +343,12 @@ const PZ = {
     if (!M.PR) return `<div class="pz-cargando">Buscando sus premios…</div>`;
     if (!M.PR.lista.length) return `<p class="dim">Sin premios registrados en Wikidata.</p>`;
     const F = familiasPremios(M.PR.lista), sel = F.some((g) => g.f === st.pfam) ? st.pfam : "";
-    const X = M.PR.lista.filter((x) => (!sel || x.f === sel) && (!st.soloG || x.g));
+    // sin elegir certamen, solo los que cuentan; los menores y las distinciones, con su botón
+    const de = (x) => (sel ? x.f === sel : cuentaPremio(x));
+    const X = M.PR.lista.filter((x) => de(x) && (!st.soloG || x.g));
     const porAnio = new Map(); for (const x of X) porAnio.set(x.a || 0, [...(porAnio.get(x.a || 0) || []), x]);
-    return `<div class="pb-pfam">${F.map((g) => `<button class="${g.g ? "gana" : ""} ${sel === g.f ? "on" : ""}" data-pfam="${g.f}"><span class="pi">${estatuilla(["otro", "honor"].includes(g.f) ? "laurel" : g.f)}</span><b>${g.g}</b><span>${esc(g.nombre)}<br><small>${g.g ? `${g.g} ${g.g === 1 ? "ganado" : "ganados"} · ` : ""}${g.n} ${g.n === 1 ? "candidatura" : "candidaturas"}</small></span></button>`).join("")}</div>
-      <div class="pb-pfil"><div class="seg"><button class="${!st.soloG ? "on" : ""}" data-pg="">Todo · ${M.PR.lista.filter((x) => !sel || x.f === sel).length}</button><button class="${st.soloG ? "on" : ""}" data-pg="1">Solo ganados · ${M.PR.lista.filter((x) => x.g && (!sel || x.f === sel)).length}</button></div>${sel ? `<button class="chip on" data-pfam="${sel}">${esc(F.find((g) => g.f === sel).nombre)} ${icon("x")}</button>` : ""}</div>
+    return `<div class="pb-pfam">${F.map((g) => `<button class="${g.g ? "gana" : ""} ${sel === g.f ? "on" : ""} ${["menor", "honor"].includes(g.f) ? "nocuenta" : ""}" data-pfam="${g.f}"><span class="pi">${estatuillaDe(g.f)}</span><b>${g.g}</b><span>${esc(g.nombre)}<br><small>${["menor", "honor"].includes(g.f) ? "no suman · " : ""}${g.g ? `${g.g} ${g.g === 1 ? "ganado" : "ganados"} · ` : ""}${g.n} ${g.n === 1 ? "candidatura" : "candidaturas"}</small></span></button>`).join("")}</div>
+      <div class="pb-pfil"><div class="seg"><button class="${!st.soloG ? "on" : ""}" data-pg="">Todo · ${M.PR.lista.filter(de).length}</button><button class="${st.soloG ? "on" : ""}" data-pg="1">Solo ganados · ${M.PR.lista.filter((x) => x.g && de(x)).length}</button></div>${sel ? `<button class="chip on" data-pfam="${sel}">${esc(F.find((g) => g.f === sel).nombre)} ${icon("x")}</button>` : ""}</div>
       <div class="pb-anios">${[...porAnio].map(([a, Y]) => `<div class="pb-anio"><div class="pb-anio-a">${a || "—"}</div><ul class="pb-prem">${Y.map((x) => filaPremio(x, M.P, M.L)).join("")}</ul></div>`).join("")}</div>`;
   },
   bio: (M) => {
@@ -376,7 +383,7 @@ const pzTabs = (st, T) => `<nav class="pz-tabs" id="pzTabs" role="tablist">${T.m
 // Columna con sus datos (foto, nacimiento, cifras, géneros, premios y enlaces) y, a la derecha, pestañas.
 function pzFicha(M, st) {
   const P = M.P;
-  const T = [["pelis", "Películas", M.L && M.L.length], ["premios", "Premios", M.PR && M.PR.lista.length], ["colab", "Colaboradores", M.X && M.X.colab.length], ["bio", "Biografía"]];
+  const T = [["pelis", "Películas", M.L && M.L.length], ["premios", "Premios", M.PR && M.PR.nominaciones], ["colab", "Colaboradores", M.X && M.X.colab.length], ["bio", "Biografía"]];
   if (!T.some(([k]) => k === st.tab)) st.tab = "pelis";
   const dl = [P.nace && ["Nacimiento", `${esc(P.nace.f)}${P.nace.l ? `<br><span class="dim">${esc(P.nace.l)}</span>` : ""}`], P.muere ? ["Fallecimiento", `${esc(P.muere.f)}${P.edad != null ? `<br><span class="dim">a los ${P.edad} años</span>` : ""}`] : P.edad != null && ["Edad", `${P.edad} años`],
     P.paises.length && ["Nacionalidad", esc(P.paises.join(" y "))]].filter(Boolean);
@@ -394,7 +401,7 @@ function pzFicha(M, st) {
       <dl class="pzb-dl">${dl.map(([t, d]) => `<div><dt>${t}</dt><dd>${d}</dd></div>`).join("")}</dl>
       ${PZ.cifrasHTML(M, "pzb-cifras")}
       ${M.X && M.X.generos.length ? `<h3 class="pz-h3">Géneros</h3>${PZ.generos(M)}` : ""}
-      ${M.PR && M.PR.lista.length ? `<h3 class="pz-h3">Premios</h3>${PZ.estante(M, 8)}` : ""}
+      ${M.PR && M.PR.nominaciones ? `<h3 class="pz-h3">Premios</h3>${PZ.estante(M, 8)}` : ""}
       ${PZ.enlaces(M)}</aside>
     <div class="pzb-main">${pzTabs(st, T)}<div class="pz-panel">${cuerpo}</div></div></div>`;
 }
@@ -487,8 +494,9 @@ VIEWS.persona = async (v, qs) => {
     M.carrera = anios.length ? (Math.min(...anios) === Math.max(...anios) ? String(anios[0]) : `${Math.min(...anios)}–${Math.max(...anios) >= hoy - 1 ? "hoy" : Math.max(...anios)}`) : null;
     // premios por película (la estatuilla de la carátula): el mejor (ganado antes que candidatura; Óscar antes que el resto)
     M.porPeli = new Map();
-    if (M.PR) for (const x of M.PR.lista) { if (!x.oq || ["otro", "honor"].includes(x.f)) continue;
-      const a = M.porPeli.get(x.oq), mejor = !a || (x.g && !a.g) || (x.g === a.g && PREMIOS_ORDEN.findIndex(([k]) => k === x.f) < PREMIOS_ORDEN.findIndex(([k]) => k === a.f));
+    const rango = (f) => { const i = PREMIOS_ORDEN.findIndex(([k]) => k === f); return i < 0 ? 99 : i; };
+    if (M.PR) for (const x of M.PR.lista) { if (!x.oq || !cuentaPremio(x)) continue;
+      const a = M.porPeli.get(x.oq), mejor = !a || (x.g && !a.g) || (x.g === a.g && rango(x.f) < rango(a.f));
       if (mejor) M.porPeli.set(x.oq, { f: x.f, g: x.g, txt: `${x.g ? "Ganó" : "Candidatura"}: ${x.n}${x.a ? ` (${x.a})` : ""}` }); }
   };
 
