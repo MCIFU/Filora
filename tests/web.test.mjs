@@ -229,6 +229,9 @@ await prueba("Página de persona «Ficha»: datos, filmografía, colaboradores, 
   // Películas: filmografía (con la que has visto marcada), tú, géneros y cifras
   await p.waitForFunction(() => document.querySelectorAll(".pz-filmo tbody tr:not(.pz-dec)").length === 3, null, { timeout: 8000 });
   assert.equal((await p.$$(".pz-filmo tr.vista")).length, 1, "Lo imposible: ya la has visto");
+  assert.deepEqual(await p.$$eval(".pz-filmo thead th", (t) => t.map((x) => x.textContent)), ["Año", "", "Título", "Webs", "Tú"], "nota de las webs, no solo IMDb");
+  assert.ok(await p.$(".pz-filmo .ex-web[data-nwtt]"), "cada película pide la nota de las webs");
+  assert.ok(!(await p.$(".pz-disp, .pz-disp-caja")), "sin el gráfico «Su carrera en IMDb»");
   assert.match(await p.textContent(".pz-tu"), /Has visto 1 de sus 3 películas/);
   await p.waitForFunction(() => /Fantástico/.test(document.querySelector(".pzb-lado")?.textContent || ""), null, { timeout: 8000 });
   assert.match(await p.textContent(".pz-cifras"), /3\s*películas[\s\S]*1\/3\s*vistas por ti/);

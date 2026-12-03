@@ -234,7 +234,6 @@ async function extraPersona(q, L) {
 }
 
 // ---------------------------------------------------------------- piezas de la página (las comparten los 4 diseños)
-const votosTxt = (n) => (n >= 1e6 ? `${fmt1(n / 1e6)} M` : n >= 1000 ? `${Math.round(n / 1000)} mil` : n || "");
 const cap1 = (s) => (s ? s[0].toUpperCase() + s.slice(1) : "");
 const PZ = {
   foto: (M, w, cls = "") => `<div class="pz-foto ${cls}">${M.P.foto ? `<img src="${M.P.foto(w)}" alt="${esc(M.P.nombre)}" referrerpolicy="no-referrer" ${M.P.fotoRespaldo ? `onerror="this.onerror=null;this.src='${M.P.fotoRespaldo}'"` : ""}>` : `<div class="ph"><b>${esc(M.P.iniciales)}</b></div>`}</div>`,
@@ -248,7 +247,8 @@ const PZ = {
     if (M.PR) c.push([M.PR.ganados, M.PR.ganados === 1 ? "premio" : "premios", "pre"], [M.PR.nominaciones, "candidaturas", "can"]);
     if (M.L) c.push([`${M.vistas.length}<small>/${M.suyas.length}</small>`, "vistas por ti", "vis"]);
     if (M.media != null) c.push([fmt1(M.media), "tu media", "med"]);
-    if (M.mediaImdb != null) c.push([fmt1(M.mediaImdb), "media IMDb", "imd"]);
+    const mw = (M.suyas || []).filter((x) => x.imdb && x.imdb[1] >= 1000).map(webV).filter(Boolean); // media de las webs de sus películas conocidas
+    if (mw.length >= 3) c.push([fmt1(mean(mw)), "media webs", "imd"]);
     return c;
   },
   cifrasHTML: (M, cls = "") => `<div class="pz-cifras ${cls}">${PZ.cifras(M).map(([x, l, k]) => `<div class="c-${k}"><b>${x}</b><span>${l}</span></div>`).join("")}</div>`,
@@ -263,17 +263,25 @@ const PZ = {
   insignia: (x) => (x.m ? notaDe(x) : x.pct != null ? matchTag(x.pct, x.crit) : ""),
   sub: (M, x) => { const pj = M.X && M.X.pers[x.q]; return pj ? `como ${esc(pj[0])}` : M.dirige && !x.roles.has("Dirección") ? esc([...x.roles].join(" · ")) : ""; },
   premioDe: (M, x) => { const r = M.porPeli && M.porPeli.get(x.q); return r ? `<span class="pz-gana ${r.g ? "" : "cand"}" title="${esc(r.txt)}">${estatuilla(r.f)}</span>` : ""; },
+  // nota de las webs (media sobre 10 de FilmAffinity, IMDb, Letterboxd y SensaCine): la de la caché nw.<tt>, la guardada en
+  // tu colección si la viste o, mientras llegan las demás, la de IMDb (en el PC se piden al verse, como en «Por ver»)
+  webs: (x) => {
+    if (x.m && !(x.i && leerNW(x.i))) { const w = notasWebDe(x.m);
+      if (w.length >= 2) { const v = Math.round(mean(w.map((y) => y[1])) * 10) / 10;
+        return `<span class="ex-web" style="--c:${colorNota(v)}" title="Nota de las webs: ${fmt1(v)} (media de ${w.map((y) => y[0]).join(", ")})">${fmt1(v)}</span>`; } }
+    return notaWebsHTML({ ids: { imdb: x.i || "" }, imdbNota: x.imdb });
+  },
   carta: (M, x, cls = "") => `<div class="pz-pc ${x.m ? "vista" : ""} ${cls}" ${abrirX(x)}><span class="pz-pc-c">${cartelP(x)}${PZ.insignia(x)}${PZ.premioDe(M, x)}</span>
-    <b>${esc(x.t)}</b><small>${[x.anio, x.imdb ? `IMDb ${fmt1(x.imdb[0])}` : ""].filter(Boolean).join(" · ")}</small>${PZ.sub(M, x) ? `<small class="pz-pj">${PZ.sub(M, x)}</small>` : ""}</div>`,
+    <b>${esc(x.t)}</b><small class="pz-pc-a">${x.anio || ""}${PZ.webs(x)}</small>${PZ.sub(M, x) ? `<small class="pz-pj">${PZ.sub(M, x)}</small>` : ""}</div>`,
   conocido: (M, n = 6) => (M.L ? `<div class="pz-tira">${M.conocido.slice(0, n).map((x) => PZ.carta(M, x)).join("")}</div>` : `<div class="pz-cargando">Cargando sus películas…</div>`),
   // tú y esta persona: cuántas has visto, tu media frente a IMDb, la que más te gustó y la siguiente
   tu: (M) => {
     if (!M.L) return "";
     const V = M.vistas, sig = M.faltan[0], pv = M.suyas.length ? Math.round((100 * V.length) / M.suyas.length) : 0;
-    const imdbV = V.map((x) => x.imdb && x.imdb[0]).filter(Boolean), dif = M.media != null && imdbV.length ? M.media - mean(imdbV) : null;
+    const webV_ = V.map(webV).filter(Boolean), dif = M.media != null && webV_.length ? M.media - mean(webV_) : null;
     return `<div class="pz-tu"><div class="pz-tu-f">${V.length ? `Has visto <b>${V.length}</b> de sus <b>${M.suyas.length}</b> ${M.dirige ? "películas como director" + (M.P.mujer ? "a" : "") : "películas"}` : `Aún no has visto ninguna de sus <b>${M.suyas.length}</b> películas`}</div>
       <div class="pz-barra" title="${pv} %"><i style="width:${pv}%"></i></div>
-      <dl class="pz-tu-dl">${M.media != null ? `<div><dt>Tu media</dt><dd>${scoreBadge(M.media)}${dif != null ? `<span class="dim">${Math.abs(dif) < 0.15 ? "como IMDb" : `${dif > 0 ? "+" : "−"}${fmt1(Math.abs(dif))} frente a IMDb`}</span>` : ""}</dd></div>` : ""}
+      <dl class="pz-tu-dl">${M.media != null ? `<div><dt>Tu media</dt><dd>${scoreBadge(M.media)}${dif != null ? `<span class="dim">${Math.abs(dif) < 0.15 ? "como las webs" : `${dif > 0 ? "+" : "−"}${fmt1(Math.abs(dif))} frente a las webs`}</span>` : ""}</dd></div>` : ""}
         ${V[0] && V[0].m.nota != null ? `<div><dt>La que más te gustó</dt><dd><a href="javascript:void 0" ${abrirX(V[0])}>${esc(V[0].t)}</a> ${notaDe(V[0])}</dd></div>` : ""}
         ${sig ? `<div><dt>${V.length ? "La siguiente para ti" : "Para empezar"}</dt><dd><a href="javascript:void 0" ${abrirX(sig)}>${esc(sig.t)}</a> ${matchTag(sig.pct, sig.crit)}${PZ.pendBtn(sig)}</dd></div>` : ""}</dl></div>`;
   },
@@ -296,42 +304,6 @@ const PZ = {
   },
   generos: (M) => { if (!M.X || !M.X.generos.length) return ""; const max = M.X.generos[0].n;
     return `<ul class="pz-gen">${M.X.generos.slice(0, 7).map((g) => `<li><span>${esc(g.t)}</span><i style="--w:${((100 * g.n) / max).toFixed(0)}%"></i><b>${g.n}</b></li>`).join("")}</ul>`; },
-  // su carrera en un gráfico: año (x) y nota de IMDb (y); tamaño = votos; verde = vistas; aro dorado = premiada.
-  // Se dibuja después de pintar, al ancho real de su caja (así el texto sale a su tamaño en el PC y en el móvil)
-  dispersion: (M, alto = 230) => {
-    if (!M.L) return "";
-    if (M.suyas.filter((x) => x.anio && x.imdb && x.imdb[1] >= 500).length < 4) return `<p class="dim">Faltan notas de IMDb para dibujar su carrera.</p>`;
-    return `<div class="pz-disp-caja" data-alto="${alto}"></div><div class="pz-disp-ley"><span><i></i>Sus películas · tamaño = votos en IMDb</span><span><i class="v"></i>Las que has visto</span><span><i class="p"></i>Premiadas</span></div>`;
-  },
-  dibujarDisp: (M, caja) => {
-    const X = M.suyas.filter((x) => x.anio && x.imdb && x.imdb[1] >= 500);
-    const W = Math.max(280, caja.clientWidth), H = +caja.dataset.alto * (W < 500 ? 0.85 : 1), pl = 26, pr = 10, pt = 18, pb = 22;
-    const a0 = Math.min(...X.map((x) => x.anio)) - 1, a1 = Math.max(...X.map((x) => x.anio)) + 1;
-    const n0 = Math.max(1, Math.floor(Math.min(...X.map((x) => x.imdb[0])) - 0.3)), n1 = Math.min(10, Math.ceil(Math.max(...X.map((x) => x.imdb[0])) + 0.6));
-    const xs = (a) => pl + ((a - a0) / (a1 - a0)) * (W - pl - pr), ys = (n) => pt + (1 - (n - n0) / (n1 - n0)) * (H - pt - pb);
-    const vmax = Math.max(...X.map((x) => x.imdb[1])), r = (v) => (W < 500 ? 2.5 : 3) + (W < 500 ? 6 : 9) * Math.sqrt(v / vmax);
-    const paso = (a1 - a0) / (W / 70) > 5 ? 10 : 5, marcasA = []; for (let a = Math.ceil(a0 / paso) * paso; a <= a1; a += paso) marcasA.push(a);
-    const marcasN = []; for (let n = Math.ceil(n0); n <= n1; n++) marcasN.push(n);
-    // nombres de las más votadas, sin pisarse entre ellos ni tapar otros puntos: arriba, abajo, a la derecha o a la izquierda
-    const choca = (a, b) => !(a[2] < b[0] || a[0] > b[2] || a[3] < b[1] || a[1] > b[3]);
-    const puntos = [...X].sort((a, b) => b.imdb[1] - a.imdb[1]).slice(0, 12).map((x) => { const cx = xs(x.anio), cy = ys(x.imdb[0]), rr = r(x.imdb[1]); return { x, c: [cx - rr, cy - rr, cx + rr, cy + rr] }; });
-    const puestos = [], etiquetas = [];
-    for (const x of [...X].sort((a, b) => b.imdb[1] - a.imdb[1]).slice(0, W < 500 ? 3 : 6)) {
-      const t = x.t.length > 24 ? x.t.slice(0, 23) + "…" : x.t, w = t.length * 6.4, px = xs(x.anio), py = ys(x.imdb[0]), rr = r(x.imdb[1]);
-      const sitios = [[px, py - rr - 5, "middle"], [px, py + rr + 13, "middle"], [px + rr + 4, py + 4, "start"], [px - rr - 4, py + 4, "end"]];
-      for (const [lx, ly, an] of sitios) {
-        const x0 = an === "middle" ? lx - w / 2 : an === "start" ? lx : lx - w, caja2 = [x0, ly - 10, x0 + w, ly + 2];
-        if (x0 < pl || x0 + w > W - pr + 4 || ly < 10 || ly > H - pb + 2) continue;
-        if (puestos.some((o) => choca(caja2, o)) || puntos.some((o) => o.x !== x && choca(caja2, o.c))) continue;
-        puestos.push(caja2); etiquetas.push(`<text x="${lx.toFixed(1)}" y="${ly.toFixed(1)}" class="t" text-anchor="${an}">${esc(t)}</text>`); break; }
-    }
-    caja.innerHTML = `<svg class="pz-disp" width="${W}" height="${H}" viewBox="0 0 ${W} ${H}" role="img" aria-label="Notas de IMDb de sus películas por año">
-      ${marcasN.map((n) => `<line x1="${pl}" x2="${W - pr}" y1="${ys(n)}" y2="${ys(n)}" class="g"/><text x="${pl - 7}" y="${ys(n) + 4}" class="e" text-anchor="end">${n}</text>`).join("")}
-      ${marcasA.map((a) => `<text x="${xs(a)}" y="${H - 5}" class="e" text-anchor="middle">${a}</text>`).join("")}
-      ${[...X].sort((a, b) => b.imdb[1] - a.imdb[1]).map((x) => { const pm = M.porPeli && M.porPeli.get(x.q);
-        return `<circle cx="${xs(x.anio).toFixed(1)}" cy="${ys(x.imdb[0]).toFixed(1)}" r="${r(x.imdb[1]).toFixed(1)}" class="${x.m ? "v" : ""} ${pm && pm.g ? "p" : ""}" ${abrirX(x)}><title>${esc(x.t)} (${x.anio}) · IMDb ${fmt1(x.imdb[0])} · ${votosTxt(x.imdb[1])} votos${x.m && x.m.nota != null ? ` · tu nota ${fmt1(x.m.nota)}` : ""}${pm ? ` · ${esc(pm.txt)}` : ""}</title></circle>`; }).join("")}
-      ${etiquetas.join("")}</svg>`;
-  },
   // filmografía: papel, orden, lista o carátulas (y por décadas si se ordena por año)
   filmo: (M, st, def = "lista") => {
     if (!M.L) return `<div class="pz-cargando">Cargando sus películas…</div>`;
@@ -345,8 +317,8 @@ const PZ = {
     const verMas = todas > 18 ? `<button class="pz-mas pz-ver" data-pzmas="filmoTodo">${st.filmoTodo ? "Ver menos" : `Ver las ${todas}`}</button>` : "";
     let dec = null;
     const filas = F.map((x) => { const d = x.anio ? Math.floor(x.anio / 10) * 10 : null, cab = decadas && d !== dec ? `<tr class="pz-dec"><td colspan="5">${d ? `Años ${d}` : "Sin fecha"}</td></tr>` : ""; dec = d;
-      return `${cab}<tr class="${x.m ? "vista" : ""}" ${abrirX(x)}><td>${x.anio || "—"}</td><td><span class="pb-mc">${cartelP(x)}</span></td><td><b>${esc(x.t)}</b>${PZ.premioDe(M, x)}<small>${PZ.sub(M, x) || (R ? "" : esc([...x.roles].join(" · ")))}</small></td><td>${x.imdb ? `<b class="pb-imdb">${fmt1(x.imdb[0])}</b><small class="dim"> ${votosTxt(x.imdb[1])}</small>` : ""}</td><td>${tu(x)}</td></tr>`; }).join("");
-    const lista = `<table class="pb-tabla pz-filmo"><thead><tr><th>Año</th><th></th><th>Título</th><th>IMDb</th><th>Tú</th></tr></thead><tbody>${filas}</tbody></table>`;
+      return `${cab}<tr class="${x.m ? "vista" : ""}" ${abrirX(x)}><td>${x.anio || "—"}</td><td><span class="pb-mc">${cartelP(x)}</span></td><td><b>${esc(x.t)}</b>${PZ.premioDe(M, x)}<small>${PZ.sub(M, x) || (R ? "" : esc([...x.roles].join(" · ")))}</small></td><td>${PZ.webs(x)}</td><td>${tu(x)}</td></tr>`; }).join("");
+    const lista = `<table class="pb-tabla pz-filmo"><thead><tr><th>Año</th><th></th><th>Título</th><th title="Media sobre 10 de FilmAffinity, IMDb, Letterboxd y SensaCine">Webs</th><th>Tú</th></tr></thead><tbody>${filas}</tbody></table>`;
     const rej = `<div class="pz-rej">${F.map((x) => PZ.carta(M, x)).join("")}</div>`;
     return `<div class="pb-ffil">${M.roles.length > 1 ? `<div class="seg"><button class="${!R ? "on" : ""}" data-psrol="">Todo · ${M.L.length}</button>${M.roles.map((r) => `<button class="${R === r ? "on" : ""}" data-psrol="${r}">${r} · ${M.L.filter((x) => x.roles.has(r)).length}</button>`).join("")}</div>` : ""}
       <div class="pb-ffil-d"><label class="pb-orden">Ordenar <select class="select" id="psOrden">${Object.entries(PZ_ORDEN).map(([k, [l]]) => `<option value="${k}" ${st.orden === k ? "selected" : ""}>${l}</option>`).join("")}</select></label>
@@ -374,7 +346,14 @@ const PZ = {
   },
   pendBtn: (x) => (ro() ? "" : x.pend ? `<span class="pz-ya" title="En tus pendientes">${icon("bookmark", true)}</span>` : `<button class="icon-btn" data-pzpend="${x.q}" title="Guardar en pendientes">${icon("bookmark")}</button>`),
 };
-const PZ_ORDEN = { anio: ["Año", (a, b) => (b.anio || 0) - (a.anio || 0)], fama: ["Más conocidas", (a, b) => b.sl - a.sl], imdb: ["Nota IMDb", (a, b) => ((b.imdb || [])[0] || 0) - ((a.imdb || [])[0] || 0)],
+// la nota de las webs de una película suya como número (para ordenar y para «Tú»)
+function webV(x) {
+  const n = x.i && typeof leerNW === "function" && leerNW(x.i), m = n && mediaWebs(n);
+  if (m) return m.v;
+  const w = x.m ? notasWebDe(x.m) : [];
+  return w.length ? mean(w.map((y) => y[1])) : x.imdb ? x.imdb[0] : 0;
+}
+const PZ_ORDEN = { anio: ["Año", (a, b) => (b.anio || 0) - (a.anio || 0)], fama: ["Más conocidas", (a, b) => b.sl - a.sl], webs: ["Nota de las webs", (a, b) => webV(b) - webV(a)],
   tu: ["Para ti", (a, b) => ((b.m ? (b.m.nota ?? 0) * 10 : b.pct ?? -1)) - ((a.m ? (a.m.nota ?? 0) * 10 : a.pct ?? -1))] };
 const pzTabs = (st, T) => `<nav class="pz-tabs" id="pzTabs" role="tablist">${T.map(([k, l, n]) => `<button role="tab" class="${st.tab === k ? "on" : ""}" data-pzt="${k}">${l}${n ? `<span>${n}</span>` : ""}</button>`).join("")}</nav>`;
 
@@ -388,7 +367,7 @@ function pzFicha(M, st) {
     P.paises.length && ["Nacionalidad", esc(P.paises.join(" y "))]].filter(Boolean);
   const cuerpo = {
     pelis: () => (M.L ? `<h3 class="pz-h3">${P.mujer ? "Conocida" : "Conocido"} por</h3>${PZ.conocido(M, 6)}
-      <div class="pzb-fila">${PZ.tu(M)}${PZ.dispersion(M, 180) ? `<div class="pzb-carrera"><h3 class="pz-h3">Su carrera en IMDb</h3>${PZ.dispersion(M, 180)}</div>` : ""}</div>
+      ${PZ.tu(M)}
       <h3 class="pz-h3">Filmografía</h3>${PZ.filmo(M, st)}` : `<div class="pz-cargando">Cargando sus películas…</div>`),
     premios: () => PZ.premios(M, st),
     colab: () => PZ.colab(M, 18),
@@ -406,8 +385,6 @@ function pzFicha(M, st) {
 
 // ---------------------------------------------------------------- la página
 S.persona_ = S.persona_ || {};
-let PZ_REDIBUJA = null; // el gráfico se rehace al cambiar el ancho de la ventana
-addEventListener("resize", () => { clearTimeout(PZ_REDIBUJA && PZ_REDIBUJA.t); if (PZ_REDIBUJA) PZ_REDIBUJA.t = setTimeout(PZ_REDIBUJA, 150); });
 VIEWS.persona = async (v, qs) => {
   v.innerHTML = `<div class="cargando"><span class="bobina"></span>Buscando su ficha…</div>`;
   if (/^nm\d+$/.test(qs.get("imdb") || "")) fotoImdb(qs.get("imdb"), qs.get("n")); // la foto empieza a llegar ya
@@ -438,9 +415,8 @@ VIEWS.persona = async (v, qs) => {
     v.querySelectorAll("[data-pzscroll]").forEach((el) => { if (sc[el.dataset.pzscroll]) el.scrollLeft = sc[el.dataset.pzscroll]; });
     rellenar();
     mejorarFotos(v);
-    v.querySelectorAll(".pz-disp-caja").forEach((c) => PZ.dibujarDisp(M, c));
+    if (typeof pedirNotasWeb === "function") pedirNotasWeb(v); // en el PC, las notas de las webs de las que se ven
   };
-  PZ_REDIBUJA = () => { if (aqui()) v.querySelectorAll(".pz-disp-caja").forEach((c) => PZ.dibujarDisp(M, c)); };
   let pend = false;
   const programar = () => { if (pend) return; pend = true; requestAnimationFrame(() => { pend = false; pintar(); }); };
   // lo que se calcula con la filmografía, tus notas y los premios
@@ -463,8 +439,6 @@ VIEWS.persona = async (v, qs) => {
     const conocidas = faltan.filter((x) => (x.imdb ? x.imdb[1] >= 3000 : x.sl >= 15));
     M.faltan = conocidas.length >= Math.min(3, faltan.length) ? conocidas : faltan;
     M.conocido = [...M.suyas].sort((a, b) => b.sl - a.sl);
-    const conImdb = M.suyas.filter((x) => x.imdb && x.imdb[1] >= 1000);
-    M.mediaImdb = conImdb.length >= 3 ? mean(conImdb.map((x) => x.imdb[0])) : null;
     const anios = M.suyas.map((x) => x.anio).filter((a) => a && a <= hoy + 1);
     M.carrera = anios.length ? (Math.min(...anios) === Math.max(...anios) ? String(anios[0]) : `${Math.min(...anios)}–${Math.max(...anios) >= hoy - 1 ? "hoy" : Math.max(...anios)}`) : null;
     // premios por película (la estatuilla de la carátula): el mejor (ganado antes que candidatura; Óscar antes que el resto)

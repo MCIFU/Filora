@@ -2931,9 +2931,6 @@ html.denso .strip, html.denso .posters { gap: 14px; }
 td .pz-gana { position: static; display: inline-grid; width: 20px; height: 20px; background: none; vertical-align: -4px; margin-left: 6px; } td .pz-gana svg { width: 17px; height: 17px; }
 
 /* tú y su cine | su carrera en IMDb */
-.pzb-fila { display: grid; grid-template-columns: minmax(0, 1fr) minmax(0, 1.35fr); gap: 0 32px; margin-top: 24px; align-items: start; }
-.pzb-fila > :only-child { grid-column: 1 / -1; }
-.pzb-carrera .pz-h3 { margin-top: 0; }
 .pz-tu { padding: 14px 16px; border-left: 3px solid var(--salida); background: var(--sala-2); }
 .pz-tu-f { font-size: 16px; line-height: 1.4; } .pz-tu-f b { font: 800 20px var(--display); }
 .pz-barra { height: 5px; background: var(--linea); margin: 10px 0 12px; } .pz-barra i { display: block; height: 100%; background: var(--salida); min-width: 2px; }
@@ -2944,15 +2941,6 @@ td .pz-gana { position: static; display: inline-grid; width: 20px; height: 20px;
 .pz-tu-dl dd a { font-weight: 600; } .pz-tu-dl dd a:hover { color: var(--bombilla); } .pz-tu-dl .match { font-size: 15px; } .pz-tu-dl .match svg { width: 18px; height: 18px; }
 .pz-tu-dl .dim { font-size: 13px; } .pz-tu-dl .icon-btn { width: 32px; height: 32px; }
 .pz-ya { color: var(--salida); display: inline-flex; align-items: center; gap: 6px; font-size: 13.5px; } .pz-ya svg { width: 18px; height: 18px; }
-.pz-disp-caja { width: 100%; min-height: 120px; }
-.pz-disp { width: 100%; height: auto; display: block; overflow: visible; }
-.pz-disp .g { stroke: var(--linea); } .pz-disp .e { fill: var(--papel-3); font: 500 12px var(--texto); }
-.pz-disp .t { fill: var(--papel-2); font: 600 11.5px var(--texto); pointer-events: none; }
-.pz-disp circle { fill: rgba(var(--acento-rgb), .55); stroke: var(--sala); stroke-width: 1.5; cursor: pointer; }
-.pz-disp circle.v { fill: var(--salida); } .pz-disp circle.p { stroke: #e0b44a; stroke-width: 2.5; } .pz-disp circle:hover { fill: var(--telon); }
-.pz-disp-ley { display: flex; flex-wrap: wrap; gap: 6px 18px; font-size: 12.5px; color: var(--papel-3); margin-top: 6px; }
-.pz-disp-ley i { display: inline-block; width: 10px; height: 10px; border-radius: 50%; background: rgba(var(--acento-rgb), .55); margin-right: 6px; vertical-align: -1px; }
-.pz-disp-ley i.v { background: var(--salida); } .pz-disp-ley i.p { background: none; border: 2px solid #e0b44a; }
 
 /* filmografía */
 .pz-filmo td:nth-child(3) { width: 100%; } .pz-filmo td:nth-child(4) { white-space: nowrap; }
@@ -2980,7 +2968,6 @@ td .pz-gana { position: static; display: inline-grid; width: 20px; height: 20px;
 @media (max-width: 1100px) {
   .pzb { grid-template-columns: 250px minmax(0, 1fr); gap: 28px; }
   .pz-tira { grid-template-columns: repeat(4, minmax(0, 1fr)); } .pz-tira > :nth-child(n+5) { display: none; }
-  .pzb-fila { grid-template-columns: 1fr; gap: 22px; }
 }
 @media (max-width: 760px) {
   .pzb { grid-template-columns: minmax(0, 1fr); gap: 22px; }
@@ -2991,7 +2978,7 @@ td .pz-gana { position: static; display: inline-grid; width: 20px; height: 20px;
   .pzb-dl, .pz-cifras { margin-top: 12px !important; }
   .pz-tira { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 12px 10px; } .pz-tira > :nth-child(n+5) { display: grid; }
   .pz-rej { grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 16px 10px; }
-  .pz-tabs { top: 56px; } .pz-filmo td:nth-child(4), .pz-filmo th:nth-child(4) { display: none; }
+  .pz-tabs { top: 56px; } .pz-filmo td:first-child { width: 40px; } .pz-filmo td:last-child { width: auto; }
   .pz-pers { grid-template-columns: repeat(3, minmax(0, 1fr)); }
 }
 /* ficha: premios del lateral en una columna y filas de la filmografía más bajas */
@@ -2999,4 +2986,7 @@ td .pz-gana { position: static; display: inline-grid; width: 20px; height: 20px;
 .pz-estante button { padding: 4px 0; grid-template-columns: 26px 30px minmax(0, 1fr); }
 .pz-estante small { display: inline; margin-left: 6px; }
 .pz-filmo .pb-mc { width: 34px; }
-.pz-disp .t { paint-order: stroke; stroke: var(--sala); stroke-width: 3px; stroke-linejoin: round; }
+.pz-pc .pz-pc-a { display: flex; align-items: center; gap: 8px; }
+.pz-pc-a .ex-web, .pz-filmo .ex-web { font-size: 13px; padding: 3px 6px 2px; }
+.pz-filmo td:nth-child(4) { text-align: center; }
+.pzb-main .pz-tu { margin-top: 24px; } .pzb-main .pz-tu-dl { grid-template-columns: repeat(auto-fit, minmax(210px, 1fr)); gap: 12px 28px; }
