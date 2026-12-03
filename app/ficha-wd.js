@@ -91,7 +91,7 @@ function paginaProxima(v, f) {
     cifras: `${m ? `<div class="fd-cifra pe-pred">${predCifra(m)}</div>` : ""}${estrenada ? `<div class="fd-cifra" id="fdWebs"></div>` : ""}`,
     notas: estrenada ? B_NOTAS : "",
     vista: "",
-    acciones: ro() ? "" : `${estrenada ? `<button class="btn btn-primary btn-sm" id="pxVista">${icon("plus")}La he visto</button>` : ""}${yaPend ? `<a class="btn btn-sm" href="#/pendientes">${icon("bookmark")}Ya está en tus pendientes</a>` : `<button class="btn btn-sm ${estrenada ? "" : "btn-primary"}" id="pxPend">${icon("bookmark")}Guardar en pendientes</button>`}`,
+    acciones: botonAListas({ ...peli, fa: f.fa }) + (ro() ? "" : `${estrenada ? `<button class="btn btn-primary btn-sm" id="pxVista">${icon("plus")}La he visto</button>` : ""}${yaPend ? `<a class="btn btn-sm" href="#/pendientes">${icon("bookmark")}Ya está en tus pendientes</a>` : `<button class="btn btn-sm ${estrenada ? "" : "btn-primary"}" id="pxPend">${icon("bookmark")}Guardar en pendientes</button>`}`),
     resena: "",
     extras: estrenada ? B_EXTRAS : "", donde: B_DONDE,
     trama: f.sinopsis ? `<section><div class="sub">Sinopsis</div><p class="ps-bio pe-sin">${esc(f.sinopsis)}</p></section>` : "",
@@ -180,8 +180,8 @@ VIEWS.pelicula = async (v, qs) => {
       ${futura ? "" : `<div class="fd-cifra" id="fdWebs"></div>${mia ? `<div class="fd-cifra" id="fdFinal"></div>` : ""}`}`,
     notas: futura ? "" : B_NOTAS,
     vista: "",
-    acciones: mia ? `<button class="btn btn-primary btn-sm" data-open="${mia.id}">${icon("check")}La has visto · abrir tu ficha</button>`
-      : ro() ? "" : futura ? `<button class="btn btn-primary btn-sm" id="pePend">${icon("bookmark")}Guardar en pendientes</button>` : `<button class="btn btn-primary btn-sm" id="peVista">${icon("plus")}La he visto</button><button class="btn btn-sm" id="pePend">${icon("bookmark")}A pendientes</button>`,
+    acciones: botonAListas(peli) + (mia ? `<button class="btn btn-primary btn-sm" data-open="${mia.id}">${icon("check")}La has visto · abrir tu ficha</button>`
+      : ro() ? "" : futura ? `<button class="btn btn-primary btn-sm" id="pePend">${icon("bookmark")}Guardar en pendientes</button>` : `<button class="btn btn-primary btn-sm" id="peVista">${icon("plus")}La he visto</button><button class="btn btn-sm" id="pePend">${icon("bookmark")}A pendientes</button>`),
     resena: "",
     extras: B_EXTRAS, donde: B_DONDE,
     trama: `<section id="peTrama"><div class="sub">Sobre la película</div><p class="ps-bio pe-sin">${esc((e.descriptions && (e.descriptions.es || e.descriptions.en || {}).value) || "")}</p></section>`,

@@ -415,6 +415,32 @@ def preferencias_validas(b):
     elif isinstance(g, dict) and isinstance(g.get("w"), dict):
         w = {str(k)[:60]: max(-2, min(2, int(x))) for k, x in list(g["w"].items())[:200] if isinstance(x, (int, float)) and x}
         out["gustos"] = {"v": 2, "w": w, "fecha": str(g.get("fecha") or "")[:10]}
+    if isinstance(b.get("listas"), list):  # tus listas (sección Listas)
+        out["listas"] = listas_validas(b["listas"])
+    return out
+
+
+def listas_validas(L):
+    """Tus listas: hasta 60, cada una con hasta 500 películas {t, a, tt, q, fa, poster, add}."""
+    def txt(x, n):
+        return str(x or "")[:n]
+    out = []
+    for l in L[:60]:
+        if not isinstance(l, dict) or not str(l.get("nombre") or "").strip():
+            continue
+        items = []
+        for it in (l.get("items") or [])[:500]:
+            if not isinstance(it, dict) or not str(it.get("t") or "").strip():
+                continue
+            x = {"t": txt(it["t"], 200)}
+            if isinstance(it.get("a"), int):
+                x["a"] = it["a"]
+            for k, n in (("tt", 14), ("q", 14), ("fa", 10), ("poster", 400), ("add", 10)):
+                if it.get(k):
+                    x[k] = txt(it[k], n)
+            items.append(x)
+        out.append({"id": txt(l.get("id"), 24) or f"l{len(out)}", "nombre": txt(l["nombre"], 80).strip(), "desc": txt(l.get("desc"), 300),
+                    "items": items, "creada": txt(l.get("creada"), 10), "mod": txt(l.get("mod"), 25)})
     return out
 
 
@@ -499,6 +525,12 @@ class Handler(BaseHTTPRequestHandler):
                 except Exception:
                     return self.send_json([])
             if parts[1:] == ["notasweb"]:  # nota de las 4 webs de muchas películas (carátulas de «Por ver»)
+                if q1("fa"):  # [{fa, t, o, y}] de la cartelera y los estrenos
+                    try:
+                        pelis = json.loads(q1("fa"))
+                    except Exception:
+                        pelis = []
+                    return self.send_json(notasweb.notas_fa(pelis if isinstance(pelis, list) else []))
                 return self.send_json(notasweb.notas_de((q1("tt") or "").split(",")))
             if parts[1:] == ["idsnotas"]:  # ids de FilmAffinity, Letterboxd y SensaCine que le falten a una película
                 tiene = {k: True for k in (q1("tiene") or "").split(",") if k}

@@ -9,7 +9,9 @@ const cineCorto2 = (n) => n.replace("Premium ", "").replace("Yelmo Cines ", "Yel
 const esVO = (v) => /\bVO/i.test(v);
 const durDe = (p) => p.duracion || (p.info && p.info.estreno && p.info.estreno.duracion) || null;
 const hrefCart = (p) => (p.info && p.info.vista ? `#/coleccion?ficha=${p.info.vista.id}` : p.fa ? `#/pelicula?fa=${p.fa}` : `#/buscar?q=${encodeURIComponent(p.titulo)}`);
-const faTxt = (p) => { const n = p.faNota || (p.info && p.info.estreno && p.info.estreno.faNota); return n && n[0] ? `<span class="tk-fa" title="FilmAffinity · ${n[1] || 0} votos">FA <b>${fmt1(n[0])}</b></span>` : ""; };
+// nota de las webs (media sobre 10 de FilmAffinity, IMDb, Letterboxd y SensaCine; al principio, la de FA que trae la cartelera)
+const webTK = (p) => { const e = p.info && p.info.estreno;
+  return `<span class="tk-web" title="Nota de las webs"><small>Webs</small>${notaWebsHTML({ fa: p.fa || (e && e.fa), titulo: p.titulo, original: p.original || (e && e.original), anio: p.anio || (p.fecha && +p.fecha.slice(0, 4)), faNota: p.faNota || (e && e.faNota) })}</span>`; };
 const durCorta = (m) => (m ? `${Math.floor(m / 60)} h ${String(m % 60).padStart(2, "0")}` : "");
 const diaCorto = (d) => `${diaSemana(d).slice(0, 3)} ${+d.slice(8)}`;
 
@@ -129,7 +131,7 @@ function entradaTK(p, st) {
     <div class="tke-b">
       <div class="tke-cab"><div class="tke-tt"><a class="tke-t" href="${hrefCart(p)}">${esc(p.titulo)}</a>
         <div class="tke-m">${esc([p.director, p.pais, durCorta(durDe(p))].filter(Boolean).join(" · ") || "—")}</div></div>
-        <div class="tke-n">${i.vista ? `<span class="tka-vista">${icon("check")}Vista · ${fmt1(i.vista.nota)}</span>` : matchTag(i.m.pct, i.m.critica)}${faTxt(p)}</div></div>
+        <div class="tke-n">${i.vista ? `<span class="tka-vista">${icon("check")}Vista · ${fmt1(i.vista.nota)}</span>` : matchTag(i.m.pct, i.m.critica)}${i.vista ? "" : webTK(p)}</div></div>
       ${i.generos.length ? `<div class="tke-g">${esc(i.generos.slice(0, 3).join(" · "))}</div>` : ""}
       ${p.sinopsis ? `<p class="tke-sin">${esc(p.sinopsis)}</p>` : ""}
       <div class="tke-ses">${horasTK(p, st)}</div>
@@ -147,6 +149,7 @@ SUB.cartelera = (v) => {
       : todosPendientes ? "" : `<div class="empty"><div class="h2">Sin sesiones cargadas</div>${STATIC ? "Vuelve a intentarlo más tarde." : "Pulsa el botón de actualizar para descargarlas."}</div>`}
     ${preventaTK(D)}</div>`;
   enlazarCart(v, () => { render._keep = true; render(); });
+  pedirNotasWeb(v);
 };
 
 // ---------------------------------------------------------------- Próximos estrenos
@@ -198,7 +201,7 @@ function estrenoTK(e) {
     <div class="tke-b">
       <div class="tke-cab"><div class="tke-tt"><span class="tke-dia">${diaCorto(e.fecha)}${e.reestreno ? `<em>Reestreno · ${e.reestreno}</em>` : e.destacado ? `<em>Gran estreno</em>` : ""}</span>
         <b class="tke-t">${esc(e.titulo)}</b><div class="tke-m">${esc([e.director, e.pais, durCorta(e.duracion)].filter(Boolean).join(" · ") || "—")}</div></div>
-        <div class="tke-n">${e.vista ? `<span class="tka-vista">${icon("check")}Vista</span>` : matchTag(e.m.pct, e.m.critica)}${faTxt(e)}</div></div>
+        <div class="tke-n">${e.vista ? `<span class="tka-vista">${icon("check")}Vista</span>` : matchTag(e.m.pct, e.m.critica)}${e.vista ? "" : webTK(e)}</div></div>
       ${e.sinopsis ? `<p class="tke-sin">${esc(e.sinopsis)}</p>` : ""}
       <div class="tke-pie"><span class="tke-g">${esc((e.generos || []).slice(0, 3).join(" · "))}</span>${avisarBtn(e)}</div>
     </div></article>`;
@@ -237,6 +240,7 @@ SUB.estrenos = (v) => {
     if (resto) cuerpo += `<div class="more"><button class="btn" id="estMas">Ver más adelante · ${resto} ${resto === 1 ? "estreno" : "estrenos"}</button></div>`;
   }
   v.innerHTML = `<div class="tk">${cabeceraEst(D)}<div id="estBody">${cuerpo}</div></div>`;
+  pedirNotasWeb(v);
   if (st.mode === "cal") calendarioEst($("#estBody", v), D, rehacer);
   $$(".tke-e[data-href]", v).forEach((a) => (a.onclick = (ev) => { if (!ev.target.closest("[data-relwant]")) location.hash = a.dataset.href; }));
   $$("#estF button", v).forEach((b) => (b.onclick = () => { st.filter = b.dataset.f; rehacer(); }));

@@ -10,7 +10,11 @@ Filora.xlsx
 ~$*.xlsx
 
 # Datos de la web estática (los genera tools/build_static.py / Netlify)
-app/data/
+app/data/*
+# estos sí se suben (los rehacen premios.yml y tools/listas.py)
+!app/data/directores.json
+!app/data/ppersonas/
+!app/data/listas.json
 
 # Node / Netlify
 node_modules/

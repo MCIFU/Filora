@@ -91,7 +91,7 @@ async function preparar(pagina, estado) {
     if (ruta === "db") return estado.lento ? setTimeout(() => r.fulfill({ json: estado.db }), 3000) : r.fulfill({ json: estado.db });
     if (ruta === "peliculas" && m === "POST") { const b = JSON.parse(r.request().postData()); estado.post = b; const p = { ...b, id: "p9", "añadido": new Date().toISOString() }; estado.db.peliculas.push(p); return r.fulfill({ json: p }); }
     if (ruta === "sync" && m === "POST") { const b = JSON.parse(r.request().postData()); for (const col of ["peliculas", "series", "pendientes"]) for (const it of b[col] || []) { const i = estado.db[col].findIndex((x) => x.id === it.id); if (i >= 0) estado.db[col][i] = it; else estado.db[col].push(it); } estado.syncs = (estado.syncs || 0) + 1; return r.fulfill({ json: estado.db }); }
-    if (ruta === "preferencias" && m === "PUT") { const b = JSON.parse(r.request().postData()); estado.db.preferencias = { ...(estado.db.preferencias || {}), ...(Array.isArray(b.cines) ? { cines: b.cines } : {}), ...("gustos" in b ? { gustos: b.gustos } : {}), mod: new Date().toISOString() }; return r.fulfill({ json: estado.db.preferencias }); }
+    if (ruta === "preferencias" && m === "PUT") { const b = JSON.parse(r.request().postData()); estado.db.preferencias = { ...(estado.db.preferencias || {}), ...(Array.isArray(b.cines) ? { cines: b.cines } : {}), ...("gustos" in b ? { gustos: b.gustos } : {}), ...(Array.isArray(b.listas) ? { listas: b.listas } : {}), mod: new Date().toISOString() }; return r.fulfill({ json: estado.db.preferencias }); }
     if (ruta === "pendientes" && m === "POST") { const w = { ...JSON.parse(r.request().postData()), id: "w" + (estado.db.pendientes.length + 9) }; estado.db.pendientes.push(w); return r.fulfill({ json: w }); }
     if (ruta.startsWith("pendientes/") && m === "DELETE") { const id = ruta.split("/")[1]; estado.db.pendientes = estado.db.pendientes.filter((x) => x.id !== id); return r.fulfill({ json: { ok: true } }); }
     if (ruta.startsWith("pendientes/") && m === "PUT") { const id = ruta.split("/")[1], w = estado.db.pendientes.find((x) => x.id === id); if (!w) return r.fulfill({ status: 404, json: { error: "No existe" } }); Object.assign(w, JSON.parse(r.request().postData())); return r.fulfill({ json: w }); }
@@ -626,6 +626,110 @@ await prueba("Colección ampliada: Vistas · Por ver · Todas, plataformas, prem
   await p.waitForSelector("#collRes .pcard", { timeout: 8000 });
   assert.ok(await p.$("#exPremio"), "filtro de premios también en Vistas");
   await p.evaluate(() => { S.exp.pk = null; S.coll.ver = "vistas"; });
+});
+
+const LISTAS_D = { actualizado: hoy, grupos: [{ id: "temas", nombre: "Por temas" }], listas: [
+  { id: "giros", nombre: "Los mejores giros de guion", desc: "Películas que cambian al final.", grupo: "temas", fuente: "IMDb y Filora", items: ["tt0114814", "tt1649419", "tt0482571"] }],
+  pelis: { tt0114814: { t: "Sospechosos habituales", o: "The Usual Suspects", a: 1995, r: 8.5, v: 1200000, d: "Bryan Singer", g: ["Crimen", "Thriller"], p: "Estados Unidos", m: 106 },
+    tt1649419: { t: "Lo imposible", o: "The Impossible", a: 2012, r: 7.5, v: 230000, d: "J. A. Bayona", g: ["Drama"], p: "España", m: 114 },
+    tt0482571: { t: "El truco final (El prestigio)", o: "The Prestige", a: 2006, r: 8.5, v: 1500000, d: "Christopher Nolan", g: ["Drama", "Misterio"], p: "Estados Unidos", m: 130 } } };
+await prueba("Listas A «Estantería»: portada, una lista con puestos y filtros, y crear la tuya y añadir películas", async (p, e) => {
+  await p.route("**/data/listas.json", (r) => r.fulfill({ json: LISTAS_D }));
+  await ir(p, "#/listas?d=a");
+  await p.waitForSelector(".lsa-l", { timeout: 8000 });
+  assert.match(await p.textContent(".lsa"), /Por temas/);
+  assert.match(await p.textContent(".lsa"), /Los mejores giros de guion/);
+  assert.ok(await p.$("#lsNueva"), "botón para crear tu lista");
+  assert.match(await p.textContent(".ls-prop a.on"), /Estantería/, "se ve qué propuesta es");
+  await ir(p, "#/listas?l=giros");
+  await p.waitForFunction(() => document.querySelectorAll(".lsa-c").length === 3, null, { timeout: 8000 });
+  assert.deepEqual(await p.$$eval(".lsa-n", (x) => x.map((y) => y.textContent)), ["1", "2", "3"], "con su puesto");
+  assert.equal((await p.$$(".lsa-c.vista")).length, 1, "Lo imposible: ya la has visto");
+  assert.match(await p.textContent(".ls-cifras"), /3\s*películas[\s\S]*1\s*has visto/);
+  await p.click('[data-ls="f:faltan"]');
+  await p.waitForFunction(() => document.querySelectorAll(".lsa-c").length === 2, null, { timeout: 8000 });
+  assert.doesNotMatch(await p.textContent(".lsa-pelis"), /Lo imposible/);
+  // tu lista: crearla, buscar una película de tu colección y añadirla
+  await ir(p, "#/listas");
+  await p.waitForSelector("#lsNueva", { timeout: 8000 });
+  await p.click("#lsNueva");
+  await p.fill("#lsNvN", "Para Navidad");
+  await p.click("#lsNv button.btn-primary");
+  await p.waitForSelector("#lsBq", { state: "visible", timeout: 8000 });
+  assert.match(await p.textContent(".ls-h"), /Para Navidad/);
+  await p.fill("#lsBq", "orfanato");
+  await p.waitForSelector('[data-lsadd="0"]', { timeout: 8000 });
+  await p.click('[data-lsadd="0"]');
+  await p.waitForFunction(() => document.querySelectorAll(".lsa-c").length === 1, null, { timeout: 8000 });
+  assert.match(await p.textContent(".lsa-pelis"), /El orfanato/);
+  // y desde otra lista, con el botón de lista de la carátula
+  await ir(p, "#/listas?l=giros");
+  await p.waitForSelector(".lsa-c", { timeout: 8000 });
+  await p.click(".lsa-c:first-child [data-alista]");
+  await p.waitForSelector("#alL [data-al]", { timeout: 8000 });
+  await p.click("#alL [data-al]");
+  await p.waitForSelector("#alL .al-f.on", { timeout: 8000 });
+  await p.click("#alListo");
+  await p.waitForTimeout(700); // se guarda en tu perfil medio segundo después
+  const L = e.db.preferencias.listas;
+  assert.equal(L.length, 1); assert.equal(L[0].nombre, "Para Navidad");
+  assert.deepEqual(L[0].items.map((x) => x.t), ["El orfanato", "Sospechosos habituales"]);
+  assert.equal(L[0].items[1].tt, "tt0114814", "con su id de IMDb");
+  // guardar en pendientes desde una lista: una sola vez aunque la página se haya repintado
+  await p.click('[data-ls="f:faltan"]'); await p.click('[data-ls="f:"]');
+  const antes = e.db.pendientes.length;
+  await p.click(".lsa-c:first-child [data-lspend]");
+  await p.waitForTimeout(400);
+  assert.equal(e.db.pendientes.length, antes + 1, "una sola vez");
+});
+
+await prueba("Listas B «Ranking»: índice a la izquierda y la lista como clasificación", async (p) => {
+  await p.route("**/data/listas.json", (r) => r.fulfill({ json: LISTAS_D }));
+  await ir(p, "#/listas?d=b&l=giros");
+  await p.waitForFunction(() => document.querySelectorAll(".lsb-f").length === 3, null, { timeout: 8000 });
+  assert.match(await p.textContent(".lsb-i.on"), /giros/);
+  assert.match(await p.textContent(".ls-prop a.on"), /Ranking/);
+  assert.deepEqual(await p.$$eval(".lsb-n", (x) => x.map((y) => y.textContent.trim())), ["1", "2", "3"]);
+  assert.match(await p.textContent(".lsb-f:first-child"), /The Usual Suspects[\s\S]*1995 · Bryan Singer/);
+  await p.selectOption("#lsOrden", "titulo");
+  await p.waitForFunction(() => /El truco final/.test(document.querySelector(".lsb-f:first-child")?.textContent || ""), null, { timeout: 8000 });
+});
+
+await prueba("Colección: filtro por año concreto y por año en que la viste", async (p) => {
+  await ir(p, "#/coleccion?ver=vistas");
+  await p.waitForSelector("#fanio", { timeout: 8000 });
+  await p.selectOption("#fanio", "2007");
+  await p.waitForFunction(() => !/Lo imposible/.test(document.querySelector("#collRes")?.textContent || ""), null, { timeout: 8000 });
+  assert.match(await p.textContent("#collRes"), /El orfanato/);
+  await p.click('[data-quita="anio"]');
+  await p.waitForFunction(() => /Lo imposible/.test(document.querySelector("#collRes")?.textContent || ""), null, { timeout: 8000 });
+  await p.selectOption("#fvisto", String(anio));
+  await p.waitForSelector('[data-quita="visto"]', { timeout: 8000 });
+  assert.match(await p.textContent("#collRes"), /Lo imposible/);
+});
+
+await prueba("Por ver: «No me interesa» la quita y no vuelve a salir", async (p) => {
+  await ir(p, "#/coleccion?ver=porver");
+  await p.waitForFunction(() => /Comedia ligera/.test(document.querySelector("#exRes")?.textContent || ""), null, { timeout: 8000 });
+  await p.hover('#exRes .ec[data-ek="tt9999001"]');
+  await p.click('#exRes .ec[data-ek="tt9999001"] [data-enoint]');
+  await p.waitForFunction(() => !document.querySelector('#exRes .ec[data-ek="tt9999001"]'), null, { timeout: 8000 });
+  await ir(p, "#/inicio"); await ir(p, "#/coleccion?ver=porver");
+  await p.waitForFunction(() => /Prisoners/.test(document.querySelector("#exRes")?.textContent || ""), null, { timeout: 8000 });
+  assert.doesNotMatch(await p.textContent("#exRes"), /Comedia ligera/);
+});
+
+await prueba("Estrenos (PC): la nota de las webs, no solo la de FilmAffinity", async (p, e) => {
+  await modoPC(p, e);
+  const pedidos = [];
+  await p.route(`${BASE}/api/notasweb**`, (r) => { const q = new URL(r.request().url()).searchParams; pedidos.push(q.get("fa"));
+    return r.fulfill({ json: { "fa:777": { fa: { v: 6.8, n: 900 }, imdb: { v: 7.6, n: 20000 }, lb: { v: 3.6, n: 5000 } } } }); });
+  await p.route(`${BASE}/api/estrenos`, (r) => r.fulfill({ json: { estrenos: ESTRENOS } }));
+  await p.goto(`${BASE}/#/cartelera?t=estrenos`);
+  await p.waitForSelector(".tke .tk-web", { state: "attached", timeout: 8000 });
+  await p.waitForFunction(() => /7,2/.test(document.querySelector(".tke .tk-web")?.textContent || ""), null, { timeout: 8000 });
+  assert.equal(JSON.parse(pedidos[0])[0].fa, "777", "pide las notas por el id de FilmAffinity");
+  assert.match(await p.getAttribute(".tke .tk-web .ex-web", "title"), /FilmAffinity, IMDb, Letterboxd/);
 });
 
 await prueba("Personalizar: secciones de Inicio, acento, tamaño de texto y nota de las carátulas", async (p) => {

@@ -32,6 +32,7 @@ const frase = (g) => GEN_FRASE[g] || g.toLowerCase();
 const PLATAFORMAS = ["Netflix", "Prime Video", "Disney+", "Max", "Movistar Plus+", "Filmin", "SkyShowtime", "Apple TV+", "RTVE Play", "Atresplayer"];
 
 const ICONS = {
+  listadd: '<path d="M3 6h13M3 12h13M3 18h8"/><path d="M18 14v7M14.5 17.5h7"/>',
   home: '<path d="M3 10.5 12 3l9 7.5"/><path d="M5 9.5V21h14V9.5"/><path d="M10 21v-6h4v6"/>',
   film: '<rect x="3" y="3" width="18" height="18" rx="2"/><path d="M7 3v18M17 3v18M3 7.5h4M3 12h18M3 16.5h4M17 7.5h4M17 16.5h4"/>',
   chart: '<path d="M3 3v18h18"/><path d="M7 16v-5M12 16V8M17 16V7"/>',
@@ -639,6 +640,7 @@ const NAV = [
   ["anadir", "Añadir películas", "plus"],
   ["cartelera", "Cartelera y estrenos", "ticket"],
   ["coleccion", "Colección", "film"],
+  ["listas", "Listas", "list"],
   ["premios", "Premios", "trophy"],
   ["recomendaciones", "Para ti", "target"],
   ["estadisticas", "Estadísticas", "chart"],
@@ -700,6 +702,7 @@ function render() {
   const keep = render._keep;
   render._keep = false;
   const pintar = () => {
+    v.onclick = null; // cada página pone el suyo (si no, el de la anterior seguiría escuchando)
     VIEWS[name](v, qs);
     if (qs.get("ficha")) openFilm(qs.get("ficha"));
     if (!keep) window.scrollTo(0, 0);
