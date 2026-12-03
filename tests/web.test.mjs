@@ -210,7 +210,7 @@ await prueba("Página de película (desde el id de IMDb)", async (p) => {
   await p.waitForSelector("#peTaquilla .tq-cifra", { timeout: 8000 });
 });
 
-await prueba("Página de persona: 4 diseños con filmografía, colaboradores y tú", async (p, e) => {
+await prueba("Página de persona «Ficha»: datos, filmografía, colaboradores, biografía y tú", async (p, e) => {
   const ent = (q) => ({ value: "http://www.wikidata.org/entity/" + q });
   await p.route("https://query.wikidata.org/**", (r) => {
     const q = new URL(r.request().url()).searchParams.get("query") || "";
@@ -224,34 +224,27 @@ await prueba("Página de persona: 4 diseños con filmografía, colaboradores y t
   await p.waitForSelector(".pz-nombre", { timeout: 8000 });
   assert.match(await p.textContent(".pz-nombre"), /Bill Condon/);
   assert.ok(await p.$(".pz-foto img"), "foto (de IMDb si Wikidata no tiene)");
-  assert.deepEqual(await p.$$eval("[data-pzd]", (b) => b.map((x) => x.dataset.pzd)), ["a", "b", "c", "d"], "las 4 propuestas");
-  // A «Cartel»: filmografía (con la que has visto marcada), colaboradores y géneros
-  await p.waitForFunction(() => document.querySelectorAll("#pza-filmo .pz-filmo tbody tr:not(.pz-dec)").length === 3, null, { timeout: 8000 });
-  assert.equal((await p.$$("#pza-filmo tr.vista")).length, 1, "Lo imposible: ya la has visto");
-  await p.waitForSelector('#pza-colab .pz-per[href*="Q3"]', { timeout: 8000 });
-  assert.match(await p.textContent("#pza-colab"), /Kristen Stewart[\s\S]*2 películas/);
-  assert.match(await p.textContent("#pza-gen"), /Fantástico/);
-  assert.match(await p.textContent(".pz-cifras"), /3\s*películas[\s\S]*1\/3\s*vistas por ti/);
-  // B «Ficha»: pestañas
-  await p.click('[data-pzd="b"]');
-  await p.waitForSelector(".pzb", { timeout: 8000 });
+  assert.ok(!(await p.$("[data-pzd]")), "ya no hay selector de diseños");
   assert.deepEqual(await p.$$eval("[data-pzt]", (b) => b.map((x) => x.dataset.pzt)), ["pelis", "premios", "colab", "bio"]);
-  await p.click('[data-pzt="colab"]');
-  await p.waitForFunction(() => /Kristen Stewart/.test(document.querySelector(".pz-panel")?.textContent || ""), null, { timeout: 8000 });
-  // C «Carrera»: línea del tiempo en orden
-  await p.click('[data-pzd="c"]');
-  await p.waitForSelector(".pzc-tira .pz-pc", { timeout: 8000 });
-  assert.deepEqual(await p.$$eval(".pzc-a", (x) => x.map((y) => y.textContent).filter(Boolean)), ["2002", "2012"]);
-  // D «Tú y su cine»: tu relación con su cine y guardar en pendientes (una vez)
-  await p.click('[data-pzd="d"]');
-  await p.waitForSelector(".pzd-frase", { timeout: 8000 });
-  assert.match(await p.textContent(".pzd-frase"), /Has visto 1 de sus 3 películas/);
-  assert.equal(await p.evaluate(() => localStorage.getItem("filora.persona.d")), "d", "recuerda el diseño elegido");
+  // Películas: filmografía (con la que has visto marcada), tú, géneros y cifras
+  await p.waitForFunction(() => document.querySelectorAll(".pz-filmo tbody tr:not(.pz-dec)").length === 3, null, { timeout: 8000 });
+  assert.equal((await p.$$(".pz-filmo tr.vista")).length, 1, "Lo imposible: ya la has visto");
+  assert.match(await p.textContent(".pz-tu"), /Has visto 1 de sus 3 películas/);
+  await p.waitForFunction(() => /Fantástico/.test(document.querySelector(".pzb-lado")?.textContent || ""), null, { timeout: 8000 });
+  assert.match(await p.textContent(".pz-cifras"), /3\s*películas[\s\S]*1\/3\s*vistas por ti/);
+  assert.ok(!(await p.$(".pzb-main .pz-bio-c, .pzb-lema")), "la biografía no se repite arriba");
+  // la siguiente para ti, a pendientes (una vez y sin abrir la película)
   const antes = e.db.pendientes.length;
-  await p.click(".pzd-top [data-pzpend]");
-  await p.waitForFunction(() => document.querySelector(".pzd-top .pz-ya"), null, { timeout: 8000 });
+  await p.click(".pz-tu [data-pzpend]");
+  await p.waitForSelector(".pz-tu .pz-ya", { timeout: 8000 });
   assert.equal(e.db.pendientes.length, antes + 1);
   assert.match(e.db.pendientes.at(-1).titulo, /Crepúsculo|Resident Evil/);
+  assert.match(await p.evaluate(() => location.hash), /persona/, "sigue en la página de la persona");
+  // colaboradores y biografía
+  await p.click('[data-pzt="colab"]');
+  await p.waitForFunction(() => /Kristen Stewart[\s\S]*2 películas/.test(document.querySelector(".pz-panel")?.textContent || ""), null, { timeout: 8000 });
+  await p.click('[data-pzt="bio"]');
+  await p.waitForSelector(".pz-panel .pz-bio, .pz-panel .dim", { timeout: 8000 });
 });
 
 await prueba("Película sin estrenar (FilmAffinity): página con cuenta atrás y guardar en pendientes", async (p, e) => {
