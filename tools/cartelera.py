@@ -96,10 +96,12 @@ def cine_sesiones(fa_id):
                 versiones.append({"nombre": nombre, "dias": dias})
         if versiones:
             f = ficha(mid)
+            dur = re.search(r"(\d+)\s*min\.", c)
             out.append({"generos": f.get("generos") or [], "fa": mid, "titulo": titulo, "anio": int(anio.group(1)) if anio else None,
                         "pais": pais.group(1) if pais else None, "director": " / ".join(credits(c, "mc-director")[:2]),
                         "reparto": ", ".join(credits(c, "mc-cast")[:3]), "poster": poster(c) or f.get("poster"),
-                        "sinopsis": f.get("sinopsis"), **reputacion(f), "versiones": versiones})
+                        "sinopsis": f.get("sinopsis"), "duracion": int(dur.group(1)) if dur else f.get("duracion"),
+                        **reputacion(f), "versiones": versiones})
     return out
 
 
@@ -225,6 +227,7 @@ def ficha_fa(mid):
             "pais": txt(re.sub(r"<img[^>]*>", "", dd("País"))) or None,
             "sinopsis": (syn[:260].rsplit(" ", 1)[0] + "…") if len(syn) > 260 else (syn or None),
             "original": txt(dd("Título original")) or None,
+            "duracion": int(re.search(r"\d+", dd("Duración")).group(0)) if re.search(r"\d+", dd("Duración")) else None,
             "generos": [g for g in dict.fromkeys(GEN_FA.get(txt(x)) for x in re.findall(r'moviegenre\.php[^>]*>(.*?)</a>', dd("Género"))) if g][:3],
             "poster": (re.search(r'<meta property="og:image" content="([^"]+)"', h) or [None, None])[1],
             **reputacion_fa(h)}
