@@ -939,7 +939,8 @@
 "Comedia",
 "Drama"
 ],
-"poster": "https://pics.filmaffinity.com/persiguiendo_a_michael-968231005-mmed.jpg"
+"poster": "https://pics.filmaffinity.com/persiguiendo_a_michael-273413302-mmed.jpg",
+"nota_t": "2026-12-04"
 },
 "377127": {
 "director": "Olivier Clert",
@@ -2575,7 +2576,25 @@
 "Thriller",
 "Drama"
 ],
-"poster": "https://pics.filmaffinity.com/paper_tiger-417777854-mmed.jpg"
+"poster": "https://pics.filmaffinity.com/paper_tiger-417777854-mmed.jpg",
+"duracion": 115,
+"nota": [
+6.9,
+119
+],
+"crit": [
+5,
+1,
+1
+],
+"premios": [
+"2026: Festival de Cannes: Nominada a Palma de Oro: Mejor película.",
+"2026: Círculo de Críticos de Nueva York (NYFCC): Mejor dirección.",
+"2026: Asociación de Críticos Norteamericanos (NBR): Mejor actriz secundaria. 2 nominaciones",
+"2026: Premios Gotham: 2 nominaciones",
+"2026: Festival de Gijón: Nominada a Mejor película (sección Albar)."
+],
+"nota_t": "2026-12-04"
 },
 "425654": {
 "director": "Gerardo Herrero",
@@ -3347,7 +3366,18 @@
 "generos": [
 "Documental"
 ],
-"poster": "https://pics.filmaffinity.com/musk-945596534-mmed.jpg"
+"poster": "https://pics.filmaffinity.com/musk-945596534-mmed.jpg",
+"duracion": 232,
+"nota": [
+6.8,
+75
+],
+"crit": [
+7,
+0,
+0
+],
+"nota_t": "2026-12-04"
 },
 "800506": {
 "director": "Josh Greenbaum",
@@ -3359,5 +3389,227 @@
 ],
 "poster": "https://pics.filmaffinity.com/spaceballs_the_new_one-951762148-mmed.jpg",
 "nota_t": "2026-12-01"
+},
+"366417": {
+"director": "Henry Selick",
+"pais": "Estados Unidos",
+"sinopsis": "Cuando Jack Skellington, el Señor de Halloween, descubre la Navidad, se queda fascinado y decide mejorarla. Sin embargo, su visión de la festividad es totalmente contraria al espíritu navideño. Sus planes incluyen el secuestro de Santa Claus y la introducción…",
+"original": "The Nightmare Before Christmasaka",
+"duracion": 75,
+"generos": [
+"Animación",
+"Fantasía",
+"Musical"
+],
+"poster": "https://pics.filmaffinity.com/the_nightmare_before_christmas-136057718-mmed.jpg",
+"nota": [
+7.7,
+107675
+],
+"crit": [
+7,
+0,
+0
+],
+"premios": [
+"1993: Nominada al Oscar: Mejores efectos visuales",
+"1993: Nominada al Globo de Oro: Mejor banda sonora original",
+"1994: Premios Annie: Nominada a Mejor película.",
+"1993: Saturn Awards: 2 premios. 4 nominaciones",
+"1994: Premios Hugo: Nominada a Mejor presentación dramática."
+],
+"nota_t": "2026-12-04"
+},
+"186150": {
+"director": "Arantxa Aguirre",
+"pais": "España",
+"sinopsis": "Todo el mundo conoce a Karlos Arguiñano. Lleva casi cuarenta años en nuestras vidas, enseñándonos a cocinar desde la televisión mientras se mete a los espectadores en el bolsillo. Pero, en realidad, ¿todo el mundo lo conoce o todo el mundo cree que lo conoce?…",
+"original": "Un tal Karlos",
+"duracion": 100,
+"generos": [
+"Documental"
+],
+"poster": "https://pics.filmaffinity.com/un_tal_karlos-837585769-mmed.jpg",
+"nota_t": "2026-12-04"
+},
+"414429": {
+"director": "Luca Guadagnino",
+"pais": "Estados Unidos",
+"sinopsis": "En 2023, el CEO Sam Altman sufrió un confuso ciclo de despidos y recontrataciones en OpenAI. El consejo de administración se hizo con el control de la empresa y lo destituyó, pero acabó volviendo en un enrevesado ciclo de noticias que sacudió Internet.…",
+"original": "Artificial",
+"duracion": 140,
+"generos": [
+"Drama",
+"Comedia"
+],
+"poster": "https://pics.filmaffinity.com/artificial-132363131-mmed.jpg",
+"crit": [
+6,
+1,
+0
+],
+"premios": [
+"2026: Premios Gotham: Nominada a Mejor interpretación de reparto."
+],
+"nota_t": "2026-12-04"
+},
+"152335": {
+"director": "Greta Gerwig",
+"pais": "Reino Unido",
+"sinopsis": "Nueva adaptación de la serie de novelas Las crónicas de Narnia.\n\nEstreno mundial en cines: febrero de 2027\nEstreno en Netflix: abril 2027",
+"original": "Narnia: The Magician's Nephew",
+"generos": [
+"Fantasía",
+"Aventura"
+],
+"poster": "https://pics.filmaffinity.com/narnia_the_magician_s_nephew-636391134-mmed.jpg",
+"nota_t": "2026-12-04"
+},
+"870640": {
+"director": "Florian Zeller",
+"pais": "Francia",
+"sinopsis": "Cuando Miguel, un premiado arquitecto, acepta un proyecto moralmente ambiguo —construir un búnker de supervivencia para un multimillonario tecnológico— su esposa, Sofía, empieza a cuestionar su relación tras 17 años juntos. Después de haberse mudado a Londres…",
+"original": "Bunker",
+"duracion": 126,
+"generos": [
+"Thriller",
+"Drama"
+],
+"poster": "https://pics.filmaffinity.com/bunker-671580485-mmed.jpg",
+"nota": [
+5.7,
+21
+],
+"crit": [
+1,
+5,
+1
+],
+"premios": [
+"2026: Festival de Venecia: Nominada a León de Oro - Mejor película.",
+"2026: Premios del Cine Europeo (EFA): 2 nominaciones"
+],
+"nota_t": "2026-12-04"
+},
+"887002": {
+"director": "Martin Lund",
+"pais": "Noruega",
+"sinopsis": "Kaja es una célula pequeña y valiente que vive en el riñón de Erik, un niño de diez años. Todas las demás células se dividen como deben, pero Kaja no. Es indivisible, está frustrada y, a sus propios ojos, es completamente inútil. Decidida a encontrar su…",
+"original": "Ustoppeligaka",
+"duracion": 86,
+"generos": [
+"Animación",
+"Comedia",
+"Familiar"
+],
+"poster": "https://pics.filmaffinity.com/ustoppelig-109706836-mmed.jpg",
+"nota_t": "2026-12-04"
+},
+"518313": {
+"director": "Álvaro Fernández Armero",
+"pais": "España",
+"sinopsis": "Ramón, dueño de una empresa de reformas junto a su esposa Eulalia, sobrevive milagrosamente a un extraño atropello. A partir de entonces, empiezan a ocurrirle accidentes y sucesos inexplicables. La investigación queda en manos de dos guardias civiles -un…",
+"original": "Matar a Ramón",
+"generos": [
+"Comedia"
+],
+"poster": "https://pics.filmaffinity.com/matar_a_ramon-626524834-mmed.jpg",
+"nota_t": "2026-12-04"
+},
+"127461": {
+"director": "Jeremy Saulnier",
+"pais": "Estados Unidos",
+"sinopsis": "\"Metal Mike\" Graves, un actor que trabaja en un pasaje del terror, despierta en mitad de la atracción rodeado de los cadáveres de sus compañeros, sin recordar nada de cómo han llegado hasta allí. Convertido en el objetivo principal de una caza policial por…",
+"original": "Slayground",
+"generos": [
+"Thriller",
+"Terror",
+"Acción"
+],
+"poster": "https://pics.filmaffinity.com/slayground-352297877-mmed.jpg",
+"nota_t": "2026-12-04"
+},
+"982123": {
+"director": "Ryûsuke Hamaguchi",
+"pais": "Japón",
+"sinopsis": "En París, Marie-Lou Fontaine, directora de una residencia de ancianos, se esfuerza por implementar una filosofía de atención innovadora basada en la escucha activa y el respeto a la dignidad de los residentes, a pesar de la escasez de medios y la resistencia…",
+"original": "Soudainaka",
+"duracion": 196,
+"generos": [
+"Drama"
+],
+"poster": "https://pics.filmaffinity.com/soudain-698609542-mmed.jpg",
+"nota": [
+7.6,
+201
+],
+"crit": [
+4,
+3,
+0
+],
+"premios": [
+"2026: Festival de Cannes: Mejor actriz. 2 nominaciones",
+"2026: Premios Independent Spirit Awards: Nominada a Mejor película extranjera.",
+"2026: Círculo de Críticos de Nueva York (NYFCC): Mejor película extranjera.",
+"2026: Premios Gotham: 4 nominaciones",
+"2026: Premios British Independent Film Awards (BIFA): Nominada a Mejor película internacional independiente."
+],
+"nota_t": "2026-12-04"
+},
+"226257": {
+"director": "Andrew Haigh",
+"pais": "Canadá",
+"sinopsis": "En una remota región montañosa, una mujer, tras discutir con su marido, sale furiosa de casa con su perro y desaparece cuando llega una ventisca. Su marido y su hijo adolescente emprenden su búsqueda con ayuda de la comunidad, una búsqueda que se vuelve…",
+"original": "A Long Winter",
+"duracion": 117,
+"generos": [
+"Drama"
+],
+"poster": "https://pics.filmaffinity.com/a_long_winter-376357278-mmed.jpg",
+"nota": [
+6.3,
+50
+],
+"crit": [
+5,
+2,
+0
+],
+"premios": [
+"2026: Festival de Sevilla: Nominada a Giraldillo de Oro- Mejor película.",
+"2026: Premios British Independent Film Awards (BIFA): 4 nominaciones"
+],
+"nota_t": "2026-12-04"
+},
+"829244": {
+"director": "Ricardo Gómez",
+"pais": "España",
+"sinopsis": "Un niño actor entre la realidad y la ficción, un preso en su permiso de salida y una mujer atrapada en el bautizo de su hijo. Tres historias sobre la identidad, unidas por lazos de sangre y por una decisión que marcará la vida de los tres.",
+"original": "Una familia",
+"duracion": 95,
+"generos": [
+"Drama"
+],
+"poster": "https://pics.filmaffinity.com/una_familia-891125159-mmed.jpg",
+"nota": [
+6.1,
+74
+],
+"premios": [
+"2026: Festival de Valladolid - Seminci: Nominada a Mejor Película - Espiga de Oro."
+],
+"nota_t": "2026-12-04"
+},
+"404930": {
+"director": "Ignacio Salazar-Simpson",
+"pais": "España",
+"sinopsis": "Alex, conductor de Uber y actor fracasado, se encuentra encerrado en un apartamento junto al cadáver de la chica que acaba de conocer. Atrapado en una situación cada vez más peligrosa, tendrá que enfrentarse a sus propios miedos y a las paranoias de sus…",
+"original": "Atrapadoaka",
+"generos": [
+"Thriller"
+],
+"poster": "https://pics.filmaffinity.com/atrapado_aka_carcoma-512334109-mmed.jpg",
+"nota_t": "2026-12-04"
 }
 }

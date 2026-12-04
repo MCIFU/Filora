@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-03T09:59",
+ "actualizado": "2026-12-04T07:17",
  "fuente": "FilmAffinity",
  "cines": [
   {
@@ -22,6 +22,7 @@
      "reparto": "Timothée Chalamet, Zendaya, Florence Pugh",
      "poster": "https://pics.filmaffinity.com/dune_part_three-863807991-mmed.jpg",
      "sinopsis": "Diecisiete años después de su ascenso al trono, Paul Atreides reina como el Mesías desde Arrakis mientras la yihad librada en su nombre ha segado miles de millones de vidas. Atormentado por visiones de una extinción inevitable, debe enfrentar una conspiración…",
+     "duracion": null,
      "versiones": [
       {
        "nombre": "Dune: Parte 3 (Digital)",
@@ -62,6 +63,7 @@
      "reparto": "Robert Downey Jr., Chris Evans, Chris Hemsworth",
      "poster": "https://pics.filmaffinity.com/avengers_doomsday-108428991-mmed.jpg",
      "sinopsis": "Primera de las dos películas de Los Vengadores para la Fase 6 del MCU. Se desconoce el argumento pero, por los cómics en los que se inspira, la historia sigue al Doctor Doom (Robert Downey Jr.) emergiendo como la mayor amenaza del multiverso, poniendo en…",
+     "duracion": null,
      "versiones": [
       {
        "nombre": "Vengadores: Doomsday (Digital)",
@@ -242,6 +244,32 @@
        }
       },
       {
+       "nombre": "Vengadores: Doomsday (3D) (VOS)",
+       "dias": {
+        "2026-12-17": [
+         {
+          "hora": "16:00",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38722%2Fvengadores-doomsday%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
+         }
+        ],
+        "2026-12-18": [
+         {
+          "hora": "16:00",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38727%2Fvengadores-doomsday%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
+         }
+        ],
+        "2026-12-19": [
+         {
+          "hora": "16:00",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38728%2Fvengadores-doomsday%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
+         }
+        ]
+       }
+      },
+      {
        "nombre": "Vengadores: Doomsday (Digital)",
        "dias": {
         "2026-12-17": [
@@ -273,6 +301,7 @@
      "reparto": "Adriana Torrebejano, Marcel Borrás, Carol Rovira",
      "poster": "https://pics.filmaffinity.com/burundanga-862734937-mmed.jpg",
      "sinopsis": "Berta descubre que está embarazada y no sabe qué hacer, porque duda del amor de su pareja, Manel. Aconsejada por su amiga Sílvia, decide administrarle burundanga, la llamada droga de la verdad. Pero cuando empieza a hacer efecto, Manel confiesa algo mucho más…",
+     "duracion": null,
      "faNota": [
       2.7,
       35
@@ -319,6 +348,28 @@
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38619%2Fburundanga%3Fmode%3Dwidget%26change%3D0"
          }
+        ],
+        "2026-12-06": [
+         {
+          "hora": "16:30",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38516%2Fburundanga%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "18:30",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38517%2Fburundanga%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "20:30",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38518%2Fburundanga%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "22:30",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38519%2Fburundanga%3Fmode%3Dwidget%26change%3D0"
+         }
         ]
        }
       }
@@ -336,6 +387,7 @@
      "reparto": "Pablo Chiapella, Patricia Conde, Salva Reina",
      "poster": "https://pics.filmaffinity.com/desposados-570159762-mmed.jpg",
      "sinopsis": "La historia de cuatro matrimonios en diferentes etapas de su relación. Cuando la Iglesia descubre que un impostor ha estado suplantando al sacerdote de una parroquia durante nueve años, los enlaces celebrados por él quedan anulados. Las parejas afectadas…",
+     "duracion": null,
      "versiones": [
       {
        "nombre": "Desposados (Digital)",
@@ -378,6 +430,28 @@
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38600%2Fdesposados%3Fmode%3Dwidget%26change%3D0"
          }
+        ],
+        "2026-12-06": [
+         {
+          "hora": "16:00",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38525%2Fdesposados%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "18:10",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38526%2Fdesposados%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "20:20",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38527%2Fdesposados%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "22:30",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38528%2Fdesposados%3Fmode%3Dwidget%26change%3D0"
+         }
         ]
        }
       }
@@ -396,6 +470,7 @@
      "reparto": "David Harbour, Kristen Bell, Daniela Melchior",
      "poster": "https://pics.filmaffinity.com/violent_night_2-783079018-mmed.jpg",
      "sinopsis": "Continuación de 'Noche de paz' (2022). El no tan simpático Papá Noel vuelve a enfundarse su traje para medirse con un despiadado gánster que se dedica a aterrorizar a las tiendas del centro comercial Silver Bell. Pero Santa Claus olvida el verdadero…",
+     "duracion": null,
      "versiones": [
       {
        "nombre": "Noche de paz 2 (Digital)",
@@ -433,6 +508,23 @@
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38613%2Fnoche-de-paz-2%3Fmode%3Dwidget%26change%3D0"
          }
+        ],
+        "2026-12-06": [
+         {
+          "hora": "16:45",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38529%2Fnoche-de-paz-2%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "19:30",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38530%2Fnoche-de-paz-2%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "22:00",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38531%2Fnoche-de-paz-2%3Fmode%3Dwidget%26change%3D0"
+         }
         ]
        }
       },
@@ -462,6 +554,7 @@
      "reparto": "Jordan Firstman, Reggie Absolom, Diego Calva",
      "poster": "https://pics.filmaffinity.com/club_kid-180771256-mmed.jpg",
      "sinopsis": "La vida de un promotor de fiestas underground en decadencia da un giro cuando tiene que hacerse cargo de un hijo de 10 años cuya existencia desconocía.\n\nPreestreno: Festival de Cannes 2026 (Un Certain Regard)",
+     "duracion": null,
      "faNota": [
       7.6,
       347
@@ -503,6 +596,18 @@
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38596%2Fclub-kid%3Fmode%3Dwidget%26change%3D0"
          }
+        ],
+        "2026-12-06": [
+         {
+          "hora": "19:15",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38523%2Fclub-kid%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "21:50",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38524%2Fclub-kid%3Fmode%3Dwidget%26change%3D0"
+         }
         ]
        }
       },
@@ -532,6 +637,7 @@
      "reparto": "Sandra Hüller, Hanns Zischler, August Diehl",
      "poster": "https://pics.filmaffinity.com/fatherland-377223627-mmed.jpg",
      "sinopsis": "La relación entre el escritor ganador del Premio Nobel Thomas Mann y su hija Erika, actriz, escritora y piloto de carreras. En el apogeo de la Guerra Fría, y tras regresar a casa tras dieciséis años de exilio en Estados Unidos, Mann y su hija emprenden un…",
+     "duracion": null,
      "faNota": [
       7.0,
       542
@@ -568,6 +674,18 @@
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38604%2Ffatherland%3Fmode%3Dwidget%26change%3D0"
          }
+        ],
+        "2026-12-06": [
+         {
+          "hora": "16:00",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38520%2Ffatherland%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "18:00",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38521%2Ffatherland%3Fmode%3Dwidget%26change%3D0"
+         }
         ]
        }
       },
@@ -598,6 +716,7 @@
      "reparto": "Olivia Wilde, Cooper Hoffman, Mason Gooding",
      "poster": "https://pics.filmaffinity.com/i_want_your_sex-692353349-mmed.jpg",
      "sinopsis": "Cuando el joven Elliot (Cooper Hoffman) consigue trabajo con la provocadora artista Erika Tracy (Olivia Wilde), sus fantasías se hacen realidad en el momento en que ella lo invita a convertirse en su musa sexual. Pero pronto Elliot se siente abrumado al ser…",
+     "duracion": null,
      "faNota": [
       5.4,
       343
@@ -627,6 +746,13 @@
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38594%2Fi-want-your-sex%3Fmode%3Dwidget%26change%3D0"
          }
+        ],
+        "2026-12-06": [
+         {
+          "hora": "17:15",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38522%2Fi-want-your-sex%3Fmode%3Dwidget%26change%3D0"
+         }
         ]
        }
       }
@@ -645,6 +771,7 @@
      "reparto": "Gabriela Andrada, Karla Sofía Gascón, Paz Vega",
      "poster": "https://pics.filmaffinity.com/trinidad-312295503-mmed.jpg",
      "sinopsis": "A finales del siglo XIX una joven española llamada Trinidad (Gabriela Andrada) llega al Salvaje Oeste acompañada de su madre (Paz Vega) y de su hermana (Sofía Allepuz) huyendo de la justicia que la persigue en su país. Desafiando los roles que la sociedad de…",
+     "duracion": null,
      "faNota": [
       5.1,
       22
@@ -685,6 +812,7 @@
      "reparto": "Timothée Chalamet, Rebecca Ferguson, Oscar Isaac",
      "poster": "https://pics.filmaffinity.com/dune-209834814-mmed.jpg",
      "sinopsis": "En el Año 10191 el desértico planeta Arrakis, feudo de la familia Harkonnen desde hace generaciones, queda en manos de la Casa de los Atreides por orden del emperador. Con ello  les cede la explotación de las reservas de especia, la materia prima más valiosa…",
+     "duracion": null,
      "faNota": [
       7.2,
       52982
@@ -711,6 +839,13 @@
           "hora": "20:30",
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F37685%2Fdune%3Fmode%3Dwidget%26change%3D0"
+         }
+        ],
+        "2026-12-06": [
+         {
+          "hora": "20:30",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F37688%2Fdune%3Fmode%3Dwidget%26change%3D0"
          }
         ]
        }
@@ -743,6 +878,7 @@
      "reparto": "Timothée Chalamet, Zendaya, Rebecca Ferguson",
      "poster": "https://pics.filmaffinity.com/dune_part_two-802143593-mmed.jpg",
      "sinopsis": "Tras los sucesos de la primera parte acontecidos en el planeta Arrakis, el joven Paul Atreides se une a la tribu de los Fremen y comienza un viaje espiritual y marcial para convertirse en mesías, mientras intenta evitar el horrible pero inevitable futuro que…",
+     "duracion": null,
      "faNota": [
       7.6,
       39580
@@ -801,6 +937,7 @@
      "reparto": "Hailee Steinfeld, Rashida Jones, Jodie Foster",
      "poster": "https://pics.filmaffinity.com/hexed-407995099-mmed.jpg",
      "sinopsis": "Billie, una adolescente impulsiva y poco convencional, desata accidentalmente unos poderes mágicos secretos y sale disparada de los suburbios hacia un reino mágico llamado Hexe, donde la reciben Ms. Quill y Elias Quire. A medida que se desarrolla el viaje de…",
+     "duracion": null,
      "faNota": [
       6.3,
       258
@@ -814,38 +951,6 @@
       {
        "nombre": "Hechizo: Bienvenidos a Hexe (Digital)",
        "dias": {
-        "2026-12-03": [
-         {
-          "hora": "17:00",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38418%2Fhechizo-bienvenidos-a-hexe%3Fmode%3Dwidget%26change%3D0"
-         },
-         {
-          "hora": "17:15",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F37940%2Fhechizo-bienvenidos-a-hexe%3Fmode%3Dwidget%26change%3D0"
-         },
-         {
-          "hora": "18:45",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38400%2Fhechizo-bienvenidos-a-hexe%3Fmode%3Dwidget%26change%3D0"
-         },
-         {
-          "hora": "19:40",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F37939%2Fhechizo-bienvenidos-a-hexe%3Fmode%3Dwidget%26change%3D0"
-         },
-         {
-          "hora": "20:00",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38419%2Fhechizo-bienvenidos-a-hexe%3Fmode%3Dwidget%26change%3D0"
-         },
-         {
-          "hora": "21:15",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38399%2Fhechizo-bienvenidos-a-hexe%3Fmode%3Dwidget%26change%3D0"
-         }
-        ],
         "2026-12-04": [
          {
           "hora": "17:00",
@@ -894,17 +999,32 @@
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38434%2Fhechizo-bienvenidos-a-hexe%3Fmode%3Dwidget%26change%3D0"
          }
-        ]
-       }
-      },
-      {
-       "nombre": "Hechizo: Bienvenidos a Hexe (Digital) (VOS)",
-       "dias": {
-        "2026-12-03": [
+        ],
+        "2026-12-06": [
+         {
+          "hora": "16:15",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38437%2Fhechizo-bienvenidos-a-hexe%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "17:00",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38450%2Fhechizo-bienvenidos-a-hexe%3Fmode%3Dwidget%26change%3D0"
+         },
          {
           "hora": "18:30",
           "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38414%2Fhechizo-bienvenidos-a-hexe%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38438%2Fhechizo-bienvenidos-a-hexe%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "20:00",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38451%2Fhechizo-bienvenidos-a-hexe%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "21:00",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38439%2Fhechizo-bienvenidos-a-hexe%3Fmode%3Dwidget%26change%3D0"
          }
         ]
        }
@@ -923,6 +1043,7 @@
      "reparto": "Ben Stiller, Robert De Niro, Ariana Grande",
      "poster": "https://pics.filmaffinity.com/focker_in_law-431643787-mmed.jpg",
      "sinopsis": "Diez años después de los últimos eventos, los papeles se invierten y Greg Focker (Ben Stiller) se enfrenta a su mayor reto: ser el suegro. Cuando su hijo Henry anuncia su compromiso, Greg intenta ser el patriarca comprensivo que nunca tuvo, pero la presión…",
+     "duracion": null,
      "faNota": [
       5.6,
       215
@@ -936,23 +1057,6 @@
       {
        "nombre": "Ahora los suegros son ellos (Digital)",
        "dias": {
-        "2026-12-03": [
-         {
-          "hora": "18:00",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F37963%2Fahora-los-suegros-son-ellos%3Fmode%3Dwidget%26change%3D0"
-         },
-         {
-          "hora": "20:15",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F37962%2Fahora-los-suegros-son-ellos%3Fmode%3Dwidget%26change%3D0"
-         },
-         {
-          "hora": "22:30",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F37961%2Fahora-los-suegros-son-ellos%3Fmode%3Dwidget%26change%3D0"
-         }
-        ],
         "2026-12-04": [
          {
           "hora": "17:30",
@@ -986,17 +1090,34 @@
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38610%2Fahora-los-suegros-son-ellos%3Fmode%3Dwidget%26change%3D0"
          }
+        ],
+        "2026-12-06": [
+         {
+          "hora": "17:30",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38494%2Fahora-los-suegros-son-ellos%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "19:45",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38493%2Fahora-los-suegros-son-ellos%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "22:15",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38497%2Fahora-los-suegros-son-ellos%3Fmode%3Dwidget%26change%3D0"
+         }
         ]
        }
       },
       {
        "nombre": "Ahora los suegros son ellos (Digital) (VOS)",
        "dias": {
-        "2026-12-03": [
+        "2026-12-10": [
          {
-          "hora": "21:00",
+          "hora": "19:45",
           "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38415%2Fahora-los-suegros-son-ellos%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38690%2Fahora-los-suegros-son-ellos%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
          }
         ]
        }
@@ -1017,6 +1138,7 @@
      "reparto": "",
      "poster": "https://pics.filmaffinity.com/gekijoban_maho_shojo_madoka_magica_walpurgis_no_kaiten-249783119-mmed.jpg",
      "sinopsis": "Película secuela de 'Puella Magi Madoka Magica 3: Rebellion', con motivo del décimo aniversario del estreno de la serie anime 'Madoka Magica'. Nos sitúa en un mundo aparentemente apacible, pero el equilibrio puede romperse en cualquier momento. Con la…",
+     "duracion": null,
      "faNota": [
       6.6,
       40
@@ -1025,18 +1147,18 @@
       {
        "nombre": "Madoka Magica (Digital) (VOS)",
        "dias": {
-        "2026-12-03": [
-         {
-          "hora": "18:05",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38199%2Fmadoka-magica%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
-         }
-        ],
         "2026-12-05": [
          {
           "hora": "16:20",
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38611%2Fmadoka-magica%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
+         }
+        ],
+        "2026-12-06": [
+         {
+          "hora": "16:20",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38500%2Fmadoka-magica%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
          }
         ]
        }
@@ -1056,6 +1178,7 @@
      "reparto": "Ethan Hawke, Russell Crowe, Julia Jones",
      "poster": "https://pics.filmaffinity.com/the_weight-365193323-mmed.jpg",
      "sinopsis": "Oregón, 1933. Samuel Murphy (Ethan Hawke) es separado de su hija y enviado a un campo de trabajo. Un día, el alcaide Clancy (Russell Crowe) le ofrece la posibilidad de liberarlo si consigue pasar oro de contrabando a través de una peligrosa senda salvaje.…",
+     "duracion": null,
      "faNota": [
       6.2,
       429
@@ -1072,60 +1195,25 @@
       {
        "nombre": "Oro sin ley (Digital)",
        "dias": {
-        "2026-12-03": [
+        "2026-12-08": [
          {
-          "hora": "20:05",
+          "hora": "22:15",
           "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38402%2Foro-sin-ley%3Fmode%3Dwidget%26change%3D0"
-         },
-         {
-          "hora": "22:40",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38422%2Foro-sin-ley%3Fmode%3Dwidget%26change%3D0"
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38592%2Foro-sin-ley%3Fmode%3Dwidget%26change%3D0"
          }
-        ]
-       }
-      }
-     ]
-    },
-    {
-     "generos": [
-      "Drama"
-     ],
-     "fa": "875260",
-     "titulo": "Hermanas",
-     "anio": 2026,
-     "pais": "España",
-     "director": "Ione Hernández Sáenz",
-     "reparto": "Elena Anaya, Emma Suárez, Carlota Keiko",
-     "poster": "https://pics.filmaffinity.com/hermanas-377583177-mmed.jpg",
-     "sinopsis": "Chelo es una mujer que quiere divorciarse de su marido Javier y construir una vida lejos de una relación que ya está acabada. Marta es una periodista que no puede llegar a todo con un pasado que arrastra y a veces duele. Lo que ellas no saben aún es que aquel…",
-     "faNota": [
-      6.3,
-      173
-     ],
-     "faCrit": [
-      7,
-      1,
-      0
-     ],
-     "premios": [
-      "2026: Festival de Valladolid - Seminci: Nominada a Mejor Película - Espiga de Oro."
-     ],
-     "versiones": [
-      {
-       "nombre": "Hermanas (Digital)",
-       "dias": {
-        "2026-12-03": [
+        ],
+        "2026-12-09": [
          {
-          "hora": "17:50",
+          "hora": "22:15",
           "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38401%2Fhermanas%3Fmode%3Dwidget%26change%3D0"
-         },
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38672%2Foro-sin-ley%3Fmode%3Dwidget%26change%3D0"
+         }
+        ],
+        "2026-12-10": [
          {
-          "hora": "22:30",
+          "hora": "22:15",
           "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38420%2Fhermanas%3Fmode%3Dwidget%26change%3D0"
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38685%2Foro-sin-ley%3Fmode%3Dwidget%26change%3D0"
          }
         ]
        }
@@ -1145,6 +1233,7 @@
      "reparto": "Joseph Zada, Mckenna Grace, Ralph Fiennes",
      "poster": "https://pics.filmaffinity.com/the_hunger_games_sunrise_on_the_reaping-494580326-mmed.jpg",
      "sinopsis": "El mundo de Panem 24 años antes de los acontecimientos de la primera película, comenzando en la mañana de la cosecha de los 50º Juegos del Hambre, también denominados como el \"Segundo Vasallaje de los Veinticinco\". Allí participa un joven Haymitch Abernathy.",
+     "duracion": null,
      "faNota": [
       6.4,
       1974
@@ -1158,33 +1247,6 @@
       {
        "nombre": "Los juegos del hambre: Amanecer en la cosecha (Digital)",
        "dias": {
-        "2026-12-03": [
-         {
-          "hora": "17:30",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38406%2Flos-juegos-del-hambre-amanecer-en-la-cosecha%3Fmode%3Dwidget%26change%3D0"
-         },
-         {
-          "hora": "18:40",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38398%2Flos-juegos-del-hambre-amanecer-en-la-cosecha%3Fmode%3Dwidget%26change%3D0"
-         },
-         {
-          "hora": "19:30",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38421%2Flos-juegos-del-hambre-amanecer-en-la-cosecha%3Fmode%3Dwidget%26change%3D0"
-         },
-         {
-          "hora": "20:45",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38412%2Flos-juegos-del-hambre-amanecer-en-la-cosecha%3Fmode%3Dwidget%26change%3D0"
-         },
-         {
-          "hora": "21:50",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38416%2Flos-juegos-del-hambre-amanecer-en-la-cosecha%3Fmode%3Dwidget%26change%3D0"
-         }
-        ],
         "2026-12-04": [
          {
           "hora": "17:30",
@@ -1228,17 +1290,46 @@
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38606%2Flos-juegos-del-hambre-amanecer-en-la-cosecha%3Fmode%3Dwidget%26change%3D0"
          }
+        ],
+        "2026-12-06": [
+         {
+          "hora": "17:30",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38490%2Flos-juegos-del-hambre-amanecer-en-la-cosecha%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "18:45",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38515%2Flos-juegos-del-hambre-amanecer-en-la-cosecha%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "20:45",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38485%2Flos-juegos-del-hambre-amanecer-en-la-cosecha%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "21:45",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38488%2Flos-juegos-del-hambre-amanecer-en-la-cosecha%3Fmode%3Dwidget%26change%3D0"
+         }
         ]
        }
       },
       {
        "nombre": "Los juegos del hambre: Amanecer en la cosecha (Digital) (VOS)",
        "dias": {
-        "2026-12-03": [
+        "2026-12-08": [
          {
-          "hora": "22:00",
+          "hora": "20:45",
           "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38413%2Flos-juegos-del-hambre-amanecer-en-la-cosecha%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38576%2Flos-juegos-del-hambre-amanecer-en-la-cosecha%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
+         }
+        ],
+        "2026-12-10": [
+         {
+          "hora": "20:45",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38679%2Flos-juegos-del-hambre-amanecer-en-la-cosecha%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
          }
         ]
        }
@@ -1257,6 +1348,7 @@
      "reparto": "David Verdaguer, Alberto San Juan, Joan Carreras",
      "poster": "https://pics.filmaffinity.com/el_director-562682472-mmed.jpg",
      "sinopsis": "Tras más de dos décadas cubriendo guerras y conflictos, el corresponsal David Jiménez es nombrado director de uno de los principales diarios del país. Su defensa de un periodismo riguroso choca desde el principio con los intereses ocultos del diario,…",
+     "duracion": null,
      "faNota": [
       6.8,
       1145
@@ -1273,23 +1365,18 @@
       {
        "nombre": "El director (Digital)",
        "dias": {
-        "2026-12-03": [
-         {
-          "hora": "19:30",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38404%2Fel-director%3Fmode%3Dwidget%26change%3D0"
-         },
-         {
-          "hora": "22:15",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38478%2Fel-director%3Fmode%3Dwidget%26change%3D0"
-         }
-        ],
         "2026-12-04": [
          {
           "hora": "17:00",
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38637%2Fel-director%3Fmode%3Dwidget%26change%3D0"
+         }
+        ],
+        "2026-12-06": [
+         {
+          "hora": "20:15",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38502%2Fel-director%3Fmode%3Dwidget%26change%3D0"
          }
         ]
        }
@@ -1298,41 +1385,38 @@
     },
     {
      "generos": [
-      "Drama",
+      "Animación",
       "Comedia"
      ],
-     "fa": "734485",
-     "titulo": "El mal padre",
-     "anio": 2026,
-     "pais": "España",
-     "director": "Roberto Bueso",
-     "reparto": "Eduard Fernández, Adam Jezierski, Francesco Carril",
-     "poster": "https://pics.filmaffinity.com/el_mal_padre-632788069-mmed.jpg",
-     "sinopsis": "Santiago Balmes, célebre escritor y académico, reúne a sus tres hijos antes de Navidad para hacerles una petición: pasar unos días juntos en la casa costera donde veraneaban en su niñez. Para los hermanos, distanciados de su padre desde que años atrás…",
+     "fa": "711767",
+     "titulo": "Ratones al ataque: Operación Navidad",
+     "anio": 2025,
+     "pais": "Noruega",
+     "director": "Henrik Martin Dahlsbakken",
+     "reparto": "Vegard Strand Eide, Pål Sverre Hagen, Sara Khorami",
+     "poster": "https://pics.filmaffinity.com/hvis_ingen_gar_i_fella-798734028-mmed.jpg",
+     "sinopsis": "Una familia acude a la casa abandonada de su tía para celebrar la Navidad en el campo, sin saber que una familia de ratones ya habita la casa y no les interesan las visitas. Así que sólo queda una cosa por hacer: poner trampas, estar atentos y defenderse.",
+     "duracion": null,
      "faNota": [
-      6.9,
-      676
-     ],
-     "faCrit": [
-      5,
-      1,
-      1
-     ],
-     "premios": [
-      "2026: Festival de San Sebastián: Nominada a Concha de Oro: Mejor Película.",
-      "2026: Premios Forqué: Nominada a Mejor interpretación masculina.",
-      "2026: Premios Feroz: Nominada a Mejor actor.",
-      "2026: Premis Lola Gaos: 8 nominaciones"
+      5.3,
+      44
      ],
      "versiones": [
       {
-       "nombre": "El mal padre (Digital)",
+       "nombre": "Ratones al ataque: Operación Navidad (Digital)",
        "dias": {
-        "2026-12-03": [
+        "2026-12-05": [
          {
-          "hora": "17:00",
+          "hora": "16:15",
           "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38417%2Fel-mal-padre%3Fmode%3Dwidget%26change%3D0"
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38602%2Fratones-al-ataque-operacion-navidad%3Fmode%3Dwidget%26change%3D0"
+         }
+        ],
+        "2026-12-06": [
+         {
+          "hora": "16:15",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38481%2Fratones-al-ataque-operacion-navidad%3Fmode%3Dwidget%26change%3D0"
          }
         ]
        }
@@ -1353,6 +1437,7 @@
      "reparto": "Johnny Depp, Rupert Grint, Andrea Riseborough",
      "poster": "https://pics.filmaffinity.com/ebenezer-321560689-mmed.jpg",
      "sinopsis": "Reimaginación del clásico literario, una historia de fantasmas ambientada en el Londres de Dickens que sigue el viaje sobrenatural de un hombre para enfrentarse a su pasado, presente y futuro y luchar por una segunda oportunidad.",
+     "duracion": null,
      "faNota": [
       6.7,
       1075
@@ -1366,135 +1451,18 @@
       {
        "nombre": "Scrooge y los fantasmas de la Navidad (Digital)",
        "dias": {
-        "2026-12-03": [
-         {
-          "hora": "17:00",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38423%2Fscrooge-y-los-fantasmas-de-la-navidad%3Fmode%3Dwidget%26change%3D0"
-         },
-         {
-          "hora": "19:30",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38407%2Fscrooge-y-los-fantasmas-de-la-navidad%3Fmode%3Dwidget%26change%3D0"
-         }
-        ],
         "2026-12-04": [
          {
           "hora": "22:15",
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38633%2Fscrooge-y-los-fantasmas-de-la-navidad%3Fmode%3Dwidget%26change%3D0"
          }
-        ]
-       }
-      }
-     ]
-    },
-    {
-     "generos": [
-      "Animación",
-      "Comedia"
-     ],
-     "fa": "711767",
-     "titulo": "Ratones al ataque: Operación Navidad",
-     "anio": 2025,
-     "pais": "Noruega",
-     "director": "Henrik Martin Dahlsbakken",
-     "reparto": "Vegard Strand Eide, Pål Sverre Hagen, Sara Khorami",
-     "poster": "https://pics.filmaffinity.com/hvis_ingen_gar_i_fella-798734028-mmed.jpg",
-     "sinopsis": "Una familia acude a la casa abandonada de su tía para celebrar la Navidad en el campo, sin saber que una familia de ratones ya habita la casa y no les interesan las visitas. Así que sólo queda una cosa por hacer: poner trampas, estar atentos y defenderse.",
-     "faNota": [
-      5.3,
-      44
-     ],
-     "versiones": [
-      {
-       "nombre": "Ratones al ataque: Operación Navidad (Digital)",
-       "dias": {
-        "2026-12-05": [
+        ],
+        "2026-12-06": [
          {
-          "hora": "16:15",
+          "hora": "22:15",
           "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38602%2Fratones-al-ataque-operacion-navidad%3Fmode%3Dwidget%26change%3D0"
-         }
-        ]
-       }
-      }
-     ]
-    },
-    {
-     "generos": [
-      "Misterio",
-      "Drama",
-      "Comedia"
-     ],
-     "fa": "366928",
-     "titulo": "Wild Horse Nine",
-     "anio": 2026,
-     "pais": "Reino Unido",
-     "director": "Martin McDonagh",
-     "reparto": "John Malkovich, Sam Rockwell, Steve Buscemi",
-     "poster": "https://pics.filmaffinity.com/wild_horse_nine-895746008-mmed.jpg",
-     "sinopsis": "Poco antes del golpe de estado chileno de 1973, los agentes de la CIA Chris (John Malkovich) y Lee (Sam Rockwell) son enviados desde Santiago a la Isla de Pascua por su jefe de oficina, MJ (Steve Buscemi). Entre las emblemáticas estatuas de la isla, y…",
-     "faNota": [
-      7.6,
-      3620
-     ],
-     "faCrit": [
-      7,
-      0,
-      0
-     ],
-     "premios": [
-      "2026: Festival de Venecia: Copa Volpi - Mejor actor. 2 nominaciones",
-      "2026: Premios Gotham: Mejor interpretación protagonista. 2 nominaciones"
-     ],
-     "versiones": [
-      {
-       "nombre": "Wild Horse Nine (Digital)",
-       "dias": {
-        "2026-12-03": [
-         {
-          "hora": "17:05",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38411%2Fwild-horse-nine%3Fmode%3Dwidget%26change%3D0"
-         }
-        ]
-       }
-      }
-     ]
-    },
-    {
-     "generos": [
-      "Thriller",
-      "Acción",
-      "Comedia"
-     ],
-     "fa": "299150",
-     "titulo": "Cómo robar un banco",
-     "anio": 2026,
-     "pais": "Estados Unidos",
-     "director": "David Leitch",
-     "reparto": "Nicholas Hoult, Zoë Kravitz, John C. Reilly",
-     "poster": "https://pics.filmaffinity.com/how_to_rob_a_bank-400118344-mmed.jpg",
-     "sinopsis": "Un hombre desesperado planea un elaborado atraco contra el corrupto sistema financiero que arruinó su vida, con un grupo que documenta sus actos en redes sociales.",
-     "faNota": [
-      5.8,
-      307
-     ],
-     "faCrit": [
-      2,
-      3,
-      2
-     ],
-     "versiones": [
-      {
-       "nombre": "Cómo robar un banco (Digital)",
-       "dias": {
-        "2026-12-03": [
-         {
-          "hora": "22:00",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38410%2Fcomo-robar-un-banco%3Fmode%3Dwidget%26change%3D0"
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38491%2Fscrooge-y-los-fantasmas-de-la-navidad%3Fmode%3Dwidget%26change%3D0"
          }
         ]
        }
@@ -1513,6 +1481,7 @@
      "reparto": "Zoe Bonafonte, Manuela Calle, Adelfa Calvo",
      "poster": "https://pics.filmaffinity.com/ruega_por_nosotras-406628296-mmed.jpg",
      "sinopsis": "Año 1974. Ana tiene 19 años, vive en Barcelona y es -a ojos de su acomodada familia- una chica rebelde. Tras una fuga nocturna, su padre decide ponerla en manos del Patronato de Protección a la Mujer, institución especializada en “chicas descarriadas”.…",
+     "duracion": null,
      "faNota": [
       6.9,
       1961
@@ -1529,18 +1498,6 @@
       {
        "nombre": "Ruega por nosotras (Digital)",
        "dias": {
-        "2026-12-03": [
-         {
-          "hora": "19:20",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38408%2Fruega-por-nosotras%3Fmode%3Dwidget%26change%3D0"
-         },
-         {
-          "hora": "22:10",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38409%2Fruega-por-nosotras%3Fmode%3Dwidget%26change%3D0"
-         }
-        ],
         "2026-12-04": [
          {
           "hora": "21:00",
@@ -1566,6 +1523,7 @@
      "reparto": "Bill Hader, Giancarlo Esposito, Matt Berry",
      "poster": "https://pics.filmaffinity.com/the_cat_in_the_hat-251267191-mmed.jpg",
      "sinopsis": "Un astuto gato lleva el caos con sus travesuras a la vida de un par de hermanos que lidian con su mudanza a una nueva ciudad.",
+     "duracion": null,
      "faNota": [
       6.2,
       319
@@ -1585,6 +1543,13 @@
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38614%2Fel-gato-con-sombrero%3Fmode%3Dwidget%26change%3D0"
          }
+        ],
+        "2026-12-06": [
+         {
+          "hora": "18:00",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38501%2Fel-gato-con-sombrero%3Fmode%3Dwidget%26change%3D0"
+         }
         ]
        }
       }
@@ -1603,6 +1568,7 @@
      "reparto": "Guitarricadelafuente, Miguel Bernardeau, Carlos González",
      "poster": "https://pics.filmaffinity.com/la_bola_negra-140630574-mmed.jpg",
      "sinopsis": "Las vidas interconectadas de tres hombres en tres épocas distintas. Tres existencias íntimamente ligadas por la sexualidad y el deseo, el dolor y la herencia, y por una de las últimas obras, inacabada, de Federico García Lorca.\n\n*La distribución del film en…",
+     "duracion": null,
      "faNota": [
       7.8,
       27350
@@ -1623,49 +1589,11 @@
       {
        "nombre": "La bola negra (Digital)",
        "dias": {
-        "2026-12-03": [
+        "2026-12-06": [
          {
-          "hora": "20:30",
+          "hora": "17:00",
           "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38403%2Fla-bola-negra%3Fmode%3Dwidget%26change%3D0"
-         }
-        ]
-       }
-      }
-     ]
-    },
-    {
-     "generos": [
-      "Aventura",
-      "Thriller",
-      "Drama"
-     ],
-     "fa": "846261",
-     "titulo": "En el corazón de la bestia",
-     "anio": 2026,
-     "pais": "Estados Unidos",
-     "director": "David Ayer",
-     "reparto": "Brad Pitt, J.K. Simmons, Anna Lambe",
-     "poster": "https://pics.filmaffinity.com/heart_of_the_beast-655099323-mmed.jpg",
-     "sinopsis": "Tras sobrevivir a un brutal accidente aéreo, el oficial de las Fuerzas Especiales James Belmont y su perro de combate Odín quedan atrapados en el corazón indomable de Alaska. Frente a una naturaleza implacable, ambos deberán luchar al límite por sobrevivir.",
-     "faNota": [
-      6.2,
-      6147
-     ],
-     "faCrit": [
-      2,
-      4,
-      1
-     ],
-     "versiones": [
-      {
-       "nombre": "En el corazón de la bestia (Digital)",
-       "dias": {
-        "2026-12-03": [
-         {
-          "hora": "17:10",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38405%2Fen-el-corazon-de-la-bestia%3Fmode%3Dwidget%26change%3D0"
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38503%2Fla-bola-negra%3Fmode%3Dwidget%26change%3D0"
          }
         ]
        }
@@ -1694,6 +1622,7 @@
      "reparto": "Timothée Chalamet, Zendaya, Florence Pugh",
      "poster": "https://pics.filmaffinity.com/dune_part_three-863807991-mmed.jpg",
      "sinopsis": "Diecisiete años después de su ascenso al trono, Paul Atreides reina como el Mesías desde Arrakis mientras la yihad librada en su nombre ha segado miles de millones de vidas. Atormentado por visiones de una extinción inevitable, debe enfrentar una conspiración…",
+     "duracion": null,
      "versiones": [
       {
        "nombre": "Dune Parte Tres (ATMOS)",
@@ -1796,6 +1725,7 @@
      "reparto": "Robert Downey Jr., Chris Evans, Chris Hemsworth",
      "poster": "https://pics.filmaffinity.com/avengers_doomsday-108428991-mmed.jpg",
      "sinopsis": "Primera de las dos películas de Los Vengadores para la Fase 6 del MCU. Se desconoce el argumento pero, por los cómics en los que se inspira, la historia sigue al Doctor Doom (Robert Downey Jr.) emergiendo como la mayor amenaza del multiverso, poniendo en…",
+     "duracion": null,
      "versiones": [
       {
        "nombre": "Vengadores: Doomsday (ATMOS)",
@@ -1970,6 +1900,7 @@
      "reparto": "Adriana Torrebejano, Marcel Borrás, Carol Rovira",
      "poster": "https://pics.filmaffinity.com/burundanga-862734937-mmed.jpg",
      "sinopsis": "Berta descubre que está embarazada y no sabe qué hacer, porque duda del amor de su pareja, Manel. Aconsejada por su amiga Sílvia, decide administrarle burundanga, la llamada droga de la verdad. Pero cuando empieza a hacer efecto, Manel confiesa algo mucho más…",
+     "duracion": null,
      "faNota": [
       2.7,
       35
@@ -2021,6 +1952,23 @@
           "sala": "Sala 6",
           "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64504&peli=11009&sala=6"
          }
+        ],
+        "2026-12-06": [
+         {
+          "hora": "16:20",
+          "sala": "Sala 8",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64545&peli=11009&sala=8"
+         },
+         {
+          "hora": "20:00",
+          "sala": "Sala 6",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64485&peli=11009&sala=6"
+         },
+         {
+          "hora": "21:45",
+          "sala": "Sala 6",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64486&peli=11009&sala=6"
+         }
         ]
        }
       }
@@ -2038,6 +1986,7 @@
      "reparto": "Pablo Chiapella, Patricia Conde, Salva Reina",
      "poster": "https://pics.filmaffinity.com/desposados-570159762-mmed.jpg",
      "sinopsis": "La historia de cuatro matrimonios en diferentes etapas de su relación. Cuando la Iglesia descubre que un impostor ha estado suplantando al sacerdote de una parroquia durante nueve años, los enlaces celebrados por él quedan anulados. Las parejas afectadas…",
+     "duracion": null,
      "versiones": [
       {
        "nombre": "Desposados",
@@ -2075,6 +2024,23 @@
           "sala": "Sala 8",
           "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64544&peli=11193&sala=8"
          }
+        ],
+        "2026-12-06": [
+         {
+          "hora": "16:30",
+          "sala": "Sala 6",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64483&peli=11193&sala=6"
+         },
+         {
+          "hora": "18:15",
+          "sala": "Sala 6",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64484&peli=11193&sala=6"
+         },
+         {
+          "hora": "22:30",
+          "sala": "Sala 8",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64548&peli=11193&sala=8"
+         }
         ]
        }
       }
@@ -2092,6 +2058,7 @@
      "reparto": "Jordan Firstman, Reggie Absolom, Diego Calva",
      "poster": "https://pics.filmaffinity.com/club_kid-180771256-mmed.jpg",
      "sinopsis": "La vida de un promotor de fiestas underground en decadencia da un giro cuando tiene que hacerse cargo de un hijo de 10 años cuya existencia desconocía.\n\nPreestreno: Festival de Cannes 2026 (Un Certain Regard)",
+     "duracion": null,
      "faNota": [
       7.6,
       347
@@ -2143,6 +2110,18 @@
           "sala": "Sala 1",
           "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64375&peli=11255&sala=1"
          }
+        ],
+        "2026-12-06": [
+         {
+          "hora": "16:10",
+          "sala": "Sala 2",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64391&peli=11255&sala=2"
+         },
+         {
+          "hora": "18:30",
+          "sala": "Sala 2",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64392&peli=11255&sala=2"
+         }
         ]
        }
       }
@@ -2161,6 +2140,7 @@
      "reparto": "David Harbour, Kristen Bell, Daniela Melchior",
      "poster": "https://pics.filmaffinity.com/violent_night_2-783079018-mmed.jpg",
      "sinopsis": "Continuación de 'Noche de paz' (2022). El no tan simpático Papá Noel vuelve a enfundarse su traje para medirse con un despiadado gánster que se dedica a aterrorizar a las tiendas del centro comercial Silver Bell. Pero Santa Claus olvida el verdadero…",
+     "duracion": null,
      "versiones": [
       {
        "nombre": "Noche de paz 2",
@@ -2188,6 +2168,13 @@
           "sala": "Sala 9",
           "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64589&peli=11012&sala=9"
          }
+        ],
+        "2026-12-06": [
+         {
+          "hora": "21:15",
+          "sala": "Sala 9",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64574&peli=11012&sala=9"
+         }
         ]
        }
       },
@@ -2206,6 +2193,13 @@
           "hora": "16:45",
           "sala": "Sala 5",
           "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64456&peli=11262&sala=5"
+         }
+        ],
+        "2026-12-06": [
+         {
+          "hora": "16:45",
+          "sala": "Sala 5",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64459&peli=11262&sala=5"
          }
         ]
        }
@@ -2226,6 +2220,7 @@
      "reparto": "Tom Holland, Zendaya, Sadie Sink",
      "poster": "https://pics.filmaffinity.com/spider_man_brand_new_day-237020817-mmed.jpg",
      "sinopsis": "Han pasado cuatro años desde los acontecimientos de No Way Home, y Peter Parker ahora es un adulto que vive completamente solo, ha desaparecido voluntariamente de las vidas y recuerdos de quienes ama. Combatiendo el crimen en una Nueva York que ya no conoce…",
+     "duracion": null,
      "faNota": [
       7.0,
       16434
@@ -2252,6 +2247,13 @@
           "sala": "Sala 1",
           "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64374&peli=11238&sala=1"
          }
+        ],
+        "2026-12-06": [
+         {
+          "hora": "12:00",
+          "sala": "Sala 1",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64376&peli=11238&sala=1"
+         }
         ]
        }
       }
@@ -2271,6 +2273,7 @@
      "reparto": "Timothée Chalamet, Zendaya, Rebecca Ferguson",
      "poster": "https://pics.filmaffinity.com/dune_part_two-802143593-mmed.jpg",
      "sinopsis": "Tras los sucesos de la primera parte acontecidos en el planeta Arrakis, el joven Paul Atreides se une a la tribu de los Fremen y comienza un viaje espiritual y marcial para convertirse en mesías, mientras intenta evitar el horrible pero inevitable futuro que…",
+     "duracion": null,
      "faNota": [
       7.6,
       39580
@@ -2298,6 +2301,13 @@
           "sala": "Sala 1",
           "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=63782&peli=6280&sala=1"
          }
+        ],
+        "2026-12-06": [
+         {
+          "hora": "20:15",
+          "sala": "Sala 1",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=63786&peli=6280&sala=1"
+         }
         ]
        }
       }
@@ -2317,6 +2327,7 @@
      "reparto": "Timothée Chalamet, Rebecca Ferguson, Oscar Isaac",
      "poster": "https://pics.filmaffinity.com/dune-209834814-mmed.jpg",
      "sinopsis": "En el Año 10191 el desértico planeta Arrakis, feudo de la familia Harkonnen desde hace generaciones, queda en manos de la Casa de los Atreides por orden del emperador. Con ello  les cede la explotación de las reservas de especia, la materia prima más valiosa…",
+     "duracion": null,
      "faNota": [
       7.2,
       52982
@@ -2344,6 +2355,13 @@
           "sala": "Sala 1",
           "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=63779&peli=6273&sala=1"
          }
+        ],
+        "2026-12-06": [
+         {
+          "hora": "17:00",
+          "sala": "Sala 1",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=63785&peli=6273&sala=1"
+         }
         ]
        }
       }
@@ -2363,6 +2381,7 @@
      "reparto": "Jana Massot, Melania Pérez, Elisabeth Bargalló",
      "poster": "https://pics.filmaffinity.com/momonsters_pelicula_de_navidad-827447329-mmed.jpg",
      "sinopsis": "¡Los Momonsters van a conocer a Papá Noel! Les ha invitado a Laponia para que presencien la creación de nuevos Momonsters, pero algo sale mal y, en vez de ser los mejores amigos de los niños, los nuevos Momonsters se convierten en los peores amigos de los…",
+     "duracion": null,
      "versiones": [
       {
        "nombre": "Momonsters. La película de navidad",
@@ -2392,6 +2411,7 @@
      "reparto": "Hailee Steinfeld, Rashida Jones, Jodie Foster",
      "poster": "https://pics.filmaffinity.com/hexed-407995099-mmed.jpg",
      "sinopsis": "Billie, una adolescente impulsiva y poco convencional, desata accidentalmente unos poderes mágicos secretos y sale disparada de los suburbios hacia un reino mágico llamado Hexe, donde la reciben Ms. Quill y Elias Quire. A medida que se desarrolla el viaje de…",
+     "duracion": null,
      "faNota": [
       6.3,
       258
@@ -2405,28 +2425,6 @@
       {
        "nombre": "Hechizo: Bienvenidos a Hexe (ATMOS)",
        "dias": {
-        "2026-12-03": [
-         {
-          "hora": "16:00",
-          "sala": "Sala 5",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=63984&peli=11172&sala=5"
-         },
-         {
-          "hora": "17:00",
-          "sala": "Sala 1",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=63959&peli=11172&sala=1"
-         },
-         {
-          "hora": "18:10",
-          "sala": "Sala 5",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=63985&peli=11172&sala=5"
-         },
-         {
-          "hora": "20:20",
-          "sala": "Sala 5",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=63986&peli=11172&sala=5"
-         }
-        ],
         "2026-12-04": [
          {
           "hora": "16:10",
@@ -2460,19 +2458,34 @@
           "sala": "Sala 4",
           "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64430&peli=11172&sala=4"
          }
+        ],
+        "2026-12-06": [
+         {
+          "hora": "12:30",
+          "sala": "Sala 4",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64452&peli=11172&sala=4"
+         },
+         {
+          "hora": "16:10",
+          "sala": "Sala 4",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64432&peli=11172&sala=4"
+         },
+         {
+          "hora": "18:20",
+          "sala": "Sala 4",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64433&peli=11172&sala=4"
+         },
+         {
+          "hora": "20:30",
+          "sala": "Sala 4",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64434&peli=11172&sala=4"
+         }
         ]
        }
       },
       {
        "nombre": "Hechizo: Bienvenidos a Hexe",
        "dias": {
-        "2026-12-03": [
-         {
-          "hora": "19:00",
-          "sala": "Sala 8",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64329&peli=10899&sala=8"
-         }
-        ],
         "2026-12-04": [
          {
           "hora": "17:40",
@@ -2485,6 +2498,13 @@
           "hora": "17:40",
           "sala": "Sala 7",
           "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64511&peli=10899&sala=7"
+         }
+        ],
+        "2026-12-06": [
+         {
+          "hora": "17:40",
+          "sala": "Sala 7",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64515&peli=10899&sala=7"
          }
         ]
        }
@@ -2503,6 +2523,7 @@
      "reparto": "Ben Stiller, Robert De Niro, Ariana Grande",
      "poster": "https://pics.filmaffinity.com/focker_in_law-431643787-mmed.jpg",
      "sinopsis": "Diez años después de los últimos eventos, los papeles se invierten y Greg Focker (Ben Stiller) se enfrenta a su mayor reto: ser el suegro. Cuando su hijo Henry anuncia su compromiso, Greg intenta ser el patriarca comprensivo que nunca tuvo, pero la presión…",
+     "duracion": null,
      "faNota": [
       5.6,
       215
@@ -2516,38 +2537,6 @@
       {
        "nombre": "Ahora los suegros son ellos",
        "dias": {
-        "2026-12-03": [
-         {
-          "hora": "16:00",
-          "sala": "Sala 3",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64223&peli=11142&sala=3"
-         },
-         {
-          "hora": "18:10",
-          "sala": "Sala 3",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64224&peli=11142&sala=3"
-         },
-         {
-          "hora": "19:00",
-          "sala": "Sala 7",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64303&peli=11142&sala=7"
-         },
-         {
-          "hora": "20:20",
-          "sala": "Sala 3",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64225&peli=11142&sala=3"
-         },
-         {
-          "hora": "21:15",
-          "sala": "Sala 7",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64304&peli=11142&sala=7"
-         },
-         {
-          "hora": "22:30",
-          "sala": "Sala 3",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64226&peli=11142&sala=3"
-         }
-        ],
         "2026-12-04": [
          {
           "hora": "18:10",
@@ -2571,50 +2560,17 @@
           "sala": "Sala 8",
           "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64543&peli=11142&sala=8"
          }
-        ]
-       }
-      }
-     ]
-    },
-    {
-     "generos": [
-      "Aventura",
-      "Drama"
-     ],
-     "fa": "796217",
-     "titulo": "Oro sin ley",
-     "anio": 2026,
-     "pais": "Estados Unidos",
-     "director": "Padraic McKinley",
-     "reparto": "Ethan Hawke, Russell Crowe, Julia Jones",
-     "poster": "https://pics.filmaffinity.com/the_weight-365193323-mmed.jpg",
-     "sinopsis": "Oregón, 1933. Samuel Murphy (Ethan Hawke) es separado de su hija y enviado a un campo de trabajo. Un día, el alcaide Clancy (Russell Crowe) le ofrece la posibilidad de liberarlo si consigue pasar oro de contrabando a través de una peligrosa senda salvaje.…",
-     "faNota": [
-      6.2,
-      429
-     ],
-     "faCrit": [
-      5,
-      2,
-      0
-     ],
-     "premios": [
-      "2026: Festival de Valladolid - Seminci: Nominada a Mejor Película - Espiga de Oro."
-     ],
-     "versiones": [
-      {
-       "nombre": "Oro sin ley",
-       "dias": {
-        "2026-12-03": [
+        ],
+        "2026-12-06": [
          {
-          "hora": "16:45",
-          "sala": "Sala 7",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64302&peli=11235&sala=7"
+          "hora": "18:10",
+          "sala": "Sala 8",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64546&peli=11142&sala=8"
          },
          {
-          "hora": "21:15",
-          "sala": "Sala 6",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64278&peli=11235&sala=6"
+          "hora": "20:20",
+          "sala": "Sala 8",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64547&peli=11142&sala=8"
          }
         ]
        }
@@ -2634,6 +2590,7 @@
      "reparto": "Joseph Zada, Mckenna Grace, Ralph Fiennes",
      "poster": "https://pics.filmaffinity.com/the_hunger_games_sunrise_on_the_reaping-494580326-mmed.jpg",
      "sinopsis": "El mundo de Panem 24 años antes de los acontecimientos de la primera película, comenzando en la mañana de la cosecha de los 50º Juegos del Hambre, también denominados como el \"Segundo Vasallaje de los Veinticinco\". Allí participa un joven Haymitch Abernathy.",
+     "duracion": null,
      "faNota": [
       6.4,
       1974
@@ -2647,18 +2604,6 @@
       {
        "nombre": "Los juegos del hambre: Amanecer en la cosecha",
        "dias": {
-        "2026-12-03": [
-         {
-          "hora": "16:00",
-          "sala": "Sala 8",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64328&peli=10873&sala=8"
-         },
-         {
-          "hora": "18:10",
-          "sala": "Sala 6",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64277&peli=10873&sala=6"
-         }
-        ],
         "2026-12-04": [
          {
           "hora": "17:00",
@@ -2697,29 +2642,29 @@
           "sala": "Sala 3",
           "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64420&peli=10873&sala=3"
          }
+        ],
+        "2026-12-06": [
+         {
+          "hora": "17:00",
+          "sala": "Sala 3",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64422&peli=10873&sala=3"
+         },
+         {
+          "hora": "18:15",
+          "sala": "Sala 9",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64573&peli=10873&sala=9"
+         },
+         {
+          "hora": "20:00",
+          "sala": "Sala 3",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64423&peli=10873&sala=3"
+         }
         ]
        }
       },
       {
        "nombre": "Los juegos del hambre: Amanecer en la cosecha (ATMOS)",
        "dias": {
-        "2026-12-03": [
-         {
-          "hora": "17:00",
-          "sala": "Sala 4",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64241&peli=11049&sala=4"
-         },
-         {
-          "hora": "19:10",
-          "sala": "Sala 1",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64174&peli=11049&sala=1"
-         },
-         {
-          "hora": "22:15",
-          "sala": "Sala 1",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64175&peli=11049&sala=1"
-         }
-        ],
         "2026-12-04": [
          {
           "hora": "19:00",
@@ -2743,6 +2688,23 @@
           "sala": "Sala 5",
           "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64458&peli=11049&sala=5"
          }
+        ],
+        "2026-12-06": [
+         {
+          "hora": "12:00",
+          "sala": "Sala 5",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64474&peli=11049&sala=5"
+         },
+         {
+          "hora": "19:00",
+          "sala": "Sala 5",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64460&peli=11049&sala=5"
+         },
+         {
+          "hora": "22:00",
+          "sala": "Sala 5",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64461&peli=11049&sala=5"
+         }
         ]
        }
       },
@@ -2754,18 +2716,6 @@
           "hora": "20:00",
           "sala": "Sala 3",
           "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64418&peli=11048&sala=3"
-         }
-        ]
-       }
-      },
-      {
-       "nombre": "Los juegos del hambre: Amanecer en la cosecha (ATMOS) (VOSE)",
-       "dias": {
-        "2026-12-03": [
-         {
-          "hora": "20:00",
-          "sala": "Sala 4",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64242&peli=11047&sala=4"
          }
         ]
        }
@@ -2784,6 +2734,7 @@
      "reparto": "David Verdaguer, Alberto San Juan, Joan Carreras",
      "poster": "https://pics.filmaffinity.com/el_director-562682472-mmed.jpg",
      "sinopsis": "Tras más de dos décadas cubriendo guerras y conflictos, el corresponsal David Jiménez es nombrado director de uno de los principales diarios del país. Su defensa de un periodismo riguroso choca desde el principio con los intereses ocultos del diario,…",
+     "duracion": null,
      "faNota": [
       6.8,
       1145
@@ -2800,13 +2751,6 @@
       {
        "nombre": "El director",
        "dias": {
-        "2026-12-03": [
-         {
-          "hora": "21:10",
-          "sala": "Sala 8",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64330&peli=11209&sala=8"
-         }
-        ],
         "2026-12-04": [
          {
           "hora": "22:45",
@@ -2820,48 +2764,12 @@
           "sala": "Sala 7",
           "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64513&peli=11209&sala=7"
          }
-        ]
-       }
-      }
-     ]
-    },
-    {
-     "generos": [
-      "Drama",
-      "Comedia"
-     ],
-     "fa": "734485",
-     "titulo": "El mal padre",
-     "anio": 2026,
-     "pais": "España",
-     "director": "Roberto Bueso",
-     "reparto": "Eduard Fernández, Adam Jezierski, Francesco Carril",
-     "poster": "https://pics.filmaffinity.com/el_mal_padre-632788069-mmed.jpg",
-     "sinopsis": "Santiago Balmes, célebre escritor y académico, reúne a sus tres hijos antes de Navidad para hacerles una petición: pasar unos días juntos en la casa costera donde veraneaban en su niñez. Para los hermanos, distanciados de su padre desde que años atrás…",
-     "faNota": [
-      6.9,
-      676
-     ],
-     "faCrit": [
-      5,
-      1,
-      1
-     ],
-     "premios": [
-      "2026: Festival de San Sebastián: Nominada a Concha de Oro: Mejor Película.",
-      "2026: Premios Forqué: Nominada a Mejor interpretación masculina.",
-      "2026: Premios Feroz: Nominada a Mejor actor.",
-      "2026: Premis Lola Gaos: 8 nominaciones"
-     ],
-     "versiones": [
-      {
-       "nombre": "El mal padre",
-       "dias": {
-        "2026-12-03": [
+        ],
+        "2026-12-06": [
          {
-          "hora": "16:10",
-          "sala": "Sala 9",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64360&peli=11204&sala=9"
+          "hora": "22:45",
+          "sala": "Sala 7",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64517&peli=11209&sala=7"
          }
         ]
        }
@@ -2881,6 +2789,7 @@
      "reparto": "Vegard Strand Eide, Pål Sverre Hagen, Sara Khorami",
      "poster": "https://pics.filmaffinity.com/hvis_ingen_gar_i_fella-798734028-mmed.jpg",
      "sinopsis": "Una familia acude a la casa abandonada de su tía para celebrar la Navidad en el campo, sin saber que una familia de ratones ya habita la casa y no les interesan las visitas. Así que sólo queda una cosa por hacer: poner trampas, estar atentos y defenderse.",
+     "duracion": null,
      "faNota": [
       5.3,
       44
@@ -2889,13 +2798,6 @@
       {
        "nombre": "Ratones al ataque: Operación Navidad",
        "dias": {
-        "2026-12-03": [
-         {
-          "hora": "18:30",
-          "sala": "Sala 9",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64361&peli=11154&sala=9"
-         }
-        ],
         "2026-12-04": [
          {
           "hora": "16:00",
@@ -2909,47 +2811,17 @@
           "sala": "Sala 7",
           "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64510&peli=11154&sala=7"
          }
-        ]
-       }
-      }
-     ]
-    },
-    {
-     "generos": [
-      "Misterio",
-      "Drama",
-      "Comedia"
-     ],
-     "fa": "366928",
-     "titulo": "Wild Horse Nine",
-     "anio": 2026,
-     "pais": "Reino Unido",
-     "director": "Martin McDonagh",
-     "reparto": "John Malkovich, Sam Rockwell, Steve Buscemi",
-     "poster": "https://pics.filmaffinity.com/wild_horse_nine-895746008-mmed.jpg",
-     "sinopsis": "Poco antes del golpe de estado chileno de 1973, los agentes de la CIA Chris (John Malkovich) y Lee (Sam Rockwell) son enviados desde Santiago a la Isla de Pascua por su jefe de oficina, MJ (Steve Buscemi). Entre las emblemáticas estatuas de la isla, y…",
-     "faNota": [
-      7.6,
-      3620
-     ],
-     "faCrit": [
-      7,
-      0,
-      0
-     ],
-     "premios": [
-      "2026: Festival de Venecia: Copa Volpi - Mejor actor. 2 nominaciones",
-      "2026: Premios Gotham: Mejor interpretación protagonista. 2 nominaciones"
-     ],
-     "versiones": [
-      {
-       "nombre": "Wild Horse Nine",
-       "dias": {
-        "2026-12-03": [
+        ],
+        "2026-12-06": [
          {
-          "hora": "22:30",
-          "sala": "Sala 2",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64197&peli=11149&sala=2"
+          "hora": "12:30",
+          "sala": "Sala 6",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64505&peli=11154&sala=6"
+         },
+         {
+          "hora": "16:00",
+          "sala": "Sala 7",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64514&peli=11154&sala=7"
          }
         ]
        }
@@ -2968,6 +2840,7 @@
      "reparto": "Zoe Bonafonte, Manuela Calle, Adelfa Calvo",
      "poster": "https://pics.filmaffinity.com/ruega_por_nosotras-406628296-mmed.jpg",
      "sinopsis": "Año 1974. Ana tiene 19 años, vive en Barcelona y es -a ojos de su acomodada familia- una chica rebelde. Tras una fuga nocturna, su padre decide ponerla en manos del Patronato de Protección a la Mujer, institución especializada en “chicas descarriadas”.…",
+     "duracion": null,
      "faNota": [
       6.9,
       1961
@@ -2984,18 +2857,6 @@
       {
        "nombre": "Ruega por nosotras",
        "dias": {
-        "2026-12-03": [
-         {
-          "hora": "20:15",
-          "sala": "Sala 9",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64362&peli=11120&sala=9"
-         },
-         {
-          "hora": "22:45",
-          "sala": "Sala 9",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64363&peli=11120&sala=9"
-         }
-        ],
         "2026-12-04": [
          {
           "hora": "20:50",
@@ -3019,6 +2880,18 @@
           "sala": "Sala 2",
           "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64408&peli=11120&sala=2"
          }
+        ],
+        "2026-12-06": [
+         {
+          "hora": "12:15",
+          "sala": "Sala 2",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64406&peli=11120&sala=2"
+         },
+         {
+          "hora": "20:50",
+          "sala": "Sala 2",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64393&peli=11120&sala=2"
+         }
         ]
        }
       }
@@ -3038,6 +2911,7 @@
      "reparto": "Bill Hader, Giancarlo Esposito, Matt Berry",
      "poster": "https://pics.filmaffinity.com/the_cat_in_the_hat-251267191-mmed.jpg",
      "sinopsis": "Un astuto gato lleva el caos con sus travesuras a la vida de un par de hermanos que lidian con su mudanza a una nueva ciudad.",
+     "duracion": null,
      "faNota": [
       6.2,
       319
@@ -3051,13 +2925,6 @@
       {
        "nombre": "El gato con sombrero",
        "dias": {
-        "2026-12-03": [
-         {
-          "hora": "16:00",
-          "sala": "Sala 6",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64276&peli=10862&sala=6"
-         }
-        ],
         "2026-12-04": [
          {
           "hora": "16:00",
@@ -3070,6 +2937,18 @@
           "hora": "16:00",
           "sala": "Sala 9",
           "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64569&peli=10862&sala=9"
+         }
+        ],
+        "2026-12-06": [
+         {
+          "hora": "12:15",
+          "sala": "Sala 9",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64587&peli=10862&sala=9"
+         },
+         {
+          "hora": "16:00",
+          "sala": "Sala 9",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64572&peli=10862&sala=9"
          }
         ]
        }
@@ -3089,6 +2968,7 @@
      "reparto": "Guitarricadelafuente, Miguel Bernardeau, Carlos González",
      "poster": "https://pics.filmaffinity.com/la_bola_negra-140630574-mmed.jpg",
      "sinopsis": "Las vidas interconectadas de tres hombres en tres épocas distintas. Tres existencias íntimamente ligadas por la sexualidad y el deseo, el dolor y la herencia, y por una de las últimas obras, inacabada, de Federico García Lorca.\n\n*La distribución del film en…",
+     "duracion": null,
      "faNota": [
       7.8,
       27350
@@ -3109,18 +2989,6 @@
       {
        "nombre": "La Bola Negra",
        "dias": {
-        "2026-12-03": [
-         {
-          "hora": "16:30",
-          "sala": "Sala 2",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64195&peli=10761&sala=2"
-         },
-         {
-          "hora": "19:30",
-          "sala": "Sala 2",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64196&peli=10761&sala=2"
-         }
-        ],
         "2026-12-04": [
          {
           "hora": "19:50",
@@ -3133,6 +3001,18 @@
           "hora": "19:50",
           "sala": "Sala 7",
           "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64512&peli=10761&sala=7"
+         }
+        ],
+        "2026-12-06": [
+         {
+          "hora": "12:00",
+          "sala": "Sala 7",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64534&peli=10761&sala=7"
+         },
+         {
+          "hora": "19:50",
+          "sala": "Sala 7",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64516&peli=10761&sala=7"
          }
         ]
        }
@@ -3153,6 +3033,7 @@
      "reparto": "Brad Pitt, J.K. Simmons, Anna Lambe",
      "poster": "https://pics.filmaffinity.com/heart_of_the_beast-655099323-mmed.jpg",
      "sinopsis": "Tras sobrevivir a un brutal accidente aéreo, el oficial de las Fuerzas Especiales James Belmont y su perro de combate Odín quedan atrapados en el corazón indomable de Alaska. Frente a una naturaleza implacable, ambos deberán luchar al límite por sobrevivir.",
+     "duracion": null,
      "faNota": [
       6.2,
       6147
@@ -3166,13 +3047,6 @@
       {
        "nombre": "En el corazón de la bestia (ATMOS)",
        "dias": {
-        "2026-12-03": [
-         {
-          "hora": "22:30",
-          "sala": "Sala 5",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64255&peli=10818&sala=5"
-         }
-        ],
         "2026-12-04": [
          {
           "hora": "22:40",
@@ -3185,6 +3059,13 @@
           "hora": "22:40",
           "sala": "Sala 4",
           "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64431&peli=10818&sala=4"
+         }
+        ],
+        "2026-12-06": [
+         {
+          "hora": "22:40",
+          "sala": "Sala 4",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64435&peli=10818&sala=4"
          }
         ]
        }
@@ -3213,6 +3094,7 @@
      "reparto": "Timothée Chalamet, Zendaya, Florence Pugh",
      "poster": "https://pics.filmaffinity.com/dune_part_three-863807991-mmed.jpg",
      "sinopsis": "Diecisiete años después de su ascenso al trono, Paul Atreides reina como el Mesías desde Arrakis mientras la yihad librada en su nombre ha segado miles de millones de vidas. Atormentado por visiones de una extinción inevitable, debe enfrentar una conspiración…",
+     "duracion": null,
      "versiones": [
       {
        "nombre": "Dune: Parte Tres",
@@ -3242,11 +3124,6 @@
           "hora": "21:00",
           "sala": "Sala 2",
           "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-58122"
-         },
-         {
-          "hora": "22:00",
-          "sala": "Sala 6",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-58121"
          },
          {
           "hora": "23:00",
@@ -3318,11 +3195,6 @@
           "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-58142"
          },
          {
-          "hora": "17:40",
-          "sala": "Sala 2",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-58140"
-         },
-         {
           "hora": "18:40",
           "sala": "Sala 6",
           "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-58138"
@@ -3370,11 +3242,6 @@
           "hora": "17:10",
           "sala": "Sala 10",
           "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-58136"
-         },
-         {
-          "hora": "20:30",
-          "sala": "Sala 10",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-58137"
          }
         ],
         "2026-12-20": [
@@ -3435,6 +3302,7 @@
      "reparto": "Robert Downey Jr., Chris Evans, Chris Hemsworth",
      "poster": "https://pics.filmaffinity.com/avengers_doomsday-108428991-mmed.jpg",
      "sinopsis": "Primera de las dos películas de Los Vengadores para la Fase 6 del MCU. Se desconoce el argumento pero, por los cómics en los que se inspira, la historia sigue al Doctor Doom (Robert Downey Jr.) emergiendo como la mayor amenaza del multiverso, poniendo en…",
+     "duracion": null,
      "versiones": [
       {
        "nombre": "Vengadores: Doomsday (Infinity Vision)",
@@ -3694,6 +3562,7 @@
      "reparto": "Pablo Chiapella, Patricia Conde, Salva Reina",
      "poster": "https://pics.filmaffinity.com/desposados-570159762-mmed.jpg",
      "sinopsis": "La historia de cuatro matrimonios en diferentes etapas de su relación. Cuando la Iglesia descubre que un impostor ha estado suplantando al sacerdote de una parroquia durante nueve años, los enlaces celebrados por él quedan anulados. Las parejas afectadas…",
+     "duracion": null,
      "versiones": [
       {
        "nombre": "Desposados",
@@ -3746,6 +3615,33 @@
           "sala": "Sala 2",
           "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59787"
          }
+        ],
+        "2026-12-06": [
+         {
+          "hora": "12:30",
+          "sala": "Sala 2",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59826"
+         },
+         {
+          "hora": "16:00",
+          "sala": "Sala 2",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59842"
+         },
+         {
+          "hora": "18:10",
+          "sala": "Sala 2",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59874"
+         },
+         {
+          "hora": "20:25",
+          "sala": "Sala 2",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59914"
+         },
+         {
+          "hora": "22:40",
+          "sala": "Sala 2",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59950"
+         }
         ]
        }
       }
@@ -3764,6 +3660,7 @@
      "reparto": "David Harbour, Kristen Bell, Daniela Melchior",
      "poster": "https://pics.filmaffinity.com/violent_night_2-783079018-mmed.jpg",
      "sinopsis": "Continuación de 'Noche de paz' (2022). El no tan simpático Papá Noel vuelve a enfundarse su traje para medirse con un despiadado gánster que se dedica a aterrorizar a las tiendas del centro comercial Silver Bell. Pero Santa Claus olvida el verdadero…",
+     "duracion": null,
      "versiones": [
       {
        "nombre": "Noche de paz",
@@ -3796,6 +3693,23 @@
           "sala": "Sala 10",
           "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59777"
          }
+        ],
+        "2026-12-06": [
+         {
+          "hora": "12:35",
+          "sala": "Sala 10",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59829"
+         },
+         {
+          "hora": "16:15",
+          "sala": "Sala 9",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59850"
+         },
+         {
+          "hora": "19:55",
+          "sala": "Sala 10",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59910"
+         }
         ]
        }
       },
@@ -3815,6 +3729,13 @@
           "sala": "Sala 4",
           "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59788"
          }
+        ],
+        "2026-12-06": [
+         {
+          "hora": "22:45",
+          "sala": "Sala 4",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59954"
+         }
         ]
        }
       }
@@ -3833,6 +3754,7 @@
      "reparto": "Adriana Torrebejano, Marcel Borrás, Carol Rovira",
      "poster": "https://pics.filmaffinity.com/burundanga-862734937-mmed.jpg",
      "sinopsis": "Berta descubre que está embarazada y no sabe qué hacer, porque duda del amor de su pareja, Manel. Aconsejada por su amiga Sílvia, decide administrarle burundanga, la llamada droga de la verdad. Pero cuando empieza a hacer efecto, Manel confiesa algo mucho más…",
+     "duracion": null,
      "faNota": [
       2.7,
       35
@@ -3879,6 +3801,28 @@
           "sala": "Sala 8",
           "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59781"
          }
+        ],
+        "2026-12-06": [
+         {
+          "hora": "12:35",
+          "sala": "Sala 8",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59832"
+         },
+         {
+          "hora": "16:40",
+          "sala": "Sala 8",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59861"
+         },
+         {
+          "hora": "19:00",
+          "sala": "Sala 8",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59894"
+         },
+         {
+          "hora": "21:30",
+          "sala": "Sala 8",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59926"
+         }
         ]
        }
       }
@@ -3896,6 +3840,7 @@
      "reparto": "Jordan Firstman, Reggie Absolom, Diego Calva",
      "poster": "https://pics.filmaffinity.com/club_kid-180771256-mmed.jpg",
      "sinopsis": "La vida de un promotor de fiestas underground en decadencia da un giro cuando tiene que hacerse cargo de un hijo de 10 años cuya existencia desconocía.\n\nPreestreno: Festival de Cannes 2026 (Un Certain Regard)",
+     "duracion": null,
      "faNota": [
       7.6,
       347
@@ -3937,6 +3882,23 @@
           "sala": "Sala 7",
           "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59785"
          }
+        ],
+        "2026-12-06": [
+         {
+          "hora": "12:25",
+          "sala": "Sala 7",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59823"
+         },
+         {
+          "hora": "19:30",
+          "sala": "Sala 7",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59906"
+         },
+         {
+          "hora": "22:15",
+          "sala": "Sala 7",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59942"
+         }
         ]
        }
       },
@@ -3975,6 +3937,7 @@
      "reparto": "Tom Holland, Zendaya, Sadie Sink",
      "poster": "https://pics.filmaffinity.com/spider_man_brand_new_day-237020817-mmed.jpg",
      "sinopsis": "Han pasado cuatro años desde los acontecimientos de No Way Home, y Peter Parker ahora es un adulto que vive completamente solo, ha desaparecido voluntariamente de las vidas y recuerdos de quienes ama. Combatiendo el crimen en una Nueva York que ya no conoce…",
+     "duracion": null,
      "faNota": [
       7.0,
       16434
@@ -4001,6 +3964,13 @@
           "sala": "Sala 5",
           "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59780"
          }
+        ],
+        "2026-12-06": [
+         {
+          "hora": "21:15",
+          "sala": "Sala 5",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59922"
+         }
         ]
        }
       }
@@ -4020,6 +3990,7 @@
      "reparto": "Timothée Chalamet, Rebecca Ferguson, Oscar Isaac",
      "poster": "https://pics.filmaffinity.com/dune-209834814-mmed.jpg",
      "sinopsis": "En el Año 10191 el desértico planeta Arrakis, feudo de la familia Harkonnen desde hace generaciones, queda en manos de la Casa de los Atreides por orden del emperador. Con ello  les cede la explotación de las reservas de especia, la materia prima más valiosa…",
+     "duracion": null,
      "faNota": [
       7.2,
       52982
@@ -4047,6 +4018,13 @@
           "sala": "Sala 9",
           "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59745"
          }
+        ],
+        "2026-12-06": [
+         {
+          "hora": "21:35",
+          "sala": "Sala 9",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59930"
+         }
         ]
        }
       }
@@ -4066,6 +4044,7 @@
      "reparto": "Timothée Chalamet, Zendaya, Rebecca Ferguson",
      "poster": "https://pics.filmaffinity.com/dune_part_two-802143593-mmed.jpg",
      "sinopsis": "Tras los sucesos de la primera parte acontecidos en el planeta Arrakis, el joven Paul Atreides se une a la tribu de los Fremen y comienza un viaje espiritual y marcial para convertirse en mesías, mientras intenta evitar el horrible pero inevitable futuro que…",
+     "duracion": null,
      "faNota": [
       7.6,
       39580
@@ -4112,6 +4091,7 @@
      "reparto": "Hailee Steinfeld, Rashida Jones, Jodie Foster",
      "poster": "https://pics.filmaffinity.com/hexed-407995099-mmed.jpg",
      "sinopsis": "Billie, una adolescente impulsiva y poco convencional, desata accidentalmente unos poderes mágicos secretos y sale disparada de los suburbios hacia un reino mágico llamado Hexe, donde la reciben Ms. Quill y Elias Quire. A medida que se desarrolla el viaje de…",
+     "duracion": null,
      "faNota": [
       6.3,
       258
@@ -4153,39 +4133,29 @@
           "sala": "Sala 3",
           "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59769"
          }
+        ],
+        "2026-12-06": [
+         {
+          "hora": "12:10",
+          "sala": "Sala 3",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59811"
+         },
+         {
+          "hora": "15:45",
+          "sala": "Sala 3",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59838"
+         },
+         {
+          "hora": "18:15",
+          "sala": "Sala 3",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59878"
+         }
         ]
        }
       },
       {
        "nombre": "Hechizo: Bienvenidos a Hexe",
        "dias": {
-        "2026-12-03": [
-         {
-          "hora": "15:45",
-          "sala": "Sala 6",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59698"
-         },
-         {
-          "hora": "16:45",
-          "sala": "Sala 2",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59680"
-         },
-         {
-          "hora": "18:20",
-          "sala": "Sala 6",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59699"
-         },
-         {
-          "hora": "19:20",
-          "sala": "Sala 2",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59687"
-         },
-         {
-          "hora": "21:00",
-          "sala": "Sala 7",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59690"
-         }
-        ],
         "2026-12-04": [
          {
           "hora": "16:45",
@@ -4209,17 +4179,17 @@
           "sala": "Sala 6",
           "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59774"
          }
-        ]
-       }
-      },
-      {
-       "nombre": "Hechizo: Bienvenidos a Hexe (VOSE)",
-       "dias": {
-        "2026-12-03": [
+        ],
+        "2026-12-06": [
          {
-          "hora": "20:00",
-          "sala": "Sala 8",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59688"
+          "hora": "16:45",
+          "sala": "Sala 6",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59864"
+         },
+         {
+          "hora": "19:20",
+          "sala": "Sala 6",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59898"
          }
         ]
        }
@@ -4238,6 +4208,7 @@
      "reparto": "Ben Stiller, Robert De Niro, Ariana Grande",
      "poster": "https://pics.filmaffinity.com/focker_in_law-431643787-mmed.jpg",
      "sinopsis": "Diez años después de los últimos eventos, los papeles se invierten y Greg Focker (Ben Stiller) se enfrenta a su mayor reto: ser el suegro. Cuando su hijo Henry anuncia su compromiso, Greg intenta ser el patriarca comprensivo que nunca tuvo, pero la presión…",
+     "duracion": null,
      "faNota": [
       5.6,
       215
@@ -4289,39 +4260,27 @@
           "sala": "Sala 6",
           "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59784"
          }
-        ]
-       }
-      },
-      {
-       "nombre": "Ahora los suegros son ellos (VIP Bed)",
-       "dias": {
-        "2026-12-03": [
+        ],
+        "2026-12-06": [
          {
-          "hora": "16:15",
-          "sala": "Sala 4",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59678"
+          "hora": "12:10",
+          "sala": "Sala 6",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59814"
          },
          {
-          "hora": "19:00",
-          "sala": "Sala 4",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59685"
+          "hora": "16:10",
+          "sala": "Sala 5",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59846"
          },
          {
-          "hora": "21:45",
-          "sala": "Sala 4",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59693"
-         }
-        ]
-       }
-      },
-      {
-       "nombre": "Ahora los suegros son ellos (VOSE)",
-       "dias": {
-        "2026-12-03": [
+          "hora": "18:45",
+          "sala": "Sala 5",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59886"
+         },
          {
-          "hora": "20:10",
-          "sala": "Sala 10",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59689"
+          "hora": "22:00",
+          "sala": "Sala 6",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59938"
          }
         ]
        }
@@ -4341,6 +4300,7 @@
      "reparto": "Joseph Zada, Mckenna Grace, Ralph Fiennes",
      "poster": "https://pics.filmaffinity.com/the_hunger_games_sunrise_on_the_reaping-494580326-mmed.jpg",
      "sinopsis": "El mundo de Panem 24 años antes de los acontecimientos de la primera película, comenzando en la mañana de la cosecha de los 50º Juegos del Hambre, también denominados como el \"Segundo Vasallaje de los Veinticinco\". Allí participa un joven Haymitch Abernathy.",
+     "duracion": null,
      "faNota": [
       6.4,
       1974
@@ -4354,28 +4314,6 @@
       {
        "nombre": "Los juegos del hambre: Amanecer en la cosecha",
        "dias": {
-        "2026-12-03": [
-         {
-          "hora": "15:55",
-          "sala": "Sala 5",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59675"
-         },
-         {
-          "hora": "19:15",
-          "sala": "Sala 5",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59686"
-         },
-         {
-          "hora": "20:55",
-          "sala": "Sala 6",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59700"
-         },
-         {
-          "hora": "22:00",
-          "sala": "Sala 2",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59694"
-         }
-        ],
         "2026-12-04": [
          {
           "hora": "16:45",
@@ -4414,41 +4352,27 @@
           "sala": "Sala 1 XL",
           "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60006"
          }
-        ]
-       }
-      },
-      {
-       "nombre": "Los juegos del hambre: Amanecer en la cosecha (VIP Bed)",
-       "dias": {
-        "2026-12-03": [
-         {
-          "hora": "18:00",
-          "sala": "Sala 3",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59682"
-         }
         ],
-        "2026-12-04": [
+        "2026-12-06": [
          {
-          "hora": "19:25",
-          "sala": "Sala 4",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59790"
+          "hora": "12:00",
+          "sala": "Sala 1 XL",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59808"
          },
          {
-          "hora": "20:45",
-          "sala": "Sala 3",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59728"
-         }
-        ],
-        "2026-12-05": [
-         {
-          "hora": "19:25",
-          "sala": "Sala 4",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59775"
+          "hora": "16:45",
+          "sala": "Sala 10",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59867"
          },
          {
-          "hora": "20:45",
-          "sala": "Sala 3",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59779"
+          "hora": "18:30",
+          "sala": "Sala 1 XL",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59882"
+         },
+         {
+          "hora": "22:00",
+          "sala": "Sala 1 XL",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60007"
          }
         ]
        }
@@ -4474,17 +4398,58 @@
           "sala": "Sala 4",
           "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59762"
          }
+        ],
+        "2026-12-06": [
+         {
+          "hora": "12:25",
+          "sala": "Sala 4",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59820"
+         },
+         {
+          "hora": "16:15",
+          "sala": "Sala 4",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59853"
+         }
         ]
        }
       },
       {
-       "nombre": "Los juegos del hambre: Amanecer en la cosecha (VOSE)",
+       "nombre": "Los juegos del hambre: Amanecer en la cosecha (VIP Bed)",
        "dias": {
-        "2026-12-03": [
+        "2026-12-04": [
          {
-          "hora": "21:35",
-          "sala": "Sala 9",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59692"
+          "hora": "19:25",
+          "sala": "Sala 4",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59790"
+         },
+         {
+          "hora": "20:45",
+          "sala": "Sala 3",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59728"
+         }
+        ],
+        "2026-12-05": [
+         {
+          "hora": "19:25",
+          "sala": "Sala 4",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59775"
+         },
+         {
+          "hora": "20:45",
+          "sala": "Sala 3",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59779"
+         }
+        ],
+        "2026-12-06": [
+         {
+          "hora": "19:25",
+          "sala": "Sala 4",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59902"
+         },
+         {
+          "hora": "20:45",
+          "sala": "Sala 3",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59918"
          }
         ]
        }
@@ -4503,6 +4468,7 @@
      "reparto": "David Verdaguer, Alberto San Juan, Joan Carreras",
      "poster": "https://pics.filmaffinity.com/el_director-562682472-mmed.jpg",
      "sinopsis": "Tras más de dos décadas cubriendo guerras y conflictos, el corresponsal David Jiménez es nombrado director de uno de los principales diarios del país. Su defensa de un periodismo riguroso choca desde el principio con los intereses ocultos del diario,…",
+     "duracion": null,
      "faNota": [
       6.8,
       1145
@@ -4519,23 +4485,6 @@
       {
        "nombre": "El Director",
        "dias": {
-        "2026-12-03": [
-         {
-          "hora": "17:00",
-          "sala": "Sala 8",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59681"
-         },
-         {
-          "hora": "18:15",
-          "sala": "Sala 7",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59683"
-         },
-         {
-          "hora": "22:40",
-          "sala": "Sala 5",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59697"
-         }
-        ],
         "2026-12-04": [
          {
           "hora": "22:25",
@@ -4548,6 +4497,13 @@
           "hora": "22:25",
           "sala": "Sala 10",
           "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59786"
+         }
+        ],
+        "2026-12-06": [
+         {
+          "hora": "22:25",
+          "sala": "Sala 10",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59946"
          }
         ]
        }
@@ -4568,6 +4524,7 @@
      "reparto": "Johnny Depp, Rupert Grint, Andrea Riseborough",
      "poster": "https://pics.filmaffinity.com/ebenezer-321560689-mmed.jpg",
      "sinopsis": "Reimaginación del clásico literario, una historia de fantasmas ambientada en el Londres de Dickens que sigue el viaje sobrenatural de un hombre para enfrentarse a su pasado, presente y futuro y luchar por una segunda oportunidad.",
+     "duracion": null,
      "faNota": [
       6.7,
       1075
@@ -4581,18 +4538,6 @@
       {
        "nombre": "SCROOGE Y LOS FANTASMAS DE LA NAVIDAD",
        "dias": {
-        "2026-12-03": [
-         {
-          "hora": "16:15",
-          "sala": "Sala 9",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59677"
-         },
-         {
-          "hora": "18:55",
-          "sala": "Sala 9",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59684"
-         }
-        ],
         "2026-12-04": [
          {
           "hora": "18:50",
@@ -4605,6 +4550,13 @@
           "hora": "18:50",
           "sala": "Sala 9",
           "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59772"
+         }
+        ],
+        "2026-12-06": [
+         {
+          "hora": "18:50",
+          "sala": "Sala 9",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59890"
          }
         ]
        }
@@ -4624,6 +4576,7 @@
      "reparto": "Vegard Strand Eide, Pål Sverre Hagen, Sara Khorami",
      "poster": "https://pics.filmaffinity.com/hvis_ingen_gar_i_fella-798734028-mmed.jpg",
      "sinopsis": "Una familia acude a la casa abandonada de su tía para celebrar la Navidad en el campo, sin saber que una familia de ratones ya habita la casa y no les interesan las visitas. Así que sólo queda una cosa por hacer: poner trampas, estar atentos y defenderse.",
+     "duracion": null,
      "faNota": [
       5.3,
       44
@@ -4638,55 +4591,12 @@
           "sala": "Sala 6",
           "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59804"
          }
-        ]
-       }
-      },
-      {
-       "nombre": "Ratones al ataque: Operación Navidad (VIP Bed)",
-       "dias": {
-        "2026-12-03": [
+        ],
+        "2026-12-06": [
          {
-          "hora": "16:05",
-          "sala": "Sala 3",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59676"
-         }
-        ]
-       }
-      }
-     ]
-    },
-    {
-     "generos": [
-      "Thriller",
-      "Acción",
-      "Comedia"
-     ],
-     "fa": "299150",
-     "titulo": "Cómo robar un banco",
-     "anio": 2026,
-     "pais": "Estados Unidos",
-     "director": "David Leitch",
-     "reparto": "Nicholas Hoult, Zoë Kravitz, John C. Reilly",
-     "poster": "https://pics.filmaffinity.com/how_to_rob_a_bank-400118344-mmed.jpg",
-     "sinopsis": "Un hombre desesperado planea un elaborado atraco contra el corrupto sistema financiero que arruinó su vida, con un grupo que documenta sus actos en redes sociales.",
-     "faNota": [
-      5.8,
-      307
-     ],
-     "faCrit": [
-      2,
-      3,
-      2
-     ],
-     "versiones": [
-      {
-       "nombre": "Cómo robar un banco",
-       "dias": {
-        "2026-12-03": [
-         {
-          "hora": "22:30",
-          "sala": "Sala 8",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59696"
+          "hora": "14:45",
+          "sala": "Sala 6",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59835"
          }
         ]
        }
@@ -4707,6 +4617,7 @@
      "reparto": "Bill Hader, Giancarlo Esposito, Matt Berry",
      "poster": "https://pics.filmaffinity.com/the_cat_in_the_hat-251267191-mmed.jpg",
      "sinopsis": "Un astuto gato lleva el caos con sus travesuras a la vida de un par de hermanos que lidian con su mudanza a una nueva ciudad.",
+     "duracion": null,
      "faNota": [
       6.2,
       319
@@ -4726,6 +4637,13 @@
           "sala": "Sala 7",
           "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59767"
          }
+        ],
+        "2026-12-06": [
+         {
+          "hora": "17:05",
+          "sala": "Sala 7",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59871"
+         }
         ]
        }
       }
@@ -4743,6 +4661,7 @@
      "reparto": "Zoe Bonafonte, Manuela Calle, Adelfa Calvo",
      "poster": "https://pics.filmaffinity.com/ruega_por_nosotras-406628296-mmed.jpg",
      "sinopsis": "Año 1974. Ana tiene 19 años, vive en Barcelona y es -a ojos de su acomodada familia- una chica rebelde. Tras una fuga nocturna, su padre decide ponerla en manos del Patronato de Protección a la Mujer, institución especializada en “chicas descarriadas”.…",
+     "duracion": null,
      "faNota": [
       6.9,
       1961
@@ -4759,11 +4678,18 @@
       {
        "nombre": "Ruega por nosotras",
        "dias": {
-        "2026-12-03": [
+        "2026-12-09": [
          {
-          "hora": "22:25",
-          "sala": "Sala 10",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59695"
+          "hora": "16:20",
+          "sala": "Sala 6",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59958"
+         }
+        ],
+        "2026-12-10": [
+         {
+          "hora": "16:20",
+          "sala": "Sala 6",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59972"
          }
         ]
        }
@@ -4783,6 +4709,7 @@
      "reparto": "Guitarricadelafuente, Miguel Bernardeau, Carlos González",
      "poster": "https://pics.filmaffinity.com/la_bola_negra-140630574-mmed.jpg",
      "sinopsis": "Las vidas interconectadas de tres hombres en tres épocas distintas. Tres existencias íntimamente ligadas por la sexualidad y el deseo, el dolor y la herencia, y por una de las últimas obras, inacabada, de Federico García Lorca.\n\n*La distribución del film en…",
+     "duracion": null,
      "faNota": [
       7.8,
       27350
@@ -4803,23 +4730,18 @@
       {
        "nombre": "La Bola Negra",
        "dias": {
-        "2026-12-03": [
-         {
-          "hora": "16:40",
-          "sala": "Sala 10",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59679"
-         },
-         {
-          "hora": "19:45",
-          "sala": "Sala 1 XL",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59701"
-         }
-        ],
         "2026-12-05": [
          {
           "hora": "12:15",
           "sala": "Sala 5",
           "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59803"
+         }
+        ],
+        "2026-12-06": [
+         {
+          "hora": "12:15",
+          "sala": "Sala 5",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59817"
          }
         ]
        }
@@ -4827,11 +4749,18 @@
       {
        "nombre": "La Bola Negra (VIP Bed)",
        "dias": {
-        "2026-12-03": [
+        "2026-12-09": [
          {
-          "hora": "21:20",
+          "hora": "15:50",
+          "sala": "Sala 4",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60003"
+         }
+        ],
+        "2026-12-10": [
+         {
+          "hora": "20:45",
           "sala": "Sala 3",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59691"
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60004"
          }
         ]
        }
@@ -4840,36 +4769,58 @@
     },
     {
      "generos": [
-      "Aventura",
-      "Thriller",
-      "Drama"
+      "Animación",
+      "Fantasía",
+      "Musical"
      ],
-     "fa": "846261",
-     "titulo": "En el corazón de la bestia",
-     "anio": 2026,
+     "fa": "366417",
+     "titulo": "Pesadilla antes de Navidad",
+     "anio": 1993,
      "pais": "Estados Unidos",
-     "director": "David Ayer",
-     "reparto": "Brad Pitt, J.K. Simmons, Anna Lambe",
-     "poster": "https://pics.filmaffinity.com/heart_of_the_beast-655099323-mmed.jpg",
-     "sinopsis": "Tras sobrevivir a un brutal accidente aéreo, el oficial de las Fuerzas Especiales James Belmont y su perro de combate Odín quedan atrapados en el corazón indomable de Alaska. Frente a una naturaleza implacable, ambos deberán luchar al límite por sobrevivir.",
+     "director": "Henry Selick",
+     "reparto": "Chris Sarandon, Catherine O'Hara, William Hickey",
+     "poster": "https://pics.filmaffinity.com/the_nightmare_before_christmas-136057718-mmed.jpg",
+     "sinopsis": "Cuando Jack Skellington, el Señor de Halloween, descubre la Navidad, se queda fascinado y decide mejorarla. Sin embargo, su visión de la festividad es totalmente contraria al espíritu navideño. Sus planes incluyen el secuestro de Santa Claus y la introducción…",
+     "duracion": 75,
      "faNota": [
-      6.2,
-      6147
+      7.7,
+      107675
      ],
      "faCrit": [
-      2,
-      4,
-      1
+      7,
+      0,
+      0
+     ],
+     "premios": [
+      "1993: Nominada al Oscar: Mejores efectos visuales",
+      "1993: Nominada al Globo de Oro: Mejor banda sonora original",
+      "1994: Premios Annie: Nominada a Mejor película.",
+      "1993: Saturn Awards: 2 premios. 4 nominaciones",
+      "1994: Premios Hugo: Nominada a Mejor presentación dramática."
      ],
      "versiones": [
       {
-       "nombre": "En el corazón de la bestia",
+       "nombre": "PESADILLA ANTES DE NAVIDAD DE TIM BURTON",
        "dias": {
-        "2026-12-03": [
+        "2026-12-04": [
          {
-          "hora": "15:50",
-          "sala": "Sala 7",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59712"
+          "hora": "16:30",
+          "sala": "Sala 1 XL",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59746"
+         }
+        ],
+        "2026-12-05": [
+         {
+          "hora": "16:30",
+          "sala": "Sala 1 XL",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59763"
+         }
+        ],
+        "2026-12-06": [
+         {
+          "hora": "16:30",
+          "sala": "Sala 1 XL",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-59857"
          }
         ]
        }
@@ -4898,6 +4849,7 @@
      "reparto": "Timothée Chalamet, Zendaya, Florence Pugh",
      "poster": "https://pics.filmaffinity.com/dune_part_three-863807991-mmed.jpg",
      "sinopsis": "Diecisiete años después de su ascenso al trono, Paul Atreides reina como el Mesías desde Arrakis mientras la yihad librada en su nombre ha segado miles de millones de vidas. Atormentado por visiones de una extinción inevitable, debe enfrentar una conspiración…",
+     "duracion": null,
      "versiones": [
       {
        "nombre": "Dune: Parte 3 (Digital)",
@@ -4938,6 +4890,7 @@
      "reparto": "Robert Downey Jr., Chris Evans, Chris Hemsworth",
      "poster": "https://pics.filmaffinity.com/avengers_doomsday-108428991-mmed.jpg",
      "sinopsis": "Primera de las dos películas de Los Vengadores para la Fase 6 del MCU. Se desconoce el argumento pero, por los cómics en los que se inspira, la historia sigue al Doctor Doom (Robert Downey Jr.) emergiendo como la mayor amenaza del multiverso, poniendo en…",
+     "duracion": null,
      "versiones": [
       {
        "nombre": "Vengadores: Doomsday (Digital)",
@@ -5155,6 +5108,7 @@
      "reparto": "Pablo Chiapella, Patricia Conde, Salva Reina",
      "poster": "https://pics.filmaffinity.com/desposados-570159762-mmed.jpg",
      "sinopsis": "La historia de cuatro matrimonios en diferentes etapas de su relación. Cuando la Iglesia descubre que un impostor ha estado suplantando al sacerdote de una parroquia durante nueve años, los enlaces celebrados por él quedan anulados. Las parejas afectadas…",
+     "duracion": null,
      "versiones": [
       {
        "nombre": "Desposados (Digital)",
@@ -5202,6 +5156,28 @@
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37865%2Fdesposados%3Fmode%3Dwidget%26change%3D0"
          }
+        ],
+        "2026-12-06": [
+         {
+          "hora": "16:25",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37885%2Fdesposados%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "18:20",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37884%2Fdesposados%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "20:15",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37889%2Fdesposados%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "22:10",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37891%2Fdesposados%3Fmode%3Dwidget%26change%3D0"
+         }
         ]
        }
       }
@@ -5220,6 +5196,7 @@
      "reparto": "Adriana Torrebejano, Marcel Borrás, Carol Rovira",
      "poster": "https://pics.filmaffinity.com/burundanga-862734937-mmed.jpg",
      "sinopsis": "Berta descubre que está embarazada y no sabe qué hacer, porque duda del amor de su pareja, Manel. Aconsejada por su amiga Sílvia, decide administrarle burundanga, la llamada droga de la verdad. Pero cuando empieza a hacer efecto, Manel confiesa algo mucho más…",
+     "duracion": null,
      "faNota": [
       2.7,
       35
@@ -5271,6 +5248,28 @@
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37854%2Fburundanga%3Fmode%3Dwidget%26change%3D0"
          }
+        ],
+        "2026-12-06": [
+         {
+          "hora": "16:30",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37882%2Fburundanga%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "18:30",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37886%2Fburundanga%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "20:30",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37887%2Fburundanga%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "22:35",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37890%2Fburundanga%3Fmode%3Dwidget%26change%3D0"
+         }
         ]
        }
       }
@@ -5289,6 +5288,7 @@
      "reparto": "David Harbour, Kristen Bell, Daniela Melchior",
      "poster": "https://pics.filmaffinity.com/violent_night_2-783079018-mmed.jpg",
      "sinopsis": "Continuación de 'Noche de paz' (2022). El no tan simpático Papá Noel vuelve a enfundarse su traje para medirse con un despiadado gánster que se dedica a aterrorizar a las tiendas del centro comercial Silver Bell. Pero Santa Claus olvida el verdadero…",
+     "duracion": null,
      "versiones": [
       {
        "nombre": "Noche de paz 2 (Digital)",
@@ -5326,6 +5326,23 @@
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37857%2Fnoche-de-paz-2%3Fmode%3Dwidget%26change%3D0"
          }
+        ],
+        "2026-12-06": [
+         {
+          "hora": "18:00",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37883%2Fnoche-de-paz-2%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "20:10",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37888%2Fnoche-de-paz-2%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "22:20",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37892%2Fnoche-de-paz-2%3Fmode%3Dwidget%26change%3D0"
+         }
         ]
        }
       },
@@ -5345,55 +5362,6 @@
     },
     {
      "generos": [
-      "Western",
-      "Aventura"
-     ],
-     "fa": "688376",
-     "titulo": "Trinidad",
-     "anio": 2026,
-     "pais": "España",
-     "director": "Laura Alvea / José F. Ortuño",
-     "reparto": "Gabriela Andrada, Karla Sofía Gascón, Paz Vega",
-     "poster": "https://pics.filmaffinity.com/trinidad-312295503-mmed.jpg",
-     "sinopsis": "A finales del siglo XIX una joven española llamada Trinidad (Gabriela Andrada) llega al Salvaje Oeste acompañada de su madre (Paz Vega) y de su hermana (Sofía Allepuz) huyendo de la justicia que la persigue en su país. Desafiando los roles que la sociedad de…",
-     "faNota": [
-      5.1,
-      22
-     ],
-     "versiones": [
-      {
-       "nombre": "Trinidad (Digital)",
-       "dias": {
-        "2026-12-04": [
-         {
-          "hora": "17:30",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37842%2Ftrinidad%3Fmode%3Dwidget%26change%3D0"
-         },
-         {
-          "hora": "22:20",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38018%2Ftrinidad%3Fmode%3Dwidget%26change%3D0"
-         }
-        ],
-        "2026-12-05": [
-         {
-          "hora": "17:30",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37873%2Ftrinidad%3Fmode%3Dwidget%26change%3D0"
-         },
-         {
-          "hora": "22:20",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38021%2Ftrinidad%3Fmode%3Dwidget%26change%3D0"
-         }
-        ]
-       }
-      }
-     ]
-    },
-    {
-     "generos": [
       "Drama"
      ],
      "fa": "525057",
@@ -5404,6 +5372,7 @@
      "reparto": "Jordan Firstman, Reggie Absolom, Diego Calva",
      "poster": "https://pics.filmaffinity.com/club_kid-180771256-mmed.jpg",
      "sinopsis": "La vida de un promotor de fiestas underground en decadencia da un giro cuando tiene que hacerse cargo de un hijo de 10 años cuya existencia desconocía.\n\nPreestreno: Festival de Cannes 2026 (Un Certain Regard)",
+     "duracion": null,
      "faNota": [
       7.6,
       347
@@ -5445,6 +5414,13 @@
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37860%2Fclub-kid%3Fmode%3Dwidget%26change%3D0"
          }
+        ],
+        "2026-12-06": [
+         {
+          "hora": "20:25",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37897%2Fclub-kid%3Fmode%3Dwidget%26change%3D0"
+         }
         ]
        }
       },
@@ -5464,6 +5440,68 @@
     },
     {
      "generos": [
+      "Western",
+      "Aventura"
+     ],
+     "fa": "688376",
+     "titulo": "Trinidad",
+     "anio": 2026,
+     "pais": "España",
+     "director": "Laura Alvea / José F. Ortuño",
+     "reparto": "Gabriela Andrada, Karla Sofía Gascón, Paz Vega",
+     "poster": "https://pics.filmaffinity.com/trinidad-312295503-mmed.jpg",
+     "sinopsis": "A finales del siglo XIX una joven española llamada Trinidad (Gabriela Andrada) llega al Salvaje Oeste acompañada de su madre (Paz Vega) y de su hermana (Sofía Allepuz) huyendo de la justicia que la persigue en su país. Desafiando los roles que la sociedad de…",
+     "duracion": null,
+     "faNota": [
+      5.1,
+      22
+     ],
+     "versiones": [
+      {
+       "nombre": "Trinidad (Digital)",
+       "dias": {
+        "2026-12-04": [
+         {
+          "hora": "17:30",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37842%2Ftrinidad%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "22:20",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38018%2Ftrinidad%3Fmode%3Dwidget%26change%3D0"
+         }
+        ],
+        "2026-12-05": [
+         {
+          "hora": "17:30",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37873%2Ftrinidad%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "22:20",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38021%2Ftrinidad%3Fmode%3Dwidget%26change%3D0"
+         }
+        ],
+        "2026-12-06": [
+         {
+          "hora": "17:30",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37898%2Ftrinidad%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "22:20",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38022%2Ftrinidad%3Fmode%3Dwidget%26change%3D0"
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "generos": [
       "Drama"
      ],
      "fa": "812894",
@@ -5474,6 +5512,7 @@
      "reparto": "Sandra Hüller, Hanns Zischler, August Diehl",
      "poster": "https://pics.filmaffinity.com/fatherland-377223627-mmed.jpg",
      "sinopsis": "La relación entre el escritor ganador del Premio Nobel Thomas Mann y su hija Erika, actriz, escritora y piloto de carreras. En el apogeo de la Guerra Fría, y tras regresar a casa tras dieciséis años de exilio en Estados Unidos, Mann y su hija emprenden un…",
+     "duracion": null,
      "faNota": [
       7.0,
       542
@@ -5505,6 +5544,13 @@
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37875%2Ffatherland%3Fmode%3Dwidget%26change%3D0"
          }
+        ],
+        "2026-12-06": [
+         {
+          "hora": "20:30",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37903%2Ffatherland%3Fmode%3Dwidget%26change%3D0"
+         }
         ]
        }
       },
@@ -5535,6 +5581,7 @@
      "reparto": "Olivia Wilde, Cooper Hoffman, Mason Gooding",
      "poster": "https://pics.filmaffinity.com/i_want_your_sex-692353349-mmed.jpg",
      "sinopsis": "Cuando el joven Elliot (Cooper Hoffman) consigue trabajo con la provocadora artista Erika Tracy (Olivia Wilde), sus fantasías se hacen realidad en el momento en que ella lo invita a convertirse en su musa sexual. Pero pronto Elliot se siente abrumado al ser…",
+     "duracion": null,
      "faNota": [
       5.4,
       343
@@ -5564,6 +5611,13 @@
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37871%2Fi-want-your-sex%3Fmode%3Dwidget%26change%3D0"
          }
+        ],
+        "2026-12-06": [
+         {
+          "hora": "21:15",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37896%2Fi-want-your-sex%3Fmode%3Dwidget%26change%3D0"
+         }
         ]
        }
       }
@@ -5583,6 +5637,7 @@
      "reparto": "Timothée Chalamet, Zendaya, Rebecca Ferguson",
      "poster": "https://pics.filmaffinity.com/dune_part_two-802143593-mmed.jpg",
      "sinopsis": "Tras los sucesos de la primera parte acontecidos en el planeta Arrakis, el joven Paul Atreides se une a la tribu de los Fremen y comienza un viaje espiritual y marcial para convertirse en mesías, mientras intenta evitar el horrible pero inevitable futuro que…",
+     "duracion": null,
      "faNota": [
       7.6,
       39580
@@ -5648,6 +5703,7 @@
      "reparto": "Timothée Chalamet, Rebecca Ferguson, Oscar Isaac",
      "poster": "https://pics.filmaffinity.com/dune-209834814-mmed.jpg",
      "sinopsis": "En el Año 10191 el desértico planeta Arrakis, feudo de la familia Harkonnen desde hace generaciones, queda en manos de la Casa de los Atreides por orden del emperador. Con ello  les cede la explotación de las reservas de especia, la materia prima más valiosa…",
+     "duracion": null,
      "faNota": [
       7.2,
       52982
@@ -5675,6 +5731,13 @@
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37042%2Fdune%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
          }
+        ],
+        "2026-12-06": [
+         {
+          "hora": "17:15",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37047%2Fdune%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
+         }
         ]
        }
       }
@@ -5692,6 +5755,7 @@
      "reparto": "Ben Stiller, Robert De Niro, Ariana Grande",
      "poster": "https://pics.filmaffinity.com/focker_in_law-431643787-mmed.jpg",
      "sinopsis": "Diez años después de los últimos eventos, los papeles se invierten y Greg Focker (Ben Stiller) se enfrenta a su mayor reto: ser el suegro. Cuando su hijo Henry anuncia su compromiso, Greg intenta ser el patriarca comprensivo que nunca tuvo, pero la presión…",
+     "duracion": null,
      "faNota": [
       5.6,
       215
@@ -5705,23 +5769,6 @@
       {
        "nombre": "Ahora los suegros son ellos (Digital)",
        "dias": {
-        "2026-12-03": [
-         {
-          "hora": "18:00",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37336%2Fahora-los-suegros-son-ellos%3Fmode%3Dwidget%26change%3D0"
-         },
-         {
-          "hora": "20:15",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37337%2Fahora-los-suegros-son-ellos%3Fmode%3Dwidget%26change%3D0"
-         },
-         {
-          "hora": "22:30",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37338%2Fahora-los-suegros-son-ellos%3Fmode%3Dwidget%26change%3D0"
-         }
-        ],
         "2026-12-04": [
          {
           "hora": "17:15",
@@ -5755,17 +5802,34 @@
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37862%2Fahora-los-suegros-son-ellos%3Fmode%3Dwidget%26change%3D0"
          }
+        ],
+        "2026-12-06": [
+         {
+          "hora": "17:15",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37878%2Fahora-los-suegros-son-ellos%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "19:35",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37879%2Fahora-los-suegros-son-ellos%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "21:55",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37880%2Fahora-los-suegros-son-ellos%3Fmode%3Dwidget%26change%3D0"
+         }
         ]
        }
       },
       {
        "nombre": "Ahora los suegros son ellos (Digital) (VOS)",
        "dias": {
-        "2026-12-03": [
+        "2026-12-10": [
          {
-          "hora": "21:20",
+          "hora": "19:35",
           "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37736%2Fahora-los-suegros-son-ellos%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37992%2Fahora-los-suegros-son-ellos%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
          }
         ]
        }
@@ -5786,6 +5850,7 @@
      "reparto": "Hailee Steinfeld, Rashida Jones, Jodie Foster",
      "poster": "https://pics.filmaffinity.com/hexed-407995099-mmed.jpg",
      "sinopsis": "Billie, una adolescente impulsiva y poco convencional, desata accidentalmente unos poderes mágicos secretos y sale disparada de los suburbios hacia un reino mágico llamado Hexe, donde la reciben Ms. Quill y Elias Quire. A medida que se desarrolla el viaje de…",
+     "duracion": null,
      "faNota": [
       6.3,
       258
@@ -5799,28 +5864,6 @@
       {
        "nombre": "Hechizo: Bienvenidos a Hexe (Digital)",
        "dias": {
-        "2026-12-03": [
-         {
-          "hora": "17:15",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37315%2Fhechizo-bienvenidos-a-hexe%3Fmode%3Dwidget%26change%3D0"
-         },
-         {
-          "hora": "18:30",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37753%2Fhechizo-bienvenidos-a-hexe%3Fmode%3Dwidget%26change%3D0"
-         },
-         {
-          "hora": "19:40",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37314%2Fhechizo-bienvenidos-a-hexe%3Fmode%3Dwidget%26change%3D0"
-         },
-         {
-          "hora": "21:05",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37756%2Fhechizo-bienvenidos-a-hexe%3Fmode%3Dwidget%26change%3D0"
-         }
-        ],
         "2026-12-04": [
          {
           "hora": "16:15",
@@ -5854,6 +5897,23 @@
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37776%2Fhechizo-bienvenidos-a-hexe%3Fmode%3Dwidget%26change%3D0"
          }
+        ],
+        "2026-12-06": [
+         {
+          "hora": "16:15",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37780%2Fhechizo-bienvenidos-a-hexe%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "18:40",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37779%2Fhechizo-bienvenidos-a-hexe%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "21:05",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37781%2Fhechizo-bienvenidos-a-hexe%3Fmode%3Dwidget%26change%3D0"
+         }
         ]
        }
       }
@@ -5872,6 +5932,7 @@
      "reparto": "Ethan Hawke, Russell Crowe, Julia Jones",
      "poster": "https://pics.filmaffinity.com/the_weight-365193323-mmed.jpg",
      "sinopsis": "Oregón, 1933. Samuel Murphy (Ethan Hawke) es separado de su hija y enviado a un campo de trabajo. Un día, el alcaide Clancy (Russell Crowe) le ofrece la posibilidad de liberarlo si consigue pasar oro de contrabando a través de una peligrosa senda salvaje.…",
+     "duracion": null,
      "faNota": [
       6.2,
       429
@@ -5888,13 +5949,6 @@
       {
        "nombre": "Oro sin ley (Digital)",
        "dias": {
-        "2026-12-03": [
-         {
-          "hora": "19:30",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37764%2Foro-sin-ley%3Fmode%3Dwidget%26change%3D0"
-         }
-        ],
         "2026-12-04": [
          {
           "hora": "22:40",
@@ -5907,6 +5961,13 @@
           "hora": "22:40",
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37869%2Foro-sin-ley%3Fmode%3Dwidget%26change%3D0"
+         }
+        ],
+        "2026-12-06": [
+         {
+          "hora": "22:40",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37900%2Foro-sin-ley%3Fmode%3Dwidget%26change%3D0"
          }
         ]
        }
@@ -5927,6 +5988,7 @@
      "reparto": "",
      "poster": "https://pics.filmaffinity.com/gekijoban_maho_shojo_madoka_magica_walpurgis_no_kaiten-249783119-mmed.jpg",
      "sinopsis": "Película secuela de 'Puella Magi Madoka Magica 3: Rebellion', con motivo del décimo aniversario del estreno de la serie anime 'Madoka Magica'. Nos sitúa en un mundo aparentemente apacible, pero el equilibrio puede romperse en cualquier momento. Con la…",
+     "duracion": null,
      "faNota": [
       6.6,
       40
@@ -5935,13 +5997,6 @@
       {
        "nombre": "Madoka Magica (Digital) (VOS)",
        "dias": {
-        "2026-12-03": [
-         {
-          "hora": "18:00",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37747%2Fmadoka-magica%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
-         }
-        ],
         "2026-12-04": [
          {
           "hora": "16:20",
@@ -5955,50 +6010,12 @@
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37872%2Fmadoka-magica%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
          }
-        ]
-       }
-      }
-     ]
-    },
-    {
-     "generos": [
-      "Terror",
-      "Ciencia ficción"
-     ],
-     "fa": "581346",
-     "titulo": "Sanguine",
-     "anio": 2026,
-     "pais": "Francia",
-     "director": "Marion Le Corroller",
-     "reparto": "Mara Taquin, Karin Viard, Kim Higelin",
-     "poster": "https://pics.filmaffinity.com/sanguine-164415651-mmed.jpg",
-     "sinopsis": "Margot, una brillante pero insegura estudiante de medicina, lucha por sobrevivir al ritmo frenético de sus prácticas en urgencias. Sin embargo, el agotamiento no es su mayor problema: una oleada de pacientes jóvenes ingresa con síntomas inexplicables que…",
-     "faNota": [
-      6.8,
-      460
-     ],
-     "faCrit": [
-      4,
-      3,
-      0
-     ],
-     "premios": [
-      "2026: Festival de Sitges: Mejor película."
-     ],
-     "versiones": [
-      {
-       "nombre": "Sanguine (Digital)",
-       "dias": {
-        "2026-12-03": [
+        ],
+        "2026-12-06": [
          {
-          "hora": "20:00",
+          "hora": "16:20",
           "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37739%2Fsanguine%3Fmode%3Dwidget%26change%3D0"
-         },
-         {
-          "hora": "22:15",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37737%2Fsanguine%3Fmode%3Dwidget%26change%3D0"
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37881%2Fmadoka-magica%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
          }
         ]
        }
@@ -6018,6 +6035,7 @@
      "reparto": "Joseph Zada, Mckenna Grace, Ralph Fiennes",
      "poster": "https://pics.filmaffinity.com/the_hunger_games_sunrise_on_the_reaping-494580326-mmed.jpg",
      "sinopsis": "El mundo de Panem 24 años antes de los acontecimientos de la primera película, comenzando en la mañana de la cosecha de los 50º Juegos del Hambre, también denominados como el \"Segundo Vasallaje de los Veinticinco\". Allí participa un joven Haymitch Abernathy.",
+     "duracion": null,
      "faNota": [
       6.4,
       1974
@@ -6031,33 +6049,6 @@
       {
        "nombre": "Los juegos del hambre: Amanecer en la cosecha (Digital)",
        "dias": {
-        "2026-12-03": [
-         {
-          "hora": "17:30",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37751%2Flos-juegos-del-hambre-amanecer-en-la-cosecha%3Fmode%3Dwidget%26change%3D0"
-         },
-         {
-          "hora": "18:40",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37734%2Flos-juegos-del-hambre-amanecer-en-la-cosecha%3Fmode%3Dwidget%26change%3D0"
-         },
-         {
-          "hora": "19:35",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37749%2Flos-juegos-del-hambre-amanecer-en-la-cosecha%3Fmode%3Dwidget%26change%3D0"
-         },
-         {
-          "hora": "20:45",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37755%2Flos-juegos-del-hambre-amanecer-en-la-cosecha%3Fmode%3Dwidget%26change%3D0"
-         },
-         {
-          "hora": "21:45",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37735%2Flos-juegos-del-hambre-amanecer-en-la-cosecha%3Fmode%3Dwidget%26change%3D0"
-         }
-        ],
         "2026-12-04": [
          {
           "hora": "17:10",
@@ -6101,22 +6092,39 @@
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37852%2Flos-juegos-del-hambre-amanecer-en-la-cosecha%3Fmode%3Dwidget%26change%3D0"
          }
+        ],
+        "2026-12-06": [
+         {
+          "hora": "17:10",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37893%2Flos-juegos-del-hambre-amanecer-en-la-cosecha%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "18:50",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37877%2Flos-juegos-del-hambre-amanecer-en-la-cosecha%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "20:20",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37895%2Flos-juegos-del-hambre-amanecer-en-la-cosecha%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "21:55",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37876%2Flos-juegos-del-hambre-amanecer-en-la-cosecha%3Fmode%3Dwidget%26change%3D0"
+         }
         ]
        }
       },
       {
        "nombre": "Los juegos del hambre: Amanecer en la cosecha (Digital) (VOS)",
        "dias": {
-        "2026-12-03": [
-         {
-          "hora": "17:00",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37752%2Flos-juegos-del-hambre-amanecer-en-la-cosecha%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
-         },
+        "2026-12-10": [
          {
           "hora": "20:20",
           "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37754%2Flos-juegos-del-hambre-amanecer-en-la-cosecha%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38011%2Flos-juegos-del-hambre-amanecer-en-la-cosecha%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
          }
         ]
        }
@@ -6135,6 +6143,7 @@
      "reparto": "David Verdaguer, Alberto San Juan, Joan Carreras",
      "poster": "https://pics.filmaffinity.com/el_director-562682472-mmed.jpg",
      "sinopsis": "Tras más de dos décadas cubriendo guerras y conflictos, el corresponsal David Jiménez es nombrado director de uno de los principales diarios del país. Su defensa de un periodismo riguroso choca desde el principio con los intereses ocultos del diario,…",
+     "duracion": null,
      "faNota": [
       6.8,
       1145
@@ -6151,66 +6160,18 @@
       {
        "nombre": "El director (Digital)",
        "dias": {
-        "2026-12-03": [
-         {
-          "hora": "17:35",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37742%2Fel-director%3Fmode%3Dwidget%26change%3D0"
-         },
-         {
-          "hora": "22:05",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37803%2Fel-director%3Fmode%3Dwidget%26change%3D0"
-         }
-        ],
         "2026-12-04": [
          {
           "hora": "20:10",
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37821%2Fel-director%3Fmode%3Dwidget%26change%3D0"
          }
-        ]
-       }
-      }
-     ]
-    },
-    {
-     "generos": [
-      "Drama",
-      "Comedia"
-     ],
-     "fa": "734485",
-     "titulo": "El mal padre",
-     "anio": 2026,
-     "pais": "España",
-     "director": "Roberto Bueso",
-     "reparto": "Eduard Fernández, Adam Jezierski, Francesco Carril",
-     "poster": "https://pics.filmaffinity.com/el_mal_padre-632788069-mmed.jpg",
-     "sinopsis": "Santiago Balmes, célebre escritor y académico, reúne a sus tres hijos antes de Navidad para hacerles una petición: pasar unos días juntos en la casa costera donde veraneaban en su niñez. Para los hermanos, distanciados de su padre desde que años atrás…",
-     "faNota": [
-      6.9,
-      676
-     ],
-     "faCrit": [
-      5,
-      1,
-      1
-     ],
-     "premios": [
-      "2026: Festival de San Sebastián: Nominada a Concha de Oro: Mejor Película.",
-      "2026: Premios Forqué: Nominada a Mejor interpretación masculina.",
-      "2026: Premios Feroz: Nominada a Mejor actor.",
-      "2026: Premis Lola Gaos: 8 nominaciones"
-     ],
-     "versiones": [
-      {
-       "nombre": "El mal padre (Digital)",
-       "dias": {
-        "2026-12-03": [
+        ],
+        "2026-12-06": [
          {
-          "hora": "22:00",
+          "hora": "20:10",
           "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37738%2Fel-mal-padre%3Fmode%3Dwidget%26change%3D0"
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37899%2Fel-director%3Fmode%3Dwidget%26change%3D0"
          }
         ]
        }
@@ -6231,6 +6192,7 @@
      "reparto": "Johnny Depp, Rupert Grint, Andrea Riseborough",
      "poster": "https://pics.filmaffinity.com/ebenezer-321560689-mmed.jpg",
      "sinopsis": "Reimaginación del clásico literario, una historia de fantasmas ambientada en el Londres de Dickens que sigue el viaje sobrenatural de un hombre para enfrentarse a su pasado, presente y futuro y luchar por una segunda oportunidad.",
+     "duracion": null,
      "faNota": [
       6.7,
       1075
@@ -6244,13 +6206,6 @@
       {
        "nombre": "Scrooge y los fantasmas de la Navidad (Digital)",
        "dias": {
-        "2026-12-03": [
-         {
-          "hora": "17:00",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37741%2Fscrooge-y-los-fantasmas-de-la-navidad%3Fmode%3Dwidget%26change%3D0"
-         }
-        ],
         "2026-12-04": [
          {
           "hora": "16:45",
@@ -6282,6 +6237,7 @@
      "reparto": "Vegard Strand Eide, Pål Sverre Hagen, Sara Khorami",
      "poster": "https://pics.filmaffinity.com/hvis_ingen_gar_i_fella-798734028-mmed.jpg",
      "sinopsis": "Una familia acude a la casa abandonada de su tía para celebrar la Navidad en el campo, sin saber que una familia de ratones ya habita la casa y no les interesan las visitas. Así que sólo queda una cosa por hacer: poner trampas, estar atentos y defenderse.",
+     "duracion": null,
      "faNota": [
       5.3,
       44
@@ -6290,13 +6246,6 @@
       {
        "nombre": "Ratones al ataque: Operación Navidad (Digital)",
        "dias": {
-        "2026-12-03": [
-         {
-          "hora": "17:10",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37745%2Fratones-al-ataque-operacion-navidad%3Fmode%3Dwidget%26change%3D0"
-         }
-        ],
         "2026-12-04": [
          {
           "hora": "16:05",
@@ -6310,85 +6259,12 @@
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37874%2Fratones-al-ataque-operacion-navidad%3Fmode%3Dwidget%26change%3D0"
          }
-        ]
-       }
-      }
-     ]
-    },
-    {
-     "generos": [
-      "Misterio",
-      "Drama",
-      "Comedia"
-     ],
-     "fa": "366928",
-     "titulo": "Wild Horse Nine",
-     "anio": 2026,
-     "pais": "Reino Unido",
-     "director": "Martin McDonagh",
-     "reparto": "John Malkovich, Sam Rockwell, Steve Buscemi",
-     "poster": "https://pics.filmaffinity.com/wild_horse_nine-895746008-mmed.jpg",
-     "sinopsis": "Poco antes del golpe de estado chileno de 1973, los agentes de la CIA Chris (John Malkovich) y Lee (Sam Rockwell) son enviados desde Santiago a la Isla de Pascua por su jefe de oficina, MJ (Steve Buscemi). Entre las emblemáticas estatuas de la isla, y…",
-     "faNota": [
-      7.6,
-      3620
-     ],
-     "faCrit": [
-      7,
-      0,
-      0
-     ],
-     "premios": [
-      "2026: Festival de Venecia: Copa Volpi - Mejor actor. 2 nominaciones",
-      "2026: Premios Gotham: Mejor interpretación protagonista. 2 nominaciones"
-     ],
-     "versiones": [
-      {
-       "nombre": "Wild Horse Nine (Digital)",
-       "dias": {
-        "2026-12-03": [
+        ],
+        "2026-12-06": [
          {
-          "hora": "18:55",
+          "hora": "16:05",
           "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37757%2Fwild-horse-nine%3Fmode%3Dwidget%26change%3D0"
-         }
-        ]
-       }
-      }
-     ]
-    },
-    {
-     "generos": [
-      "Thriller",
-      "Acción",
-      "Comedia"
-     ],
-     "fa": "299150",
-     "titulo": "Cómo robar un banco",
-     "anio": 2026,
-     "pais": "Estados Unidos",
-     "director": "David Leitch",
-     "reparto": "Nicholas Hoult, Zoë Kravitz, John C. Reilly",
-     "poster": "https://pics.filmaffinity.com/how_to_rob_a_bank-400118344-mmed.jpg",
-     "sinopsis": "Un hombre desesperado planea un elaborado atraco contra el corrupto sistema financiero que arruinó su vida, con un grupo que documenta sus actos en redes sociales.",
-     "faNota": [
-      5.8,
-      307
-     ],
-     "faCrit": [
-      2,
-      3,
-      2
-     ],
-     "versiones": [
-      {
-       "nombre": "Cómo robar un banco (Digital)",
-       "dias": {
-        "2026-12-03": [
-         {
-          "hora": "22:40",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37750%2Fcomo-robar-un-banco%3Fmode%3Dwidget%26change%3D0"
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37902%2Fratones-al-ataque-operacion-navidad%3Fmode%3Dwidget%26change%3D0"
          }
         ]
        }
@@ -6409,6 +6285,7 @@
      "reparto": "Bill Hader, Giancarlo Esposito, Matt Berry",
      "poster": "https://pics.filmaffinity.com/the_cat_in_the_hat-251267191-mmed.jpg",
      "sinopsis": "Un astuto gato lleva el caos con sus travesuras a la vida de un par de hermanos que lidian con su mudanza a una nueva ciudad.",
+     "duracion": null,
      "faNota": [
       6.2,
       319
@@ -6422,62 +6299,18 @@
       {
        "nombre": "El gato con sombrero (Digital)",
        "dias": {
-        "2026-12-03": [
-         {
-          "hora": "17:05",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37733%2Fel-gato-con-sombrero%3Fmode%3Dwidget%26change%3D0"
-         }
-        ],
         "2026-12-04": [
          {
           "hora": "17:50",
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37845%2Fel-gato-con-sombrero%3Fmode%3Dwidget%26change%3D0"
          }
-        ]
-       }
-      }
-     ]
-    },
-    {
-     "generos": [
-      "Drama"
-     ],
-     "fa": "999787",
-     "titulo": "Ruega por nosotras",
-     "anio": 2026,
-     "pais": "España",
-     "director": "Daniel Monzón",
-     "reparto": "Zoe Bonafonte, Manuela Calle, Adelfa Calvo",
-     "poster": "https://pics.filmaffinity.com/ruega_por_nosotras-406628296-mmed.jpg",
-     "sinopsis": "Año 1974. Ana tiene 19 años, vive en Barcelona y es -a ojos de su acomodada familia- una chica rebelde. Tras una fuga nocturna, su padre decide ponerla en manos del Patronato de Protección a la Mujer, institución especializada en “chicas descarriadas”.…",
-     "faNota": [
-      6.9,
-      1961
-     ],
-     "faCrit": [
-      5,
-      1,
-      1
-     ],
-     "premios": [
-      "2026: Premios Feroz: Nominada a Mejor actriz de reparto."
-     ],
-     "versiones": [
-      {
-       "nombre": "Ruega por nosotras (Digital)",
-       "dias": {
-        "2026-12-03": [
+        ],
+        "2026-12-06": [
          {
-          "hora": "19:30",
+          "hora": "17:50",
           "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37744%2Fruega-por-nosotras%3Fmode%3Dwidget%26change%3D0"
-         },
-         {
-          "hora": "22:15",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37746%2Fruega-por-nosotras%3Fmode%3Dwidget%26change%3D0"
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37901%2Fel-gato-con-sombrero%3Fmode%3Dwidget%26change%3D0"
          }
         ]
        }
@@ -6497,6 +6330,7 @@
      "reparto": "Guitarricadelafuente, Miguel Bernardeau, Carlos González",
      "poster": "https://pics.filmaffinity.com/la_bola_negra-140630574-mmed.jpg",
      "sinopsis": "Las vidas interconectadas de tres hombres en tres épocas distintas. Tres existencias íntimamente ligadas por la sexualidad y el deseo, el dolor y la herencia, y por una de las últimas obras, inacabada, de Federico García Lorca.\n\n*La distribución del film en…",
+     "duracion": null,
      "faNota": [
       7.8,
       27350
@@ -6517,49 +6351,11 @@
       {
        "nombre": "La bola negra (Digital)",
        "dias": {
-        "2026-12-03": [
+        "2026-12-07": [
          {
-          "hora": "20:30",
+          "hora": "18:05",
           "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37743%2Fla-bola-negra%3Fmode%3Dwidget%26change%3D0"
-         }
-        ]
-       }
-      }
-     ]
-    },
-    {
-     "generos": [
-      "Aventura",
-      "Thriller",
-      "Drama"
-     ],
-     "fa": "846261",
-     "titulo": "En el corazón de la bestia",
-     "anio": 2026,
-     "pais": "Estados Unidos",
-     "director": "David Ayer",
-     "reparto": "Brad Pitt, J.K. Simmons, Anna Lambe",
-     "poster": "https://pics.filmaffinity.com/heart_of_the_beast-655099323-mmed.jpg",
-     "sinopsis": "Tras sobrevivir a un brutal accidente aéreo, el oficial de las Fuerzas Especiales James Belmont y su perro de combate Odín quedan atrapados en el corazón indomable de Alaska. Frente a una naturaleza implacable, ambos deberán luchar al límite por sobrevivir.",
-     "faNota": [
-      6.2,
-      6147
-     ],
-     "faCrit": [
-      2,
-      4,
-      1
-     ],
-     "versiones": [
-      {
-       "nombre": "En el corazón de la bestia (Digital)",
-       "dias": {
-        "2026-12-03": [
-         {
-          "hora": "17:20",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37748%2Fen-el-corazon-de-la-bestia%3Fmode%3Dwidget%26change%3D0"
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37990%2Fla-bola-negra%3Fmode%3Dwidget%26change%3D0"
          }
         ]
        }

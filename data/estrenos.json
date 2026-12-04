@@ -1,351 +1,10 @@
 {
- "actualizado": "2026-12-03",
+ "actualizado": "2026-12-04",
  "fuentes": [
   "FilmAffinity (próximos estrenos en España)"
  ],
  "nota": "Fechas de estreno en cines de España. Las fechas lejanas pueden cambiar.",
  "estrenos": [
-  {
-   "fecha": "2026-12-04",
-   "titulo": "Burundanga",
-   "original": "Burundanga",
-   "director": "José Corbacho",
-   "generos": [
-    "Comedia"
-   ],
-   "pais": "España",
-   "reparto": "Adriana Torrebejano, Marcel Borrás, Carol Rovira",
-   "sinopsis": "Berta descubre que está embarazada y no sabe qué hacer, porque duda del amor de su pareja, Manel. Aconsejada por su…",
-   "duracion": 88,
-   "poster": "https://pics.filmaffinity.com/burundanga-862734937-mmed.jpg",
-   "fa": "774585",
-   "destacado": false,
-   "faNota": [
-    2.7,
-    35
-   ]
-  },
-  {
-   "fecha": "2026-12-04",
-   "titulo": "Club Kid",
-   "original": "Club Kid",
-   "director": "Jordan Firstman",
-   "generos": [
-    "Drama"
-   ],
-   "pais": "Estados Unidos",
-   "reparto": "Jordan Firstman, Reggie Absolom, Diego Calva",
-   "sinopsis": "La vida de un promotor de fiestas underground en decadencia da un giro cuando tiene que hacerse cargo de un hijo de 10…",
-   "duracion": 126,
-   "poster": "https://pics.filmaffinity.com/club_kid-180771256-mmed.jpg",
-   "fa": "525057",
-   "destacado": false,
-   "faNota": [
-    7.6,
-    347
-   ],
-   "faCrit": [
-    7,
-    0,
-    0
-   ],
-   "premios": [
-    "2026: Festival de Cannes: Nominada a Un Certain Regard: Mejor película.",
-    "2026: Premios Gotham: 2 nominaciones",
-    "2026: Premios British Independent Film Awards (BIFA): Nominada a Mejor película internacional independiente."
-   ]
-  },
-  {
-   "fecha": "2026-12-04",
-   "titulo": "Crawlers (Arácnidos)",
-   "original": "Crawlersaka",
-   "director": "Ángel Gómez Hernández",
-   "generos": [
-    "Terror"
-   ],
-   "pais": "Estados Unidos",
-   "reparto": "Matilda Lutz, Gregg Sulkin, Chris Rogers",
-   "sinopsis": "Cuando un hombre regresa de un viaje albergando sin saberlo una nueva raza de arácnidos, los habitantes de un bloque de…",
-   "duracion": 86,
-   "poster": "https://pics.filmaffinity.com/crawlers-730323066-mmed.jpg",
-   "fa": "252092",
-   "destacado": false,
-   "faNota": [
-    5.3,
-    163
-   ],
-   "faCrit": [
-    4,
-    1,
-    2
-   ]
-  },
-  {
-   "fecha": "2026-12-04",
-   "titulo": "Desposados",
-   "original": "Desposados",
-   "director": "Vicente Villanueva",
-   "generos": [
-    "Comedia"
-   ],
-   "pais": "España",
-   "reparto": "Pablo Chiapella, Patricia Conde, Salva Reina",
-   "sinopsis": "La historia de cuatro matrimonios en diferentes etapas de su relación. Cuando la Iglesia descubre que un impostor ha…",
-   "duracion": 83,
-   "poster": "https://pics.filmaffinity.com/desposados-570159762-mmed.jpg",
-   "fa": "201639",
-   "destacado": false
-  },
-  {
-   "fecha": "2026-12-04",
-   "titulo": "Dune",
-   "original": "Dune",
-   "director": "Denis Villeneuve",
-   "generos": [
-    "Aventura"
-   ],
-   "pais": "Estados Unidos",
-   "reparto": "Timothée Chalamet, Rebecca Ferguson, Oscar Isaac",
-   "sinopsis": "En el Año 10191 el desértico planeta Arrakis, feudo de la familia Harkonnen desde hace generaciones, queda en manos de…",
-   "duracion": 155,
-   "poster": "https://pics.filmaffinity.com/dune-209834814-mmed.jpg",
-   "fa": "847055",
-   "destacado": false,
-   "faNota": [
-    7.2,
-    52982
-   ],
-   "faCrit": [
-    5,
-    1,
-    1
-   ],
-   "premios": [
-    "2021: 6 Premios Oscar, incluyendo mejor fotografía y banda sonora. 10 nominaciones",
-    "2021: Globos de Oro: Mejor banda sonora. 3 nominaciones",
-    "2021: Premios BAFTA: 5 premios incluyendo mejor fotografía y BSO. 11 nom.",
-    "2021: Festival de Venecia: Sección oficial (fuera de concurso)",
-    "2021: National Board of Review (NBR): Mejores películas del año",
-    "2021: American Film Institute (AFI): Top 10 - Mejores películas del año"
-   ]
-  },
-  {
-   "fecha": "2026-12-04",
-   "titulo": "Dune: Parte Dos",
-   "original": "Dune: Part Twoaka",
-   "director": "Denis Villeneuve",
-   "generos": [
-    "Aventura"
-   ],
-   "pais": "Estados Unidos",
-   "reparto": "Timothée Chalamet, Zendaya, Rebecca Ferguson",
-   "sinopsis": "Tras los sucesos de la primera parte acontecidos en el planeta Arrakis, el joven Paul Atreides se une a la tribu de los…",
-   "duracion": 166,
-   "poster": "https://pics.filmaffinity.com/dune_part_two-802143593-mmed.jpg",
-   "fa": "180929",
-   "destacado": false,
-   "faNota": [
-    7.6,
-    39580
-   ],
-   "faCrit": [
-    5,
-    2,
-    0
-   ],
-   "premios": [
-    "2024: Premios Oscar: Mejor sonido y efectos visuales. 5 nominaciones.",
-    "2024: Premios BAFTA: Mejor sonido y efectos visuales",
-    "2024: Premios Globos de Oro: 2 nominaciones",
-    "2024: Premios del Sindicato de Guionistas (WGA): Nominada a Mejor guion adaptado.",
-    "2024: Premios del Sindicato de Actores (SAG): Nominada a Mejores especialistas de acción (Largometraje).",
-    "2024: Premios del Sindicato de Productores (PGA): Nominada a Mejor película."
-   ]
-  },
-  {
-   "fecha": "2026-12-04",
-   "titulo": "Fatherland",
-   "original": "Fatherlandaka",
-   "director": "Pawel Pawlikowski",
-   "generos": [
-    "Drama"
-   ],
-   "pais": "Polonia",
-   "reparto": "Sandra Hüller, Hanns Zischler, August Diehl",
-   "sinopsis": "La relación entre el escritor ganador del Premio Nobel Thomas Mann y su hija Erika, actriz, escritora y piloto de…",
-   "duracion": 82,
-   "poster": "https://pics.filmaffinity.com/fatherland-377223627-mmed.jpg",
-   "fa": "812894",
-   "destacado": false,
-   "faNota": [
-    7.0,
-    542
-   ],
-   "faCrit": [
-    7,
-    0,
-    0
-   ],
-   "premios": [
-    "2026: Festival de Cannes: Mejor dirección. 2 nominaciones",
-    "2026: Premios del Cine Europeo (EFA): 11 nominaciones",
-    "2026: Premios Gotham: 2 nominaciones"
-   ]
-  },
-  {
-   "fecha": "2026-12-04",
-   "titulo": "I Want Your Sex",
-   "original": "I Want Your Sex",
-   "director": "Gregg Araki",
-   "generos": [
-    "Thriller"
-   ],
-   "pais": "Estados Unidos",
-   "reparto": "Olivia Wilde, Cooper Hoffman, Mason Gooding",
-   "sinopsis": "Cuando el joven Elliot (Cooper Hoffman) consigue trabajo con la provocadora artista Erika Tracy (Olivia Wilde), sus…",
-   "duracion": 90,
-   "poster": "https://pics.filmaffinity.com/i_want_your_sex-692353349-mmed.jpg",
-   "fa": "259916",
-   "destacado": false,
-   "faNota": [
-    5.4,
-    343
-   ],
-   "faCrit": [
-    3,
-    3,
-    1
-   ],
-   "premios": [
-    "2026: Festival de Gijón: Nominada a Mejor película (FICX Premiere)."
-   ]
-  },
-  {
-   "fecha": "2026-12-04",
-   "titulo": "Momonsters. La película de Navidad",
-   "original": "Momonsters. Película de Navidad",
-   "director": "Javier Martinez / Christian Garnez",
-   "generos": [
-    "Animación"
-   ],
-   "pais": "España",
-   "reparto": "Jana Massot, Melania Pérez",
-   "sinopsis": "¡Los Momonsters van a conocer a Papá Noel! Les ha invitado a Laponia para que presencien la creación de nuevos…",
-   "duracion": 70,
-   "poster": "https://pics.filmaffinity.com/momonsters_pelicula_de_navidad-827447329-mmed.jpg",
-   "fa": "195149",
-   "destacado": false
-  },
-  {
-   "fecha": "2026-12-04",
-   "titulo": "Noche de paz 2",
-   "original": "Violent Night 2",
-   "director": "Tommy Wirkola",
-   "generos": [
-    "Thriller"
-   ],
-   "pais": "Estados Unidos",
-   "reparto": "David Harbour, Kristen Bell, Daniela Melchior",
-   "sinopsis": "Continuación de 'Noche de paz' (2022). El no tan simpático Papá Noel vuelve a enfundarse su traje para medirse con un…",
-   "duracion": 110,
-   "poster": "https://pics.filmaffinity.com/violent_night_2-783079018-mmed.jpg",
-   "fa": "808270",
-   "destacado": false
-  },
-  {
-   "fecha": "2026-12-04",
-   "titulo": "Primavera",
-   "original": "Primavera",
-   "director": "Damiano Michieletto",
-   "generos": [
-    "Drama"
-   ],
-   "pais": "Italia",
-   "reparto": "Tecla Insolia, Michele Riondino, Andrea Pennacchi",
-   "sinopsis": "Venecia, siglo XVIII. Cecilia es una virtuosa del violín de 20 años que permanece confinada en el orfanato Pietà. Su…",
-   "duracion": 110,
-   "poster": "https://pics.filmaffinity.com/primavera-742746039-mmed.jpg",
-   "fa": "631908",
-   "destacado": false,
-   "faNota": [
-    6.5,
-    66
-   ],
-   "faCrit": [
-    2,
-    3,
-    1
-   ],
-   "premios": [
-    "2026: BCN Film Fest: Mejor dirección, Mejor montaje.",
-    "2025: Premios David di Donatello (Italia): 4 premios. 7 nominaciones"
-   ]
-  },
-  {
-   "fecha": "2026-12-04",
-   "titulo": "Ray Gunn",
-   "original": "Ray Gunn",
-   "director": "Brad Bird",
-   "generos": [
-    "Animación"
-   ],
-   "pais": "Estados Unidos",
-   "reparto": "Sam Rockwell, Scarlett Johansson",
-   "sinopsis": "Las aventuras de Raymond Gunn, el último detective humano, en un mundo futurista habitado por igual por humanos y…",
-   "duracion": 119,
-   "poster": "https://pics.filmaffinity.com/ray_gunn-164015046-mmed.jpg",
-   "fa": "276777",
-   "destacado": false,
-   "faCrit": [
-    4,
-    3,
-    0
-   ]
-  },
-  {
-   "fecha": "2026-12-04",
-   "titulo": "Spider-Man: Brand New Day",
-   "director": "Destin Daniel Cretton",
-   "generos": [
-    "Fantasía"
-   ],
-   "pais": "Estados Unidos",
-   "reparto": "Tom Holland, Zendaya, Sadie Sink",
-   "sinopsis": "Han pasado cuatro años desde los acontecimientos de No Way Home, y Peter Parker ahora es un adulto que vive…",
-   "duracion": 145,
-   "poster": "https://pics.filmaffinity.com/spider_man_brand_new_day-237020817-mmed.jpg",
-   "fa": "437038",
-   "destacado": false,
-   "faNota": [
-    7.0,
-    16434
-   ],
-   "faCrit": [
-    1,
-    6,
-    0
-   ]
-  },
-  {
-   "fecha": "2026-12-04",
-   "titulo": "Trinidad",
-   "original": "Trinidad",
-   "director": "Laura Alvea / José F. Ortuño",
-   "generos": [
-    "Western"
-   ],
-   "pais": "España",
-   "reparto": "Gabriela Andrada, Karla Sofía Gascón, Paz Vega",
-   "sinopsis": "A finales del siglo XIX una joven española llamada Trinidad (Gabriela Andrada) llega al Salvaje Oeste acompañada de su…",
-   "duracion": 115,
-   "poster": "https://pics.filmaffinity.com/trinidad-312295503-mmed.jpg",
-   "fa": "688376",
-   "destacado": false,
-   "faNota": [
-    5.1,
-    22
-   ]
-  },
   {
    "fecha": "2026-12-11",
    "titulo": "Cartas de Estado (Yellow Letters)",
@@ -386,7 +45,9 @@
     "Romance"
    ],
    "pais": "España",
-   "sinopsis": "Finales de los años 60. Salomé es una joven de 18 años con talento para la música y un alma callada que, tras una tragedia familiar, es enviada a un pequeño pueblo. Allí conoce a Miranda, una chica libre y lectora voraz que sueña con escapar de las normas.…",
+   "reparto": "Nerea Rodríguez, Sena Ortiz de Zárate, Marta Juániz",
+   "sinopsis": "Finales de los años 60. Salomé es una joven de 18 años con talento para la música y un alma callada que, tras una…",
+   "duracion": 85,
    "poster": "https://pics.filmaffinity.com/censurada-108588681-mmed.jpg",
    "fa": "440626",
    "destacado": false
@@ -400,7 +61,9 @@
     "Animación"
    ],
    "pais": "Canadá",
-   "sinopsis": "Charlie es un perro muy especial: curioso, optimista y con una sensibilidad única para entender a quienes le rodean. Aunque a simple vista parece un cachorro normal, Charlie tiene un don extraordinario que le permite vivir aventuras increíbles y cambiar la…",
+   "reparto": "Owen Wilson, Anthony Bolognese",
+   "sinopsis": "Charlie es un perro muy especial: curioso, optimista y con una sensibilidad única para entender a quienes le rodean…",
+   "duracion": 95,
    "poster": "https://pics.filmaffinity.com/charlie_the_wonderdog-139782607-mmed.jpg",
    "fa": "459110",
    "destacado": false,
@@ -435,7 +98,9 @@
     "Drama"
    ],
    "pais": "Corea del Sur",
-   "sinopsis": "Tras terminar el rodaje de una película independiente, una actriz tiene que dar tres entrevistas sobre ella. Después, en clase de interpretación, su profesora le pide que recree las entrevistas. Pero, por alguna razón, no es capaz de recordarlas.",
+   "reparto": "Song Seon-mi, Cho Yun-hee, Park Mi-so",
+   "sinopsis": "Tras terminar el rodaje de una película independiente, una actriz tiene que dar tres entrevistas sobre ella. Después, en…",
+   "duracion": 84,
    "poster": "https://pics.filmaffinity.com/geunyeoga_doraon_nal-434312762-mmed.jpg",
    "fa": "752081",
    "destacado": false,
@@ -462,7 +127,8 @@
    ],
    "pais": "Francia",
    "reparto": "Pierre Niney, Marion Barbeau, Anthony Bajon",
-   "sinopsis": "Matt Vasseur es el hombre del momento, es el exitoso fundador de su empresa de coaching personal, \"Expand\". Atrae a grandes multitudes que esperan cada palabra suya, deseosas de recuperar el control de sus vidas. Con su impresionante trabajo, su novia…",
+   "sinopsis": "Matt Vasseur es el hombre del momento, es el exitoso fundador de su empresa de coaching personal, \"Expand\". Atrae a…",
+   "duracion": 126,
    "poster": "https://pics.filmaffinity.com/gourou-619843359-mmed.jpg",
    "fa": "293691",
    "destacado": false,
@@ -485,7 +151,9 @@
     "Animación"
    ],
    "pais": "Rusia",
-   "sinopsis": "En esta ocasión, Hansel y Gretel ya no son los niños perdidos del bosque. Son dos de los mejores agentes de la Agencia Secreta de Control Mágico, acostumbrados a perseguir hechiceros, desenmascarar villanos y resolver misiones imposibles.Su nuevo encargo…",
+   "reparto": "Polina Avdeyenko, Irina Chumantyeva",
+   "sinopsis": "En esta ocasión, Hansel y Gretel ya no son los niños perdidos del bosque. Son dos de los mejores agentes de la Agencia…",
+   "duracion": 95,
    "poster": "https://pics.filmaffinity.com/ganzel_i_gretel_missiya_spyashchaya_krasavitsa-115983510-mmed.jpg",
    "fa": "789066",
    "destacado": false
@@ -515,7 +183,9 @@
     "Documental"
    ],
    "pais": "España",
-   "sinopsis": "Rinde homenaje a Ana Kiro, una de las grandes figuras de la cultura popular gallega, y a la especial relación que mantuvo con su público. La artista se forjó su estatus de diva popular en los años 80 y 90 recorriendo verbenas por toda Galicia, vendiendo…",
+   "reparto": "Ana Kiro, Brigitte Vasallo",
+   "sinopsis": "Rinde homenaje a Ana Kiro, una de las grandes figuras de la cultura popular gallega, y a la especial relación que…",
+   "duracion": 92,
    "poster": "https://pics.filmaffinity.com/kiro-147281540-mmed.jpg",
    "fa": "635674",
    "destacado": false
@@ -529,7 +199,9 @@
     "Drama"
    ],
    "pais": "España",
-   "sinopsis": "Adela, una artista sonora mexicana, viaja desde la selva hasta los Andes peruanos junto a Lucho (guía y traductor). Siguiendo el legado de su abuelo —un republicano exiliado en México—, teje un mapa sonoro de lenguas en peligro de extinción. Cuando irrumpe el…",
+   "reparto": "Angélica Castelló, José Luis López Cama, Teresita Sánchez",
+   "sinopsis": "Adela, una artista sonora mexicana, viaja desde la selva hasta los Andes peruanos junto a Lucho (guía y traductor)…",
+   "duracion": 121,
    "poster": "https://pics.filmaffinity.com/lejos_de_los_arboles-140034754-mmed.jpg",
    "fa": "385436",
    "destacado": false,
@@ -556,7 +228,9 @@
     "Drama"
    ],
    "pais": "España",
-   "sinopsis": "Luna, una adolescente de quince años, es enviada a un centro de internamiento juvenil tras ser acusada por su padre de malos tratos. Allí conoce a Yanira, Rocío y Melissa, tres internas con las que formará una amistad que cambiará su manera de enfrentarse al…",
+   "reparto": "Valeria Estrada, Houda Marrouch Laamarti, Nessa Badji",
+   "sinopsis": "Luna, una adolescente de quince años, es enviada a un centro de internamiento juvenil tras ser acusada por su padre de…",
+   "duracion": 85,
    "poster": "https://pics.filmaffinity.com/salen_las_lobas-807006984-mmed.jpg",
    "fa": "837486",
    "destacado": false,
@@ -577,7 +251,9 @@
     "Comedia"
    ],
    "pais": "Estados Unidos",
-   "sinopsis": "Amanda Woods (Cameron Diaz), una chica americana que posee una próspera agencia de publicidad especializada en trailers de películas, vive en el sur de California y acaba de romper con su novio (Edward Burns). Por su parte, Iris Simpkins (Kate Winslet),…",
+   "reparto": "Cameron Diaz, Kate Winslet, Jude Law",
+   "sinopsis": "Amanda Woods (Cameron Diaz), una chica americana que posee una próspera agencia de publicidad especializada en trailers…",
+   "duracion": 138,
    "poster": "https://pics.filmaffinity.com/the_holiday-810135804-mmed.jpg",
    "fa": "676444",
    "destacado": false,
@@ -629,7 +305,9 @@
     "Acción"
    ],
    "pais": "Estados Unidos",
-   "sinopsis": "Primera de las dos películas de Los Vengadores para la Fase 6 del MCU. Se desconoce el argumento pero, por los cómics en los que se inspira, la historia sigue al Doctor Doom (Robert Downey Jr.) emergiendo como la mayor amenaza del multiverso, poniendo en…",
+   "reparto": "Robert Downey Jr., Chris Evans, Chris Hemsworth",
+   "sinopsis": "Primera de las dos películas de Los Vengadores para la Fase 6 del MCU. Se desconoce el argumento pero, por los cómics en…",
+   "duracion": 150,
    "poster": "https://pics.filmaffinity.com/avengers_doomsday-108428991-mmed.jpg",
    "fa": "302450",
    "destacado": false
@@ -643,7 +321,9 @@
     "Animación"
    ],
    "pais": "Reino Unido",
-   "sinopsis": "Cuando los animales de la granja deciden revolucionarse y hacer lo que les dé la gana, empieza una aventura llena de planes descabellados, amistades inesperadas y un caos cada vez mayor: ¡esta pandilla de animalillos lo dejará todo patas arriba! Nueva…",
+   "reparto": "Seth Rogen, Woody Harrelson",
+   "sinopsis": "Cuando los animales de la granja deciden revolucionarse y hacer lo que les dé la gana, empieza una aventura llena de…",
+   "duracion": 96,
    "poster": "https://pics.filmaffinity.com/animal_farm-775608099-mmed.jpg",
    "fa": "970668",
    "destacado": false,
@@ -666,7 +346,9 @@
     "Aventura"
    ],
    "pais": "Estados Unidos",
-   "sinopsis": "Diecisiete años después de su ascenso al trono, Paul Atreides reina como el Mesías desde Arrakis mientras la yihad librada en su nombre ha segado miles de millones de vidas. Atormentado por visiones de una extinción inevitable, debe enfrentar una conspiración…",
+   "reparto": "Timothée Chalamet, Zendaya, Florence Pugh",
+   "sinopsis": "Diecisiete años después de su ascenso al trono, Paul Atreides reina como el Mesías desde Arrakis mientras la yihad…",
+   "duracion": 151,
    "poster": "https://pics.filmaffinity.com/dune_part_three-863807991-mmed.jpg",
    "fa": "766877",
    "saga": "Dune",
@@ -690,7 +372,9 @@
     "Aventura"
    ],
    "pais": "Polonia",
-   "sinopsis": "Hania, una niña de once años que cree en los duendes, se convierte en objeto de burlas. Para salvar el mundo de fantasía que creó junto a su madre, recientemente fallecida, debe demostrar a todos que las criaturas de los cuentos de hadas realmente existen.…",
+   "reparto": "Amelia Golda, Maksymilian Zielinski, Arkadiusz Jakubik",
+   "sinopsis": "Hania, una niña de once años que cree en los duendes, se convierte en objeto de burlas. Para salvar el mundo de fantasía…",
+   "duracion": 99,
    "poster": "https://pics.filmaffinity.com/skrzat_nowy_poczatek-590719937-mmed.jpg",
    "fa": "951842",
    "destacado": false
@@ -704,7 +388,9 @@
     "Thriller"
    ],
    "pais": "Suiza",
-   "sinopsis": "Un joven agente literario (Alden Ehrenreich) es enviado a Suiza para convencer a la famosa escritora Patricia Highsmith (Helen Mirren) de que escriba una última entrega de la antología de Ripley. La confrontación inicial entre la autora y el editor derivará…",
+   "reparto": "Helen Mirren, Alden Ehrenreich, Olivia Cooke",
+   "sinopsis": "Un joven agente literario (Alden Ehrenreich) es enviado a Suiza para convencer a la famosa escritora Patricia Highsmith…",
+   "duracion": 106,
    "poster": "https://pics.filmaffinity.com/a_talent_for_murder-736912254-mmed.jpg",
    "fa": "685783",
    "destacado": false,
@@ -794,7 +480,9 @@
     "Aventura"
    ],
    "pais": "Estados Unidos",
-   "sinopsis": "Continuación de \"Jumanji: Siguiente nivel\" (2019). Nuestros héroes ya han logrado escapar de las peligrosas selvas de Jumanji, pero esta vez Jumanji se libera de su consola y desata el caos en nuestro mundo.",
+   "reparto": "Dwayne Johnson, Jack Black, Kevin Hart",
+   "sinopsis": "Continuación de \"Jumanji: Siguiente nivel\" (2019). Nuestros héroes ya han logrado escapar de las peligrosas selvas de…",
+   "duracion": 126,
    "poster": "https://pics.filmaffinity.com/jumanji_open_world-888781720-mmed.jpg",
    "fa": "592449",
    "saga": "Jumanji",
@@ -1086,35 +774,6 @@
    "poster": "https://pics.filmaffinity.com/miss_moxy-896962483-mmed.jpg",
    "fa": "635839",
    "destacado": false
-  },
-  {
-   "fecha": "2027-01-06",
-   "titulo": "Un hombre de nuestro tiempo",
-   "original": "Notre salutaka",
-   "director": "Emmanuel Marre",
-   "generos": [
-    "Drama"
-   ],
-   "pais": "Bélgica",
-   "sinopsis": "En septiembre de 1940, en la Francia ocupada se instaura el régimen de Pétain, el gobierno colaboracionista con la Alemania nazi. Henri Marre, de 49 años, llega a Vichy sin un céntimo, sin contactos, lejos de su esposa e hijos. Ve en la nueva administración…",
-   "poster": "https://pics.filmaffinity.com/notre_salut-800402615-mmed.jpg",
-   "fa": "264455",
-   "destacado": false,
-   "faNota": [
-    6.1,
-    97
-   ],
-   "faCrit": [
-    4,
-    2,
-    1
-   ],
-   "premios": [
-    "2026: Festival de Cannes: Mejor guion",
-    "2026: Premios del Cine Europeo (EFA): Nominada a Mejor actor.",
-    "2026: Festival de Valladolid - Seminci: 2 premios. 3 nominaciones",
-    "2026: Festival de Roma: Premio Gillo Pontecorvo."
-   ]
   },
   {
    "fecha": "2027-01-06",
@@ -1585,6 +1244,30 @@
   },
   {
    "fecha": "2027-02-05",
+   "titulo": "Musk",
+   "original": "Musk",
+   "director": "Alex Gibney",
+   "generos": [
+    "Documental"
+   ],
+   "pais": "Estados Unidos",
+   "sinopsis": "Un análisis exhaustivo y sin censura sobre Elon Musk, multimillonario del sector tecnológico que ocupa el cargo de director ejecutivo de Tesla, SpaceX y X (antes Twitter),  una de las figuras empresariales más influyentes y controvertidas del…",
+   "duracion": 232,
+   "poster": "https://pics.filmaffinity.com/musk-945596534-mmed.jpg",
+   "fa": "632395",
+   "destacado": false,
+   "faNota": [
+    6.8,
+    75
+   ],
+   "faCrit": [
+    7,
+    0,
+    0
+   ]
+  },
+  {
+   "fecha": "2027-02-05",
    "titulo": "Nunca olvides que te quiero",
    "original": "Remain",
    "director": "M. Night Shyamalan",
@@ -1628,6 +1311,21 @@
   },
   {
    "fecha": "2027-02-05",
+   "titulo": "Un tal Karlos",
+   "original": "Un tal Karlos",
+   "director": "Arantxa Aguirre",
+   "generos": [
+    "Documental"
+   ],
+   "pais": "España",
+   "sinopsis": "Todo el mundo conoce a Karlos Arguiñano. Lleva casi cuarenta años en nuestras vidas, enseñándonos a cocinar desde la televisión mientras se mete a los espectadores en el bolsillo. Pero, en realidad, ¿todo el mundo lo conoce o todo el mundo cree que lo conoce?…",
+   "duracion": 100,
+   "poster": "https://pics.filmaffinity.com/un_tal_karlos-837585769-mmed.jpg",
+   "fa": "186150",
+   "destacado": false
+  },
+  {
+   "fecha": "2027-02-05",
    "titulo": "Witch on the Holy Night",
    "original": "Mahōtsukai no Yoruaka",
    "director": "Hikaru Kondo / Masaru Takeuchi",
@@ -1639,6 +1337,283 @@
    "poster": "https://pics.filmaffinity.com/mahotsukai_no_yoru-715995509-mmed.jpg",
    "fa": "759894",
    "destacado": false
+  },
+  {
+   "fecha": "2027-02-11",
+   "titulo": "Narnia: El sobrino del mago",
+   "original": "Narnia: The Magician's Nephew",
+   "director": "Greta Gerwig",
+   "generos": [
+    "Fantasía"
+   ],
+   "pais": "Reino Unido",
+   "sinopsis": "Nueva adaptación de la serie de novelas Las crónicas de Narnia.\n\nEstreno mundial en cines: febrero de 2027\nEstreno en Netflix: abril 2027",
+   "poster": "https://pics.filmaffinity.com/narnia_the_magician_s_nephew-636391134-mmed.jpg",
+   "fa": "152335",
+   "destacado": false
+  },
+  {
+   "fecha": "2027-02-12",
+   "titulo": "Artificial",
+   "original": "Artificial",
+   "director": "Luca Guadagnino",
+   "generos": [
+    "Drama"
+   ],
+   "pais": "Estados Unidos",
+   "sinopsis": "En 2023, el CEO Sam Altman sufrió un confuso ciclo de despidos y recontrataciones en OpenAI. El consejo de administración se hizo con el control de la empresa y lo destituyó, pero acabó volviendo en un enrevesado ciclo de noticias que sacudió Internet.…",
+   "duracion": 140,
+   "poster": "https://pics.filmaffinity.com/artificial-132363131-mmed.jpg",
+   "fa": "414429",
+   "destacado": false,
+   "faCrit": [
+    6,
+    1,
+    0
+   ],
+   "premios": [
+    "2026: Premios Gotham: Nominada a Mejor interpretación de reparto."
+   ]
+  },
+  {
+   "fecha": "2027-02-12",
+   "titulo": "Búnker",
+   "original": "Bunker",
+   "director": "Florian Zeller",
+   "generos": [
+    "Thriller"
+   ],
+   "pais": "Francia",
+   "sinopsis": "Cuando Miguel, un premiado arquitecto, acepta un proyecto moralmente ambiguo —construir un búnker de supervivencia para un multimillonario tecnológico— su esposa, Sofía, empieza a cuestionar su relación tras 17 años juntos. Después de haberse mudado a Londres…",
+   "duracion": 126,
+   "poster": "https://pics.filmaffinity.com/bunker-671580485-mmed.jpg",
+   "fa": "870640",
+   "destacado": false,
+   "faNota": [
+    5.7,
+    21
+   ],
+   "faCrit": [
+    1,
+    5,
+    1
+   ],
+   "premios": [
+    "2026: Festival de Venecia: Nominada a León de Oro - Mejor película.",
+    "2026: Premios del Cine Europeo (EFA): 2 nominaciones"
+   ]
+  },
+  {
+   "fecha": "2027-02-12",
+   "titulo": "Persiguiendo a Michael",
+   "original": "Persiguiendo a Michael",
+   "director": "Juana Macías",
+   "generos": [
+    "Comedia"
+   ],
+   "pais": "España",
+   "sinopsis": "Sonia es una joven a la que le diagnostican parkinson y, lejos de venirse abajo, descubre cómo la enfermedad le impulsa a vivir de otra manera. Junto con su grupo de musicoterapia, todos enfermos, y el profesor, Pedro, buscará la forma de llegar hasta un…",
+   "poster": "https://pics.filmaffinity.com/persiguiendo_a_michael-273413302-mmed.jpg",
+   "fa": "223101",
+   "destacado": false
+  },
+  {
+   "fecha": "2027-02-12",
+   "titulo": "Unstoppable",
+   "original": "Ustoppeligaka",
+   "director": "Martin Lund",
+   "generos": [
+    "Animación"
+   ],
+   "pais": "Noruega",
+   "sinopsis": "Kaja es una célula pequeña y valiente que vive en el riñón de Erik, un niño de diez años. Todas las demás células se dividen como deben, pero Kaja no. Es indivisible, está frustrada y, a sus propios ojos, es completamente inútil. Decidida a encontrar su…",
+   "duracion": 86,
+   "poster": "https://pics.filmaffinity.com/ustoppelig-109706836-mmed.jpg",
+   "fa": "887002",
+   "destacado": false
+  },
+  {
+   "fecha": "2027-02-19",
+   "titulo": "Atrapado",
+   "original": "Atrapadoaka",
+   "director": "Ignacio Salazar-Simpson",
+   "generos": [
+    "Thriller"
+   ],
+   "pais": "España",
+   "sinopsis": "Alex, conductor de Uber y actor fracasado, se encuentra encerrado en un apartamento junto al cadáver de la chica que acaba de conocer. Atrapado en una situación cada vez más peligrosa, tendrá que enfrentarse a sus propios miedos y a las paranoias de sus…",
+   "poster": "https://pics.filmaffinity.com/atrapado_aka_carcoma-512334109-mmed.jpg",
+   "fa": "404930",
+   "destacado": false
+  },
+  {
+   "fecha": "2027-02-19",
+   "titulo": "De repente",
+   "original": "Soudainaka",
+   "director": "Ryûsuke Hamaguchi",
+   "generos": [
+    "Drama"
+   ],
+   "pais": "Japón",
+   "sinopsis": "En París, Marie-Lou Fontaine, directora de una residencia de ancianos, se esfuerza por implementar una filosofía de atención innovadora basada en la escucha activa y el respeto a la dignidad de los residentes, a pesar de la escasez de medios y la resistencia…",
+   "duracion": 196,
+   "poster": "https://pics.filmaffinity.com/soudain-698609542-mmed.jpg",
+   "fa": "982123",
+   "destacado": false,
+   "faNota": [
+    7.6,
+    201
+   ],
+   "faCrit": [
+    4,
+    3,
+    0
+   ],
+   "premios": [
+    "2026: Festival de Cannes: Mejor actriz. 2 nominaciones",
+    "2026: Premios Independent Spirit Awards: Nominada a Mejor película extranjera.",
+    "2026: Círculo de Críticos de Nueva York (NYFCC): Mejor película extranjera.",
+    "2026: Premios Gotham: 4 nominaciones",
+    "2026: Premios British Independent Film Awards (BIFA): Nominada a Mejor película internacional independiente."
+   ]
+  },
+  {
+   "fecha": "2027-02-19",
+   "titulo": "Matar a Ramón",
+   "original": "Matar a Ramón",
+   "director": "Álvaro Fernández Armero",
+   "generos": [
+    "Comedia"
+   ],
+   "pais": "España",
+   "sinopsis": "Ramón, dueño de una empresa de reformas junto a su esposa Eulalia, sobrevive milagrosamente a un extraño atropello. A partir de entonces, empiezan a ocurrirle accidentes y sucesos inexplicables. La investigación queda en manos de dos guardias civiles -un…",
+   "poster": "https://pics.filmaffinity.com/matar_a_ramon-626524834-mmed.jpg",
+   "fa": "518313",
+   "destacado": false
+  },
+  {
+   "fecha": "2027-02-19",
+   "titulo": "Paper Tiger. Negocios de familia",
+   "original": "Paper Tiger",
+   "director": "James Gray",
+   "generos": [
+    "Thriller"
+   ],
+   "pais": "Estados Unidos",
+   "sinopsis": "Dos hermanos que persiguen el sueño americano se ven de repente envueltos en un plan que resulta ser demasiado bueno para ser verdad. Pero mientras intentan abrirse camino en un mundo de corrupción y violencia cada vez más peligroso, se encuentran ellos…",
+   "duracion": 115,
+   "poster": "https://pics.filmaffinity.com/paper_tiger-417777854-mmed.jpg",
+   "fa": "740724",
+   "destacado": false,
+   "faNota": [
+    6.9,
+    119
+   ],
+   "faCrit": [
+    5,
+    1,
+    1
+   ],
+   "premios": [
+    "2026: Festival de Cannes: Nominada a Palma de Oro: Mejor película.",
+    "2026: Círculo de Críticos de Nueva York (NYFCC): Mejor dirección.",
+    "2026: Asociación de Críticos Norteamericanos (NBR): Mejor actriz secundaria. 2 nominaciones",
+    "2026: Premios Gotham: 2 nominaciones",
+    "2026: Festival de Gijón: Nominada a Mejor película (sección Albar)."
+   ]
+  },
+  {
+   "fecha": "2027-02-19",
+   "titulo": "Slayground",
+   "original": "Slayground",
+   "director": "Jeremy Saulnier",
+   "generos": [
+    "Thriller"
+   ],
+   "pais": "Estados Unidos",
+   "sinopsis": "\"Metal Mike\" Graves, un actor que trabaja en un pasaje del terror, despierta en mitad de la atracción rodeado de los cadáveres de sus compañeros, sin recordar nada de cómo han llegado hasta allí. Convertido en el objetivo principal de una caza policial por…",
+   "poster": "https://pics.filmaffinity.com/slayground-352297877-mmed.jpg",
+   "fa": "127461",
+   "destacado": false
+  },
+  {
+   "fecha": "2027-02-19",
+   "titulo": "Un largo invierno",
+   "original": "A Long Winter",
+   "director": "Andrew Haigh",
+   "generos": [
+    "Drama"
+   ],
+   "pais": "Canadá",
+   "sinopsis": "En una remota región montañosa, una mujer, tras discutir con su marido, sale furiosa de casa con su perro y desaparece cuando llega una ventisca. Su marido y su hijo adolescente emprenden su búsqueda con ayuda de la comunidad, una búsqueda que se vuelve…",
+   "duracion": 117,
+   "poster": "https://pics.filmaffinity.com/a_long_winter-376357278-mmed.jpg",
+   "fa": "226257",
+   "destacado": false,
+   "faNota": [
+    6.3,
+    50
+   ],
+   "faCrit": [
+    5,
+    2,
+    0
+   ],
+   "premios": [
+    "2026: Festival de Sevilla: Nominada a Giraldillo de Oro- Mejor película.",
+    "2026: Premios British Independent Film Awards (BIFA): 4 nominaciones"
+   ]
+  },
+  {
+   "fecha": "2027-02-19",
+   "titulo": "Una familia",
+   "original": "Una familia",
+   "director": "Ricardo Gómez",
+   "generos": [
+    "Drama"
+   ],
+   "pais": "España",
+   "sinopsis": "Un niño actor entre la realidad y la ficción, un preso en su permiso de salida y una mujer atrapada en el bautizo de su hijo. Tres historias sobre la identidad, unidas por lazos de sangre y por una decisión que marcará la vida de los tres.",
+   "duracion": 95,
+   "poster": "https://pics.filmaffinity.com/una_familia-891125159-mmed.jpg",
+   "fa": "829244",
+   "destacado": false,
+   "faNota": [
+    6.1,
+    74
+   ],
+   "premios": [
+    "2026: Festival de Valladolid - Seminci: Nominada a Mejor Película - Espiga de Oro."
+   ]
+  },
+  {
+   "fecha": "2027-04-16",
+   "titulo": "Un hombre de nuestro tiempo",
+   "original": "Notre salutaka",
+   "director": "Emmanuel Marre",
+   "generos": [
+    "Drama"
+   ],
+   "pais": "Bélgica",
+   "sinopsis": "En septiembre de 1940, en la Francia ocupada se instaura el régimen de Pétain, el gobierno colaboracionista con la Alemania nazi. Henri Marre, de 49 años, llega a Vichy sin un céntimo, sin contactos, lejos de su esposa e hijos. Ve en la nueva administración…",
+   "poster": "https://pics.filmaffinity.com/notre_salut-800402615-mmed.jpg",
+   "fa": "264455",
+   "destacado": false,
+   "faNota": [
+    6.1,
+    97
+   ],
+   "faCrit": [
+    4,
+    2,
+    1
+   ],
+   "premios": [
+    "2026: Festival de Cannes: Mejor guion",
+    "2026: Premios del Cine Europeo (EFA): Nominada a Mejor actor.",
+    "2026: Festival de Valladolid - Seminci: 2 premios. 3 nominaciones",
+    "2026: Festival de Roma: Premio Gillo Pontecorvo."
+   ]
   },
   {
    "fecha": "2027-04-23",
