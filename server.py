@@ -30,6 +30,7 @@ import imdb_notas  # noqa: E402
 import wmcache  # noqa: E402
 import webs  # noqa: E402
 import notasweb  # noqa: E402
+import icaa  # noqa: E402
 import github_sync  # noqa: E402
 import wiki  # noqa: E402
 from rutas import BACKUPS, CFG_PATH, DATA, DB_PATH, asegurar_db  # noqa: E402
@@ -510,6 +511,11 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_json({t: r for t in ids if (r := imdb_notas.nota(t))})
             if parts[1:] == ["poster"]:
                 return self.send_json(webs.poster_imdb(q1("imdb"), q1("t"), q1("y")))
+            if parts[1:] == ["icaa"]:  # la película en el catálogo del ICAA: distribuidora en España, espectadores, productoras…
+                try:
+                    return self.send_json(icaa.pelicula(q1("t"), q1("a"), q1("d"), q1("o"), q1("id")))
+                except Exception:
+                    return self.send_json({})
             if parts[1:] == ["notas"]:
                 return self.send_json(webs.notas(q1("fa"), q1("lb"), q1("ac")))
             if parts[1:] == ["taquilla"]:  # &detalle=1: todo para la pestaña «Taquilla» de la página de la película
@@ -917,6 +923,50 @@ def completar_ids_notas(limite=60):
     return len(cambiadas)
 
 
+def resumen_icaa(d):
+    """Lo que se guarda en cada película de la colección de su ficha del ICAA (para «Tus compañías» y la ficha)."""
+    if not d:
+        return {}
+    return {"id": d.get("id"), "estreno": d.get("estreno"), "esp": d.get("espectadores"), "rec": d.get("recaudacion"),
+            "dist": [x["n"] for x in d.get("distribuidoras") or [] if x.get("rol") == "España"],
+            "prod": [[x["n"], x.get("pct")] for x in d.get("productoras") or []]}
+
+
+def completar_icaa(limite=40):
+    """Distribuidora en España, espectadores y recaudación (catálogo del ICAA) de las películas de tu colección.
+    Las de este año y el pasado se refrescan cada 30 días (siguen en cartel); lo que no está, no se reintenta en 60."""
+    with LOCK:
+        pelis = [dict(p) for p in load_db()["peliculas"]]
+    hoy = date.today()
+    def toca(p):
+        e, i = p.get("espana"), p.get("intentoIcaa")
+        if e:
+            return int(p.get("anio") or 0) >= hoy.year - 1 and (hoy - date.fromisoformat(str(e.get("t") or "2000-01-01")[:10])).days > 30
+        return not i or (hoy - date.fromisoformat(str(i)[:10])).days > 60
+    nuevos = {}
+    for p in [p for p in pelis if toca(p)][:limite]:
+        try:
+            d = icaa.pelicula(p.get("titulo"), p.get("anio"), p.get("director"), p.get("tituloOriginal"))
+        except Exception:
+            d = {}
+        nuevos[p["id"]] = {**resumen_icaa(d), "t": hoy.isoformat()} if d else None
+        time.sleep(1.5)
+    if not nuevos:
+        return 0
+    with LOCK:
+        db = load_db()
+        for it in db["peliculas"]:
+            if it["id"] not in nuevos:
+                continue
+            if nuevos[it["id"]]:
+                it["espana"] = nuevos[it["id"]]
+            else:
+                it["intentoIcaa"] = hoy.isoformat()
+            it["mod"] = ahora()
+        save_db(db)
+    return sum(1 for v in nuevos.values() if v)
+
+
 def datos_que_faltan(limite=400):
     with LOCK:
         pelis = [dict(p) for p in load_db()["peliculas"]]
@@ -941,6 +991,7 @@ def actualizar(nivel="auto"):
     try:
         pasos = [("fichas de FilmAffinity, Letterboxd y SensaCine", lambda: completar_ids_notas(400 if nivel == "mensual" else 60)),
                  ("dónde ver tus pendientes", lambda: plataformas_pendientes(1)),
+                 ("datos de España (ICAA)", lambda: completar_icaa(400 if nivel == "mensual" else 40)),
                  ("notas de las webs", lambda: completar_notas_web(espera=0, viejas=30 if nivel == "mensual" else 60))]
         if nivel in ("semanal", "mensual"):
             pasos += [("notas de IMDb", completar_notas_imdb),

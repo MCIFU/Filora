@@ -64,6 +64,9 @@ function paginaCompleta(v, C) {
   if (C.taqP) C.taqP.then((t) => { const n = $("#pgN-taquilla", v); if (n && t && t.mundial) n.textContent = money(t.mundial); });
   C.etqP = entidadesWD([...new Set([...DATOS_WD.flatMap((p) => idsDe(e, p)), ...claimsDe(e, "P577").map((c) => qid((qual(c, "P291") || {}).value)).filter(Boolean)])], "labels", "enwiki");
   C.etqP.then((R) => { const b = $("#pgSaga", v); if (b && C.vivo()) b.outerHTML = sagaPg(C, R); });
+  // compañías (Wikidata) y, en Filora del PC, la ficha del ICAA: quién la estrenó en España y cuánta gente fue a verla
+  C.icaaP = icaaPeli(C);
+  Promise.all([C.etqP, C.icaaP]).then(([R, I]) => { const b = $("#pgEmp", v); if (b && C.vivo()) b.outerHTML = empresasPg(C, R, I); });
   if (st.tab !== "resumen") cargarPanel(C, st.tab, v);
 }
 
@@ -90,6 +93,7 @@ function resumenPg(C) {
       ${B.donde}
       <div>${B.taquilla}${C.futura || !C.ids.imdb ? "" : `<button class="pgc-ir" data-ir="taquilla">Toda la taquilla: países, semanas y estrenos</button>`}</div>
       <div>${B.extras}<button class="pgc-ir" data-ir="premios">Todos los premios y candidaturas</button></div>
+      <div id="pgEmp"></div>
       <footer class="fdc-pie"><div class="sub">Más información</div>${B.enlaces}</footer>
     </aside>
   </div>`;
@@ -147,7 +151,7 @@ async function repartoPg(C, box) {
       <p class="dim pgr-nada" hidden>Nadie coincide con esa búsqueda.</p>
     </section>
     ${filasEquipo.length ? `<section><div class="sub">Equipo técnico</div><dl class="pgr-eq">${filasEquipo.map(([l, h]) => `<div><dt>${esc(l)}</dt><dd>${h}</dd></div>`).join("")}</dl></section>` : ""}
-    ${empresas.length ? `<section><div class="sub">Empresas</div><dl class="pgr-eq">${empresas.map(([l, L]) => `<div><dt>${l}</dt><dd>${L.map((q) => esc(etiqueta(refs[q]) || "")).filter(Boolean).map((x) => `<span>${x}</span>`).join("")}</dd></div>`).join("")}</dl></section>` : ""}
+    ${empresas.length ? `<section><div class="sub">Empresas</div><dl class="pgr-eq">${empresas.map(([l, L]) => `<div><dt>${l}</dt><dd>${L.map((q) => (etiqueta(refs[q]) ? `<span><a href="#/compania?q=${q}">${esc(etiqueta(refs[q]))}</a></span>` : "")).filter(Boolean).join("")}</dd></div>`).join("")}</dl></section>` : ""}
   </div>`;
   const q = $("#pgrQ", box), solo = $("#pgrTuyas", box);
   const filtrar = () => { const t = norm(q.value || ""); let n = 0;
@@ -160,6 +164,61 @@ async function repartoPg(C, box) {
   entidadesWD(R.map((r) => r.q), "claims", "enwiki").then((F) => {
     for (const el of box.querySelectorAll(".pe-foto[data-pq]:not([data-foto-ok])")) { const f = valores(F[el.dataset.pq], "P18")[0]; if (f && !el.querySelector("img")) el.innerHTML = `<img src="${fotoCommons(f, 300)}" alt="" loading="lazy" referrerpolicy="no-referrer">`; }
   });
+}
+
+// ---------------------------------------------------------------- Compañías y España (ICAA)
+// la ficha del ICAA (solo en Filora del PC: server.py /api/icaa → tools/icaa.py); en la web, lo guardado en tu colección
+function icaaPeli(C) {
+  const guardado = C.mia && C.mia.espana && C.mia.espana.id ? { resumen: C.mia.espana } : null;
+  if (STATIC || C.futura) return Promise.resolve(guardado);
+  const orig = ((valores(C.e, "P1476")[0]) || {}).text || C.peli.tituloOriginal || "";
+  const u = new URLSearchParams({ t: C.B.titulo || C.peli.titulo || "", o: orig, a: C.peli.anio || "", d: splitDir(C.peli.director || "")[0] || "" });
+  if (C.mia && C.mia.espana && C.mia.espana.id) u.set("id", C.mia.espana.id);
+  return fetch(`${API}/api/icaa?${u}`).then((r) => (r.ok ? r.json() : null)).then((d) => (d && d.id ? d : guardado)).catch(() => guardado);
+}
+const cifraEs = (v) => (v == null ? "" : fmtInt(Math.round(v)));
+const eurosPg = (v) => (v == null ? "" : v >= 1e6 ? `${(v / 1e6).toLocaleString("es-ES", { maximumFractionDigits: 2 })} M€` : `${fmtInt(Math.round(v))} €`);
+// enlace a la página de una compañía del ICAA (por su nombre: se busca en Wikidata al abrirla)
+const empIcaa = (x) => `<a href="#/compania?n=${encodeURIComponent(x.n)}">${esc(x.n)}</a>`;
+function empresasPg(C, R, I) {
+  const e = C.e, L = (p) => idsDe(e, p).filter((q) => etiqueta(R[q])).map((q) => `<a href="#/compania?q=${q}">${esc(etiqueta(R[q]))}</a>`);
+  const prod = L("P272"), dist = L("P750");
+  const r = I && I.resumen, distEs = I && I.distribuidoras ? I.distribuidoras.filter((x) => x.rol === "España").map(empIcaa) : r && r.dist ? r.dist.map((n) => empIcaa({ n })) : [];
+  const esp = I ? (I.espectadores ?? (r && r.esp)) : null;
+  const filas = [prod.length && ["Producción", prod.join(" · ")], dist.length && ["Distribución", dist.slice(0, 6).join(" · ") + (dist.length > 6 ? ` <span class="dim">y ${dist.length - 6} más</span>` : "")],
+    distEs.length && ["En España", `${distEs.join(" · ")}${esp ? ` <span class="dim">· ${cifraEs(esp)} espectadores</span>` : ""}`]].filter(Boolean);
+  return filas.length ? `<section id="pgEmp" class="pg-emp"><div class="sub">Compañías</div><dl class="pgc-dl">${filas.map(([k, h]) => `<div><dt>${k}</dt><dd>${h}</dd></div>`).join("")}</dl></section>` : `<div id="pgEmp"></div>`;
+}
+// «En España» en la pestaña Taquilla: distribuidora, estreno, espectadores, recaudación, productoras con su %, ayudas y rodaje
+function espanaPgHTML(C, I) {
+  if (!I) return "";
+  const r = I.resumen;
+  if (r) return `<section class="pges"><div class="sub">En España · ICAA</div><div class="pgq-cifras">${r.esp ? `<div class="pgq-c"><small>Espectadores</small><b>${cifraEs(r.esp)}</b></div>` : ""}${r.rec ? `<div class="pgq-c"><small>Recaudación</small><b>${eurosPg(r.rec)}</b></div>` : ""}</div>
+    ${r.dist && r.dist.length ? `<p class="pges-l">Distribuida por ${r.dist.map((n) => empIcaa({ n })).join(" · ")}${r.estreno ? `, estreno el ${fechaPg(r.estreno)}` : ""}.</p>` : ""}</section>`;
+  const distEs = (I.distribuidoras || []).filter((x) => x.rol === "España"), ventas = (I.distribuidoras || []).filter((x) => x.rol !== "España");
+  const conPct = (I.productoras || []).length;
+  const ayudas = (I.ayudas || []).filter((x) => x.importe), totAy = ayudas.reduce((t, x) => t + x.importe, 0);
+  const rod = I.rodaje;
+  // jornadas de rodaje (la suma de los días de cada lugar) o, si no las da, los días de calendario
+  const jornadas = rod ? rod.lugares.reduce((t, x) => t + (x.dias || 0), 0) : 0;
+  const dias = jornadas || (rod && rod.inicio && rod.fin ? Math.round((new Date(rod.fin) - new Date(rod.inicio)) / 864e5) + 1 : null);
+  const medio = I.espectadores && I.recaudacion ? I.recaudacion / I.espectadores : null;
+  return `<section class="pges"><div class="sub">En España · catálogo del ICAA</div>
+    <div class="pgq-cifras">
+      ${I.espectadores ? `<div class="pgq-c"><small>Espectadores</small><b>${cifraEs(I.espectadores)}</b>${medio ? `<span>a ${medio.toLocaleString("es-ES", { maximumFractionDigits: 2, minimumFractionDigits: 2 })} € la entrada de media</span>` : ""}</div>` : ""}
+      ${I.recaudacion ? `<div class="pgq-c"><small>Recaudación</small><b>${eurosPg(I.recaudacion)}</b>${I.estreno ? `<span>desde el ${fechaPg(I.estreno)}</span>` : ""}</div>` : ""}
+      ${distEs.length ? `<div class="pgq-c"><small>Distribuidora</small><b class="pges-n">${distEs.map(empIcaa).join(" · ")}</b></div>` : ""}
+      ${totAy ? `<div class="pgq-c"><small>Ayudas públicas</small><b>${eurosPg(totAy)}</b><span>${ayudas.length === 1 ? esc(ayudas[0].n) : `${ayudas.length} ayudas`}</span></div>` : ""}
+      ${dias ? `<div class="pgq-c"><small>Rodaje</small><b>${dias} ${jornadas ? "jornadas" : "días"}</b>${rod.inicio && rod.fin ? `<span>del ${fechaPg(rod.inicio)} al ${fechaPg(rod.fin)}</span>` : ""}</div>` : ""}
+    </div>
+    <dl class="pgc-dl pgq-dl">
+      ${conPct ? `<div><dt>Producción</dt><dd>${I.productoras.map((x) => `${empIcaa(x)}${x.pct != null ? ` <span class="dim">${String(x.pct).replace(".", ",")} %</span>` : ""}${x.pais && !/^spain|espa/i.test(x.pais) ? ` <span class="dim">(${esc(paisEs(x.pais))})</span>` : ""}`).join(" · ")}</dd></div>` : ""}
+      ${(I.paises || []).length > 1 ? `<div><dt>Coproducción</dt><dd>${I.paises.map((x) => `${esc(paisEs(x.p))} ${String(x.pct).replace(".", ",")} %`).join(" · ")}</dd></div>` : ""}
+      ${ventas.length ? `<div><dt>Ventas internacionales</dt><dd>${ventas.map(empIcaa).join(" · ")}</dd></div>` : ""}
+      ${ayudas.length > 1 ? `<div><dt>Ayudas</dt><dd>${ayudas.map((x) => `${esc(x.n)} <span class="dim">${eurosPg(x.importe)}</span>`).join("<br>")}</dd></div>` : ""}
+      ${rod && rod.lugares.length ? `<div><dt>Se rodó en</dt><dd>${rod.lugares.map((x) => `${esc(x.l)}${x.dias ? ` <span class="dim">${x.dias} días</span>` : ""}`).join(" · ")}</dd></div>` : ""}
+    </dl>
+    <p class="pgc-fuente dim"><a href="${esc(I.url)}" target="_blank" rel="noopener">Ficha del ICAA</a> (Ministerio de Cultura): espectadores y recaudación en los cines de España.</p></section>`;
 }
 
 // ---------------------------------------------------------------- Taquilla (Box Office Mojo, todo)
@@ -193,12 +252,13 @@ const tablaPg = (cab, filas0, tope = 12, cls = "") => { const filas = filas0.map
   return `<div class="pgt-env"><table class="pgt ${cls} ${filas.length > tope ? "pg-recogida" : ""}"><thead><tr>${cab.map((c) => `<th>${c}</th>`).join("")}</tr></thead><tbody>${filas.join("")}</tbody></table>${filas.length > tope ? `<button class="btn btn-sm btn-ghost" data-pgmas="1">Ver las ${filas.length}</button>` : ""}</div>` };
 
 async function taquillaPg(C, box) {
-  const t = (await (C.taqP || Promise.resolve({}))) || {};
+  const [t0, I] = await Promise.all([C.taqP || Promise.resolve({}), C.icaaP || Promise.resolve(null)]);
+  const t = t0 || {}, es = espanaPgHTML(C, I);
   if (!C.vivo()) return;
   // Wikidata como respaldo (presupuesto y recaudación en dólares)
   const usd = (p) => { const x = valores(C.e, p).find((y) => /Q4917$/.test(y.unit || "")); return x ? Math.abs(+x.amount) : null; };
   const pre = t.presupuesto || usd("P2130"), tot = t.mundial || usd("P2142");
-  if (!tot && !pre) { box.innerHTML = `<div class="empty"><div class="h2">Sin datos de taquilla</div>Box Office Mojo no tiene esta película${C.ids.imdb ? "" : " (falta su id de IMDb)"}.</div>`; return; }
+  if (!tot && !pre) { box.innerHTML = `${es}<div class="empty"><div class="h2">Sin datos de taquilla${es ? " en Box Office Mojo" : ""}</div>Box Office Mojo no tiene esta película${C.ids.imdb ? "" : " (falta su id de IMDb)"}.</div>`; return; }
   const dom = t.domestica || 0, int = t.internacional || Math.max(0, (tot || 0) - dom), x = pre && tot ? tot / pre : null;
   const ver = x ? veredictoTaq(x) : null;
   const cifra = (l, v, pie = "", cls = "") => (v ? `<div class="pgq-c ${cls}"><small>${l}</small><b>${v}</b>${pie ? `<span>${pie}</span>` : ""}</div>` : "");
@@ -210,7 +270,7 @@ async function taquillaPg(C, box) {
   const esp = P.find((y) => /^spain$/i.test(y.p));
   const maxP = Math.max(1, ...P.map((y) => y.total || 0));
   const regiones = [...P.reduce((m, y) => m.set(y.region, (m.get(y.region) || 0) + (y.total || 0)), new Map())].filter(([r]) => !/domestic/i.test(r)).sort((a, b) => b[1] - a[1]);
-  box.innerHTML = `<div class="pgq">
+  box.innerHTML = `<div class="pgq">${es}
     <section class="pgq-top">
       <div class="pgq-total"><small>Recaudación mundial</small><b>${tot ? money(tot) : "—"}</b>${ver ? `<span class="pgq-ver pgq-${ver[1]}">${ver[0]}</span>` : ""}</div>
       <div class="pgq-cifras">
@@ -385,6 +445,7 @@ async function datosPg(C, box) {
   if (!C.vivo()) return;
   const nom = (q) => esc(etiqueta(R[q]) || ""), lista = (p, sep = " · ") => idsDe(e, p).map(nom).filter(Boolean).join(sep);
   const peli = (p) => idsDe(e, p).map((q) => (nom(q) ? `<a href="#/pelicula?q=${q}">${nom(q)}</a>` : "")).filter(Boolean).join(" · ");
+  const listaEmp = (p) => idsDe(e, p).map((q) => (nom(q) ? `<a href="#/compania?q=${q}">${nom(q)}</a>` : "")).filter(Boolean).join(" · ");
   const usd = (p) => { const x = valores(e, p).find((y) => /Q4917$/.test(y.unit || "")); return x ? money(Math.abs(+x.amount)) : ""; };
   // estrenos por país (P577 con P291)
   const estrenos = claimsDe(e, "P577").map((c) => ({ f: (/^\+(\d{4}-\d\d-\d\d)/.exec(c.mainsnak.datavalue.value.time || "") || [])[1], p: qid((qual(c, "P291") || {}).value) }))
@@ -403,7 +464,7 @@ async function datosPg(C, box) {
   const bloques = [
     ["Títulos", [["En España", esc(C.B.titulo)], ["Original", esc(((valores(e, "P1476")[0]) || {}).text || "")], ["En inglés", (l.en || {}).value && (l.en || {}).value !== etiqueta(e) ? esc(l.en.value) : ""]]],
     ["Estreno", [["Por países", est.length ? `<div class="pgd-est">${est.join("")}</div>` : ""]]],
-    ["Producción", [["País", lista("P495")], ["Idioma original", lista("P364")], ["Productoras", lista("P272")], ["Distribuidoras", lista("P750")], ["Presupuesto", usd("P2130")], ["Recaudación", usd("P2142")], ["Se rodó en", lista("P915")]]],
+    ["Producción", [["País", lista("P495")], ["Idioma original", lista("P364")], ["Productoras", listaEmp("P272")], ["Distribuidoras", listaEmp("P750")], ["Presupuesto", usd("P2130")], ["Recaudación", usd("P2142")], ["Se rodó en", lista("P915")]]],
     ["La película", [["Duración", dur], ["Color", lista("P462")], ["Formato de imagen", lista("P2061")], ["Género", esc(C.peli.generos.join(" · "))]]],
     ["La historia", [["Ambientada en", lista("P840")], ["Época", lista("P2408")], ["Temas", lista("P921")], ["Basada en", lista("P144")], ["Saga", idsDe(e, "P179").filter((q) => !/^(lista|list)\b/i.test(etiqueta(R[q]) || "")).map(nom).filter(Boolean).join(" · ")], ["Anterior", peli("P155")], ["Siguiente", peli("P156")]]],
     ["Edad recomendada", [["España (ICAA)", lista("P3306")], ["EE. UU. (MPA)", lista("P1657")], ["Alemania (FSK)", lista("P1981")]]],

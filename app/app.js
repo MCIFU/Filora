@@ -642,6 +642,7 @@ const NAV = [
   ["coleccion", "Colección", "film"],
   ["listas", "Listas", "list"],
   ["premios", "Premios", "trophy"],
+  ["companias", "Compañías", "layers"],
   ["recomendaciones", "Para ti", "target"],
   ["estadisticas", "Estadísticas", "chart"],
   ["pendientes", "Pendientes", "bookmark"],
@@ -652,7 +653,7 @@ const navItems = () => NAV.filter((n) => !(STATIC && n[0] === "ajustes") && !(ro
 function route() {
   const h = location.hash.replace(/^#\/?/, "");
   const [name, qs] = h.split("?");
-  return { name: navItems().some((n) => n[0] === name) || ["persona", "pelicula", "buscar", "estrenos", "gustos", "anio", "series", "juntos", "test"].includes(name) ? name : "inicio", qs: new URLSearchParams(qs || "") };
+  return { name: navItems().some((n) => n[0] === name) || ["persona", "compania", "pelicula", "buscar", "estrenos", "gustos", "anio", "series", "juntos", "test"].includes(name) ? name : "inicio", qs: new URLSearchParams(qs || "") };
 }
 function renderChrome() {
   const r = route().name;

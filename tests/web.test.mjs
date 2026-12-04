@@ -45,13 +45,14 @@ const cl = (o) => Object.fromEntries(Object.entries(o).map(([p, vs]) => [p, vs.m
 const L = (t) => ({ es: { value: t }, en: { value: t } });
 const WD = {
   Q1: { labels: { es: { value: "Crepúsculo: Amanecer parte 2" }, en: { value: "The Twilight Saga: Breaking Dawn – Part 2" } }, sitelinks: { enwiki: { title: "The Twilight Saga: Breaking Dawn – Part 2" } },
-    claims: cl({ P31: ["Q11424"], P57: ["Q2"], P161: ["Q3", "Q4"], P495: ["Q5"], P136: ["Q6"], P345: ["tt1673434"], P480: ["400700"], P577: [{ time: "+2012-11-16T00:00:00Z" }], P2047: [{ amount: "+115" }] }) },
+    claims: cl({ P31: ["Q11424"], P57: ["Q2"], P161: ["Q3", "Q4"], P495: ["Q5"], P136: ["Q6"], P345: ["tt1673434"], P480: ["400700"], P272: ["Q710"], P750: ["Q711"], P577: [{ time: "+2012-11-16T00:00:00Z" }], P2047: [{ amount: "+115" }] }) },
   Q2: { labels: L("Bill Condon"), claims: cl({ P31: ["Q5"], P345: ["nm0174374"], P569: [{ time: "+1955-10-22T00:00:00Z" }], P106: ["Q7"] }) },
   Q3: { labels: L("Kristen Stewart") }, Q4: { labels: L("Robert Pattinson") }, Q5: { labels: L("Estados Unidos") },
   Q20: { labels: L("Lo imposible"), sitelinks: { eswiki: { title: "Lo imposible" } },
     claims: { ...cl({ P31: ["Q11424"], P1651: ["abc123XYZ"] }), P161: [{ rank: "normal", mainsnak: { datavalue: { value: it("Q30") } }, qualifiers: { P453: [{ datavalue: { value: it("Q31") } }] } }] } },
   Q40: { labels: L("Resident Evil"), claims: cl({ P31: ["Q11424"], P57: ["Q41"], P161: ["Q42"], P136: ["Q6"], P345: ["tt0120804"], P577: [{ time: "+2002-03-15T00:00:00Z" }], P2047: [{ amount: "+100" }] }) },
   Q50: { labels: L("El regreso"), claims: cl({ P31: ["Q11424"], P577: [{ time: `+${new Date().getFullYear() + 2}-05-01T00:00:00Z` }] }) },
+  Q710: { labels: L("Summit Entertainment") }, Q711: { labels: L("Lionsgate") },
   Q41: { labels: L("Paul W. S. Anderson") }, Q42: { labels: L("Milla Jovovich") },
   Q30: { labels: L("Naomi Watts") }, Q31: { labels: L("María Bennett") },
   Q6: { labels: { es: { value: "cine fantástico" }, en: { value: "fantasy film" } } }, Q7: { labels: L("director de cine") },
@@ -242,8 +243,23 @@ await prueba("Página de la película: pestañas de reparto, taquilla, premios, 
   assert.match(await p.textContent(".pgd"), /Bill Condon|Estados Unidos/);
   await p.click('[data-pgt="resumen"]');
   assert.doesNotMatch(await p.evaluate(() => location.hash), /tab=/);
+  await p.waitForSelector("#pgEmp.pg-emp", { timeout: 8000 });
+  assert.match(await p.textContent("#pgEmp"), /Producción\s*Summit Entertainment.*Distribución\s*Lionsgate/s, "productoras y distribuidoras");
+  assert.ok(await p.$('#pgEmp a[href="#/compania?q=Q710"]'), "las compañías llevan a su página");
   await p.click('.pgc-ir[data-ir="reparto"]');
   assert.ok(await p.isVisible('[data-panel="reparto"]'), "«Todo el reparto» lleva a su pestaña");
+  assert.ok(await p.$('.pgr-eq a[href="#/compania?q=Q711"]'), "en Reparto y equipo, las empresas enlazan");
+});
+
+await prueba("Página de la película: En España (ICAA) con lo guardado en tu colección", async (p, e) => {
+  e.db.peliculas[0].espana = { id: 7, estreno: "2012-10-11", esp: 6123456, rec: 41000000, dist: ["Warner Bros Entertainment España"], prod: [["Apaches Entertainment", 30]] };
+  await ir(p, "#/pelicula?q=Q20&pagina=1&tab=taquilla");
+  await p.waitForSelector(".pges", { timeout: 8000 });
+  assert.match(await p.textContent(".pges"), /6\.123\.456.*41 M€.*Warner Bros Entertainment España/s);
+  assert.ok(await p.$('.pges a[href="#/compania?n=Warner%20Bros%20Entertainment%20Espa%C3%B1a"]'), "la distribuidora lleva a su página");
+  await p.click('[data-pgt="resumen"]');
+  await p.waitForSelector("#pgEmp.pg-emp", { timeout: 8000 });
+  assert.match(await p.textContent("#pgEmp"), /En España\s*Warner Bros Entertainment España\s*· 6\.123\.456 espectadores/);
 });
 
 await prueba("Página de persona «Ficha»: datos, filmografía, colaboradores, biografía y tú", async (p, e) => {
@@ -525,8 +541,56 @@ await prueba("Completar mi colección", async (p, e) => {
   assert.ok(pel.poster && pel.reparto && pel.taquilla.consultado);
 });
 
+await prueba("Compañías: directorio con tus compañías y página de una productora (películas, directores, premios y España)", async (p, e) => {
+  e.db.peliculas[0].espana = { id: 1, esp: 6000000, rec: 41000000, dist: ["Warner Bros Entertainment España"], prod: [["Apaches Entertainment", 30], ["Telecinco Cinema", 70]] };
+  const ent = (q) => ({ value: "http://www.wikidata.org/entity/" + q }), v = (x) => ({ value: String(x) });
+  await p.route("https://query.wikidata.org/**", (r) => {
+    const q = new URL(r.request().url()).searchParams.get("query") || "";
+    const B = /wdt:P154 \?l/.test(q) ? []
+      : /\?f \?c \?rol/.test(q) ? [{ f: ent("Q20"), c: ent("Q700"), rol: v("p") }]
+      : /\?v wdt:P749 wd:Q700/.test(q) ? [{ v: ent("Q63"), a: v("Apaches Distribución") }]
+      : /VALUES \?p \{ wdt:P571/.test(q) ? [{ p: ent("P571"), v: v("2002-01-01T00:00:00Z") }, { p: ent("P17"), v: ent("Q5"), a: v("España") }, { p: ent("P159"), v: ent("Q61"), a: v("Madrid") }, { p: ent("P749"), v: ent("Q62"), a: v("Mediaset España") }]
+      : /schema:description/.test(q) ? [{ a: v("Apaches Entertainment"), d1: v("productora de cine española"), w1: v("Apaches Entertainment") }]
+      : /wikibase:sitelinks/.test(q) ? [["Q20", 60], ["Q21", 50], ["Q22", 40]].map(([f, sl]) => ({ f: ent(f), rol: v("p"), sl: v(sl) }))
+      : /GROUP_CONCAT\(DISTINCT \?dd/.test(q) ? [["Q20", "Lo imposible", 2012, "tt1649419"], ["Q21", "El orfanato", 2007, "tt0464141"], ["Q22", "Un monstruo viene a verme", 2016, "tt3416532"]]
+        .map(([f, t, a, i]) => ({ f: ent(f), tes: v(t), anio: v(a), imdb: v(i), dirs: v("Q60=J. A. Bayona") }))
+      : /wdt:P1411/.test(q) ? [["Q20", "Q901", 1], ["Q22", "Q901", 1], ["Q22", "Q903", 0], ["Q21", "Q902", 1]].map(([f, pr, g]) => ({ f: ent(f), pr: ent(pr), g: v(g) }))
+      : /AS \?c\)/.test(q) ? [{ x: ent("Q700"), a: v("Apaches Entertainment") }]
+      : /VALUES \?x/.test(q) ? [{ x: ent("Q901"), a: v("Premio Goya a la mejor dirección") }, { x: ent("Q902"), a: v("Premio Golden Raspberry a la peor película") }, { x: ent("Q903"), a: v("Óscar a la mejor película"), b: v("Academy Award for Best Picture") }]
+      : [];
+    return r.fulfill({ json: { results: { bindings: B } } });
+  });
+  await ir(p, "#/companias");
+  await p.waitForSelector(".cpd-rej .cpd", { timeout: 8000 });
+  await p.waitForFunction(() => /Apaches Entertainment/.test((document.querySelector("#cpTus") || {}).textContent || ""), null, { timeout: 8000 });
+  assert.match(await p.textContent("#cpTus"), /Quién te las trajo a España.*Warner Bros Entertainment España/s, "distribuidoras en España del ICAA");
+  assert.ok(await p.$('.cpd[href="#/compania?q=Q16248298"]'), "A24 en el directorio");
+  await p.click('#cpTus a[href="#/compania?q=Q700"]');
+  await p.waitForSelector(".pz-rej .pz-pc", { timeout: 8000 });
+  assert.match(await p.textContent(".pz-nombre"), /Apaches Entertainment/);
+  assert.match(await p.textContent(".pzb-dl"), /2002.*Madrid.*España.*Mediaset España/s);
+  await p.waitForFunction(() => /Has visto\s*2\s*de sus\s*3/.test((document.querySelector(".pz-tu") || {}).textContent || ""), null, { timeout: 8000 });
+  assert.match(await p.textContent(".pz-tu"), /siguiente para ti\s*Un monstruo viene a verme/i);
+  await p.click('[data-cpst="ver"][data-v="faltan"]');
+  assert.deepEqual(await p.$$eval(".pz-rej .pz-pc b", (L) => L.map((b) => b.textContent)), ["Un monstruo viene a verme"]);
+  await p.click('[data-cptab="dirs"]');
+  assert.match(await p.textContent(".cp-dirs"), /J\. A\. Bayona\s*3 películas · has visto 2/);
+  await p.click('[data-cptab="premios"]');
+  await p.waitForSelector(".cpb .pz-estante", { timeout: 8000 });
+  const est = await p.textContent(".pz-estante");
+  assert.match(est, /2\s*Goya/, "dos Goya (el Razzie no cuenta)");
+  assert.match(est, /Óscar/);
+  assert.doesNotMatch(est, /Raspberry|Frambuesa/);
+  assert.match(await p.textContent(".cp-oscar"), /Un monstruo viene a verme/);
+  await p.click('[data-cptab="espana"]');
+  assert.match(await p.textContent(".cp-es"), /Lo imposible.*Producción 30 %.*6\.000\.000/s, "su parte en tus películas según el ICAA");
+  await p.click('[data-cptab="sobre"]');
+  await p.waitForSelector(".cp-fam", { timeout: 8000 });
+  assert.match(await p.textContent(".cp-fam"), /Apaches Distribución/);
+});
+
 await prueba("Todas las secciones abren sin errores", async (p) => {
-  for (const h of ["#/inicio", "#/coleccion", "#/estrenos", "#/cartelera", "#/recomendaciones", "#/gustos", "#/estadisticas", "#/series", "#/premios"]) {
+  for (const h of ["#/inicio", "#/coleccion", "#/estrenos", "#/cartelera", "#/recomendaciones", "#/gustos", "#/estadisticas", "#/series", "#/premios", "#/companias"]) {
     await ir(p, h);
     await p.waitForTimeout(700);
     assert.ok(!(await p.$(".cargando .bobina")) || h === "#/premios", `${h} se queda cargando`);

@@ -160,9 +160,9 @@ VIEWS.pelicula = async (v, qs, rapida = false) => {
   const titulo = etiqueta(e), original = (valores(e, "P1476")[0] || {}).text;
   const anio = anioDe(e), dur = valores(e, "P2047")[0];
   const fechas = valores(e, "P577").map((x) => (/^\+(\d{4}-\d\d-\d\d)/.exec(x.time || "") || [])[1]).filter((x) => x && !x.endsWith("-00")).sort();
-  const futura = (fechas[0] && fechas[0] > todayISO()) || (anio && anio > new Date().getFullYear()) || (!fechas.length && !anio);
+  const sinEstrenar = (fechas[0] && fechas[0] > todayISO()) || (anio && anio > new Date().getFullYear()) || (!fechas.length && !anio);
   // por estrenar: la fecha de España (estrenos de FilmAffinity) antes que la primera de Wikidata (suele ser la de EE. UU.)
-  const eEs = futura ? estrenoDe(titulo, original || ((e.sitelinks || {}).enwiki || {}).title || titulo, anio) : null, fEs = eEs && eEs.fecha > todayISO() ? eEs.fecha : null;
+  const eEs = sinEstrenar ? estrenoDe(titulo, original || ((e.sitelinks || {}).enwiki || {}).title || titulo, anio) : null, fEs = eEs && eEs.fecha > todayISO() ? eEs.fecha : null;
   if (fEs) fechas.unshift(fEs);
   const P = { imdb: "P345", filmaffinity: "P480", rt: "P1258", letterboxd: "P6127", tmdb: "P4947", allocine: "P1265" };
   const ids = { wikidata: q };
@@ -173,6 +173,7 @@ VIEWS.pelicula = async (v, qs, rapida = false) => {
   const peli = { titulo, tituloOriginal: original || titulo, anio, duracion: dur ? Math.round(+dur.amount) : null, director: dirs.map((x) => etiqueta(refs[x])).filter(Boolean).join(" / "),
     pais: pais[0] || "", generos: generos.slice(0, 3), ids };
   const mia = indiceColeccion()(ids.imdb, titulo);
+  const futura = sinEstrenar && !mia; // si la has visto, ya se ha estrenado (aunque Wikidata no tenga su fecha)
   if (mia && rapida) return openFilm(mia.id); // ya la has visto: tu ficha, con tu nota
   const enw = e.sitelinks && e.sitelinks.enwiki && e.sitelinks.enwiki.title, esw = e.sitelinks && e.sitelinks.eswiki && e.sitelinks.eswiki.title;
   const persona = (x, papel) => { const r = refs[x]; if (!r) return "";

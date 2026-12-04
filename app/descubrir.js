@@ -212,7 +212,14 @@ SUB.gustos = (v) => {
   <section class="section"><details class="pliegue"><summary><span class="pl-t">Tus directores</span><span class="pl-c">Los ${Math.min(25, dirs.length)} con más peso en tus gustos · pulsa uno para ver su ficha</span></summary>
     <div class="pl-cuerpo"><table class="tbl"><thead><tr><th>Director</th><th class="r">Películas</th><th class="r">Nota media</th><th>Mejor</th><th>Peor</th></tr></thead><tbody>
     ${dirs.slice(0, 25).map((d) => { const s = [...d.items].sort((a, b) => b.nota - a.nota); return `<tr class="click" onclick="location.hash='#/persona?n=${encodeURIComponent(d.key)}'"><td><b>${esc(d.key)}</b></td><td class="r dim">${d.n}</td><td class="r">${scoreBadge(d.mean)}</td><td class="muted">${esc(s[0].titulo)} <span class="dim">${fmt1(s[0].nota)}</span></td><td class="muted">${esc(s[s.length - 1].titulo)} <span class="dim">${fmt1(s[s.length - 1].nota)}</span></td></tr>`; }).join("")}
-    </tbody></table></div></details></section>`;
+    </tbody></table></div></details></section>
+  <section class="section"><details class="pliegue" id="gsComp"><summary><span class="pl-t">Tus compañías</span><span class="pl-c">Las productoras y distribuidoras que más ves y las que mejor te tratan · <a href="#/companias">todas las compañías</a></span></summary>
+    <div class="pl-cuerpo" id="gsCompC"></div></details></section>`;
+  // se buscan al abrir el apartado (son unas consultas a Wikidata)
+  const d = $("#gsComp", v);
+  const cargar = () => { if (d.open && !d.dataset.hecho && typeof pintarTusCompanias === "function") { d.dataset.hecho = "1"; pintarTusCompanias($("#gsCompC", v), 10); } };
+  d.addEventListener("toggle", cargar);
+  cargar();
 };
 
 // ---------------------------------------------------------------- Recomendaciones
