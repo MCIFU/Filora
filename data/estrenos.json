@@ -201,7 +201,7 @@
    "pais": "España",
    "reparto": "Angélica Castelló, José Luis López Cama, Teresita Sánchez",
    "sinopsis": "Adela, una artista sonora mexicana, viaja desde la selva hasta los Andes peruanos junto a Lucho (guía y traductor)…",
-   "duracion": 121,
+   "duracion": 120,
    "poster": "https://pics.filmaffinity.com/lejos_de_los_arboles-140034754-mmed.jpg",
    "fa": "385436",
    "destacado": false,
@@ -454,7 +454,7 @@
   },
   {
    "fecha": "2026-12-25",
-   "titulo": "Detective Conan: El caso especial 30",
+   "titulo": "Detective Conan: El caso especial número 30",
    "original": "Meitantei Conan: 30-go Satsujin Jikenaka",
    "director": "Nobuharu Kamanaka",
    "generos": [
@@ -462,7 +462,7 @@
    ],
    "pais": "Japón",
    "sinopsis": "Se ha puesto en circulación un nuevo billete de 10 000 yenes en el que aparece la Torre de Tōtō, y el país está alborotado por la noticia. Al mismo tiempo, se ha encontrado dinero falso con ese mismo diseño en la escena de un delito en Tokio.",
-   "poster": "https://pics.filmaffinity.com/meitantei_conan_30_go_satsujin_jiken-216159437-mmed.jpg",
+   "poster": "https://pics.filmaffinity.com/meitantei_conan_30_go_satsujin_jiken-165036263-mmed.jpg",
    "fa": "790843",
    "destacado": false,
    "faCrit": [
@@ -613,7 +613,7 @@
   },
   {
    "fecha": "2027-01-01",
-   "titulo": "November 1963",
+   "titulo": "Noviembre 1963",
    "original": "November 1963",
    "director": "Roland Joffé",
    "generos": [
@@ -638,29 +638,6 @@
    "poster": "https://pics.filmaffinity.com/perfectos_conocidos-939490978-mmed.jpg",
    "fa": "826748",
    "destacado": false
-  },
-  {
-   "fecha": "2027-01-01",
-   "titulo": "Pinocho desatado",
-   "original": "Pinocchio Unstrung",
-   "director": "Rhys Frake-Waterfield / Scott Chambers",
-   "generos": [
-    "Terror"
-   ],
-   "pais": "Reino Unido",
-   "sinopsis": "Reimaginación macabra de 'Pinocho' dentro del Twisted Childhood Universe. Geppetto presenta a su nieto James un muñeco mágico llamado Pinocho, con el que entabla una amistad. Sin embargo, sin ser consciente de la ingenuidad de Pinocho, James lo introduce en…",
-   "poster": "https://pics.filmaffinity.com/pinocchio_unstrung-443299427-mmed.jpg",
-   "fa": "191465",
-   "destacado": false,
-   "faNota": [
-    5.6,
-    157
-   ],
-   "faCrit": [
-    3,
-    2,
-    2
-   ]
   },
   {
    "fecha": "2027-01-01",
@@ -749,20 +726,6 @@
   },
   {
    "fecha": "2027-01-06",
-   "titulo": "Licántropo",
-   "original": "Werwulf",
-   "director": "Robert Eggers",
-   "generos": [
-    "Terror"
-   ],
-   "pais": "Estados Unidos",
-   "sinopsis": "En la Inglaterra del siglo XIII, una misteriosa criatura acecha en una zona rural envuelta en niebla, mientras el folclore local se convierte en una aterradora realidad para los aldeanos.",
-   "poster": "https://pics.filmaffinity.com/werwulf-552595351-mmed.jpg",
-   "fa": "399436",
-   "destacado": false
-  },
-  {
-   "fecha": "2027-01-06",
    "titulo": "Miss Moxy",
    "original": "Miss Moxy",
    "director": "Vincent Bal / Wip Vernooij",
@@ -793,6 +756,20 @@
     1,
     1
    ]
+  },
+  {
+   "fecha": "2027-01-08",
+   "titulo": "Licántropo",
+   "original": "Werwulf",
+   "director": "Robert Eggers",
+   "generos": [
+    "Terror"
+   ],
+   "pais": "Estados Unidos",
+   "sinopsis": "En la Inglaterra del siglo XIII, una misteriosa criatura acecha en una zona rural envuelta en niebla, mientras el folclore local se convierte en una aterradora realidad para los aldeanos.",
+   "poster": "https://pics.filmaffinity.com/werwulf-552595351-mmed.jpg",
+   "fa": "399436",
+   "destacado": false
   },
   {
    "fecha": "2027-01-08",
@@ -938,6 +915,21 @@
     "2026: Festival de Gijón: Mejor actor. 2 nominaciones",
     "2026: Premios British Independent Film Awards (BIFA): 8 nominaciones"
    ]
+  },
+  {
+   "fecha": "2027-01-15",
+   "titulo": "Violette: Cambiar el agua de las flores",
+   "original": "Changer l'eau des fleurs",
+   "director": "Jean-Pierre Jeunet",
+   "generos": [
+    "Drama"
+   ],
+   "pais": "Francia",
+   "sinopsis": "Violette Toussaint, guarda de un cementerio en un pequeño pueblo de Borgoña, es una observadora singular y una oyente compasiva. Su apacible vida transcurre entre conversaciones con los peculiares trabajadores del cementerio y los numerosos visitantes que…",
+   "duracion": 132,
+   "poster": "https://pics.filmaffinity.com/changer_l_eau_des_fleurs-943572463-mmed.jpg",
+   "fa": "372937",
+   "destacado": false
   },
   {
    "fecha": "2027-01-22",
@@ -1538,6 +1530,33 @@
   },
   {
    "fecha": "2027-02-19",
+   "titulo": "The End of It",
+   "original": "The End of It",
+   "director": "Maria Martínez Bayona",
+   "generos": [
+    "Aventura"
+   ],
+   "pais": "Reino Unido",
+   "sinopsis": "En un futuro cercano en el que el envejecimiento puede detenerse y la muerte es opcional, Claire, una artista provocadora que se acerca a su cumpleaños 250, decide que ya ha tenido suficiente y quiere morir.\n\nEstreno: Cannes 2026 (Cannes Premiere)",
+   "duracion": 102,
+   "poster": "https://pics.filmaffinity.com/the_end_of_it-941956090-mmed.jpg",
+   "fa": "578687",
+   "destacado": false,
+   "faNota": [
+    5.7,
+    96
+   ],
+   "faCrit": [
+    5,
+    0,
+    2
+   ],
+   "premios": [
+    "2026: Festival de Sitges: Nominada a Mejor película."
+   ]
+  },
+  {
+   "fecha": "2027-02-19",
    "titulo": "Un largo invierno",
    "original": "A Long Winter",
    "director": "Andrew Haigh",
@@ -1584,35 +1603,6 @@
    ],
    "premios": [
     "2026: Festival de Valladolid - Seminci: Nominada a Mejor Película - Espiga de Oro."
-   ]
-  },
-  {
-   "fecha": "2027-04-16",
-   "titulo": "Un hombre de nuestro tiempo",
-   "original": "Notre salutaka",
-   "director": "Emmanuel Marre",
-   "generos": [
-    "Drama"
-   ],
-   "pais": "Bélgica",
-   "sinopsis": "En septiembre de 1940, en la Francia ocupada se instaura el régimen de Pétain, el gobierno colaboracionista con la Alemania nazi. Henri Marre, de 49 años, llega a Vichy sin un céntimo, sin contactos, lejos de su esposa e hijos. Ve en la nueva administración…",
-   "poster": "https://pics.filmaffinity.com/notre_salut-800402615-mmed.jpg",
-   "fa": "264455",
-   "destacado": false,
-   "faNota": [
-    6.1,
-    97
-   ],
-   "faCrit": [
-    4,
-    2,
-    1
-   ],
-   "premios": [
-    "2026: Festival de Cannes: Mejor guion",
-    "2026: Premios del Cine Europeo (EFA): Nominada a Mejor actor.",
-    "2026: Festival de Valladolid - Seminci: 2 premios. 3 nominaciones",
-    "2026: Festival de Roma: Premio Gillo Pontecorvo."
    ]
   },
   {

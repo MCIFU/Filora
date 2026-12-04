@@ -2538,7 +2538,9 @@
 "generos": [
 "Drama"
 ],
-"poster": "https://pics.filmaffinity.com/changer_l_eau_des_fleurs-943572463-mmed.jpg"
+"poster": "https://pics.filmaffinity.com/changer_l_eau_des_fleurs-943572463-mmed.jpg",
+"duracion": 132,
+"nota_t": "2026-12-04"
 },
 "399436": {
 "director": "Robert Eggers",
@@ -3610,6 +3612,31 @@
 "Thriller"
 ],
 "poster": "https://pics.filmaffinity.com/atrapado_aka_carcoma-512334109-mmed.jpg",
+"nota_t": "2026-12-04"
+},
+"578687": {
+"director": "Maria Martínez Bayona",
+"pais": "Reino Unido",
+"sinopsis": "En un futuro cercano en el que el envejecimiento puede detenerse y la muerte es opcional, Claire, una artista provocadora que se acerca a su cumpleaños 250, decide que ya ha tenido suficiente y quiere morir.\n\nEstreno: Cannes 2026 (Cannes Premiere)",
+"original": "The End of It",
+"duracion": 102,
+"generos": [
+"Ciencia ficción",
+"Drama"
+],
+"poster": "https://pics.filmaffinity.com/the_end_of_it-941956090-mmed.jpg",
+"nota": [
+5.7,
+96
+],
+"crit": [
+5,
+0,
+2
+],
+"premios": [
+"2026: Festival de Sitges: Nominada a Mejor película."
+],
 "nota_t": "2026-12-04"
 }
 }
