@@ -49,12 +49,12 @@ const llamar = async (fn, ruta, { cuerpo, token, metodo } = {}) => {
   return { status: r.status, j: await r.json() };
 };
 
-let r = await llamar(POST, "registro", { cuerpo: { usuario: "Marta", clave: "123" } });
+let r = await llamar(POST, "registro", { cuerpo: { usuario: "Marta", correo: "marta1@correo.es", clave: "123" } });
 assert.equal(r.status, 400, "contraseña corta");
-r = await llamar(POST, "registro", { cuerpo: { usuario: "Marta", clave: "palomitas" } });
+r = await llamar(POST, "registro", { cuerpo: { usuario: "Marta", correo: "marta2@correo.es", clave: "palomitas" } });
 assert.equal(r.status, 201);
 const tokMarta = r.j.token;
-r = await llamar(POST, "registro", { cuerpo: { usuario: "marta", clave: "otra-clave" } });
+r = await llamar(POST, "registro", { cuerpo: { usuario: "marta", correo: "marta3@correo.es", clave: "otra-clave" } });
 assert.equal(r.status, 409, "usuario repetido");
 r = await llamar(POST, "entrar", { cuerpo: { usuario: "marta", clave: "mal-clave" } });
 assert.equal(r.status, 401);
@@ -71,7 +71,7 @@ r = await llamar(PUT, `peliculas/${id}`, { cuerpo: { nota: 9.5 }, token: tokMart
 assert.equal(r.j.nota, 9.5);
 
 // otro usuario no ve lo de Marta
-r = await llamar(POST, "registro", { cuerpo: { usuario: "luis", clave: "secreto1" } });
+r = await llamar(POST, "registro", { cuerpo: { usuario: "luis", correo: "luis@correo.es", clave: "secreto1" } });
 const tokLuis = r.j.token;
 r = await llamar(GET, "db", { token: tokLuis });
 assert.equal(r.j.peliculas.length, 0);
@@ -84,12 +84,12 @@ assert.equal(r.j.peliculas.length, 0, "sin cuenta no se ve nada");
 assert.equal(r.j.estado.privada, true);
 
 // la cuenta del dueño solo se crea con el PIN y recibe su colección de siempre
-r = await llamar(POST, "registro", { cuerpo: { usuario: "MCIFU", clave: "una-clave" } });
+r = await llamar(POST, "registro", { cuerpo: { usuario: "MCIFU", correo: "mcifu@correo.es", clave: "una-clave" } });
 assert.equal(r.status, 403);
 assert.equal(r.j.pedirPin, true);
-r = await llamar(POST, "registro", { cuerpo: { usuario: "MCIFU", clave: "una-clave", pin: "0000" } });
+r = await llamar(POST, "registro", { cuerpo: { usuario: "MCIFU", correo: "mcifu@correo.es", clave: "una-clave", pin: "0000" } });
 assert.equal(r.status, 403, "PIN incorrecto");
-r = await llamar(POST, "registro", { cuerpo: { usuario: "MCIFU", clave: "una-clave", pin: "4321" } });
+r = await llamar(POST, "registro", { cuerpo: { usuario: "MCIFU", correo: "mcifu@correo.es", clave: "una-clave", pin: "4321" } });
 assert.equal(r.status, 201);
 const tokDueno = r.j.token;
 // el PC del dueño sube su colección con el PIN y la cuenta la ve

@@ -69,10 +69,25 @@ function abrirAListas(p) {
       : `<p class="muted">Aún no tienes listas. Crea la primera:</p>`;
   };
   modal(`<div class="sheet-body al"><div class="h2">Añadir a una lista</div><p class="muted al-peli">${esc(p.titulo)}${p.anio ? ` (${p.anio})` : ""}</p>
-    <div id="alL" class="al-lista"></div>
+    <div id="alL" class="al-lista"></div><div id="alC" class="al-lista"></div>
     <form id="alNueva" class="al-nueva"><input class="input" id="alNombre" maxlength="80" placeholder="Nueva lista: «Para ver en Navidad», «Mis favoritas de terror»…"><button class="btn btn-primary">${icon("plus")}Crear y añadir</button></form>
     <button class="btn al-listo" id="alListo">${vuelve ? "Volver a la ficha" : "Listo"}</button></div>`, "sheet-sm");
   pinta();
+  // las listas de tus amigos que te han compartido
+  if (typeof listasCompartidas === "function") listasCompartidas().then((C) => {
+    const box = $("#alC");
+    if (!box || !C.length) return;
+    const pintaC = () => (box.innerHTML = `<small class="al-sub">Compartidas contigo</small>${C.map((l, i) => { const dentro = l.items.some((x) => claveItem(x) === k);
+      return `<button class="al-f ${dentro ? "on" : ""}" data-alc="${i}"><span class="al-chk">${dentro ? icon("check") : ""}</span><b>${esc(l.nombre)}</b><small>de ${esc(l.de)} · ${l.items.length}</small></button>`; }).join("")}`);
+    pintaC();
+    box.onclick = async (ev) => {
+      const b = ev.target.closest("[data-alc]"); if (!b) return;
+      const l = C[+b.dataset.alc], dentro = l.items.some((x) => claveItem(x) === k);
+      b.disabled = true;
+      try { await cambiarListaCompartida(l, it, dentro); toast(dentro ? `Quitada de «${l.nombre}»` : `Añadida a «${l.nombre}» de ${l.de}`, dentro ? "x" : "check"); pintaC(); }
+      catch (e) { toast(e.message, "x"); b.disabled = false; }
+    };
+  });
   $("#alListo").onclick = () => { closeModal(); if (vuelve && typeof openFilm === "function") openFilm(vuelve); };
   $("#alL").onclick = (ev) => {
     const b = ev.target.closest("[data-al]"); if (!b) return;
@@ -168,7 +183,7 @@ function cabeceraLista(L, R, volver) {
   return `<div class="ls-cab-w">${fondoLista(L)}<header class="ls-cab">
     ${volver}
     <div class="ls-cab-t"><h1 class="ls-h">${esc(L.nombre)}</h1>${L.desc ? `<p class="ls-desc">${esc(L.desc)}</p>` : ""}<div class="ls-fuente">${esc(L.fuente || "")}</div>
-      <div class="ls-acc">${tuya ? `<button class="btn btn-sm btn-primary" id="lsAnadir">${icon("plus")}Añadir películas</button><button class="btn btn-sm" id="lsEditar">${icon("edit")}Editar</button>` : ""}
+      <div class="ls-acc">${tuya ? `<button class="btn btn-sm btn-primary" id="lsAnadir">${icon("plus")}Añadir películas</button><button class="btn btn-sm" id="lsEditar">${icon("edit")}Editar</button><button class="btn btn-sm" id="lsCompartir" title="Tus amigos podrán añadir y quitar películas">${icon("users")}${(tuya.colab || []).length ? `Compartida con ${tuya.colab.length}` : "Compartir con amigos"}</button>` : ""}
         <button class="btn btn-sm" id="lsCopiar" title="Copiar la lista como texto para pegarla donde quieras">${icon("download")}Copiar la lista</button>${tuya ? `<button class="icon-btn btn-danger" id="lsBorrar" title="Borrar la lista">${icon("trash")}</button>` : ""}</div></div>
     <div class="ls-cifras"><div><b>${R.n}</b><small>películas</small></div><div><b>${R.vistas}</b><small>has visto</small></div>
       <div><b>${f.n}</b><small>te faltan${f.h ? ` · ≈ ${f.h} h` : ""}</small></div><div><b>${R.encajan}</b><small>te encajan ≥ 70 %</small></div>
@@ -217,6 +232,8 @@ function enlazarLista(v, L) {
   };
   if (!L.tuya) return;
   $("#lsBorrar", v).onclick = () => { if (!confirm(`¿Borrar la lista «${L.nombre}»? Las películas no se tocan.`)) return; guardarListas(misListas().filter((l) => l.id !== L.tuya.id)); toast("Lista borrada", "trash"); location.hash = "#/listas"; };
+  const comp = $("#lsCompartir", v);
+  if (comp) comp.onclick = () => compartirLista(L.tuya);
   $("#lsEditar", v).onclick = () => {
     modal(`<form class="sheet-body" id="lsEd"><div class="h2">Tu lista</div><label class="field"><span>Nombre</span><input class="input" id="lsEdN" maxlength="80" value="${esc(L.tuya.nombre)}"></label>
       <label class="field"><span>Descripción (opcional)</span><textarea class="input" id="lsEdD" maxlength="300" rows="3">${esc(L.tuya.desc || "")}</textarea></label><button class="btn btn-primary">Guardar</button></form>`, "sheet-sm");

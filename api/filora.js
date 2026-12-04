@@ -7,12 +7,14 @@
 // rutas con una parte aleatoria, así que sus direcciones no se pueden adivinar.
 // Rutas (vercel.json): /api/<ruta> -> ?ruta=<ruta>
 import { randomBytes } from "node:crypto";
-import { get, list, put } from "@vercel/blob";
-import { COLECCIONES, actualizar, anotarDemanda, borrar, cinesActivos, crear, fusionar, guardarPreferencias, preferenciasValidas, idsCineValidos, pinValido } from "../lib/filora.mjs";
+import { del, get, list, put } from "@vercel/blob";
+import { COLECCIONES, actualizar, anotarDemanda, borrar, cinesActivos, crear, fusionar, guardarPreferencias, listasValidas, preferenciasValidas, idsCineValidos, pinValido } from "../lib/filora.mjs";
 import { leerWikimedia } from "../lib/wm.mjs";
 import { plataformas, explorar, novedades } from "../lib/plataformas.mjs";
 import { buscarImdb, buscarTodoImdb, notasExternas, posterImdb, taquillaImdb } from "../lib/notas.mjs";
 import { claveValida, crearSesion, datosSesion, hashClave, normalizarUsuario, nuevaColeccion, verificarClave } from "../lib/cuentas.mjs";
+import { amigosDe, hashCorreo, leerTokenRestablecer, normalizarCorreo, perfilDe, puedeVer, recomendacionValida, relacion, resumenDe, socialNormal, tokenRestablecer, usuarioDeToken } from "../lib/social.mjs";
+import { correoActivo, correoRestablecer, enviarCorreo } from "../lib/correo.mjs";
 
 const CLAVE = "filora/db.json";
 const DUENO = (process.env.OWNER_USER || "mcifu").toLowerCase();
@@ -66,10 +68,26 @@ async function leerSecreto() {
   return s;
 }
 
-async function leerCuenta(usuario) {
+// (en memoria un minuto: los perfiles y amigos leen muchas cuentas y «list» gasta cupo de Blob)
+const CUENTAS = new Map();
+async function leerCuenta(usuario, fresca = false) {
+  const c = CUENTAS.get(usuario);
+  if (c && !fresca && Date.now() - c.t < 60e3) return c.v;
   const { blobs } = await list({ prefix: `filora/usuarios/${usuario}/cuenta` });
-  return blobs[0] ? leerJSON(blobs[0].url) : null;
+  const v = blobs[0] ? await leerJSON(blobs[0].url) : null;
+  CUENTAS.set(usuario, { t: Date.now(), v });
+  return v;
 }
+// la cuenta va en un archivo con nombre aleatorio (no se puede adivinar): se escribe uno nuevo y se borra el anterior
+async function escribirCuenta(c) {
+  const { blobs } = await list({ prefix: `filora/usuarios/${c.usuario}/cuenta` });
+  await put(`filora/usuarios/${c.usuario}/cuenta.json`, JSON.stringify(c), { access: "public", addRandomSuffix: true, contentType: "application/json" });
+  if (blobs.length) await del(blobs.map((b) => b.url)).catch(() => {});
+  CUENTAS.set(c.usuario, { t: Date.now(), v: c });
+}
+const rutaCorreo = (correo) => `filora/correos/${hashCorreo(correo)}.json`;
+const leerCorreo = async (correo) => (await leerFresco(rutaCorreo(correo)).catch(() => null))?.usuario || null;
+const guardarCorreo = (correo, usuario) => put(rutaCorreo(correo), JSON.stringify({ usuario }), { access: "public", addRandomSuffix: false, allowOverwrite: true, contentType: "application/json", cacheControlMaxAge: 60 });
 
 const rutaDatos = (c) => (c.dueno ? CLAVE : `filora/usuarios/${c.usuario}/${c.carpeta}/datos.json`);
 
@@ -89,19 +107,27 @@ async function cuentaDeSesion(req) {
 
 async function registroOEntrada(req, accion) {
   const b = await req.json().catch(() => ({}));
-  const usuario = normalizarUsuario(b.usuario);
+  // para entrar vale el usuario o el correo
+  const porCorreo = accion === "entrar" && String(b.usuario || "").includes("@") ? normalizarCorreo(b.usuario) : null;
+  const usuario = porCorreo ? await leerCorreo(porCorreo) : normalizarUsuario(b.usuario);
+  if (!usuario && porCorreo) { await espera(800); return json({ error: "Usuario o contraseña incorrectos." }, 401); }
   if (!usuario) return json({ error: "El usuario debe tener de 3 a 24 letras, números, puntos o guiones (sin espacios)." }, 400);
   if (!claveValida(b.clave)) return json({ error: "La contraseña debe tener al menos 6 caracteres." }, 400);
-  const cuenta = await leerCuenta(usuario);
+  const cuenta = await leerCuenta(usuario, true);
   if (accion === "registro") {
+    const correo = normalizarCorreo(b.correo);
+    if (!correo) return json({ error: "Escribe un correo válido: sirve para recuperar la contraseña si la olvidas." }, 400);
     if (cuenta) return json({ error: "Ese usuario ya existe. Prueba con otro o entra con tu contraseña." }, 409);
+    if (await leerCorreo(correo)) return json({ error: "Ya hay una cuenta con ese correo. Entra con ella o usa «¿Has olvidado tu contraseña?»." }, 409);
     const dueno = usuario === DUENO;
     if (dueno && !pinValido(String(b.pin || ""), process.env.EDIT_PIN)) {
       await espera(800);
       return json({ error: "Este usuario es el del dueño: escribe también tu PIN para crearlo.", pedirPin: true }, 403);
     }
-    const nueva = { usuario, clave: hashClave(b.clave), carpeta: randomBytes(12).toString("hex"), creado: new Date().toISOString(), ...(dueno ? { dueno: true } : {}) };
+    const nueva = { usuario, correo, publico: b.publico !== false, clave: hashClave(b.clave), carpeta: randomBytes(12).toString("hex"), creado: new Date().toISOString(), ...(dueno ? { dueno: true } : {}) };
     await put(`filora/usuarios/${usuario}/cuenta.json`, JSON.stringify(nueva), { access: "public", addRandomSuffix: true, contentType: "application/json" });
+    CUENTAS.set(usuario, { t: Date.now(), v: nueva });
+    await guardarCorreo(correo, usuario);
     if (!dueno) await guardar(nuevaColeccion(), rutaDatos(nueva));
     return json({ usuario, token: crearSesion(usuario, await secreto(), Date.now(), { c: nueva.carpeta, ...(dueno ? { d: 1 } : {}) }) }, 201);
   }
@@ -249,6 +275,11 @@ async function manejar(req) {
         return json({ ok: true, nuevos, descargando });
       }
     }
+    // ---- social: contraseña olvidada, tu cuenta, perfiles, seguir, recomendaciones y listas compartidas
+    if (SOCIAL.has(partes[0])) {
+      if (!hayAlmacen()) return json({ error: "Las cuentas aún no están activadas: falta conectar el almacenamiento Blob en Vercel." }, 503);
+      return await social(req, partes, url);
+    }
     // ---- cuentas de usuario
     if (req.method === "POST" && (partes[0] === "registro" || partes[0] === "entrar")) {
       if (!hayAlmacen()) return json({ error: "Las cuentas aún no están activadas: falta conectar el almacenamiento Blob en Vercel." }, 503);
@@ -281,6 +312,222 @@ async function manejar(req) {
     console.error(e);
     return json({ error: e instanceof Error ? e.message : "Error" }, 500);
   }
+}
+
+// ---------------------------------------------------------------- social
+const SOCIAL = new Set(["olvide", "restablecer", "cuenta", "social", "gente", "sugerencias", "seguir", "solicitud", "seguidor", "perfil", "recomendar", "buzon", "lista-compartir", "lista"]);
+const rutaSocial = (c) => `filora/usuarios/${c.usuario}/${c.carpeta}/social.json`;
+const leerSocial = async (c) => socialNormal(await leerFresco(rutaSocial(c)).catch(() => null));
+const guardarSocial = (c, s) => guardar(s, rutaSocial(c));
+const hoyISO = () => new Date().toISOString().slice(0, 19);
+// cambia el social de una cuenta leyéndolo justo antes (dos cambios seguidos no se pisan)
+async function cambiarSocial(c, fn) { const s = await leerSocial(c); const r = fn(s); await guardarSocial(c, s); return r; }
+
+async function social(req, partes, url) {
+  const b = req.method === "GET" || req.method === "DELETE" ? {} : await req.json().catch(() => ({}));
+  // ---- olvidé mi contraseña: si el correo es de una cuenta, le llega un enlace (la respuesta es la misma en los dos casos)
+  if (partes[0] === "olvide" && req.method === "POST") {
+    if (!correoActivo()) return json({ error: "El envío de correos aún no está activado en esta web. Escribe al dueño de Filora." }, 503);
+    const correo = normalizarCorreo(b.correo);
+    if (!correo) return json({ error: "Escribe el correo de tu cuenta." }, 400);
+    const usuario = await leerCorreo(correo);
+    const c = usuario && (await leerCuenta(usuario, true));
+    if (c && c.correo === correo) {
+      // el enlace siempre lleva a esta misma web (nunca a una dirección que mande quien lo pide)
+      const enlace = `${url.origin}/#/restablecer?t=${tokenRestablecer(usuario, c.clave, await secreto())}`;
+      try { await enviarCorreo({ a: correo, ...correoRestablecer(usuario, enlace) }); } catch (e) { console.error("correo", e); return json({ error: "No se ha podido enviar el correo. Inténtalo dentro de un rato." }, 502); }
+    } else await espera(600);
+    return json({ ok: true });
+  }
+  if (partes[0] === "restablecer" && req.method === "POST") {
+    const correo = normalizarCorreo(b.correo), u = usuarioDeToken(b.token);
+    if (!claveValida(b.clave)) return json({ error: "La contraseña debe tener al menos 6 caracteres." }, 400);
+    const c = u && normalizarUsuario(u) && (await leerCuenta(normalizarUsuario(u), true));
+    if (!c || !leerTokenRestablecer(b.token, c.clave, await secreto())) return json({ error: "El enlace ha caducado o ya se ha usado. Pide otro." }, 400);
+    if (!correo || correo !== c.correo) { await espera(800); return json({ error: "Ese no es el correo de la cuenta." }, 400); }
+    const nueva = { ...c, clave: hashClave(b.clave) };
+    await escribirCuenta(nueva);
+    return json({ usuario: c.usuario, token: crearSesion(c.usuario, await secreto(), Date.now(), { c: c.carpeta, ...(c.dueno ? { d: 1 } : {}) }) });
+  }
+  // ---- el resto: con sesión (salvo ver un perfil público)
+  const ses = req.headers.get("authorization") ? await cuentaDeSesion(req) : null;
+  if (req.headers.get("authorization") && !ses) return json({ error: "Tu sesión ha caducado. Vuelve a entrar." }, 401);
+  const yo = ses && (await leerCuenta(ses.usuario));
+  if (partes[0] === "perfil" && req.method === "GET") return perfil(normalizarUsuario(partes[1]), yo);
+  if (!yo) return json({ error: "Entra con tu cuenta." }, 401);
+
+  // ---- tu cuenta: correo, pública o privada, nombre y contraseña
+  if (partes[0] === "cuenta") {
+    if (req.method === "GET") return json({ usuario: yo.usuario, correo: yo.correo || "", publico: yo.publico === true, nombre: yo.nombre || "", correoActivo: correoActivo() });
+    if (req.method === "PUT") {
+      const nueva = { ...yo };
+      if (b.correo !== undefined) {
+        const correo = normalizarCorreo(b.correo);
+        if (!correo) return json({ error: "Ese correo no es válido." }, 400);
+        if (correo !== yo.correo) {
+          const de = await leerCorreo(correo);
+          if (de && de !== yo.usuario) return json({ error: "Ya hay otra cuenta con ese correo." }, 409);
+          nueva.correo = correo;
+        }
+      }
+      if (typeof b.publico === "boolean") nueva.publico = b.publico;
+      if (typeof b.nombre === "string") nueva.nombre = b.nombre.trim().slice(0, 40);
+      if (b.claveNueva !== undefined) {
+        if (!verificarClave(b.claveActual, yo.clave)) { await espera(800); return json({ error: "La contraseña actual no es correcta." }, 401); }
+        if (!claveValida(b.claveNueva)) return json({ error: "La contraseña nueva debe tener al menos 6 caracteres." }, 400);
+        nueva.clave = hashClave(b.claveNueva);
+      }
+      await escribirCuenta(nueva);
+      if (nueva.correo && nueva.correo !== yo.correo) {
+        await guardarCorreo(nueva.correo, yo.usuario);
+        if (yo.correo) await del((await list({ prefix: rutaCorreo(yo.correo) })).blobs.map((x) => x.url)).catch(() => {});
+      }
+      // al hacerse pública, quien lo había pedido pasa a seguirte
+      if (nueva.publico && !yo.publico) {
+        const s = await leerSocial(yo);
+        for (const u of Object.keys(s.solicitudes)) await aceptar(yo, s, u);
+        await guardarSocial(yo, s);
+      }
+      return json({ usuario: nueva.usuario, correo: nueva.correo || "", publico: nueva.publico === true, nombre: nueva.nombre || "" });
+    }
+  }
+  // ---- tu red: a quién sigues, quién te sigue, amigos, solicitudes, recomendaciones recibidas y listas compartidas contigo
+  if (partes[0] === "social" && req.method === "GET") {
+    const s = await leerSocial(yo);
+    return json({ ...s, amigos: amigosDe(s), publico: yo.publico === true });
+  }
+  // ---- buscar gente por usuario (empieza por…)
+  if (partes[0] === "gente" && req.method === "GET") {
+    const q = String(url.searchParams.get("q") || "").trim().toLowerCase().replace(/[^a-z0-9._-]/g, "");
+    if (q.length < 2) return json([]);
+    const { blobs } = await list({ prefix: `filora/usuarios/${q}` });
+    const nombres = [...new Set(blobs.map((x) => x.pathname.split("/")[2]))].filter((u) => u !== yo.usuario).slice(0, 12);
+    const s = await leerSocial(yo);
+    const out = [];
+    for (const u of nombres) { const c = await leerCuenta(u); if (c) out.push({ usuario: u, nombre: c.nombre || "", publico: c.publico === true, ...relacion(s, u) }); }
+    return json(out);
+  }
+  // ---- gente que quizá conozcas: te siguen y tú no, y amigos de tus amigos
+  if (partes[0] === "sugerencias" && req.method === "GET") {
+    const s = await leerSocial(yo), cuenta = new Map();
+    for (const u of Object.keys(s.seguidores)) if (!s.siguiendo[u]) cuenta.set(u, { usuario: u, teSigue: true, comunes: 0 });
+    for (const a of amigosDe(s).slice(0, 15)) {
+      const ca = await leerCuenta(a); if (!ca) continue;
+      const sa = await leerSocial(ca);
+      for (const u of amigosDe(sa)) if (u !== yo.usuario && !s.siguiendo[u] && !s.enviadas[u]) { const x = cuenta.get(u) || { usuario: u, comunes: 0 }; x.comunes++; cuenta.set(u, x); }
+    }
+    const L = [...cuenta.values()].sort((a, b) => (b.teSigue ? 1 : 0) - (a.teSigue ? 1 : 0) || b.comunes - a.comunes).slice(0, 12);
+    for (const x of L) { const c = await leerCuenta(x.usuario); x.publico = !!(c && c.publico === true); x.nombre = (c && c.nombre) || ""; }
+    return json(L);
+  }
+  const otro = normalizarUsuario(partes[1]);
+  const cOtro = otro && otro !== yo.usuario ? await leerCuenta(otro) : null;
+  // ---- seguir / dejar de seguir (a una cuenta privada se le pide y decide ella)
+  if (partes[0] === "seguir") {
+    if (!cOtro) return json({ error: "No existe esa cuenta." }, 404);
+    const sY = await leerSocial(yo), sO = await leerSocial(cOtro), t = hoyISO();
+    if (req.method === "POST") {
+      if (cOtro.publico === true || sO.siguiendo[yo.usuario]) { sY.siguiendo[otro] = t; sO.seguidores[yo.usuario] = t; delete sY.enviadas[otro]; delete sO.solicitudes[yo.usuario]; }
+      else { sY.enviadas[otro] = t; sO.solicitudes[yo.usuario] = t; }
+    } else if (req.method === "DELETE") {
+      delete sY.siguiendo[otro]; delete sY.enviadas[otro]; delete sO.seguidores[yo.usuario]; delete sO.solicitudes[yo.usuario];
+    } else return json({ error: "No encontrado" }, 404);
+    await guardarSocial(yo, sY); await guardarSocial(cOtro, sO);
+    return json(relacion(sY, otro));
+  }
+  // ---- aceptar o rechazar a quien te lo pide; quitar a un seguidor
+  if (partes[0] === "solicitud" && req.method === "POST") {
+    if (!cOtro) return json({ error: "No existe esa cuenta." }, 404);
+    const s = await leerSocial(yo);
+    if (!s.solicitudes[otro]) return json({ error: "No hay solicitud." }, 404);
+    if (b.aceptar) await aceptar(yo, s, otro); else { delete s.solicitudes[otro]; await cambiarSocial(cOtro, (so) => { delete so.enviadas[yo.usuario]; }); }
+    if (b.aceptar && b.seguirTambien && !s.siguiendo[otro]) { s.siguiendo[otro] = hoyISO(); await cambiarSocial(cOtro, (so) => { so.seguidores[yo.usuario] = hoyISO(); }); }
+    await guardarSocial(yo, s);
+    return json(relacion(s, otro));
+  }
+  if (partes[0] === "seguidor" && req.method === "DELETE") {
+    if (!cOtro) return json({ error: "No existe esa cuenta." }, 404);
+    const s = await cambiarSocial(yo, (x) => { delete x.seguidores[otro]; return x; });
+    await cambiarSocial(cOtro, (so) => { delete so.siguiendo[yo.usuario]; });
+    return json(relacion(s, otro));
+  }
+  // ---- recomendar una película a un amigo (le llega a su buzón)
+  if (partes[0] === "recomendar" && req.method === "POST") {
+    if (!cOtro) return json({ error: "No existe esa cuenta." }, 404);
+    const sY = await leerSocial(yo);
+    if (!relacion(sY, otro).amigos) return json({ error: "Solo puedes recomendar películas a tus amigos (os seguís los dos)." }, 403);
+    const r = recomendacionValida(b);
+    if (!r) return json({ error: "Falta la película." }, 400);
+    const item = { id: randomBytes(6).toString("hex"), de: yo.usuario, fecha: hoyISO(), ...r };
+    await cambiarSocial(cOtro, (so) => { so.buzon = [item, ...so.buzon].slice(0, 200); });
+    return json(item, 201);
+  }
+  if (partes[0] === "buzon" && partes[1]) {
+    const s = await leerSocial(yo), i = s.buzon.findIndex((x) => x.id === partes[1]);
+    if (i < 0) return json({ error: "No existe" }, 404);
+    if (req.method === "DELETE") s.buzon.splice(i, 1);
+    else if (req.method === "PUT") s.buzon[i] = { ...s.buzon[i], leido: b.leido !== false };
+    await guardarSocial(yo, s);
+    return json({ ok: true });
+  }
+  // ---- listas compartidas: tu lista con amigos que pueden añadir y quitar películas
+  if (partes[0] === "lista-compartir" && req.method === "POST") {
+    const db = await cargarUsuario(yo), L = (db.preferencias && db.preferencias.listas) || [], l = L.find((x) => x.id === b.id);
+    if (!l) return json({ error: "No existe esa lista." }, 404);
+    const sY = await leerSocial(yo), amigos = new Set(amigosDe(sY));
+    const con = [...new Set((b.con || []).map(normalizarUsuario).filter((u) => u && amigos.has(u)))].slice(0, 20);
+    const antes = l.colab || [];
+    l.colab = con; l.mod = hoyISO();
+    if (!con.length) delete l.colab;
+    guardarPreferencias(db, { listas: listasValidas(L) });
+    await guardar(db, rutaDatos(yo));
+    for (const u of new Set([...antes, ...con])) {
+      const c = await leerCuenta(u); if (!c) continue;
+      await cambiarSocial(c, (so) => { so.listasCon = so.listasCon.filter((x) => !(x.de === yo.usuario && x.id === l.id)); if (con.includes(u)) so.listasCon.push({ de: yo.usuario, id: l.id, nombre: l.nombre }); });
+    }
+    return json({ ok: true, colab: con });
+  }
+  if (partes[0] === "lista" && req.method === "POST") {
+    if (!cOtro) return json({ error: "No existe esa cuenta." }, 404);
+    const db = await cargarUsuario(cOtro), L = (db.preferencias && db.preferencias.listas) || [], l = L.find((x) => x.id === partes[2]);
+    if (!l || !(l.colab || []).includes(yo.usuario)) return json({ error: "Esa lista no está compartida contigo." }, 403);
+    if (b.accion === "salir") {
+      l.colab = l.colab.filter((u) => u !== yo.usuario);
+      await cambiarSocial(yo, (s) => { s.listasCon = s.listasCon.filter((x) => !(x.de === otro && x.id === l.id)); });
+    } else {
+      const it = listasValidas([{ nombre: "x", items: [b.item || {}] }])[0]?.items[0];
+      if (!it) return json({ error: "Falta la película." }, 400);
+      const igual = (x) => (it.tt && x.tt === it.tt) || (it.q && x.q === it.q) || (x.t === it.t && (x.a || 0) === (it.a || 0));
+      if (b.accion === "quitar") l.items = l.items.filter((x) => !igual(x));
+      else if (!l.items.some(igual)) l.items.push({ ...it, add: hoyISO().slice(0, 10), por: yo.usuario });
+    }
+    l.mod = hoyISO();
+    guardarPreferencias(db, { listas: listasValidas(L) });
+    await guardar(db, rutaDatos(cOtro));
+    return json(l);
+  }
+  return json({ error: "No encontrado" }, 404);
+}
+async function aceptar(yo, s, otro) {
+  const t = hoyISO();
+  delete s.solicitudes[otro];
+  s.seguidores[otro] = t;
+  const c = await leerCuenta(otro);
+  if (c) await cambiarSocial(c, (so) => { delete so.enviadas[yo.usuario]; so.siguiendo[yo.usuario] = t; });
+}
+// el perfil de alguien: todo si es pública, si eres tú o si le sigues (aceptado); si no, solo el nombre y las cifras
+async function perfil(usuario, yo) {
+  const c = usuario && (await leerCuenta(usuario));
+  if (!c) return json({ error: "No existe esa cuenta." }, 404);
+  const s = await leerSocial(c), quien = yo && yo.usuario;
+  const db = await cargarUsuario(c);
+  const rel = quien && quien !== usuario ? relacion(await leerSocial(yo), usuario) : null;
+  const cifras = { seguidores: Object.keys(s.seguidores).length, siguiendo: Object.keys(s.siguiendo).length, amigos: amigosDe(s).length };
+  if (!puedeVer(c, s, quien)) return json({ ...resumenDe(db, c), privado: true, relacion: rel, ...cifras });
+  const p = perfilDe(db, c);
+  // las listas compartidas con quien mira también salen aunque sean privadas
+  if (quien) p.listas = ((db.preferencias && db.preferencias.listas) || []).filter((l) => !l.privada || (l.colab || []).includes(quien));
+  return json({ ...p, relacion: rel, yo: quien === usuario, ...cifras });
 }
 
 // CORS: la web también puede estar publicada en otro sitio (DeployHub, otro dominio) y usar esta API.

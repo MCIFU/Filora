@@ -437,12 +437,19 @@ def listas_validas(L):
             x = {"t": txt(it["t"], 200)}
             if isinstance(it.get("a"), int):
                 x["a"] = it["a"]
-            for k, n in (("tt", 14), ("q", 14), ("fa", 10), ("poster", 400), ("add", 10)):
+            for k, n in (("tt", 14), ("q", 14), ("fa", 10), ("poster", 400), ("add", 10), ("por", 24)):
                 if it.get(k):
                     x[k] = txt(it[k], n)
             items.append(x)
-        out.append({"id": txt(l.get("id"), 24) or f"l{len(out)}", "nombre": txt(l["nombre"], 80).strip(), "desc": txt(l.get("desc"), 300),
-                    "items": items, "creada": txt(l.get("creada"), 10), "mod": txt(l.get("mod"), 25)})
+        o = {"id": txt(l.get("id"), 24) or f"l{len(out)}", "nombre": txt(l["nombre"], 80).strip(), "desc": txt(l.get("desc"), 300),
+             "items": items, "creada": txt(l.get("creada"), 10), "mod": txt(l.get("mod"), 25)}
+        if isinstance(l.get("colab"), list):  # compartida con amigos (lib/filora.mjs listasValidas)
+            c = list(dict.fromkeys(str(u or "").lower() for u in l["colab"] if re.fullmatch(r"[a-z0-9._-]{3,24}", str(u or "").lower())))[:20]
+            if c:
+                o["colab"] = c
+        if l.get("privada"):
+            o["privada"] = True
+        out.append(o)
     return out
 
 

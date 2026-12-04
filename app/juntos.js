@@ -45,20 +45,24 @@ function cartaJuntos(r, nombre) {
 }
 
 VIEWS.juntos = (v, qs) => {
-  const amigos = juntosLeer();
-  const sel = amigos.find((a) => a.nombre === qs.get("con")) || amigos[0];
+  const amigos = juntosLeer(), conU = qs.get("u");
+  const sel = conU ? null : amigos.find((a) => a.nombre === qs.get("con")) || (qs.get("con") ? null : amigos[0]);
   v.innerHTML = `
   <div class="page-head"><div><h1 class="h1">Ver con alguien</h1>
-    <p>Pega el código de Filora de la otra persona y te propongo películas que no ha visto ninguno de los dos y que os encajan a ambos. Para que te lo pida a ti, mándale el tuyo.</p></div>
+    <p>Elige a un amigo de Filora (o pega el código de quien no tenga cuenta) y te propongo películas que no ha visto ninguno de los dos y que os encajan a ambos.</p></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="jtCopiar">${icon("upload")}Copiar mi código</button></div></div>
+  <div id="jtAmg"></div>
+  <details class="jt-cod-d" ${!conU && (amigos.length || !(typeof socSes === "function" && socSes())) ? "open" : ""}><summary>Sin cuenta: con un código</summary>
   <section class="jt-anadir card">
     <label class="jt-f"><span>Su nombre</span><input class="input" id="jtNombre" placeholder="Ana" autocomplete="off"></label>
     <label class="jt-f jt-cod"><span>Su código</span><textarea class="input" id="jtCodigo" rows="2" placeholder="Empieza por FJ1…"></textarea></label>
     <button class="btn btn-primary" id="jtAdd">${icon("plus")}Añadir</button>
-  </section>
+  </section></details>
   ${amigos.length ? `<div class="chips jt-amigos">${amigos.map((a) => `<a class="chip ${a === sel ? "on" : ""}" href="#/juntos?con=${encodeURIComponent(a.nombre)}">${esc(a.nombre)} <small>${a.P.length}</small></a>`).join("")}
     ${sel ? `<button class="chip" id="jtQuitar" title="Olvidar su código en este navegador">${icon("x")}Quitar a ${esc(sel.nombre)}</button>` : ""}</div>` : ""}
-  <div id="jtRes">${sel ? `<div class="dim cargando-mini">Buscando películas para los dos…</div>` : `<div class="empty"><div class="h2">Aún no has añadido a nadie</div>Pídele su código: en su Filora, Para ti → Ver con alguien → Copiar mi código.</div>`}</div>`;
+  <div id="jtRes">${conU ? `<div class="dim cargando-mini">Buscando películas para los dos…</div>` : sel ? `<div class="dim cargando-mini">Buscando películas para los dos…</div>` : `<div class="empty"><div class="h2">Elige con quién</div>Toca a uno de tus amigos o pega el código de la otra persona (en su Filora: Para ti → Ver con alguien → Copiar mi código).</div>`}</div>`;
+  if (typeof pintarAmigosJuntos === "function") pintarAmigosJuntos($("#jtAmg"), conU);
+  if (conU && typeof juntosConAmigo === "function") juntosConAmigo(conU, $("#jtRes"));
 
   $("#jtCopiar").onclick = async () => {
     try {

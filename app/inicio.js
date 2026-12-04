@@ -198,6 +198,7 @@ function inicioSala(v) {
       `<div class="ia-c" data-open="${p.id}"><span class="ia-c-cartel">${posterHTML(p)}${scoreBadge(p.nota)}</span><span class="ia-c-t">${esc(p.titulo)}</span><span class="ia-c-s">${fechaDe(p) ? fechaLarga(fechaDe(p)) : ""}</span></div>`).join("")),
     taldia: () => filaInicio("Tal día como hoy", "#/anio", "Tu año en cine", talDiaHTML(D.pelis, hoy)),
     premios: () => `<section class="ia-fila" id="iaPremios" hidden></section>`,
+    amigos: () => `<section class="ia-fila" id="iaAmigos" hidden></section>`,
     estrenos: () => filaInicio("Próximos estrenos", "#/cartelera?t=estrenos", "Calendario", upcoming().filter((e) => e.fecha > hoy && e.fecha <= addDays(hoy, 45)).map((e) => ({ ...e, m: predict(e) })).sort((a, b) => a.fecha.localeCompare(b.fecha)).slice(0, 14).map((e) =>
       `<a class="ia-c" href="${e.fa ? `#/pelicula?fa=${e.fa}` : "#/cartelera?t=estrenos"}"><span class="ia-c-cartel">${posterHTML(e)}${matchTag(e.m.pct, e.m.critica)}</span><span class="ia-c-t">${esc(e.titulo)}</span><span class="ia-c-s">${esc(faltaPara(e.fecha))}</span></a>`).join("")),
   };
@@ -209,6 +210,7 @@ function inicioSala(v) {
     <p class="ia-pie"><b>${fmtInt(D.pelis.length)}</b> películas · <b>${fmtInt(D.pelis.reduce((a, p) => a + (p.duracion || 0), 0) / 60)}</b> horas · media <b>${fmt2(D.pr.mu)}</b> · <a href="#/estadisticas">tus números</a> · <a href="#/personalizar">personalizar Inicio</a></p></div>`;
   const yo = location.hash;
   const vivo = () => location.hash === yo && document.body.contains(v.firstElementChild);
+  if ($("#iaAmigos") && typeof pintarAmigosInicio === "function") pintarAmigosInicio($("#iaAmigos"), vivo);
   // apuntar lo que viste ayer: el formulario de siempre con el título y la fecha
   const ap = $("#iaApunta");
   if (ap) ap.onsubmit = (e) => { e.preventDefault(); openForm(null, { titulo: $("#iaApuntaQ").value.trim(), fechaVisto: addDays(todayISO(), -1) }); };

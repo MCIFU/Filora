@@ -4,11 +4,12 @@
   "type": "module",
   "scripts": {
     "start": "python server.py --no-browser",
-    "test": "node tests/api.test.mjs && node tests/cuentas.test.mjs && python3 tests/test_github_sync.py && python3 tests/test_cartelera.py && python3 tests/test_rapido.py && python3 tests/test_icaa.py && python3 tests/test_companias.py",
+    "test": "node tests/api.test.mjs && node tests/cuentas.test.mjs && node tests/social.test.mjs && python3 tests/test_github_sync.py && python3 tests/test_cartelera.py && python3 tests/test_rapido.py && python3 tests/test_icaa.py && python3 tests/test_companias.py",
     "test:web": "node tests/web.test.mjs"
   },
   "dependencies": {
-    "@vercel/blob": "^2.8.1"
+    "@vercel/blob": "^2.8.1",
+    "nodemailer": "10.5.0"
   },
   "devDependencies": {
     "playwright": "^1.56.1"

@@ -20,3 +20,6 @@ export async function head(ruta) {
 export async function list({ prefix = "" } = {}) {
   return { blobs: [...almacen.keys()].filter((k) => k.startsWith(prefix)).map((k) => ({ url: url(k), pathname: k })) };
 }
+export async function del(urls) {
+  for (const u of [].concat(urls)) almacen.delete(decodeURIComponent(String(u).replace("https://blob.test/", "").split("?")[0]));
+}

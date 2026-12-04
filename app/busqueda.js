@@ -199,64 +199,123 @@ function openCuenta() {
     $("#nubeOff").onclick = async () => { nubeGuardarCfg(null); document.documentElement.classList.toggle("ro", ro()); closeModal(); await refreshDB(); render(); toast("Desconectado de GitHub"); };
     return;
   }
-  if (ses || getPin()) {
-    modal(`<div class="sheet-body"><div class="eyebrow">${ses ? "Tu cuenta" : "Modo edición"}</div><h2 class="h2" style="margin:6px 0 10px">${ses ? esc(ses.usuario) : "Dueño"}</h2>
-      <p class="muted" style="margin:0 0 18px">${ses ? `${fmtInt(S.db.peliculas.length)} películas y ${fmtInt(S.db.series.length)} series guardadas en tu cuenta. Entra con el mismo usuario en otro dispositivo para verlas allí.` : "Estás editando la colección pública con tu PIN."}</p>
-      ${ses ? `<button class="btn" data-importar style="width:100%;justify-content:center;margin-bottom:10px">${icon("download")}Importar de Letterboxd, IMDb…</button>` : ""}
-      ${ses ? `<label class="btn" style="width:100%;justify-content:center;margin-bottom:10px;cursor:pointer">${icon("upload")}Importar una copia (.json)<input type="file" id="impF" accept=".json,application/json" hidden></label>` : ""}
+  if (ses) return openMiCuenta(ses);
+  if (getPin()) {
+    modal(`<div class="sheet-body"><div class="eyebrow">Modo edición</div><h2 class="h2" style="margin:6px 0 10px">Dueño</h2>
+      <p class="muted" style="margin:0 0 18px">Estás editando la colección pública con tu PIN.</p>
       <button class="btn" data-logout style="width:100%;justify-content:center">${icon("x")}Salir</button></div>`, "narrow");
-    const f = $("#impF");
-    if (f) f.onchange = async () => {
-      try {
-        const datos = JSON.parse(await f.files[0].text());
-        if (!Array.isArray(datos.peliculas)) throw new Error("El archivo no es una copia de Filora");
-        await api("sync", { method: "POST", body: datos });
-        closeModal(); await refreshDB(); render();
-        toast(`Importadas: ${fmtInt(S.db.peliculas.length)} películas en tu cuenta`, "upload");
-      } catch (e) { toast(e.message || "No se ha podido importar", "x"); }
-    };
     return;
   }
   openLogin();
+}
+// Tu cuenta: correo, pública o privada, nombre, contraseña, perfil y amigos
+async function openMiCuenta(ses) {
+  modal(`<div class="sheet-body cuenta-f"><div class="eyebrow">Tu cuenta</div><h2 class="h2" style="margin:6px 0 4px">${esc(ses.usuario)}</h2>
+    <p class="muted" style="margin:0 0 14px">${fmtInt(S.db.peliculas.length)} películas y ${fmtInt(S.db.series.length)} series en tu cuenta. Entra con el mismo usuario en otro dispositivo para verlas allí.</p>
+    <div class="cta-enl"><a class="btn btn-sm" href="#/perfil?u=${encodeURIComponent(ses.usuario)}" data-close>${icon("user")}Tu perfil</a><a class="btn btn-sm" href="#/amigos" data-close>${icon("users")}Amigos</a></div>
+    <form id="ctaF" class="cta-f" novalidate><div class="dim cargando-mini">Cargando tu cuenta…</div></form>
+    <details class="cta-d"><summary>Cambiar la contraseña</summary><form id="ctaC" class="cta-f" novalidate>
+      <input name="username" autocomplete="username" value="${esc(ses.usuario)}" hidden>
+      <label class="lbl" for="ctaA">Contraseña actual</label><input class="input" id="ctaA" type="password" autocomplete="current-password">
+      <label class="lbl" for="ctaN">Contraseña nueva</label><input class="input" id="ctaN" type="password" autocomplete="new-password" placeholder="Mínimo 6 caracteres">
+      <p class="sc-err" id="ctaCE" role="alert"></p><button class="btn btn-primary">${icon("check")}Cambiar</button></form></details>
+    <button class="btn" data-importar style="width:100%;justify-content:center;margin:14px 0 10px">${icon("download")}Importar de Letterboxd, IMDb…</button>
+    <label class="btn" style="width:100%;justify-content:center;margin-bottom:10px;cursor:pointer">${icon("upload")}Importar una copia (.json)<input type="file" id="impF" accept=".json,application/json" hidden></label>
+    <button class="btn" data-logout style="width:100%;justify-content:center">${icon("x")}Salir</button></div>`, "narrow");
+  const f = $("#impF");
+  f.onchange = async () => {
+    try {
+      const datos = JSON.parse(await f.files[0].text());
+      if (!Array.isArray(datos.peliculas)) throw new Error("El archivo no es una copia de Filora");
+      await api("sync", { method: "POST", body: datos });
+      closeModal(); await refreshDB(); render();
+      toast(`Importadas: ${fmtInt(S.db.peliculas.length)} películas en tu cuenta`, "upload");
+    } catch (e) { toast(e.message || "No se ha podido importar", "x"); }
+  };
+  const llamar = async (body) => {
+    const r = await fetch(`${API}/api/cuenta`, { method: body ? "PUT" : "GET", headers: { ...authHeaders(), ...(body ? { "Content-Type": "application/json" } : {}) }, body: body ? JSON.stringify(body) : undefined });
+    const j = await r.json().catch(() => ({}));
+    if (!r.ok) throw new Error(j.error || `Error ${r.status}`);
+    return j;
+  };
+  $("#ctaC").onsubmit = async (ev) => {
+    ev.preventDefault();
+    const e = (m) => ($("#ctaCE").textContent = m);
+    if ($("#ctaN").value.length < 6) return e("La contraseña nueva debe tener al menos 6 caracteres.");
+    try { await llamar({ claveActual: $("#ctaA").value, claveNueva: $("#ctaN").value }); guardarCredencial(ses.usuario, $("#ctaN").value); e(""); $("#ctaA").value = $("#ctaN").value = ""; $(".cta-d").open = false; toast("Contraseña cambiada", "check"); }
+    catch (er) { e(er.message); }
+  };
+  let c;
+  try { c = await llamar(); } catch (e) { const F = $("#ctaF"); if (F) F.innerHTML = `<p class="dim">${esc(e.message)}</p>`; return; }
+  const F = $("#ctaF");
+  if (!F) return;
+  F.innerHTML = `${!c.correo ? `<p class="cta-av">${icon("x")}Añade tu correo: sin él no podrás recuperar la contraseña si la olvidas.</p>` : ""}
+    <label class="lbl" for="ctaM">Correo</label><input class="input" id="ctaM" type="email" autocomplete="email" value="${esc(c.correo)}" placeholder="tu@correo.com">
+    <label class="lbl" for="ctaNo">Nombre que ven tus amigos (opcional)</label><input class="input" id="ctaNo" maxlength="40" value="${esc(c.nombre)}" placeholder="${esc(ses.usuario)}">
+    <label class="cta-pub"><input type="checkbox" id="ctaP" ${c.publico ? "checked" : ""}><span><b>Cuenta pública</b><small>${c.publico ? "Cualquiera puede ver tus películas y notas y seguirte." : "Ahora es privada: solo te ven quienes aceptas."} Nunca se enseña dónde viste cada película.</small></span></label>
+    <p class="sc-err" id="ctaE" role="alert"></p><button class="btn btn-primary" id="ctaG">${icon("check")}Guardar</button>`;
+  $("#ctaP").onchange = () => { $(".cta-pub small").firstChild.textContent = $("#ctaP").checked ? "Cualquiera puede ver tus películas y notas y seguirte." : "Privada: solo te verán quienes aceptes."; };
+  F.onsubmit = async (ev) => {
+    ev.preventDefault();
+    try {
+      const j = await llamar({ correo: $("#ctaM").value.trim(), nombre: $("#ctaNo").value, publico: $("#ctaP").checked });
+      Object.assign(c, j); $("#ctaE").textContent = "";
+      if (typeof olvidarRed === "function") olvidarRed();
+      toast("Cuenta guardada", "check");
+    } catch (e) { $("#ctaE").textContent = e.message; }
+  };
+}
+// pide al navegador que guarde la contraseña (Chrome y Edge; los demás lo ofrecen solos al enviar el formulario)
+function guardarCredencial(usuario, clave) {
+  try { if (window.PasswordCredential && navigator.credentials) navigator.credentials.store(new PasswordCredential({ id: usuario, password: clave, name: usuario })).catch(() => {}); } catch (e) { /* no se puede */ }
 }
 function openLogin(modo = "entrar") {
   const crear = modo === "crear";
   modal(`<div class="sheet-body cuenta-f">
     <div class="seg" style="margin-bottom:20px"><button type="button" class="${crear ? "" : "on"}" data-modo="entrar">Entrar</button><button type="button" class="${crear ? "on" : ""}" data-modo="crear">Crear cuenta</button></div>
     <h2 class="h2" style="margin:0 0 8px">${crear ? "Tu propia Filora" : "Hola de nuevo"}</h2>
-    <p class="muted" style="margin:0 0 18px">${crear ? "Elige un usuario y una contraseña. Tus películas se guardarán en tu cuenta y solo tú podrás editarlas." : "Entra con tu usuario y contraseña para ver y editar tu colección."}</p>
-    <form id="cuentaF" novalidate>
-      <label class="lbl" for="cUser">Usuario</label>
-      <input class="input" id="cUser" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="24" placeholder="marta">
+    <p class="muted" style="margin:0 0 18px">${crear ? "Tus películas se guardan en tu cuenta y solo tú puedes editarlas." : "Entra con tu usuario (o tu correo) y tu contraseña."}</p>
+    <form id="cuentaF" method="post" action="#" novalidate>
+      ${crear ? `<label class="lbl" for="cMail">Correo</label>
+      <input class="input" id="cMail" name="email" type="email" autocomplete="email" autocapitalize="none" spellcheck="false" placeholder="tu@correo.com">
+      <label class="lbl" for="cUser" style="margin-top:12px">Usuario</label>` : `<label class="lbl" for="cUser">Usuario o correo</label>`}
+      <input class="input" id="cUser" name="username" autocomplete="username" autocapitalize="none" spellcheck="false" maxlength="${crear ? 24 : 254}" placeholder="${crear ? "marta" : "marta o marta@correo.com"}">
       <label class="lbl" for="cPass" style="margin-top:12px">Contraseña</label>
       <input class="input" id="cPass" name="password" type="password" autocomplete="${crear ? "new-password" : "current-password"}" placeholder="${crear ? "Mínimo 6 caracteres" : ""}">
-      ${crear ? `<label class="lbl" for="cPass2" style="margin-top:12px">Repite la contraseña</label><input class="input" id="cPass2" type="password" autocomplete="new-password">` : ""}
+      ${crear ? `<label class="lbl" for="cPass2" style="margin-top:12px">Repite la contraseña</label><input class="input" id="cPass2" type="password" autocomplete="new-password">
+      <label class="cta-pub"><input type="checkbox" id="cPub" checked><span><b>Cuenta pública</b><small>Los demás pueden ver tus películas y notas y seguirte. Si la quitas, solo te verán quienes aceptes. Lo puedes cambiar cuando quieras.</small></span></label>` : ""}
       <div id="cPinBox" hidden><label class="lbl" for="cPinIn" style="margin-top:12px">PIN del dueño</label><input class="input" id="cPinIn" type="password" inputmode="numeric" autocomplete="off"></div>
       <p id="cErr" role="alert" style="color:var(--red);min-height:22px;margin:10px 0 6px"></p>
-      <button class="btn btn-primary" id="cBtn" style="width:100%;justify-content:center">${icon(crear ? "plus" : "check")}${crear ? "Crear cuenta" : "Entrar"}</button>
+      <button class="btn btn-primary" id="cBtn" type="submit" style="width:100%;justify-content:center">${icon(crear ? "plus" : "check")}${crear ? "Crear cuenta" : "Entrar"}</button>
     </form>
-    <button type="button" class="btn btn-ghost" id="cNube" style="width:100%;justify-content:center;margin-top:10px">${icon("refresh")}Sin Vercel: conectar con GitHub</button>
+    ${crear ? "" : `<button type="button" class="btn btn-ghost" id="cOlvide" style="width:100%;justify-content:center;margin-top:8px">¿Has olvidado tu contraseña?</button>`}
+    <button type="button" class="btn btn-ghost" id="cNube" style="width:100%;justify-content:center;margin-top:6px">${icon("refresh")}Sin Vercel: conectar con GitHub</button>
     </div>`, "narrow");
   $("#cNube").onclick = () => openNube();
-  setTimeout(() => $("#cUser").focus(), 60);
+  if (!crear) $("#cOlvide").onclick = () => openOlvide($("#cUser").value.includes("@") ? $("#cUser").value.trim() : "");
+  setTimeout(() => { const f = crear ? $("#cMail") : $("#cUser"); if (f) f.focus(); }, 60);
   document.querySelectorAll(".cuenta-f [data-modo]").forEach((b) => (b.onclick = () => openLogin(b.dataset.modo)));
   const err = (m) => ($("#cErr").textContent = m);
-  ["cUser", "cPass", "cPass2"].forEach((id) => { const el = document.getElementById(id); if (el) el.oninput = () => err(""); });
+  ["cMail", "cUser", "cPass", "cPass2"].forEach((id) => { const el = document.getElementById(id); if (el) el.oninput = () => err(""); });
   $("#cuentaF").onsubmit = async (ev) => {
     ev.preventDefault();
-    const usuario = $("#cUser").value.trim(), clave = $("#cPass").value;
-    if (!/^[a-zA-Z0-9._-]{3,24}$/.test(usuario)) return err("El usuario debe tener de 3 a 24 letras, números, puntos o guiones, sin espacios.");
+    const usuario = $("#cUser").value.trim(), clave = $("#cPass").value, correo = crear ? $("#cMail").value.trim() : "";
+    if (crear && !/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(correo)) return err("Escribe un correo válido: sirve para recuperar la contraseña si la olvidas.");
+    if (crear || !usuario.includes("@")) { if (!/^[a-zA-Z0-9._-]{3,24}$/.test(usuario)) return err("El usuario debe tener de 3 a 24 letras, números, puntos o guiones, sin espacios."); }
     if (clave.length < 6) return err("La contraseña debe tener al menos 6 caracteres.");
     if (crear && clave !== $("#cPass2").value) return err("Las contraseñas no coinciden.");
     const b = $("#cBtn"); b.disabled = true;
     try {
       const pin = $("#cPinIn").value.trim();
-      const r = await fetch(`${API}/api/${crear ? "registro" : "entrar"}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ usuario, clave, ...(pin ? { pin } : {}) }) });
+      const cuerpo = { usuario, clave, ...(crear ? { correo, publico: $("#cPub").checked } : {}), ...(pin ? { pin } : {}) };
+      const r = await fetch(`${API}/api/${crear ? "registro" : "entrar"}`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify(cuerpo) });
       const j = await r.json().catch(() => ({}));
       if (j.pedirPin) { $("#cPinBox").hidden = false; $("#cPinIn").focus(); }
       if (!r.ok) return err(j.error || "No se ha podido conectar. Inténtalo de nuevo.");
+      guardarCredencial(j.usuario, clave);
       setSes({ usuario: j.usuario, token: j.token });
       try { localStorage.removeItem(PIN_KEY); } catch (e) { /* */ }
+      if (typeof olvidarRed === "function") olvidarRed();
       document.documentElement.classList.toggle("ro", ro());
       closeModal(); await refreshDB();
       location.hash = crear ? "#/anadir" : "#/inicio"; render();
@@ -264,6 +323,31 @@ function openLogin(modo = "entrar") {
     } catch (e) {
       err("No se ha podido conectar. Comprueba tu conexión.");
     } finally { b.disabled = false; }
+  };
+}
+// «¿Has olvidado tu contraseña?»: te llega un correo con un enlace (1 hora) a #/restablecer
+function openOlvide(correo = "") {
+  modal(`<div class="sheet-body cuenta-f"><h2 class="h2" style="margin:0 0 8px">¿Has olvidado tu contraseña?</h2>
+    <p class="muted" style="margin:0 0 16px">Escribe el correo de tu cuenta y te mandamos un enlace para poner una nueva. Vale durante una hora.</p>
+    <form id="olvF" novalidate><label class="lbl" for="olvC">Correo</label><input class="input" id="olvC" type="email" autocomplete="email" value="${esc(correo)}" placeholder="tu@correo.com">
+      <p id="olvE" role="alert" style="min-height:22px;margin:10px 0 6px"></p>
+      <button class="btn btn-primary" id="olvB" style="width:100%;justify-content:center">Enviarme el enlace</button></form>
+    <button type="button" class="btn btn-ghost" id="olvV" style="width:100%;justify-content:center;margin-top:8px">${icon("chevleft")}Volver a entrar</button></div>`, "narrow");
+  setTimeout(() => { const f = $("#olvC"); if (f) f.focus(); }, 60);
+  $("#olvV").onclick = () => openLogin("entrar");
+  $("#olvF").onsubmit = async (ev) => {
+    ev.preventDefault();
+    const c = $("#olvC").value.trim(), e = $("#olvE");
+    if (!/^[^\s@]+@[^\s@]+\.[^\s@]{2,}$/.test(c)) { e.style.color = "var(--red)"; e.textContent = "Escribe un correo válido."; return; }
+    $("#olvB").disabled = true;
+    try {
+      const r = await fetch(`${API}/api/olvide`, { method: "POST", headers: { "Content-Type": "application/json" }, body: JSON.stringify({ correo: c }) });
+      const j = await r.json().catch(() => ({}));
+      if (!r.ok) throw new Error(j.error || "No se ha podido enviar.");
+      e.style.color = "var(--salida)";
+      e.textContent = `Si ${c} es el correo de una cuenta de Filora, te acaba de llegar el enlace. Mira también en «Spam».`;
+    } catch (er) { e.style.color = "var(--red)"; e.textContent = er.message === "Failed to fetch" ? "No se ha podido conectar." : er.message; }
+    finally { $("#olvB").disabled = false; }
   };
 }
 // Sin Vercel: tu colección en un repositorio privado de GitHub, con una clave personal guardada solo en este dispositivo

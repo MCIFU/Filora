@@ -95,9 +95,9 @@ function paginaProxima(v, f, rapida = false, qs = null) {
     estado: estrenada ? (f.enCines && f.enCines.length ? "En cines" : "Estrenada") : "Próximamente",
     cuenta: estrenada ? "" : `<div class="px-cuenta"><b>${fecha ? `${fechaLarga(fecha)} ${fecha.slice(0, 4)}` : peli.anio ? `En ${peli.anio}` : "Sin fecha"}</b><span>${fecha ? `Estreno en cines en España · ${faltaPara(fecha)}` : "Fecha de estreno aún sin confirmar"}</span></div>`,
     cifras: `${m ? `<div class="fd-cifra pe-pred">${predCifra(m)}</div>` : ""}${estrenada ? `<div class="fd-cifra" id="fdWebs"></div>` : ""}`,
-    notas: estrenada ? B_NOTAS : "",
+    notas: (estrenada ? B_NOTAS : "") + bloqueAmigos(peli),
     vista: "",
-    acciones: (rapida ? botonPagina(qs) : "") + botonAListas({ ...peli, fa: f.fa }) + (ro() ? "" : `${estrenada ? `<button class="btn btn-primary btn-sm" id="pxVista">${icon("plus")}La he visto</button>` : ""}${yaPend ? `<a class="btn btn-sm" href="#/pendientes">${icon("bookmark")}Ya está en tus pendientes</a>` : `<button class="btn btn-sm ${estrenada ? "" : "btn-primary"}" id="pxPend">${icon("bookmark")}Guardar en pendientes</button>`}`),
+    acciones: (rapida ? botonPagina(qs) : "") + botonAListas({ ...peli, fa: f.fa }) + botonCompartir({ ...peli, fa: f.fa }) + (ro() ? "" : `${estrenada ? `<button class="btn btn-primary btn-sm" id="pxVista">${icon("plus")}La he visto</button>` : ""}${yaPend ? `<a class="btn btn-sm" href="#/pendientes">${icon("bookmark")}Ya está en tus pendientes</a>` : `<button class="btn btn-sm ${estrenada ? "" : "btn-primary"}" id="pxPend">${icon("bookmark")}Guardar en pendientes</button>`}`),
     resena: "",
     extras: estrenada ? B_EXTRAS : "", donde: B_DONDE,
     trama: f.sinopsis ? `<section><div class="sub">Sinopsis</div><p class="ps-bio pe-sin">${esc(f.sinopsis)}</p></section>` : "",
@@ -191,9 +191,9 @@ VIEWS.pelicula = async (v, qs, rapida = false) => {
     cuenta: futura ? `<div class="px-cuenta"><b>${fechas[0] && fechas[0] > todayISO() ? `${fechaLarga(fechas[0])} ${fechas[0].slice(0, 4)}` : anio ? `En ${anio}` : "Sin fecha"}</b><span>${fechas[0] && fechas[0] > todayISO() ? `${fEs ? "Estreno en cines en España" : "Estreno"} · ${faltaPara(fechas[0])}` : "Fecha de estreno aún sin confirmar"}</span></div>` : "",
     cifras: `${mia ? `<div class="fd-cifra fd-tu">${scoreBadge(mia.nota, "lg")}<span><small>Tu nota</small><b>${veredicto(mia.nota)}</b></span></div>` : `<div class="fd-cifra pe-pred" id="pePred"></div>`}
       ${futura ? "" : `<div class="fd-cifra" id="fdWebs"></div>${mia ? `<div class="fd-cifra" id="fdFinal"></div>` : ""}`}`,
-    notas: futura ? "" : B_NOTAS,
+    notas: (futura ? "" : B_NOTAS) + bloqueAmigos({ ...peli, ids: { ...(peli.ids || {}), wikidata: q } }),
     vista: "",
-    acciones: (rapida ? botonPagina(qs) : "") + botonAListas(peli) + (mia ? `<button class="btn btn-primary btn-sm" data-open="${mia.id}">${icon("check")}La has visto · abrir tu ficha</button>`
+    acciones: (rapida ? botonPagina(qs) : "") + botonAListas(peli) + botonCompartir({ ...peli, ids: { ...(peli.ids || {}), wikidata: q } }) + (mia ? `<button class="btn btn-primary btn-sm" data-open="${mia.id}">${icon("check")}La has visto · abrir tu ficha</button>`
       : ro() ? "" : futura ? `<button class="btn btn-primary btn-sm" id="pePend">${icon("bookmark")}Guardar en pendientes</button>` : `<button class="btn btn-primary btn-sm" id="peVista">${icon("plus")}La he visto</button><button class="btn btn-sm" id="pePend">${icon("bookmark")}A pendientes</button>`),
     resena: "",
     extras: B_EXTRAS, donde: B_DONDE,

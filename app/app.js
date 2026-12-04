@@ -70,6 +70,8 @@ const ICONS = {
   eyeoff: '<path d="M3 3l18 18M10.6 5.1A9.8 9.8 0 0 1 12 5c5 0 9 4.5 10 7-.4 1-1.2 2.3-2.4 3.5M6.2 6.2C4.2 7.6 2.8 9.6 2 12c1 2.5 5 7 10 7 1.8 0 3.4-.5 4.8-1.3"/>',
   play: '<circle cx="12" cy="12" r="9"/><path d="m10 8.5 5 3.5-5 3.5z"/>',
   eye: '<path d="M2 12s3.5-7 10-7 10 7 10 7-3.5 7-10 7S2 12 2 12z"/><circle cx="12" cy="12" r="3"/>',
+  share: '<circle cx="18" cy="5" r="2.5"/><circle cx="6" cy="12" r="2.5"/><circle cx="18" cy="19" r="2.5"/><path d="m8.2 10.8 7.6-4.4M8.2 13.2l7.6 4.4"/>',
+  users: '<circle cx="9" cy="8" r="3.5"/><path d="M2.5 20c1-3.5 3.4-5.5 6.5-5.5s5.5 2 6.5 5.5"/><path d="M15.5 4.8a3.5 3.5 0 0 1 0 6.4M18 14.8c1.8.8 3 2.6 3.5 5.2"/>',
   layers: '<path d="m12 3 9 5-9 5-9-5z"/><path d="m3 13 9 5 9-5"/>',
 };
 const icon = (n, fill = false) => `<span class="i"><svg viewBox="0 0 24 24" fill="${fill ? "currentColor" : "none"}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[n] || ""}</svg></span>`;
@@ -644,6 +646,7 @@ const NAV = [
   ["premios", "Premios", "trophy"],
   ["companias", "Compañías", "layers"],
   ["recomendaciones", "Para ti", "target"],
+  ["amigos", "Amigos", "users"],
   ["estadisticas", "Estadísticas", "chart"],
   ["pendientes", "Pendientes", "bookmark"],
   ["ajustes", "Ajustes", "settings"],
@@ -653,7 +656,7 @@ const navItems = () => NAV.filter((n) => !(STATIC && n[0] === "ajustes") && !(ro
 function route() {
   const h = location.hash.replace(/^#\/?/, "");
   const [name, qs] = h.split("?");
-  return { name: navItems().some((n) => n[0] === name) || ["persona", "compania", "pelicula", "buscar", "estrenos", "gustos", "anio", "series", "juntos", "test"].includes(name) ? name : "inicio", qs: new URLSearchParams(qs || "") };
+  return { name: navItems().some((n) => n[0] === name) || ["persona", "compania", "pelicula", "buscar", "estrenos", "gustos", "anio", "series", "juntos", "test", "perfil", "restablecer"].includes(name) ? name : "inicio", qs: new URLSearchParams(qs || "") };
 }
 function renderChrome() {
   const r = route().name;
@@ -739,10 +742,10 @@ const desgloseFinal = (p) => [`Tú ${fmt1(p.nota)}`, ...notasWebDe(p).map(([n, v
 const SECCIONES_INICIO = [
   ["hoy", "Tus 5 películas para hoy"], ["mes", "Tu mes y apuntar lo que viste"], ["cines", "Hoy en tus cines"], ["avisos", "Ya puedes ver (pendientes y novedades)"],
   ["encantar", "Te van a encantar en tus plataformas"], ["sigue", "Sigue con… (directores a medias)"], ["pronto", "Se estrenan pronto y te interesan"],
-  ["ultimas", "Lo último que has visto"], ["taldia", "Tal día como hoy"], ["premios", "Temporada de premios"], ["estrenos", "Todos los próximos estrenos"],
+  ["ultimas", "Lo último que has visto"], ["amigos", "Tus amigos: lo que te recomiendan y lo último que han visto"], ["taldia", "Tal día como hoy"], ["premios", "Temporada de premios"], ["estrenos", "Todos los próximos estrenos"],
 ];
 const ACENTOS = { coral: "#ff6b4a", rojo: "#e5383b", ambar: "#f2a33a", verde: "#2fa36b", azul: "#3d7ff5", violeta: "#8f7cff", rosa: "#e75fa0" };
-const PREF_BASE = { inicio2: ["hoy", "mes", "cines", "avisos", "encantar", "sigue", "pronto", "ultimas", "taldia", "premios"], acento: "coral", texto: 100, densidad: "comoda", notaTarjeta: "final" };
+const PREF_BASE = { inicio2: ["hoy", "mes", "cines", "avisos", "encantar", "sigue", "pronto", "amigos", "ultimas", "taldia", "premios"], acento: "coral", texto: 100, densidad: "comoda", notaTarjeta: "final" };
 function prefs() {
   if (!prefs.v) { try { prefs.v = { ...PREF_BASE, ...JSON.parse(localStorage.getItem("filora.prefs") || "{}") }; } catch (e) { prefs.v = { ...PREF_BASE }; } }
   // dic-2026: secciones nuevas de Inicio; a quien ya tenía su orden se le añaden en su sitio (sin tocar lo demás)
@@ -754,6 +757,12 @@ function prefs() {
       L.splice(ant ? L.indexOf(ant) + 1 : 0, 0, k);
     }
     prefs.v = { ...prefs.v, inicio2: L, inicioV2: 1 };
+  }
+  // dic-2026: fila de tus amigos (antes de «Lo último que has visto»)
+  if (!prefs.v.inicioV3) {
+    const L = [...prefs.v.inicio2];
+    if (!L.includes("amigos")) L.splice(L.includes("ultimas") ? L.indexOf("ultimas") : L.length, 0, "amigos");
+    prefs.v = { ...prefs.v, inicio2: L, inicioV3: 1 };
   }
   return prefs.v;
 }

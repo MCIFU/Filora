@@ -30,6 +30,8 @@ async function cargarPremio(id) {
 // En las categorías de películas, Wikidata añade a veces productores como candidatos (y al revés):
 // cada categoría se queda solo con lo que le toca. También limpia «(película de 2024)».
 function limpiarPremio(D) {
+  // Wikidata o el archivo pueden llegar vacíos o con un error: mejor un aviso claro que «d.categorias is not iterable»
+  if (!D || !Array.isArray(D.categorias)) throw new Error("No se han podido cargar los datos de este premio. Inténtalo dentro de un rato.");
   const titulo = (t) => (t || "").replace(/\s*\((?:película|film|serie)[^)]*\)$/i, "");
   // ¿la categoría premia películas/series o personas? Primero por el nombre; si no, por mayoría
   const dePeli = (c) => /pel[ií]cula|palma|film|documental|programa|serie|cortometraje|largometraje|corto\b|animaci/i.test(c.n) && !/actor|actriz|direc|interpret|guion|gui[oó]n|m[uú]sica|fotograf|montaje|canci/i.test(c.n);

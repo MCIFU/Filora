@@ -1176,6 +1176,124 @@ await prueba("PC: «Completar mi colección» está en Ajustes (en Colección ya
   assert.equal(await p.$("#completarGo"), null);
 });
 
+// ---------------------------------------------------------------- Amigos (app/social.js)
+const AMIGA = { usuario: "ana", nombre: "Ana", publico: true, desde: "2026-01-10", seguidores: 3, siguiendo: 2, amigos: 1, yo: false,
+  relacion: { sigo: true, meSigue: true, pendiente: false, meLoPide: false, amigos: true },
+  peliculas: [
+    { id: "a1", titulo: "Lo imposible", anio: 2012, nota: 8.5, ids: { imdb: "tt1649419", wikidata: "Q20" }, fechaVisto: hoy, resena: "Me hizo llorar", generos: ["Drama"], director: "J. A. Bayona" },
+    { id: "a2", titulo: "El orfanato", anio: 2007, nota: 3, fechaVisto: `${anio}-01-02`, generos: ["Terror"], director: "J. A. Bayona" },
+    { id: "a3", titulo: "El laberinto del fauno", anio: 2006, nota: 9.5, ids: { wikidata: "Q50", imdb: "tt0457430" }, fechaVisto: `${anio}-02-02`, generos: ["Drama", "Fantasía"], director: "Guillermo del Toro", favorita: true },
+  ],
+  pendientes: [], listas: [{ id: "l1", nombre: "Terror para el sábado", items: [{ t: "El orfanato", a: 2007 }], colab: ["marcos"] }] };
+async function conAmigos(p, e) {
+  e.social = [];
+  await p.addInitScript(() => { localStorage.removeItem("cine.pin"); localStorage.setItem("filora.sesion", JSON.stringify({ usuario: "marcos", token: "x" })); });
+  await p.route(`${BASE}/api/**`, (r) => {
+    const u = new URL(r.request().url()), ruta = u.pathname.slice(5), m = r.request().method();
+    const b = r.request().postData() ? JSON.parse(r.request().postData()) : null;
+    if (ruta === "social") return r.fulfill({ json: { siguiendo: { ana: hoy }, seguidores: { ana: hoy, luis: hoy }, solicitudes: { luis: hoy }, enviadas: {}, amigos: ["ana"], publico: false,
+      buzon: [{ id: "b1", de: "ana", fecha: hoy, peli: { titulo: "Mar adentro", anio: 2004, ids: { wikidata: "Q51" } }, msg: "Te va a encantar", nota: 9 }], listasCon: [{ de: "ana", id: "l1", nombre: "Terror para el sábado" }] } });
+    if (ruta === "perfil/ana") return r.fulfill({ json: AMIGA });
+    if (ruta === "perfil/luis") return r.fulfill({ json: { usuario: "luis", publico: false, privado: true, n: 40, media: 6.8, relacion: { sigo: false, meSigue: true, pendiente: false, amigos: false }, seguidores: 1, siguiendo: 1, amigos: 0 } });
+    if (["sugerencias", "gente"].includes(ruta)) return r.fulfill({ json: ruta === "gente" ? [{ usuario: "berta", publico: true, sigo: false, meSigue: false }] : [] });
+    if (ruta.startsWith("solicitud/") || ruta.startsWith("recomendar/") || ruta.startsWith("buzon/") || ruta.startsWith("seguir/") || ruta === "cuenta" || ruta.startsWith("lista/")) {
+      e.social.push([m, ruta, b]); return r.fulfill({ json: ruta === "cuenta" ? { usuario: "marcos", correo: "", publico: false, nombre: "" } : ruta.startsWith("lista/") ? { ...AMIGA.listas[0], items: [...AMIGA.listas[0].items, b.item] } : { ok: true } });
+    }
+    return r.fallback();
+  });
+}
+
+await prueba("Amigos: solicitudes, te recomiendan, lo último que han visto y aceptar", async (p, e) => {
+  await conAmigos(p, e);
+  await ir(p, "#/amigos");
+  await p.waitForSelector(".sc-buzon .sc-bz", { timeout: 8000 });
+  assert.match(await p.textContent(".sc-buzon"), /Mar adentro[\s\S]*Te va a encantar/);
+  assert.match(await p.textContent(".sc-aviso"), /privada/, "avisa de que tu cuenta es privada");
+  await p.waitForSelector("#scActividad .sc-c", { timeout: 8000 });
+  assert.match(await p.textContent("#scActividad"), /Lo imposible/);
+  await p.waitForSelector("#scAmigos .sc-per small", { timeout: 8000 });
+  assert.match(await p.textContent("#scAmigos"), /3 películas/);
+  await p.fill("#scQ", "be");
+  await p.waitForSelector("#scGente .sc-fila", { timeout: 8000 });
+  assert.match(await p.textContent("#scGente"), /berta/);
+  await p.click("[data-scacepta=luis]");
+  await p.waitForFunction(() => true);
+  await new Promise((ok) => setTimeout(ok, 400));
+  assert.deepEqual(e.social[0], ["POST", "solicitud/luis", { aceptar: true, seguirTambien: true }]);
+});
+
+await prueba("Perfil: coincidencia, pestañas y cuenta privada", async (p, e) => {
+  await conAmigos(p, e);
+  await ir(p, "#/perfil?u=ana");
+  await p.waitForSelector(".pf-coinc", { timeout: 8000 });
+  assert.match(await p.textContent(".pf-coinc"), /abéis visto 2 en común/, "dos en común: aún pocas");
+  assert.match(await p.textContent(".pf-cab"), /Amigos/);
+  await p.click(".pf-tabs a:has-text('Gustos')");
+  await p.waitForSelector(".pf-gintro, .empty", { timeout: 8000 });
+  await p.click(".pf-tabs a:has-text('Para vosotros')");
+  await p.waitForSelector("#pfT .sc-sec", { timeout: 8000 });
+  assert.match(await p.textContent("#pfT"), /Le encantaron y te encajan/);
+  await p.click(".pf-tabs a:has-text('Listas')");
+  await p.click("[data-pfl=l1]");
+  assert.match(await p.textContent("#pfT"), /Compartida contigo/);
+  await ir(p, "#/perfil?u=luis");
+  await p.waitForSelector(".pf .empty", { timeout: 8000 });
+  assert.match(await p.textContent(".pf"), /Esta cuenta es privada/);
+  assert.match(await p.textContent(".pf-acc"), /Seguir también/);
+});
+
+await prueba("Ficha: la nota de tus amigos y compartir por WhatsApp o recomendar", async (p, e) => {
+  await conAmigos(p, e);
+  await ir(p, "#/coleccion?ficha=p1");
+  await p.waitForSelector(".sc-fa:not([hidden]) .sc-fa-f", { timeout: 8000 });
+  assert.match(await p.textContent(".sc-fa"), /Ana[\s\S]*8,5[\s\S]*Me hizo llorar/);
+  await p.click("[data-compartir]");
+  await p.waitForSelector(".sc-dest", { timeout: 8000 });
+  assert.match(await p.getAttribute(".sc-d:has-text('WhatsApp')", "href"), /^https:\/\/wa\.me\/\?text=.*Lo%20imposible.*pelicula%3Fq%3DQ20/);
+  await p.waitForSelector(".sc-rec-a", { timeout: 8000 });
+  await p.click(".sc-rec-a input");
+  await p.fill("#scMsg", "Mírala");
+  await p.click("#scEnviar");
+  await new Promise((ok) => setTimeout(ok, 400));
+  const r = e.social.find((x) => x[1] === "recomendar/ana");
+  assert.ok(r, "recomendada a ana");
+  assert.equal(r[2].peli.ids.wikidata, "Q20");
+  assert.equal(r[2].msg, "Mírala");
+});
+
+await prueba("Ver con alguien: elige a un amigo sin códigos", async (p, e) => {
+  await conAmigos(p, e);
+  await ir(p, "#/juntos");
+  await p.waitForSelector(".jt-amg .chip", { timeout: 8000 });
+  await p.click(".jt-amg .chip:has-text('ana')");
+  await p.waitForFunction(() => /u=ana/.test(location.hash) && document.querySelector("#jtRes") && !document.querySelector("#jtRes .cargando-mini") && !/Elige con/.test(document.querySelector("#jtRes").textContent), null, { timeout: 8000 });
+  assert.match(await p.textContent("#jtRes"), /ana|Ana|pocas notas/);
+});
+
+await prueba("Cuenta: crear con correo y cuenta pública; olvidé mi contraseña", async (p, e) => {
+  const enviados = [];
+  await p.route(`${BASE}/api/**`, (r) => { const ruta = new URL(r.request().url()).pathname.slice(5);
+    if (ruta === "registro" || ruta === "olvide") { enviados.push([ruta, JSON.parse(r.request().postData())]); return r.fulfill({ json: ruta === "registro" ? { usuario: "marta", token: "t" } : { ok: true } }); }
+    return r.fallback(); });
+  await p.addInitScript(() => localStorage.removeItem("cine.pin"));
+  await ir(p, "#/inicio");
+  await p.evaluate(() => openLogin("crear"));
+  await p.fill("#cMail", "marta@correo.es");
+  await p.fill("#cUser", "marta");
+  await p.fill("#cPass", "secreta1");
+  await p.fill("#cPass2", "secreta1");
+  assert.equal(await p.getAttribute("#cPass", "autocomplete"), "new-password");
+  await p.click("#cBtn");
+  await p.waitForFunction(() => location.hash === "#/anadir" && document.querySelector("#modal").hidden, null, { timeout: 8000 });
+  assert.deepEqual(enviados[0], ["registro", { usuario: "marta", clave: "secreta1", correo: "marta@correo.es", publico: true }]);
+  await p.evaluate(() => { setSes(null); openLogin("entrar"); });
+  await p.click("#cOlvide");
+  await p.fill("#olvC", "marta@correo.es");
+  await p.click("#olvB");
+  await p.waitForFunction(() => /te acaba de llegar/.test(document.querySelector("#olvE").textContent), null, { timeout: 8000 });
+  assert.deepEqual(enviados[1], ["olvide", { correo: "marta@correo.es" }]);
+});
+
 await navegador.close();
 servidor.close();
 if (fallos) { console.log(`\n${fallos} ${fallos === 1 ? "prueba falla" : "pruebas fallan"}`); process.exit(1); }
