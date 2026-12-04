@@ -28,6 +28,7 @@ import excel  # noqa: E402
 import taquilla
 import imdb_notas  # noqa: E402
 import wmcache  # noqa: E402
+import companias  # noqa: E402
 import webs  # noqa: E402
 import notasweb  # noqa: E402
 import icaa  # noqa: E402
@@ -511,6 +512,9 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_json({t: r for t in ids if (r := imdb_notas.nota(t))})
             if parts[1:] == ["poster"]:
                 return self.send_json(webs.poster_imdb(q1("imdb"), q1("t"), q1("y")))
+            if parts[1:] == ["compania"]:  # una compañía por partes (datos, top, filmo, premios), con copia en disco
+                r = companias.parte(q1("q") or "", q1("parte") or "datos")
+                return self.send_json(r)
             if parts[1:] == ["icaa"]:  # la película en el catálogo del ICAA: distribuidora en España, espectadores, productoras…
                 try:
                     return self.send_json(icaa.pelicula(q1("t"), q1("a"), q1("d"), q1("o"), q1("id")))
@@ -992,7 +996,8 @@ def actualizar(nivel="auto"):
         pasos = [("fichas de FilmAffinity, Letterboxd y SensaCine", lambda: completar_ids_notas(400 if nivel == "mensual" else 60)),
                  ("dónde ver tus pendientes", lambda: plataformas_pendientes(1)),
                  ("datos de España (ICAA)", lambda: completar_icaa(400 if nivel == "mensual" else 40)),
-                 ("notas de las webs", lambda: completar_notas_web(espera=0, viejas=30 if nivel == "mensual" else 60))]
+                 ("notas de las webs", lambda: completar_notas_web(espera=0, viejas=30 if nivel == "mensual" else 60)),
+                 ("compañías del directorio", lambda: companias.preparar(companias.del_directorio(), 80 if nivel == "mensual" else 15))]
         if nivel in ("semanal", "mensual"):
             pasos += [("notas de IMDb", completar_notas_imdb),
                       ("taquilla", lambda: taquilla_al_dia(viejas=365 if nivel == "mensual" else None, limite=800 if nivel == "mensual" else 200)),

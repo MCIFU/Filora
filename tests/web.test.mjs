@@ -572,7 +572,7 @@ await prueba("Compañías: directorio con tus compañías y página de una produ
   await p.waitForFunction(() => /Has visto\s*2\s*de sus\s*3/.test((document.querySelector(".pz-tu") || {}).textContent || ""), null, { timeout: 8000 });
   assert.match(await p.textContent(".pz-tu"), /siguiente para ti\s*Un monstruo viene a verme/i);
   await p.click('[data-cpst="ver"][data-v="faltan"]');
-  assert.deepEqual(await p.$$eval(".pz-rej .pz-pc b", (L) => L.map((b) => b.textContent)), ["Un monstruo viene a verme"]);
+  assert.deepEqual(await p.$$eval(".pz-rej .pz-pc > b", (L) => L.map((b) => b.textContent)), ["Un monstruo viene a verme"]);
   await p.click('[data-cptab="dirs"]');
   assert.match(await p.textContent(".cp-dirs"), /J\. A\. Bayona\s*3 películas · has visto 2/);
   await p.click('[data-cptab="premios"]');
@@ -587,6 +587,29 @@ await prueba("Compañías: directorio con tus compañías y página de una produ
   await p.click('[data-cptab="sobre"]');
   await p.waitForSelector(".cp-fam", { timeout: 8000 });
   assert.match(await p.textContent(".cp-fam"), /Apaches Distribución/);
+});
+
+await prueba("Compañías: las 60 más conocidas salen antes y el resto llega después", async (p) => {
+  const ent = (q) => ({ value: "http://www.wikidata.org/entity/" + q }), v = (x) => ({ value: String(x) });
+  await p.route("https://query.wikidata.org/**", async (r) => {
+    const q = new URL(r.request().url()).searchParams.get("query") || "";
+    if (/wikibase:sitelinks/.test(q)) return r.fulfill({ json: { results: { bindings: Array.from({ length: 130 }, (_, i) => ({ f: ent("Q" + (5000 + i)), rol: v("d"), sl: v(200 - i) })) } } });
+    if (/GROUP_CONCAT\(DISTINCT \?dd/.test(q)) {
+      const ids = [...q.matchAll(/wd:(Q\d+)/g)].map((m) => m[1]);
+      if (!ids.includes("Q5000")) await new Promise((ok) => setTimeout(ok, 2500)); // el resto tarda
+      return r.fulfill({ json: { results: { bindings: ids.map((f) => ({ f: ent(f), tes: v("Película " + f), anio: v(2000 + (+f.slice(1) % 20)) })) } } });
+    }
+    if (/schema:description/.test(q)) return r.fulfill({ json: { results: { bindings: [{ a: v("Distribuidora Grande") }] } } });
+    return r.fulfill({ json: { results: { bindings: [] } } });
+  });
+  await ir(p, "#/compania?q=Q4999");
+  await p.waitForSelector(".pz-rej .pz-pc", { timeout: 8000 });
+  assert.match(await p.textContent(".pz-nombre"), /Distribuidora Grande/);
+  assert.match(await p.textContent(".cpb"), /Cargando el resto de sus películas/, "avisa de que faltan");
+  assert.equal(await p.$$eval(".pz-rej .pz-pc", (L) => L.length), 60);
+  assert.match(await p.textContent(".pz-cifras"), /130\s*Películas/, "el total ya se sabe");
+  await p.waitForFunction(() => !/Cargando el resto/.test(document.querySelector(".cpb").textContent), null, { timeout: 8000 });
+  assert.match(await p.textContent(".pz-ver"), /quedan 70/);
 });
 
 await prueba("Todas las secciones abren sin errores", async (p) => {

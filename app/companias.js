@@ -70,24 +70,69 @@ async function etiquetasWD(ids) {
   const L = [...new Set(ids)].filter((q) => /^Q\d+$/.test(q || ""));
   const out = {};
   for (let i = 0; i < L.length; i += 200) {
-    const filas = await sparqlWD(`SELECT ?x (SAMPLE(?es) AS ?a) (SAMPLE(?en) AS ?b) (SAMPLE(?mu) AS ?c) WHERE { VALUES ?x { ${L.slice(i, i + 200).map((q) => "wd:" + q).join(" ")} }
+    const filas = await sparqlRapido(`SELECT ?x (SAMPLE(?es) AS ?a) (SAMPLE(?en) AS ?b) (SAMPLE(?mu) AS ?c) WHERE { VALUES ?x { ${L.slice(i, i + 200).map((q) => "wd:" + q).join(" ")} }
       OPTIONAL { ?x rdfs:label ?es FILTER(LANG(?es) = "es") } OPTIONAL { ?x rdfs:label ?en FILTER(LANG(?en) = "en") } OPTIONAL { ?x rdfs:label ?mu FILTER(LANG(?mu) = "mul") } } GROUP BY ?x`).catch(() => []);
     for (const f of filas) { const n = (f.a || f.b || f.c || {}).value; if (n) out[qDe(f.x.value)] = n; }
   }
   return out;
 }
+// ---------------------------------------------------------------- velocidad
+// Copias grandes (películas, premios, carteles de cada compañía) en IndexedDB: localStorage se llena enseguida
+// con 1.500 películas por compañía y entonces no guardaba nada. Si la copia ha caducado se usa igual y se renueva detrás.
+const CP_IDB = (() => {
+  let db = null;
+  const abrir = () => db || (db = new Promise((ok, mal) => {
+    try { const r = indexedDB.open("filora-cp", 1); r.onupgradeneeded = () => r.result.createObjectStore("c"); r.onsuccess = () => ok(r.result); r.onerror = () => mal(r.error); }
+    catch (e) { mal(e); }
+  }).catch(() => null));
+  const tx = async (modo, fn) => { const d = await abrir(); if (!d) return null; return new Promise((ok) => { try { const r = fn(d.transaction("c", modo).objectStore("c")); r.onsuccess = () => ok(r.result || null); r.onerror = () => ok(null); } catch (e) { ok(null); } }); };
+  return { leer: (k) => tx("readonly", (o) => o.get(k)), guardar: (k, v) => tx("readwrite", (o) => o.put({ t: Date.now(), v }, k)) };
+})();
+// las copias de antes (en localStorage) ya no se usan: fuera, que ocupaban sitio
+try { for (const k of Object.keys(localStorage)) if (/^filora\.x\.(cfilmo1|cpremios1|ccart)\./.test(k)) localStorage.removeItem(k); } catch (e) { /* */ }
+// lo mismo pedido dos veces (al pasar el ratón por el enlace y al abrir la página) = una sola carga
+const CP_MEM = new Map();
+const cpMemo = (k, fn) => { if (!CP_MEM.has(k)) { const p = fn(); CP_MEM.set(k, p); p.catch(() => CP_MEM.delete(k)); } return CP_MEM.get(k); };
+// con copia (aunque haya caducado: se renueva detrás); sin copia, se carga
+async function cpCopia(k, dias, cargar) {
+  const c = await CP_IDB.leer(k);
+  const nueva = () => cargar().then((v) => { if (v) CP_IDB.guardar(k, v); return v; });
+  if (c && c.v) { if (Date.now() - c.t > dias * 864e5) nueva().catch(() => {}); return c.v; }
+  return nueva();
+}
+// en el PC, server.py lo prepara en paralelo y con copia en disco (tools/companias.py)
+async function cpServidor(q, parte) {
+  if (STATIC) throw new Error("sin servidor");
+  const r = await fetch(`${API}/api/compania?q=${q}&parte=${parte}`);
+  const d = r.ok ? await r.json() : {};
+  if (!d.ok) throw new Error(d.error || "sin datos");
+  return d.ok;
+}
+// WDQS a veces se queda 30-40 s con una consulta que suele tardar 2: si a los 7 s no ha respondido, se repite
+// (otra dirección: un comentario al final) y gana la primera
+function sparqlRapido(q, ms = 7000) {
+  return new Promise((ok, mal) => {
+    let fallos = 0, n = 1, listo = false;
+    const una = (qq) => sparqlWD(qq).then((r) => { if (!listo) { listo = true; ok(r); } }, (e) => { if (++fallos >= n && !listo) { listo = true; mal(e); } });
+    una(q);
+    setTimeout(() => { if (!listo) { n = 2; una(q + "\n#2"); } }, ms);
+  });
+}
+
 // la ficha de la compañía (todo por SPARQL: la API de Wikidata limita antes)
-async function datosCompania(q) {
+function datosCompania(q) { return cpMemo("d." + q, () => datosCompania0(q)); }
+async function datosCompania0(q) {
   const k = "cdatos1." + q, hit = cacheLeer(k, 14);
   if (hit) return hit;
+  try { const I = await cpServidor(q, "datos"); if (I) { cacheGuardar(k, I); return I; } } catch (e) { /* lo hace el navegador */ }
   const lab = (v) => `OPTIONAL { ${v} rdfs:label ?es FILTER(LANG(?es) = "es") } OPTIONAL { ${v} rdfs:label ?en FILTER(LANG(?en) = "en") } OPTIONAL { ${v} rdfs:label ?mu FILTER(LANG(?mu) = "mul") }`;
   const [props, yo, hijas] = await Promise.all([
-    sparqlWD(`SELECT ?p ?v (SAMPLE(?es) AS ?a) (SAMPLE(?en) AS ?b) (SAMPLE(?mu) AS ?c) WHERE {
+    sparqlRapido(`SELECT ?p ?v (SAMPLE(?es) AS ?a) (SAMPLE(?en) AS ?b) (SAMPLE(?mu) AS ?c) WHERE {
       VALUES ?p { wdt:P571 wdt:P576 wdt:P112 wdt:P159 wdt:P17 wdt:P749 wdt:P127 wdt:P355 wdt:P31 wdt:P154 wdt:P856 } wd:${q} ?p ?v . ${lab("?v")} } GROUP BY ?p ?v`),
-    sparqlWD(`SELECT (SAMPLE(?es) AS ?a) (SAMPLE(?en) AS ?b) (SAMPLE(?mu) AS ?c) (SAMPLE(?des) AS ?d1) (SAMPLE(?den) AS ?d2) (SAMPLE(?wes) AS ?w1) (SAMPLE(?wen) AS ?w2) WHERE {
+    sparqlRapido(`SELECT (SAMPLE(?es) AS ?a) (SAMPLE(?en) AS ?b) (SAMPLE(?mu) AS ?c) (SAMPLE(?des) AS ?d1) (SAMPLE(?den) AS ?d2) (SAMPLE(?wes) AS ?w1) (SAMPLE(?wen) AS ?w2) WHERE {
       ${lab(`wd:${q}`)} OPTIONAL { wd:${q} schema:description ?des FILTER(LANG(?des) = "es") } OPTIONAL { wd:${q} schema:description ?den FILTER(LANG(?den) = "en") }
       OPTIONAL { ?x1 schema:about wd:${q} ; schema:isPartOf <https://es.wikipedia.org/> ; schema:name ?wes } OPTIONAL { ?x2 schema:about wd:${q} ; schema:isPartOf <https://en.wikipedia.org/> ; schema:name ?wen } }`),
-    sparqlWD(`SELECT ?v (SAMPLE(?es) AS ?a) (SAMPLE(?en) AS ?b) (SAMPLE(?mu) AS ?c) WHERE { ?v wdt:P749 wd:${q} . ${lab("?v")} } GROUP BY ?v LIMIT 80`).catch(() => []),
+    sparqlRapido(`SELECT ?v (SAMPLE(?es) AS ?a) (SAMPLE(?en) AS ?b) (SAMPLE(?mu) AS ?c) WHERE { ?v wdt:P749 wd:${q} . ${lab("?v")} } GROUP BY ?v LIMIT 80`).catch(() => []),
   ]);
   const Y = yo[0] || {}, val = (o, k2) => (o[k2] ? o[k2].value : null);
   const nombre = val(Y, "a") || val(Y, "b") || val(Y, "c");
@@ -127,67 +172,93 @@ async function resumenCompania(I) {
   return null;
 }
 
-// sus películas (producidas y distribuidas): solo películas, las más conocidas primero si son miles
-async function filmografiaCompania(q) {
-  const k = "cfilmo1." + q, hit = cacheLeer(k, 7);
-  if (hit) return hit;
+// sus películas (producidas y distribuidas): solo películas, las más conocidas primero si son miles.
+// Por partes: alTop recibe enseguida las CP_TOP más conocidas (para pintar ya) y luego llega el resto.
+const CP_TOP = 60;
+function filmografiaCompania(q, alTop) {
+  const p = cpMemo("f." + q, () => cpCopia("cfilmo2." + q, 7, () => filmografiaCompania0(q, (r) => { const m = CP_MEM.get("ft." + q); if (m) m.ok(r); })));
+  if (alTop) {
+    if (!CP_MEM.has("ft." + q)) { let ok; const pr = new Promise((r) => (ok = r)); pr.ok = ok; CP_MEM.set("ft." + q, pr); }
+    CP_MEM.get("ft." + q).then(alTop);
+  }
+  return p;
+}
+async function filmografiaCompania0(q, alTop) {
+  // en el PC: las primeras y el resto, a la vez, al servidor
+  if (!STATIC) {
+    const top = cpServidor(q, "top").then((r) => { alTop(r); return r; });
+    top.catch(() => {});
+    try { return await cpServidor(q, "filmo"); } catch (e) { /* lo hace el navegador */ }
+  }
   const tipos = [...WD_FILM].map((x) => "wd:" + x).join(" ");
-  const filas = await sparqlWD(`SELECT ?f ?rol (SAMPLE(?s) AS ?sl) WHERE { VALUES (?prop ?rol) { (wdt:P272 "p") (wdt:P750 "d") } ?f ?prop wd:${q} .
-    ?f wdt:P31 ?t . VALUES ?t { ${tipos} } OPTIONAL { ?f wikibase:sitelinks ?s } } GROUP BY ?f ?rol`);
+  const filas = await sparqlRapido(`SELECT ?f ?rol (SAMPLE(?s) AS ?sl) WHERE { VALUES (?prop ?rol) { (wdt:P272 "p") (wdt:P750 "d") } ?f ?prop wd:${q} .
+    ?f wdt:P31 ?t . VALUES ?t { ${tipos} } OPTIONAL { ?f wikibase:sitelinks ?s } } GROUP BY ?f ?rol`, 12000);
   const M = new Map();
   for (const b of filas) { const f = qDe(b.f.value), x = M.get(f) || { q: f, roles: [], sl: b.sl ? +b.sl.value : 0 }; if (!x.roles.includes(b.rol.value)) x.roles.push(b.rol.value); M.set(f, x); }
   const todas = [...M.values()].sort((a, b) => b.sl - a.sl);
-  const total = todas.length, prod = todas.filter((x) => x.roles.includes("p")).length, dist = todas.filter((x) => x.roles.includes("d")).length;
+  const base = { total: todas.length, prod: todas.filter((x) => x.roles.includes("p")).length, dist: todas.filter((x) => x.roles.includes("d")).length };
   const L = todas.slice(0, COMP_MAX);
-  if (!L.length) return { total: 0, prod: 0, dist: 0, L: [] };
-  // año, IMDb, dirección (con su nombre) y títulos, por lotes de 150 en la misma consulta (menos peticiones a Wikidata)
+  if (!L.length) return { ...base, L: [] };
+  // año, IMDb, dirección (con su nombre) y títulos: primero las más conocidas; el resto en lotes de 150, 3 a la vez
+  const primeras = await detallesCp(L.slice(0, CP_TOP));
+  alTop({ ...base, L: primeras, parcial: L.length > CP_TOP });
   const lotes = [];
-  for (let i = 0; i < L.length; i += 150) lotes.push(L.slice(i, i + 150));
-  const datos = [];
-  for (let i = 0; i < lotes.length; i += 3) // de 3 en 3: WDQS corta (429) si le llegan muchas a la vez
-    datos.push(...(await Promise.all(lotes.slice(i, i + 3).map((T) => sparqlWD(`SELECT ?f (MIN(?a) AS ?anio) (SAMPLE(?i) AS ?imdb) (SAMPLE(?es) AS ?tes) (SAMPLE(?en) AS ?ten) (SAMPLE(?mu) AS ?tmu) (SAMPLE(?wn) AS ?w)
+  for (let i = CP_TOP; i < L.length; i += 150) lotes.push(L.slice(i, i + 150));
+  const trozos = new Array(lotes.length);
+  let sig = 0;
+  await Promise.all(Array.from({ length: Math.min(3, lotes.length) }, async () => { while (sig < lotes.length) { const i = sig++; trozos[i] = await detallesCp(lotes[i]).catch(() => []); } }));
+  return { ...base, L: [...primeras, ...trozos.flat()] };
+}
+async function detallesCp(T) {
+  const datos = await sparqlRapido(`SELECT ?f (MIN(?a) AS ?anio) (SAMPLE(?i) AS ?imdb) (SAMPLE(?es) AS ?tes) (SAMPLE(?en) AS ?ten) (SAMPLE(?mu) AS ?tmu) (SAMPLE(?wn) AS ?w)
       (GROUP_CONCAT(DISTINCT ?dd; separator="|") AS ?dirs) WHERE { VALUES ?f { ${T.map((x) => "wd:" + x.q).join(" ")} }
       OPTIONAL { ?f wdt:P577 ?d BIND(YEAR(?d) AS ?a) } OPTIONAL { ?f wdt:P345 ?i }
       OPTIONAL { ?f rdfs:label ?es FILTER(LANG(?es) = "es") } OPTIONAL { ?f rdfs:label ?en FILTER(LANG(?en) = "en") } OPTIONAL { ?f rdfs:label ?mu FILTER(LANG(?mu) = "mul") }
       OPTIONAL { ?wa schema:about ?f ; schema:isPartOf <https://en.wikipedia.org/> ; schema:name ?wn }
-      OPTIONAL { ?f wdt:P57 ?di . ?di rdfs:label ?dn FILTER(LANG(?dn) = "en") BIND(CONCAT(STRAFTER(STR(?di), "entity/"), "=", ?dn) AS ?dd) } } GROUP BY ?f`).catch(() => [])))).flat());
+      OPTIONAL { ?f wdt:P57 ?di . ?di rdfs:label ?dn FILTER(LANG(?dn) = "en") BIND(CONCAT(STRAFTER(STR(?di), "entity/"), "=", ?dn) AS ?dd) } } GROUP BY ?f`);
   const D = new Map(datos.map((b) => [qDe(b.f.value), b]));
   const val = (b, k) => (b && b[k] ? b[k].value : null);
   const out = [];
-  for (const x of L) {
+  for (const x of T) {
     const b = D.get(x.q), w = val(b, "w");
     const t = val(b, "tes") || val(b, "ten") || val(b, "tmu") || (w || "").replace(/\s*\((?:\d{4} )?film\)$/i, "");
     if (!t) continue;
     const dirs = val(b, "dirs") ? b.dirs.value.split("|").map((s) => { const [dq, ...n] = s.split("="); return { q: dq, n: n.join("=") }; }).slice(0, 3) : [];
     out.push({ q: x.q, t, anio: val(b, "anio") ? +b.anio.value : null, i: val(b, "imdb"), sl: x.sl, roles: x.roles, dirs, w });
   }
-  const r = { total, prod, dist, L: out };
-  cacheGuardar(k, r);
-  return r;
+  return out;
 }
 
 // nombres de premios en español e inglés (clasePremio mira los dos), con caché por premio
 async function nombresPremio(ids) {
   const C = cacheLeer("npremio1", 60) || {}, L = [...new Set(ids)].filter((q) => !C[q]);
-  for (let i = 0; i < L.length; i += 250) {
-    const filas = await sparqlWD(`SELECT ?x (SAMPLE(?es) AS ?a) (SAMPLE(?en) AS ?b) WHERE { VALUES ?x { ${L.slice(i, i + 250).map((q) => "wd:" + q).join(" ")} }
+  const lotes = [];
+  for (let i = 0; i < L.length; i += 250) lotes.push(L.slice(i, i + 250));
+  await Promise.all(lotes.map(async (T) => {
+    const filas = await sparqlRapido(`SELECT ?x (SAMPLE(?es) AS ?a) (SAMPLE(?en) AS ?b) WHERE { VALUES ?x { ${T.map((q) => "wd:" + q).join(" ")} }
       OPTIONAL { ?x rdfs:label ?es FILTER(LANG(?es) = "es") } OPTIONAL { ?x rdfs:label ?en FILTER(LANG(?en) = "en") } } GROUP BY ?x`).catch(() => []);
     for (const f of filas) C[qDe(f.x.value)] = { es: (f.a || {}).value || "", en: (f.b || {}).value || "" };
-  }
-  cacheGuardar("npremio1", C);
+  }));
+  if (L.length) cacheGuardar("npremio1", C);
   return C;
 }
 // premios y candidaturas de sus películas (solo los que cuentan: clasePremio de extras.js)
-async function premiosCompania(q) {
-  const k = "cpremios1." + q, hit = cacheLeer(k, 14);
-  if (hit) return hit;
-  // sin nombres en la consulta (con rdfs:label tardaba más de un minuto); los nombres, aparte y una vez por premio
-  const filas = await sparqlWD(`SELECT ?f ?pr ?g WHERE { { ?f wdt:P272 wd:${q} } UNION { ?f wdt:P750 wd:${q} }
-    { ?f wdt:P166 ?pr BIND(1 AS ?g) } UNION { ?f wdt:P1411 ?pr BIND(0 AS ?g) } }`);
-  const N = await nombresPremio(filas.map((b) => qDe(b.pr.value)));
+function premiosCompania(q) { return cpMemo("p." + q, () => cpCopia("cpremios2." + q, 14, () => premiosCompania0(q))); }
+async function premiosCompania0(q) {
+  let filas, N;
+  try {
+    // en el PC: filas y nombres de una vez desde el servidor
+    const r = await cpServidor(q, "premios");
+    filas = r.filas; N = Object.fromEntries(Object.entries(r.nombres).map(([k, [es, en]]) => [k, { es, en }]));
+  } catch (e) {
+    // sin nombres en la consulta (con rdfs:label tardaba más de un minuto); los nombres, aparte y una vez por premio
+    filas = (await sparqlRapido(`SELECT ?f ?pr ?g WHERE { { ?f wdt:P272 wd:${q} } UNION { ?f wdt:P750 wd:${q} }
+      { ?f wdt:P166 ?pr BIND(1 AS ?g) } UNION { ?f wdt:P1411 ?pr BIND(0 AS ?g) } }`)).map((b) => [qDe(b.f.value), qDe(b.pr.value), b.g.value === "1" ? 1 : 0]);
+    N = await nombresPremio(filas.map((x) => x[1]));
+  }
   const vistos = new Set(), lista = [];
-  for (const b of filas) {
-    const f = qDe(b.f.value), pr = qDe(b.pr.value), g = b.g.value === "1", n = N[pr];
+  for (const [f, pr, g1] of filas) {
+    const g = !!g1, n = N[pr];
     if (!n || !(n.es || n.en)) continue;
     const c = clasePremio(n.es + " | " + n.en);
     if (c === "basura" || c === "menor") continue;
@@ -197,24 +268,44 @@ async function premiosCompania(q) {
     vistos.add(key + (g ? "|1" : "|0"));
     lista.push({ oq: f, pr, n: n.es || n.en, g, f: c });
   }
-  cacheGuardar(k, lista);
   return lista;
+}
+// al pasar el ratón por un enlace a una compañía (150 ms), se empieza a cargar: al pulsar ya está en camino
+function precargarCompania(q) {
+  if (!/^Q\d+$/.test(q || "") || CP_MEM.has("f." + q)) return;
+  datosCompania(q).catch(() => {}); filmografiaCompania(q).catch(() => {}); premiosCompania(q).catch(() => {});
+}
+{
+  let t = null;
+  document.addEventListener("pointerover", (e) => {
+    const a = e.target.closest && e.target.closest('a[href^="#/compania?q="]');
+    clearTimeout(t);
+    if (a) t = setTimeout(() => precargarCompania((/q=(Q\d+)/.exec(a.getAttribute("href")) || [])[1]), 150);
+  }, { passive: true });
+  document.addEventListener("touchstart", (e) => { const a = e.target.closest && e.target.closest('a[href^="#/compania?q="]'); if (a) precargarCompania((/q=(Q\d+)/.exec(a.getAttribute("href")) || [])[1]); }, { passive: true });
 }
 
 // ---------------------------------------------------------------- tus compañías (de tu colección)
 // cada película vista con id de Wikidata → sus productoras y distribuidoras; y las distribuidoras en España del ICAA
 async function tusCompanias() {
   const P = S.db.peliculas.filter((p) => p.ids && /^Q\d+$/.test(p.ids.wikidata || ""));
-  const firma = `${P.length}.${P.reduce((t, p) => t + +p.ids.wikidata.slice(1), 0) % 1e9}`;
-  let filas = (cacheLeer("tuscomp2", 7) || {})[firma];
-  if (!filas) {
+  // por película y guardado (IndexedDB, 30 días): al añadir una película solo se pregunta por ella
+  const c = await CP_IDB.leer("tuscomp3"), porPeli = c && c.v && Date.now() - c.t < 30 * 864e5 ? c.v : {};
+  const nuevas = P.filter((p) => !porPeli[p.ids.wikidata]);
+  if (nuevas.length) {
     const lotes = [];
-    for (let i = 0; i < P.length; i += 200) lotes.push(P.slice(i, i + 200));
+    for (let i = 0; i < nuevas.length; i += 200) lotes.push(nuevas.slice(i, i + 200));
     // distribuidoras: sin las de otros países (Wikidata apunta también la de Hungría, la de Japón…)
-    filas = (await Promise.all(lotes.map((L) => sparqlWD(`SELECT ?f ?c ?rol WHERE { VALUES ?f { ${L.map((p) => "wd:" + p.ids.wikidata).join(" ")} }
-      { ?f wdt:P272 ?c BIND("p" AS ?rol) } UNION { ?f p:P750 ?st . ?st ps:P750 ?c . OPTIONAL { ?st pq:P17 ?pa } FILTER(!BOUND(?pa) || ?pa IN (wd:Q30, wd:Q29, wd:Q145)) BIND("d" AS ?rol) } }`).catch(() => [])))).flat().map((b) => [qDe(b.f.value), qDe(b.c.value), b.rol.value]);
-    cacheGuardar("tuscomp2", { [firma]: filas });
+    const res = await Promise.all(lotes.map((L) => sparqlRapido(`SELECT ?f ?c ?rol WHERE { VALUES ?f { ${L.map((p) => "wd:" + p.ids.wikidata).join(" ")} }
+      { ?f wdt:P272 ?c BIND("p" AS ?rol) } UNION { ?f p:P750 ?st . ?st ps:P750 ?c . OPTIONAL { ?st pq:P17 ?pa } FILTER(!BOUND(?pa) || ?pa IN (wd:Q30, wd:Q29, wd:Q145)) BIND("d" AS ?rol) } }`).then((r) => [L, r], () => [L, null])));
+    for (const [L, r] of res) {
+      if (!r) continue; // ese lote falló: se vuelve a pedir la próxima vez
+      for (const p of L) porPeli[p.ids.wikidata] = [];
+      for (const b of r) porPeli[qDe(b.f.value)].push([qDe(b.c.value), b.rol.value]);
+    }
+    CP_IDB.guardar("tuscomp3", porPeli);
   }
+  const filas = P.flatMap((p) => (porPeli[p.ids.wikidata] || []).map(([cq, rol]) => [p.ids.wikidata, cq, rol]));
   const porQ = new Map(P.map((p) => [p.ids.wikidata, p]));
   const C = new Map();
   for (const [f, c, rol] of filas) {
@@ -226,7 +317,9 @@ async function tusCompanias() {
   }
   const L = [...C.values()].map((x) => { const notas = [...x.P].map((p) => p.nota).filter((n) => n != null); return { ...x, n: x.P.size, media: notas.length ? mean(notas) : null }; })
     .sort((a, b) => b.n - a.n);
-  const nombres = await etiquetasWD(L.slice(0, 80).map((x) => x.q));
+  // nombres de compañías: guardados 60 días; solo se piden los que falten
+  const nombres = cacheLeer("cpnom1", 60) || {}, faltanN = L.slice(0, 80).map((x) => x.q).filter((q) => !nombres[q]);
+  if (faltanN.length) { Object.assign(nombres, await etiquetasWD(faltanN)); cacheGuardar("cpnom1", nombres); }
   for (const x of L) x.nombre = nombres[x.q] || "";
   // fuera las tiendas y servicios de alquiler digital (iTunes, Microsoft Store…), que Wikidata apunta como distribuidoras;
   // y una sola entrada por nombre (Wikidata tiene a veces dos «Warner Bros. Pictures»)
@@ -335,7 +428,7 @@ const CP = {
       ${st.dec ? `<p class="cp-filtro">${u === 1 ? `En ${st.dec}` : `Años ${st.dec}`} · ${n} ${n === 1 ? "película" : "películas"} <button class="chip" data-cpdec="${st.dec}">Quitar ${icon("x")}</button></p>` : ""}
       ${n ? `<div class="pz-rej">${F.slice(0, tope).map((x) => CP.carta(M, x)).join("")}</div>` : `<p class="dim">No hay ninguna con estos filtros.</p>`}
       ${n > tope ? `<button class="pz-mas pz-ver" data-cpmas="1">Ver ${Math.min(60, n - tope)} más · quedan ${fmtInt(n - tope)}</button>` : ""}
-      ${M.F.total > M.L.length ? `<p class="dim cp-nota">Se muestran las ${fmtInt(M.L.length)} más conocidas de sus ${fmtInt(M.F.total)} películas en Wikidata.</p>` : ""}`;
+      ${M.F.parcial ? `<p class="pz-cargando cp-nota">Cargando el resto de sus películas…</p>` : M.F.total > M.L.length ? `<p class="dim cp-nota">Se muestran las ${fmtInt(M.L.length)} más conocidas de sus ${fmtInt(M.F.total)} películas en Wikidata.</p>` : ""}`;
   },
   directores: (M) => {
     if (!M.L) return `<div class="pz-cargando">Cargando…</div>`;
@@ -426,21 +519,29 @@ VIEWS.compania = async (v, qs) => {
     v.onclick = null;
     return;
   }
-  const filmoP = filmografiaCompania(q), premP = premiosCompania(q);
-  filmoP.catch(() => {}); premP.catch(() => {});
-  let I;
-  try { I = await datosCompania(q); } catch (e) { /* */ }
-  if (!aqui()) return;
-  if (!I) { v.innerHTML = `<div class="empty"><div class="h2">No se ha podido cargar</div>Comprueba tu conexión.</div>`; return; }
   if (S.compania_.q !== q) S.compania_ = { q, tab: qs.get("t") || "", rol: "", ver: "", orden: "fama", dec: null, tope: 60 };
   const st = S.compania_;
-  const M = { I, q, st, F: null, L: null, PR: null, bio: undefined, es: espanaDe(I.nombre, I.alias), oficio: "" };
-  const cart = cacheLeer("ccart." + q, 7) || {};
+  // todo a la vez: ficha, películas (las más conocidas llegan antes) y premios
+  const M = { I: null, q, st, F: null, L: null, PR: null, bio: undefined, es: [], oficio: "" };
+  const mia = indiceColeccion();
+  const prep = (F) => F.L.map((x) => ({ ...x, roles: [...x.roles], dirs: x.dirs || [], m: mia(x.i, x.t) }));
+  let completa = false;
+  const datosP = datosCompania(q);
+  const filmoP = filmografiaCompania(q, (top) => { if (completa || !aqui()) return; M.F = top; M.L = prep(top); calcular(); notasYCarteles(); programar(); });
+  const premP = premiosCompania(q);
+  filmoP.catch(() => {}); premP.catch(() => {}); datosP.catch(() => {});
+  // mientras llega la ficha: el nombre y el logotipo del directorio, si es de las conocidas
+  const delDir = COMP_GRUPOS.flatMap((g) => g[3]).find((x) => x[0] === q), dir = (cacheLeer("compdir1", 365) || {})[q] || {};
+  const provisional = (n) => ({ q, nombre: n, desc: "", alias: [], tipo: [], fundada: dir.fund ? `+${dir.fund}-01-01` : null, cierre: null, fundadores: [], sede: [], pais: [], matriz: [], duenos: [], filiales: [],
+    logo: dir.logo ? fotoCommons(dir.logo, 500) : null, web: null, wikiEs: null, wikiEn: null, provisional: true });
+  if (delDir || nombre) M.I = provisional(delDir ? delDir[1] : nombre);
+  const cart = {};
   const rellenar = () => v.querySelectorAll("[data-fq]").forEach((ph) => { const u = cart[ph.dataset.fq]; if (!u) return;
     ph.outerHTML = `<img src="${esc(u)}" alt="" loading="lazy" referrerpolicy="no-referrer" onerror="this.outerHTML=this.dataset.ph" data-ph="${esc(ph.outerHTML)}">`; });
   const pintar = () => {
     if (!aqui()) return;
-    M.oficio = !M.F ? (I.tipo[0] || "Compañía") : M.F.prod && M.F.dist ? (M.F.dist > M.F.prod * 3 ? "Distribuidora y productora" : "Productora y distribuidora") : M.F.dist ? "Distribuidora" : M.F.prod ? "Productora" : I.tipo[0] || "Compañía";
+    if (!M.I) { v.innerHTML = `<div class="cargando"><span class="bobina"></span>Cargando la compañía…</div>`; return; }
+    M.oficio = !M.F ? (M.I.tipo[0] || "Compañía") : M.F.prod && M.F.dist ? (M.F.dist > M.F.prod * 3 ? "Distribuidora y productora" : "Productora y distribuidora") : M.F.dist ? "Distribuidora" : M.F.prod ? "Productora" : M.I.tipo[0] || "Compañía";
     v.innerHTML = cpFicha(M, st);
     rellenar();
     mejorarFotos(v);
@@ -452,7 +553,7 @@ VIEWS.compania = async (v, qs) => {
     const L = M.L; if (!L) return;
     const hoy = new Date().getFullYear();
     M.ambas = L.some((x) => x.roles.includes("p")) && L.some((x) => x.roles.includes("d"));
-    for (const x of L) if (!x.m && x.anio && x.anio <= hoy) { const m = predict({ titulo: x.t, anio: x.anio, director: x.dirs.map((d) => d.n).join(", "), imdbNota: x.imdb }); x.pct = m.pct; x.crit = m.critica; }
+    for (const x of L) if (!x.m && x.anio && x.anio <= hoy && (x.pct == null || x.imdb !== x._imdbPct)) { const m = predict({ titulo: x.t, anio: x.anio, director: x.dirs.map((d) => d.n).join(", "), imdbNota: x.imdb }); x.pct = m.pct; x.crit = m.critica; x._imdbPct = x.imdb; }
     M.vistas = L.filter((x) => x.m).sort((a, b) => (b.m.nota ?? -1) - (a.m.nota ?? -1));
     const notas = M.vistas.map((x) => x.m.nota).filter((n) => n != null);
     M.media = notas.length ? mean(notas) : null;
@@ -472,6 +573,35 @@ VIEWS.compania = async (v, qs) => {
     for (const x of M.PR || []) { const a = M.porPeli.get(x.oq), mejor = !a || (x.g && !a.g) || (x.g === a.g && rango(x.f) < rango(a.f));
       if (mejor) M.porPeli.set(x.oq, { f: x.f, g: x.g, txt: `${x.g ? "Ganó" : "Candidatura"}: ${x.n}` }); }
   };
+  // notas de IMDb (para el % y la nota de las webs) y carteles de Wikipedia, a la vez; primero las que se ven
+  const pedidosCart = new Set();
+  let cartGuardar = null;
+  const guardarCart = () => { clearTimeout(cartGuardar); cartGuardar = setTimeout(() => CP_IDB.guardar("ccart2." + q, cart), 1500); };
+  async function notasYCarteles() {
+    const L = M.L; if (!L) return;
+    const sinNota = L.filter((x) => x.i && x.imdb === undefined);
+    if (sinNota.length) notasImdbLista(sinNota).then(() => { for (const x of sinNota) if (x.imdb === undefined) x.imdb = null; if (aqui()) { calcular(); programar(); } }).catch(() => {});
+    const orden = [...L].sort((a, b) => b.sl - a.sl).filter((x) => x.w && !cart[x.q] && !pedidosCart.has(x.w)).slice(0, 300);
+    orden.forEach((x) => pedidosCart.add(x.w));
+    for (let i = 0; i < orden.length; i += 100) {
+      const T = orden.slice(i, i + 100);
+      cartelesWiki(T.map((x) => x.w)).then((lote) => { let n = 0; for (const x of T) if (lote[x.w]) { cart[x.q] = lote[x.w]; n++; } if (n && aqui()) { rellenar(); guardarCart(); } }).catch(() => {});
+    }
+  }
+  // los que siguen sin cartel y se ven ahora: el de IMDb
+  let faltanEnCurso = false;
+  async function cartelesQueFaltan() {
+    if (typeof posterWeb !== "function" || faltanEnCurso || !M.L) return;
+    faltanEnCurso = true;
+    try {
+      const vis = [...v.querySelectorAll("[data-fq]")].map((ph) => M.L.find((x) => x.q === ph.dataset.fq)).filter((x) => x && x.i && !cart[x.q]).slice(0, 60);
+      for (let i = 0; i < vis.length; i += 8) {
+        await Promise.all(vis.slice(i, i + 8).map(async (x) => { const r = await posterWeb({ ids: { imdb: x.i } }).catch(() => ({})); if (r && r.poster) cart[x.q] = r.poster; }));
+        if (!aqui()) return;
+        rellenar(); guardarCart();
+      }
+    } finally { faltanEnCurso = false; }
+  }
   // clics (uno para toda la página)
   v.onclick = (e) => {
     const b = e.target.closest("[data-cptab],[data-cpst],[data-cpdec],[data-cpmas]");
@@ -486,35 +616,26 @@ VIEWS.compania = async (v, qs) => {
   v.onchange = (e) => { if (e.target.id === "cpOrden") { st.orden = e.target.value; st.tope = 60; pintar(); cartelesQueFaltan(); } };
 
   pintar();
-  resumenCompania(I).then((r) => { M.bio = r; if (st.tab === "sobre") programar(); }).catch(() => { M.bio = null; });
+  CP_IDB.leer("ccart2." + q).then((c) => { if (c && c.v && Date.now() - c.t < 14 * 864e5) { for (const [k, u] of Object.entries(c.v)) cart[k] = cart[k] || u; if (aqui()) rellenar(); } });
+  // la ficha
+  datosP.then((I) => {
+    if (!aqui()) return;
+    if (!I) { if (!M.I) v.innerHTML = `<div class="empty"><div class="h2">No se ha podido cargar</div>Wikidata no tiene esta compañía.</div>`; return; }
+    M.I = I; M.es = espanaDe(I.nombre, I.alias);
+    programar();
+    resumenCompania(I).then((r) => { M.bio = r; if (st.tab === "sobre") programar(); }).catch(() => { M.bio = null; programar(); });
+  }).catch(() => { if (aqui() && !M.I) v.innerHTML = `<div class="empty"><div class="h2">No se ha podido cargar</div>Wikidata no responde ahora mismo. Prueba dentro de un rato.</div>`; });
   premP.then((r) => { M.PR = r; calcular(); programar(); }).catch(() => { M.PR = []; programar(); });
-  try { M.F = await filmoP; } catch (e) { M.F = { total: 0, prod: 0, dist: 0, L: [] }; }
+  // todas sus películas
+  try { M.F = await filmoP; } catch (e) { M.F = M.F || { total: 0, prod: 0, dist: 0, L: [] }; }
+  completa = true;
   if (!aqui()) return;
-  M.L = M.F.L.map((x) => ({ ...x, roles: [...x.roles], dirs: x.dirs || [] }));
-  const mia = indiceColeccion();
-  for (const x of M.L) x.m = mia(x.i, x.t);
-  calcular(); pintar();
-  // notas de IMDb (para el % y la nota de las webs) y carteles
-  await notasImdbLista(M.L).catch(() => {});
-  if (!aqui()) return;
+  // conserva lo ya calculado de las primeras (notas de IMDb, %)
+  const antes = new Map((M.L || []).map((x) => [x.q, x]));
+  M.L = prep(M.F).map((x) => { const y = antes.get(x.q); return y ? Object.assign(x, { imdb: y.imdb, pct: y.pct, crit: y.crit, _imdbPct: y._imdbPct }) : x; });
   calcular(); programar();
-  const lote = await cartelesWiki([...M.L].sort((a, b) => b.sl - a.sl).map((x) => x.w).filter(Boolean).slice(0, 300)).catch(() => ({}));
-  for (const x of M.L) if (x.w && lote[x.w]) cart[x.q] = lote[x.w];
-  if (!aqui()) return;
-  rellenar();
-  // los que siguen sin cartel y se ven ahora: el de IMDb
-  async function cartelesQueFaltan() {
-    if (typeof posterWeb !== "function") return;
-    const vis = [...v.querySelectorAll("[data-fq]")].map((ph) => M.L.find((x) => x.q === ph.dataset.fq)).filter((x) => x && x.i && !cart[x.q]).slice(0, 60);
-    for (let i = 0; i < vis.length; i += 8) {
-      await Promise.all(vis.slice(i, i + 8).map(async (x) => { const r = await posterWeb({ ids: { imdb: x.i } }).catch(() => ({})); if (r && r.poster) cart[x.q] = r.poster; }));
-      if (!aqui()) return;
-      rellenar();
-    }
-    cacheGuardar("ccart." + q, cart);
-  }
-  await cartelesQueFaltan();
-  cacheGuardar("ccart." + q, cart);
+  await notasYCarteles();
+  setTimeout(() => { if (aqui()) cartelesQueFaltan(); }, 1200);
 };
 
 // tus películas en las que el ICAA dice que esta compañía la distribuyó en España o la produjo
@@ -536,7 +657,7 @@ async function datosDirectorio() {
   const hit = cacheLeer("compdir1", 30);
   if (hit) return hit;
   const ids = COMP_GRUPOS.flatMap((g) => g[3].map((x) => x[0]));
-  const filas = await sparqlWD(`SELECT ?c (SAMPLE(?l) AS ?logo) (MIN(?f) AS ?fund) WHERE { VALUES ?c { ${ids.map((x) => "wd:" + x).join(" ")} }
+  const filas = await sparqlRapido(`SELECT ?c (SAMPLE(?l) AS ?logo) (MIN(?f) AS ?fund) WHERE { VALUES ?c { ${ids.map((x) => "wd:" + x).join(" ")} }
     OPTIONAL { ?c wdt:P154 ?l } OPTIONAL { ?c wdt:P571 ?f } } GROUP BY ?c`);
   const out = {};
   for (const b of filas) out[qDe(b.c.value)] = { logo: b.logo ? decodeURIComponent(b.logo.value.split("/").pop()) : null, fund: b.fund ? anioWD(b.fund.value) : null };
