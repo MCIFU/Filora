@@ -82,7 +82,7 @@ const pintaFicha = (B) => `<article class="fd fd-${B.modo}">
         ${B.notas || ""}
         ${fdResena(B)}
         ${B.trama}${B.reparto}${B.taquilla}${B.extras}
-        <footer class="fdc-pie"><div class="sub">Más información</div>${B.enlaces}</footer>
+        <footer class="fdc-pie"><div class="sub">También en</div>${B.enlaces}</footer>
       </div>
     </div>${B.similares}</article>`;
 

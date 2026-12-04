@@ -94,7 +94,7 @@ function resumenPg(C) {
       <div>${B.taquilla}${C.futura || !C.ids.imdb ? "" : `<button class="pgc-ir" data-ir="taquilla">Toda la taquilla: países, semanas y estrenos</button>`}</div>
       <div>${B.extras}<button class="pgc-ir" data-ir="premios">Todos los premios y candidaturas</button></div>
       <div id="pgEmp"></div>
-      <footer class="fdc-pie"><div class="sub">Más información</div>${B.enlaces}</footer>
+      <footer class="fdc-pie"><div class="sub">También en</div>${B.enlaces}</footer>
     </aside>
   </div>`;
 }

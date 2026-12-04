@@ -710,8 +710,8 @@ code { background: var(--butaca); padding: 2px 6px; border-radius: 2px; font-siz
   :root:not([data-theme="dark"]) {
   --sala: #f5f3fb; --sala-2: #ebe7f7; --butaca: #ffffff; --butaca-2: #e4dff4; --surface-3: #d6cfee;
   --papel: #1b1640; --papel-2: #423c69; --papel-3: #5e5885; --tinta: #f7f5ff;
-  --telon: #e8502e; --telon-2: #c9411f; --bombilla: #5b46e0; --salida: #18884a;
-  --fg-rgb: 27, 22, 64; --bg-rgb: 245, 243, 251; --acento-rgb: 91, 70, 224;
+  --telon: #e8502e; --telon-2: #c9411f; --bombilla: #5a4dbf; --salida: #18884a;
+  --fg-rgb: 27, 22, 64; --bg-rgb: 245, 243, 251; --acento-rgb: 90, 77, 191;
   --linea: rgba(27, 22, 64, .12); --linea-2: rgba(27, 22, 64, .26);
   --sombra: rgba(38, 28, 92, .38); --cartel: #e2ddf2; --hoja: #fdfcff;
   color-scheme: light;
@@ -723,8 +723,8 @@ code { background: var(--butaca); padding: 2px 6px; border-radius: 2px; font-siz
 :root[data-theme="light"] {
   --sala: #f5f3fb; --sala-2: #ebe7f7; --butaca: #ffffff; --butaca-2: #e4dff4; --surface-3: #d6cfee;
   --papel: #1b1640; --papel-2: #423c69; --papel-3: #5e5885; --tinta: #f7f5ff;
-  --telon: #e8502e; --telon-2: #c9411f; --bombilla: #5b46e0; --salida: #18884a;
-  --fg-rgb: 27, 22, 64; --bg-rgb: 245, 243, 251; --acento-rgb: 91, 70, 224;
+  --telon: #e8502e; --telon-2: #c9411f; --bombilla: #5a4dbf; --salida: #18884a;
+  --fg-rgb: 27, 22, 64; --bg-rgb: 245, 243, 251; --acento-rgb: 90, 77, 191;
   --linea: rgba(27, 22, 64, .12); --linea-2: rgba(27, 22, 64, .26);
   --sombra: rgba(38, 28, 92, .38); --cartel: #e2ddf2; --hoja: #fdfcff;
   color-scheme: light;
@@ -3548,3 +3548,18 @@ td .pz-gana { position: static; display: inline-grid; width: 20px; height: 20px;
 :root[data-theme="light"] .top { background: rgba(255, 255, 255, .86); }
 :root[data-theme="light"] :is(.input, .textarea) { background-color: #fff; }
 :root[data-theme="light"] .select { background-color: #fff; }
+
+/* ---------------- apariencia 2 (dic-2026) ---------------- */
+/* botones pequeños: dos tamaños, 36 px en barras de herramientas y 32 px dentro de una tarjeta o sobre un cartel */
+:is(.xl-act, .pz-tu-dl, .fd-top) .icon-btn { width: 36px; height: 36px; }
+:is(.rm-acc, .pd3-acc, .pr-mover, .lsa-bt) .icon-btn { width: 32px; height: 32px; }
+:is(.rm-acc, .pd3-acc, .pr-mover, .lsa-bt, .fd-top) .icon-btn :is(.i, svg) { width: 16px; height: 16px; }
+.chip, .btn-sm { border-radius: 3px; }
+/* estados vacíos: tira de carteles atenuados encima del texto */
+.elige-cines { position: relative; overflow: hidden; }
+.elige-cines > .vac-tira, .vac-tira { flex: 1 1 100%; display: flex; gap: 10px; margin: -6px 0 6px; overflow: hidden; }
+.vac-tira span { flex: none; width: 74px; aspect-ratio: 2 / 3; overflow: hidden; background: var(--cartel); opacity: .55; filter: saturate(.6); }
+.vac-tira img { width: 100%; height: 100%; object-fit: cover; }
+.empty { padding: 64px 20px; }
+.empty .h2 { font-size: clamp(22px, 2vw, 28px); }
+@media (max-width: 760px) { .vac-tira span { width: 58px; } }

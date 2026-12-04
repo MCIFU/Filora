@@ -226,7 +226,7 @@ function openFilm(id) {
     reparto: `<section id="fReparto" class="fx-sec" hidden></section>`,
     trailer: `<section id="fTrailer" class="fx-sec">${trailerHTML(p)}</section>`,
     taquilla: `<section id="fTaquilla" class="fx-sec">${taquillaHTML(p)}</section>`,
-    enlaces: linksHTML(p),
+    enlaces: linksHTML(p, true),
     similares: similares.length ? `<div class="sub">Del mismo director en tu colección</div><div class="strip">${similares.map((x) => pcard(x)).join("")}</div>` : "",
   };
   modal(`<div class="sheet-body fc">${pintaFicha(B)}</div>`, "narrow fc-sheet fd-sheet");

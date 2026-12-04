@@ -49,7 +49,7 @@ VIEWS.juntos = (v, qs) => {
   const sel = conU ? null : amigos.find((a) => a.nombre === qs.get("con")) || (qs.get("con") ? null : amigos[0]);
   v.innerHTML = `
   <div class="page-head"><div><h1 class="h1">Ver con alguien</h1>
-    <p>Elige a un amigo de Filora (o pega el código de quien no tenga cuenta) y te propongo películas que no ha visto ninguno de los dos y que os encajan a ambos.</p></div>
+    <p>Películas que no ha visto ninguno de los dos y que os encajan a ambos.</p></div>
     <div style="display:flex;gap:8px;flex-wrap:wrap"><button class="btn" id="jtCopiar">${icon("upload")}Copiar mi código</button></div></div>
   <div id="jtAmg"></div>
   <details class="jt-cod-d" ${!conU && (amigos.length || !(typeof socSes === "function" && socSes())) ? "open" : ""}><summary>Sin cuenta: con un código</summary>

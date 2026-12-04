@@ -105,7 +105,7 @@ function paginaProxima(v, f, rapida = false, qs = null) {
     trailer: `<section>${trailerHTML(peli)}</section>`, taquilla: "",
     ficha: fdDl([fdCredito("Dirección", dirsP.join(" · ")), fdCredito("Duración", peli.duracion ? durTxt(peli.duracion) : ""),
       fdCredito("Estreno", fecha ? `${fechaLarga(fecha)} ${fecha.slice(0, 4)}` : peli.anio || ""), fdCredito("País", esc(peli.pais)), fdCredito("Género", esc(peli.generos.join(" · ")))]),
-    enlaces: linksHTML(peli), similares: "",
+    enlaces: linksHTML(peli, estrenada), similares: "",
   };
   v.innerHTML = rapida ? pintaFicha(B) : `<div class="pg">${pintaFicha(B)}</div>`;
   cargarDonde({ ...peli, fa: (f.ids || {}).filmaffinity });
@@ -204,7 +204,7 @@ VIEWS.pelicula = async (v, qs, rapida = false) => {
     ficha: fdDl([fdCredito("Dirección", gente(dirs)), fdCredito("Guion", gente(guion)), fdCredito("Música", gente(musica)),
       fdCredito("Duración", peli.duracion ? `${Math.floor(peli.duracion / 60)} h ${String(peli.duracion % 60).padStart(2, "0")} min` : ""),
       fdCredito("Estreno", anio || ""), fdCredito("País", esc(pais.slice(0, 4).join(", "))), fdCredito("Idioma", esc(idiomas.slice(0, 3).join(", "))), fdCredito("Género", esc(peli.generos.join(" · ")))]),
-    enlaces: linksHTML(peli), similares: "",
+    enlaces: linksHTML(peli, !futura), similares: "",
   };
   if (rapida) v.innerHTML = pintaFicha(B);
   else paginaCompleta(v, { B, e, q, peli, ids, mia, futura, vivo, tab: qs.get("tab") });

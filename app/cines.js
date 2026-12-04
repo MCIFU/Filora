@@ -112,9 +112,15 @@ async function openCines() {
     } catch (e) { toast(e.message, "x"); }
   };
 }
+// Estados vacíos: una tira de carteles atenuados (lo que verías) en vez de un hueco
+function tiraVacia(n = 7) {
+  const est = (S.est && (S.est.estrenos || S.est)) || [];
+  const L = (Array.isArray(est) ? est : []).filter((e) => e.poster).slice(0, n);
+  return L.length ? `<div class="vac-tira" aria-hidden="true">${L.map((e) => `<span><img src="${esc(e.poster)}" alt="" loading="lazy" onerror="this.parentNode.remove()"></span>`).join("")}</div>` : "";
+}
 function elegirCinesHTML(titulo = "¿A qué cines vas?") {
-  return `<div class="card elige-cines"><div><div class="h2" style="margin:0 0 6px">${titulo}</div>
-    <p class="muted" style="margin:0">Usa tu ubicación o escribe tu ciudad y elige tus cines para ver sus sesiones de hoy, ordenadas por lo que encajan contigo.</p></div>
+  return `<div class="card elige-cines">${tiraVacia()}<div><div class="h2" style="margin:0 0 6px">${titulo}</div>
+    <p class="muted" style="margin:0">Elige tus cines y verás sus sesiones de hoy, ordenadas por lo que encajan contigo.</p></div>
     <button class="btn btn-primary" data-cines>${icon("pin")}Elegir mis cines</button></div>`;
 }
 

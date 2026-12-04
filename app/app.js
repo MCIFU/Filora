@@ -128,7 +128,9 @@ const LOGOS = { FA: "filmaffinity", IMDb: "imdb", RT: "rottentomatoes", SC: "sen
 const logoWeb = (sigla, color) => LOGOS[sigla]
   ? `<img class="logo logo-img" src="img/logos/${LOGOS[sigla]}.png" alt="" width="30" height="30" loading="lazy">`
   : `<span class="logo" style="background:${color}">${sigla}</span>`;
-const linksHTML = (p) => `<div class="links">${extLinks(p).map((l) => `<a class="ext" href="${esc(l.u)}" target="_blank" rel="noopener">${logoWeb(l.l, l.c)}${l.n}</a>`).join("")}</div>`;
+// sinNotas: sin las 4 webs de notas (la ficha ya las enseña arriba con su nota y su enlace)
+const WEBS_NOTA = ["FilmAffinity", "IMDb", "SensaCine", "Letterboxd"];
+const linksHTML = (p, sinNotas) => `<div class="links">${extLinks(p).filter((l) => !sinNotas || !WEBS_NOTA.includes(l.n)).map((l) => `<a class="ext" href="${esc(l.u)}" target="_blank" rel="noopener">${logoWeb(l.l, l.c)}${l.n}</a>`).join("")}</div>`;
 
 // ---------------------------------------------------------------- estado + API
 const S = {
