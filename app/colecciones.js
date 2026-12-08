@@ -231,6 +231,7 @@ function openFilm(id) {
     similares: similares.length ? `<div class="sub">Del mismo director en tu colección</div><div class="strip">${similares.map((x) => pcard(x)).join("")}</div>` : "",
   };
   modal(`<div class="sheet-body fc">${pintaFicha(B)}</div>`, "narrow fc-sheet fd-sheet");
+  tintarFichas($("#modal"));
   if (typeof cargarExtras === "function") cargarExtras(p);
   $("#modal").dataset.film = p.id;
   cargarDonde(p, p.id);

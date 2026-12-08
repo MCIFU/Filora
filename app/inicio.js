@@ -68,12 +68,29 @@ async function cincoParaHoy(D) {
   return cinco.sort((a, b) => b.m.pct - a.m.pct);
 }
 
+// ---- fondo de la portada (Personalizar › Detalles): el cartel de la película que enseña (por defecto), el de tu favorita,
+// el de la última que viste o ninguno
+function fondoInicio(h) {
+  const modo = prefs().fondoInicio, P = (S.db && S.db.peliculas || []).filter((p) => p.poster);
+  if (modo === "no") return null;
+  if (modo === "favorita") {
+    const L = P.filter((p) => p.favorita), base = L.length ? L : P;
+    const m = base.reduce((a, p) => (a && (a.nota ?? -1) >= (p.nota ?? -1) ? a : p), null);
+    return m ? m.poster : h.poster;
+  }
+  if (modo === "ultima") {
+    const m = P.reduce((a, p) => (a && (a.fechaVisto || a.añadido || "") >= (p.fechaVisto || p.añadido || "") ? a : p), null);
+    return m ? m.poster : h.poster;
+  }
+  return h.poster;
+}
 // ---- portada: una de las 5, con flechas a los lados
 function portadaHoy(L, i) {
   const n = L.length, h = L[i];
   const flecha = (d, ic, txt) => (n > 1 ? `<button class="ia-flecha ia-${d}" data-hoy="${d}" aria-label="${txt}" title="${txt}">${icon(ic)}</button>` : "");
   const enlace = h.fuente === "cine" && h.fa ? `#/pelicula?fa=${h.fa}` : fichaDe(h);
-  return `${h.poster ? `<div class="ia-fondo" style="background-image:url('${esc(h.poster)}')"></div>` : ""}
+  const fondo = fondoInicio(h);
+  return `${fondo ? `<div class="ia-fondo" style="background-image:url('${esc(fondo)}')"></div>` : ""}
     ${flecha("ant", "chevleft", "Anterior")}
     <div class="ia-hero-in">
       <a class="ia-cartel" href="${enlace}">${posterHTML(h)}</a>

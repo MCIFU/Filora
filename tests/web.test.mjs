@@ -98,7 +98,7 @@ async function preparar(pagina, estado) {
     if (ruta === "db") return estado.lento ? setTimeout(() => r.fulfill({ json: estado.db }), 3000) : r.fulfill({ json: estado.db });
     if (ruta === "peliculas" && m === "POST") { const b = JSON.parse(r.request().postData()); estado.post = b; const p = { ...b, id: "p9", "añadido": new Date().toISOString() }; estado.db.peliculas.push(p); return r.fulfill({ json: p }); }
     if (ruta === "sync" && m === "POST") { const b = JSON.parse(r.request().postData()); for (const col of ["peliculas", "series", "pendientes"]) for (const it of b[col] || []) { const i = estado.db[col].findIndex((x) => x.id === it.id); if (i >= 0) estado.db[col][i] = it; else estado.db[col].push(it); } estado.syncs = (estado.syncs || 0) + 1; return r.fulfill({ json: estado.db }); }
-    if (ruta === "preferencias" && m === "PUT") { const b = JSON.parse(r.request().postData()); estado.db.preferencias = { ...(estado.db.preferencias || {}), ...(Array.isArray(b.cines) ? { cines: b.cines } : {}), ...("gustos" in b ? { gustos: b.gustos } : {}), ...(Array.isArray(b.listas) ? { listas: b.listas } : {}), mod: new Date().toISOString() }; return r.fulfill({ json: estado.db.preferencias }); }
+    if (ruta === "preferencias" && m === "PUT") { const b = JSON.parse(r.request().postData()); estado.db.preferencias = { ...(estado.db.preferencias || {}), ...(Array.isArray(b.cines) ? { cines: b.cines } : {}), ...("gustos" in b ? { gustos: b.gustos } : {}), ...(Array.isArray(b.listas) ? { listas: b.listas } : {}), ...(b.personalizar ? { personalizar: b.personalizar } : {}), mod: new Date().toISOString() }; return r.fulfill({ json: estado.db.preferencias }); }
     if (ruta === "pendientes" && m === "POST") { const w = { ...JSON.parse(r.request().postData()), id: "w" + (estado.db.pendientes.length + 9) }; estado.db.pendientes.push(w); return r.fulfill({ json: w }); }
     if (ruta.startsWith("pendientes/") && m === "DELETE") { const id = ruta.split("/")[1]; estado.db.pendientes = estado.db.pendientes.filter((x) => x.id !== id); return r.fulfill({ json: { ok: true } }); }
     if (ruta.startsWith("pendientes/") && m === "PUT") { const id = ruta.split("/")[1], w = estado.db.pendientes.find((x) => x.id === id); if (!w) return r.fulfill({ status: 404, json: { error: "No existe" } }); Object.assign(w, JSON.parse(r.request().postData())); return r.fulfill({ json: w }); }
@@ -1031,6 +1031,45 @@ await prueba("Personalizar 2: vetos, peso de la crítica, nota final, escala, me
   await ir(p, "");
   await p.waitForFunction(() => location.hash === "#/pendientes", null, { timeout: 8000 });
   await p.evaluate(() => localStorage.removeItem("filora.prefs"));
+});
+
+await prueba("Personalizar 3: temas de colores, letras, formas, vista previa, apariencias guardadas y con tu cuenta", async (p, e) => {
+  await ir(p, "#/personalizar");
+  await p.waitForSelector(".pr-prev .pcard", { timeout: 8000 });
+  await p.click('[data-paleta="neon"]');
+  await p.click('[data-fuentes="clasica"]');
+  await p.click('#prNotaEst [data-v="estrellas"]');
+  await p.click('#prEsquinas [data-v="redondas"]');
+  await p.click('#prColNotas [data-v="daltonico"]');
+  await p.click('#prMayus [data-v="no"]');
+  await p.check('[data-pref="grano"]');
+  const r = await p.evaluate(() => { const cs = getComputedStyle(document.documentElement);
+    return { sala: cs.getPropertyValue("--sala").trim(), tema: document.documentElement.dataset.theme, display: cs.getPropertyValue("--display"), fuentes: !!document.getElementById("fuentesExtra"),
+      clases: ["redondo", "sin-mayus", "grano"].every((c) => document.documentElement.classList.contains(c)), estrellas: !!document.querySelector(".pr-prev .score.est"),
+      icono: document.querySelector('link[rel="icon"]').href.includes(encodeURIComponent("#07070f")), color: scoreColor(9) }; });
+  assert.equal(r.sala, "#07070f"); assert.equal(r.tema, "dark", "Neón solo es oscuro");
+  assert.match(r.display, /Fraunces/); assert.ok(r.fuentes, "las letras se cargan");
+  assert.ok(r.clases); assert.ok(r.estrellas, "la vista previa ya enseña estrellas"); assert.ok(r.icono, "el icono de la pestaña con tus colores");
+  assert.match(r.color, /^hsl\(208 /, "notas altas en azul (daltonismo)");
+  // guardar la apariencia, volver a lo de siempre y recuperarla con un clic
+  await p.fill("#prApaNombre", "Noche"); await p.click("#prApaGuardar");
+  await p.waitForSelector('[data-apa="0"]', { timeout: 5000 });
+  await p.click("#prReset");
+  await p.waitForFunction(() => !document.documentElement.classList.contains("grano"), null, { timeout: 5000 });
+  assert.equal(await p.evaluate(() => document.documentElement.style.getPropertyValue("--sala")), "", "vuelve al tema de siempre");
+  await p.click('[data-apa="0"]');
+  await p.waitForFunction(() => document.documentElement.dataset.paleta === "neon" && document.documentElement.classList.contains("grano"), null, { timeout: 5000 });
+  // con tu cuenta: se guarda en tu perfil
+  for (let i = 0; i < 30 && !(e.db.preferencias.personalizar && e.db.preferencias.personalizar.d.paleta === "neon"); i++) await p.waitForTimeout(100);
+  assert.equal(e.db.preferencias.personalizar.d.paleta, "neon", "Personalizar va en tu perfil");
+  assert.equal(e.db.preferencias.cines[0].id, 402, "tus cines siguen ahí");
+  // y otro dispositivo con una versión más nueva en la cuenta la recibe
+  e.db.preferencias.personalizar = { t: "2099-01-01T00:00:00.000Z", d: { paleta: "papel", fuentes: "editorial", notaEstilo: "circulo" } };
+  e.db.preferencias.mod = "2099-01-01T00:00:00";
+  await p.evaluate(() => loadAll());
+  const r2 = await p.evaluate(() => ({ pal: document.documentElement.dataset.paleta, f: prefs().fuentes, apas: (prefs().apariencias || []).length }));
+  assert.equal(r2.pal, "papel"); assert.equal(r2.f, "editorial");
+  await p.evaluate(() => { localStorage.removeItem("filora.prefs"); localStorage.removeItem("filora.tema"); });
 });
 
 await prueba("Inicio: tus 5 películas para hoy se cambian con las flechas, con «Tu mes» y sin Olimpo", async (p, e) => {

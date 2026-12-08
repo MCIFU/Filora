@@ -108,6 +108,7 @@ function paginaProxima(v, f, rapida = false, qs = null) {
     enlaces: linksHTML(peli, estrenada), similares: "",
   };
   v.innerHTML = rapida ? pintaFicha(B) : `<div class="pg">${pintaFicha(B)}</div>`;
+  tintarFichas(v);
   cargarDonde({ ...peli, fa: (f.ids || {}).filmaffinity });
   if (typeof mejorarFotos === "function") mejorarFotos(v);
   if (estrenada) cargarExtras(peli);
@@ -206,7 +207,7 @@ VIEWS.pelicula = async (v, qs, rapida = false) => {
       fdCredito("Estreno", anio || ""), fdCredito("País", esc(pais.slice(0, 4).join(", "))), fdCredito("Idioma", esc(idiomas.slice(0, 3).join(", "))), fdCredito("Género", esc(peli.generos.join(" · ")))]),
     enlaces: linksHTML(peli, !futura), similares: "",
   };
-  if (rapida) v.innerHTML = pintaFicha(B);
+  if (rapida) { v.innerHTML = pintaFicha(B); tintarFichas(v); }
   else paginaCompleta(v, { B, e, q, peli, ids, mia, futura, vivo, tab: qs.get("tab") });
   cargarDonde({ ...peli, futura });
   if (ids.imdb) fetch(`${API_WEB}/api/taquilla?imdb=${ids.imdb}`).then((r) => r.json()).then((r) => {

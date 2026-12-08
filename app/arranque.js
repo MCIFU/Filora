@@ -102,21 +102,21 @@ window.addEventListener("hashchange", () => { closeModal(); render(); });
   const b = document.getElementById("tema");
   const nombres = { "": "automático", light: "claro", dark: "oscuro" };
   const pintar = () => {
-    const t = document.documentElement.dataset.theme || "";
+    const t = temaGuardado();
     b.setAttribute("aria-label", `Tema: ${nombres[t]}. Cambiar`);
     b.dataset.tip = `Tema ${nombres[t]}`;
-    document.querySelectorAll('meta[name="theme-color"]').forEach((m) => {
-      const claro = t === "light" || (!t && matchMedia("(prefers-color-scheme: light)").matches);
-      m.content = claro ? "#f5f3fb" : "#13102e";
-    });
   };
   b.onclick = () => {
-    const sig = { "": "light", light: "dark", dark: "" }[document.documentElement.dataset.theme || ""];
-    if (sig) document.documentElement.dataset.theme = sig; else delete document.documentElement.dataset.theme;
-    try { sig ? localStorage.setItem("filora.tema", sig) : localStorage.removeItem("filora.tema"); } catch (e) {}
+    const sig = { "": "light", light: "dark", dark: "" }[temaGuardado()];
+    guardarTema(sig);
+    guardarPrefs({ temaSinc: sig });
+    // un tema de colores que solo tiene versión oscura (o clara) no cambia: se avisa
+    const E = esquemaPaleta();
+    if (sig && E.es !== sig) toast(`El tema «${E.pal.n}» solo es ${E.es === "dark" ? "oscuro" : "claro"}; cámbialo en Personalizar`, "spark");
     pintar();
+    if (route().name === "personalizar") { render._keep = true; render(); }
   };
-  matchMedia("(prefers-color-scheme: light)").addEventListener?.("change", pintar);
+  matchMedia("(prefers-color-scheme: light)").addEventListener?.("change", () => { aplicarPrefs(); pintar(); });
   pintar();
 })();
 

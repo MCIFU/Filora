@@ -588,10 +588,116 @@ async function addPending(item, motivo) {
   } catch (e) { S.db.pendientes = S.db.pendientes.filter((x) => x.id !== tmp.id); toast(`No se guardó en pendientes: ${e.message}`, "x"); if (route().name === "pendientes") { render._keep = true; render(); } }
 }
 
-// ---------------------------------------------------------------- Personalizar (en este navegador)
+// ---------------------------------------------------------------- Personalizar › Apariencia (colores, letras, formas, tus apariencias y vista previa)
+function aparienciaHTML(P, seg) {
+  const tema = temaGuardado();
+  const muestraPal = (k, x) => { const T = x.oscuro || x.claro || { sala: "#13102e", papel: "#efeaff", bombilla: "#8f7cff" };
+    return `<button type="button" class="pr-pal ${(P.paleta || "proyector") === k ? "on" : ""}" data-paleta="${k}" style="--s:${T.sala};--p:${T.papel};--a:${x.ac};--b:${T.bombilla}">
+      <span class="pr-pal-m"><i></i><i></i><i></i></span><b>${esc(x.n)}</b><small>${esc(x.d)}${x.oscuro && !x.claro ? " · solo oscuro" : !x.oscuro && x.claro ? " · solo claro" : ""}</small></button>`; };
+  const libre = (id, val) => `<label class="pr-libre" title="Elegir otro color"><input type="color" id="${id}" value="${hexRgb(val) ? val : "#ff6b4a"}"><span>Otro</span></label>`;
+  const ac = P.acento || "coral", ac2 = P.acento2 || "auto";
+  const escalaNotas = Array.from({ length: 11 }, (_, n) => `<span style="background:${scoreColor(n)}">${n}</span>`).join("");
+  const gens = Object.keys(GEN_HUE).map((g) => `<div class="pr-gen"><i style="--h:${GEN_HUE[g]}"></i><span>${esc(g)}</span><input type="range" min="0" max="359" step="1" value="${GEN_HUE[g]}" data-genhue="${esc(g)}" aria-label="Color de ${esc(g)}"></div>`).join("");
+  const fuente = (k, x) => `<button type="button" class="pr-fuente ${(P.fuentes || "proyector") === k ? "on" : ""}" data-fuentes="${k}" style="${x.display ? `--fd:${esc(x.display)};--ft:${esc(x.texto)}` : ""}"><b>Aa · Cine</b><span>${esc(x.n)}</span><small>${esc(x.d)}</small></button>`;
+  const L = P.apariencias || [];
+  const chk = (k, txt, extra = "") => `<label class="pr-check"><input type="checkbox" data-pref="${k}" ${P[k] ? "checked" : ""}><span>${txt}</span></label>${extra}`;
+  return `
+  <section class="pr-apa">
+    <div class="pr-apa-ctl">
+      <section class="pr-card"><h3>Colores</h3>
+        <div class="pr-fila"><span>Claro u oscuro</span>${seg("prTema", [["", "Como el sistema"], ["dark", "Oscuro"], ["light", "Claro"]], tema)}</div>
+        <div class="pr-fila"><span>Tema de colores</span><div class="pr-pals">${Object.entries(PALETAS).map(([k, x]) => muestraPal(k, x)).join("")}</div></div>
+        <div class="pr-fila"><span>Color de acento</span><div class="pr-colores"><button type="button" class="pr-color auto ${ac === "auto" ? "on" : ""}" data-acento="auto" title="El del tema" aria-label="El del tema">A</button>${Object.entries(ACENTOS).map(([k, c]) => `<button type="button" class="pr-color ${ac === k ? "on" : ""}" data-acento="${k}" style="--c:${c}" title="${k}" aria-label="Acento ${k}"></button>`).join("")}${libre("prAcLibre", hexRgb(ac) ? ac : "")}</div></div>
+        <div class="pr-fila"><span>Segundo color</span><div class="pr-colores"><button type="button" class="pr-color auto ${ac2 === "auto" ? "on" : ""}" data-acento2="auto" title="El del tema" aria-label="El del tema">A</button>${Object.entries(ACENTOS2).map(([k, c]) => `<button type="button" class="pr-color ${ac2 === k ? "on" : ""}" data-acento2="${k}" style="--c:${c}" title="${k}" aria-label="Segundo color ${k}"></button>`).join("")}${libre("prAc2Libre", hexRgb(ac2) ? ac2 : "#8f7cff")}</div>
+          <p class="dim">Se usa en enlaces, selecciones, «Recomendada» y el logo.</p></div>
+        <div class="pr-fila"><span>Colores de las notas</span>${seg("prColNotas", [["", "Rojo → verde"], ["sobrio", "Gris → dorado"], ["daltonico", "Naranja ↔ azul (daltonismo)"]], P.colNotas || "")}<div class="pr-escala">${escalaNotas}</div></div>
+        <details class="pr-mas"><summary>Color de cada género</summary><div class="pr-gens2">${gens}</div><button type="button" class="btn btn-sm btn-ghost" id="prGenReset">${icon("refresh")}Colores de siempre</button></details>
+        <div class="pr-fila"><span>Más</span>${chk("fichaTinte", "Teñir la ficha con el color de su cartel")}${chk("contraste", "Alto contraste")}
+          <p class="dim">El icono de la pestaña y la barra del navegador también usan tus colores. El de la app instalada en el móvil no cambia: lo fija el sistema al instalarla.</p></div></section>
+      <section class="pr-card"><h3>Letras</h3>
+        <div class="pr-fila"><span>Tipografía</span><div class="pr-fuentes">${Object.entries(FUENTES).map(([k, x]) => fuente(k, x)).join("")}</div></div>
+        <div class="pr-fila"><span>Títulos</span>${seg("prMayus", [["", "En mayúsculas"], ["no", "Normales"]], P.mayus || "")}</div>
+        <div class="pr-fila"><span>Sinopsis, reseñas y biografías</span>${seg("prLectura", Object.entries(LECTURAS).map(([k, x]) => [k, x.n]), P.lectura || "")}</div>
+        <div class="pr-fila"><span>Interlineado</span>${seg("prInter", [["junto", "Junto"], ["", "Normal"], ["amplio", "Amplio"]], P.interlineado || "")}</div>
+        <div class="pr-fila"><span>Ancho de los párrafos largos</span>${seg("prAncho", [["estrecho", "Estrecho"], ["", "Normal"], ["ancho", "Sin límite"]], P.anchoTexto || "")}</div>
+        <div class="pr-fila"><span>Cifras de las notas</span>${seg("prCifras", [["", "Grandes y estrechas"], ["normal", "Normales"]], P.cifras || "")}</div>
+        <div class="pr-fila"><span>Tamaño del texto</span>${seg("prTexto", [[90, "Pequeño"], [100, "Normal"], [110, "Grande"], [120, "Muy grande"]], P.texto)}</div></section>
+      <section class="pr-card"><h3>Formas y detalles</h3>
+        <div class="pr-fila"><span>Tu nota</span>${seg("prNotaEst", [["", "Número"], ["circulo", "En círculo"], ["barra", "Con barra"], ["estrellas", "Estrellas"]], P.notaEstilo || "")}</div>
+        <div class="pr-fila"><span>Esquinas</span>${seg("prEsquinas", [["", "Rectas"], ["redondas", "Redondeadas"]], P.esquinas || "")}</div>
+        <div class="pr-fila"><span>Bordes de los carteles</span>${seg("prBorde", [["", "Sin borde"], ["filo", "Filo fino"], ["sombra", "Sombra"]], P.bordeCartel || "")}</div>
+        <div class="pr-fila"><span>Animaciones</span>${seg("prAnim", [["", "Completas"], ["red", "Reducidas"], ["no", "Ninguna"]], P.anim || "")}</div>
+        <div class="pr-fila"><span>Cabecera</span>${seg("prCabecera", [["", "Siempre visible"], ["oculta", "Se esconde al bajar"]], P.cabecera || "")}</div>
+        <div class="pr-fila"><span>Fondo de Inicio</span>${seg("prFondo", [["", "La película que enseña"], ["favorita", "Tu favorita"], ["ultima", "La última que viste"], ["no", "Ninguno"]], P.fondoInicio || "")}</div>
+        <div class="pr-fila"><span>Espaciado</span>${seg("prDens", [["comoda", "Cómodo"], ["compacta", "Compacto"]], P.densidad)}</div>
+        <div class="pr-fila"><span>Textura</span>${chk("grano", "Grano de película")}</div></section>
+      <section class="pr-card"><h3>Tus apariencias</h3><p class="dim">Guarda la combinación de colores, letras y formas que tienes ahora con un nombre y cambia de una a otra con un clic.</p>
+        ${L.length ? `<ul class="pr-apas">${L.map((x, i) => `<li><button type="button" class="pr-apa-usar" data-apa="${i}" style="--s:${esc((PALETAS[x.d.paleta] || {}).oscuro?.sala || "#13102e")};--a:${esc(ACENTOS[x.d.acento] || (hexRgb(x.d.acento) ? x.d.acento : (PALETAS[x.d.paleta] || PALETAS.proyector).ac))}"><i></i><b>${esc(x.n)}</b></button><button type="button" class="icon-btn" data-apa-borra="${i}" title="Borrar" aria-label="Borrar ${esc(x.n)}">${icon("trash")}</button></li>`).join("")}</ul>` : ""}
+        <div class="pr-add"><input class="input" id="prApaNombre" maxlength="30" placeholder="Nombre: Noche, Día, Domingo…"><button type="button" class="btn" id="prApaGuardar">${icon("plus")}Guardar la actual</button></div></section>
+    </div>
+    <aside class="pr-prev" aria-label="Vista previa">${vistaPrevia()}</aside>
+  </section>`;
+}
+// vista previa: una cabecera, carátulas de tu colección y un trozo de ficha con las opciones de ahora
+function vistaPrevia() {
+  const P = (S.db && S.db.peliculas || []).filter((p) => p.poster && p.nota != null).sort((a, b) => b.nota - a.nota);
+  const ej = [P[0], P[Math.floor(P.length / 2)], P[P.length - 1]].filter(Boolean);
+  const cartas = ej.length ? ej.map((p) => pcard(p, { final: true })).join("") : [9.1, 6.4, 3.2].map((n, i) => pcard({ id: "", titulo: ["Una obra maestra", "Una correcta", "Una floja"][i], anio: 2024, generos: [["Drama", "Comedia", "Terror"][i]], nota: n })).join("");
+  const p = ej[0] || { titulo: "Una obra maestra", anio: 2024, director: "Directora", generos: ["Drama"], nota: 9.1 };
+  return `<div class="vp-top"><svg class="brand-mark" viewBox="0 0 100 100" aria-hidden="true"><path style="fill:var(--telon)" d="M0 0H82.0L67.4 14.6H14.6V85.4L0 100Z M14.6 38.2H61.8L47.2 52.8H14.6Z"/><path style="fill:var(--bombilla)" d="M91.0 9.0L100 0V100H23.6L32.6 91.0H91.0Z"/></svg><b>Vista previa</b><span class="btn btn-primary btn-sm">Añadir</span></div>
+    <div class="vp-cuerpo">
+      <div class="eyebrow">Tu colección</div><h2 class="h2">Así se ve</h2>
+      <div class="posters vp-cartas">${cartas}</div>
+      <div class="vp-ficha"><h3 class="vp-t">${esc(tit(p))}</h3>
+        <div class="dim">${esc([p.anio, splitDir(p.director)[0], (p.generos || []).slice(0, 2).join(", ")].filter(Boolean).join(" · "))}</div>
+        <div class="vp-notas">${scoreBadge(p.nota, "lg")}<span class="chip gold">Muy recomendada</span><a class="vp-enlace">Ver tráiler</a></div>
+        <div class="trama"><p>Una sinopsis de ejemplo para ver la letra de lectura, el interlineado y el ancho de los párrafos. Así se leen las tramas, las reseñas y las biografías con lo que has elegido.</p></div>
+        <blockquote class="review">«Tu reseña aparece así.»</blockquote>
+        <div class="chips">${["Drama", "Comedia", "Ciencia ficción", "Terror"].map((g) => `<span class="chip" style="border-color:hsl(${GEN_HUE[g]} 60% 55%);color:hsl(${GEN_HUE[g]} 70% 66%)">${g}</span>`).join("")}</div>
+      </div></div>`;
+}
+// todas las letras a la vez para las muestras de Personalizar (solo mientras estás aquí)
+function cargarMuestrasFuentes() {
+  const fam = new Set();
+  for (const x of [...Object.values(FUENTES), ...Object.values(LECTURAS)]) if (x.url) x.url.split("&").forEach((f) => fam.add(f));
+  cargarFuentes("fuentesMuestra", [...fam].join("&"));
+}
+function aparienciaEventos(v, repinta) {
+  cargarMuestrasFuentes();
+  const segs = { prColNotas: "colNotas", prMayus: "mayus", prLectura: "lectura", prInter: "interlineado", prAncho: "anchoTexto", prCifras: "cifras", prNotaEst: "notaEstilo",
+    prEsquinas: "esquinas", prBorde: "bordeCartel", prAnim: "anim", prCabecera: "cabecera", prFondo: "fondoInicio", prDens: "densidad" };
+  for (const [id, k] of Object.entries(segs)) $$(`[id="${id}"] button`, v).forEach((b) => (b.onclick = () => { guardarPrefs({ [k]: b.dataset.v }); repinta(); }));
+  $$("#prTexto button", v).forEach((b) => (b.onclick = () => { guardarPrefs({ texto: +b.dataset.v }); repinta(); }));
+  $$("#prTema button", v).forEach((b) => (b.onclick = () => { guardarTema(b.dataset.v); guardarPrefs({ temaSinc: b.dataset.v }); repinta(); }));
+  $$("[data-paleta]", v).forEach((b) => (b.onclick = () => { guardarPrefs({ paleta: b.dataset.paleta, acento: "auto", acento2: "auto" }); repinta(); }));
+  $$("[data-acento]", v).forEach((b) => (b.onclick = () => { guardarPrefs({ acento: b.dataset.acento }); repinta(); }));
+  $$("[data-acento2]", v).forEach((b) => (b.onclick = () => { guardarPrefs({ acento2: b.dataset.acento2 }); repinta(); }));
+  $("#prAcLibre", v).onchange = (e) => { guardarPrefs({ acento: e.target.value }); repinta(); };
+  $("#prAc2Libre", v).onchange = (e) => { guardarPrefs({ acento2: e.target.value }); repinta(); };
+  $$("[data-fuentes]", v).forEach((b) => (b.onclick = () => { guardarPrefs({ fuentes: b.dataset.fuentes }); repinta(); }));
+  $$("[data-pref]", v).forEach((c) => (c.onchange = () => { guardarPrefs({ [c.dataset.pref]: c.checked }); repinta(); }));
+  $$("[data-genhue]", v).forEach((r) => {
+    r.oninput = () => { r.previousElementSibling.previousElementSibling.style.setProperty("--h", r.value); };
+    r.onchange = () => { guardarPrefs({ genHue: { ...(prefs().genHue || {}), [r.dataset.genhue]: +r.value } }); repinta(); };
+  });
+  const gr = $("#prGenReset", v); if (gr) gr.onclick = () => { guardarPrefs({ genHue: {} }); repinta(); };
+  const L = () => [...(prefs().apariencias || [])];
+  $$("[data-apa]", v).forEach((b) => (b.onclick = () => { const x = L()[+b.dataset.apa]; if (!x) return; ponerApariencia(x.d); repinta(); toast(`Apariencia «${x.n}»`); }));
+  $$("[data-apa-borra]", v).forEach((b) => (b.onclick = () => { const A = L(); A.splice(+b.dataset.apaBorra, 1); guardarPrefs({ apariencias: A }); repinta(); }));
+  const nom = $("#prApaNombre", v);
+  const guardar = () => {
+    const n = nom.value.trim(); if (!n) return nom.focus();
+    const A = L().filter((x) => norm(x.n) !== norm(n));
+    A.push({ n, d: aparienciaActual() });
+    guardarPrefs({ apariencias: A.slice(-12) }); repinta(); toast(`Guardada «${n}»`);
+  };
+  $("#prApaGuardar", v).onclick = guardar;
+  nom.onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); guardar(); } };
+}
+
+// ---------------------------------------------------------------- Personalizar
 VIEWS.personalizar = (v) => {
   const P = prefs();
-  const tema = document.documentElement.dataset.theme || "";
   const seg = (id, ops, actual) => `<div class="seg" id="${id}">${ops.map(([k, l]) => `<button type="button" data-v="${k}" class="${String(actual) === String(k) ? "on" : ""}">${l}</button>`).join("")}</div>`;
   const orden = [...P.inicio2.filter((k) => SECCIONES_INICIO.some(([x]) => x === k)), ...SECCIONES_INICIO.map(([k]) => k).filter((k) => !P.inicio2.includes(k))];
   const nombre = Object.fromEntries(SECCIONES_INICIO);
@@ -604,8 +710,10 @@ VIEWS.personalizar = (v) => {
   const paises = [...new Set(S.db.peliculas.flatMap((p) => String(p.pais || "").split(/,\s*/)).filter(Boolean))].sort((a, b) => a.localeCompare(b, "es"));
   const ocultables = NAV.filter(([k]) => !NAV_FIJOS.includes(k));
   v.innerHTML = `
-  <div class="page-head"><div><h1 class="h1">Personalizar</h1><p>Cómo quieres ver Filora en este dispositivo. Los cambios se aplican al momento.</p></div>
+  <div class="page-head"><div><h1 class="h1">Personalizar</h1><p>Cómo quieres ver Filora. Los cambios se aplican al momento.</p>
+    <label class="pr-check pr-sinc"><input type="checkbox" id="prSinc" ${prefsSinc() ? "checked" : ""}><span>Igual en todos tus dispositivos${ro() ? " (cuando entres con tu cuenta)" : " (se guarda en tu cuenta)"}</span></label></div>
     <button class="btn btn-ghost" id="prReset">${icon("refresh")}Volver a lo de siempre</button></div>
+  ${aparienciaHTML(P, seg)}
   <div class="pr-grid">
     <section class="pr-card"><h3>Recomendaciones</h3>
       <div class="pr-fila"><span>Cuánto pesa la crítica en tu %</span>
@@ -639,11 +747,6 @@ VIEWS.personalizar = (v) => {
     <section class="pr-card"><h3>Inicio</h3><p class="dim">Elige qué secciones ves y en qué orden.</p>
       <ol class="pr-secs">${orden.map((k, i) => `<li data-k="${k}"><label class="pr-check"><input type="checkbox" data-sec="${k}" ${P.inicio2.includes(k) ? "checked" : ""}><span>${esc(nombre[k])}</span></label>
         <span class="pr-mover"><button type="button" class="icon-btn" data-sube="${k}" title="Subir" aria-label="Subir" ${i === 0 ? "disabled" : ""}>${icon("chevup")}</button><button type="button" class="icon-btn" data-baja="${k}" title="Bajar" aria-label="Bajar" ${i === orden.length - 1 ? "disabled" : ""}>${icon("chevdown")}</button></span></li>`).join("")}</ol></section>
-    <section class="pr-card"><h3>Aspecto</h3>
-      <div class="pr-fila"><span>Tema</span>${seg("prTema", [["", "Automático"], ["dark", "Oscuro"], ["light", "Claro"]], tema)}</div>
-      <div class="pr-fila"><span>Color de acento</span><div class="pr-colores">${Object.entries(ACENTOS).map(([k, c]) => `<button type="button" class="pr-color ${P.acento === k ? "on" : ""}" data-acento="${k}" style="--c:${c}" title="${k}" aria-label="Acento ${k}"></button>`).join("")}</div></div>
-      <div class="pr-fila"><span>Tamaño del texto</span>${seg("prTexto", [[90, "Pequeño"], [100, "Normal"], [110, "Grande"], [120, "Muy grande"]], P.texto)}</div>
-      <div class="pr-fila"><span>Espaciado</span>${seg("prDens", [["comoda", "Cómodo"], ["compacta", "Compacto"]], P.densidad)}</div></section>
   </div>`;
   const y = window.scrollY;
   const repinta = () => { renderChrome(); VIEWS.personalizar(v); window.scrollTo(0, y); };
@@ -651,7 +754,7 @@ VIEWS.personalizar = (v) => {
   const recalcula = (cambios) => { guardarPrefs(cambios); if (typeof PRED !== "undefined") PRED.clear(); if (typeof INI !== "undefined") INI.pool = null; };
   const segs = { prUmbral: (x) => recalcula({ encantar: +x }), prEscala: (x) => guardarPrefs({ escala: x }), prCartas: (x) => guardarPrefs({ cartas: x }), prNota: (x) => guardarPrefs({ notaTarjeta: x }),
     prTitulos: (x) => guardarPrefs({ titulos: x }), prFicha: (x) => guardarPrefs({ ficha: x }), prIni: (x) => guardarPrefs({ inicioRuta: x }), prVer: (x) => { guardarPrefs({ cartVer: x }); if (S.cart_) S.cart_.ver = x; },
-    prFranja: (x) => { guardarPrefs({ cartFranja: x }); if (S.cart_) S.cart_.franja = x; }, prTexto: (x) => guardarPrefs({ texto: +x }), prDens: (x) => guardarPrefs({ densidad: x }) };
+    prFranja: (x) => { guardarPrefs({ cartFranja: x }); if (S.cart_) S.cart_.franja = x; } };
   for (const k of WEBS_FINAL) segs["prW-" + k] = (x) => guardarPrefs({ websFinal: { ...(prefs().websFinal || {}), [k]: +x } });
   for (const [id, fn] of Object.entries(segs)) $$(`[id="${id}"] button`, v).forEach((b) => (b.onclick = () => { fn(b.dataset.v); repinta(); }));
   const crit = $("#prCrit", v);
@@ -674,14 +777,9 @@ VIEWS.personalizar = (v) => {
   const mover = (k, d) => { const L = [...orden], i = L.indexOf(k), j = i + d; if (j < 0 || j >= L.length) return; [L[i], L[j]] = [L[j], L[i]]; guardarPrefs({ inicio2: L.filter((x) => prefs().inicio2.includes(x)) }); repinta(); };
   $$("[data-sube]", v).forEach((b) => (b.onclick = () => mover(b.dataset.sube, -1)));
   $$("[data-baja]", v).forEach((b) => (b.onclick = () => mover(b.dataset.baja, 1)));
-  $$("[data-acento]", v).forEach((b) => (b.onclick = () => { guardarPrefs({ acento: b.dataset.acento }); repinta(); }));
-  $$("#prTema button", v).forEach((b) => (b.onclick = () => {
-    const t = b.dataset.v;
-    if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme;
-    try { t ? localStorage.setItem("filora.tema", t) : localStorage.removeItem("filora.tema"); } catch (e) { /* */ }
-    repinta();
-  }));
-  $("#prReset").onclick = () => { try { localStorage.removeItem("filora.prefs"); } catch (e) { /* */ } prefs.v = null; aplicarPrefs(); if (typeof PRED !== "undefined") PRED.clear(); repinta(); toast("Personalización como al principio"); };
+  aparienciaEventos(v, repinta);
+  $("#prSinc", v).onchange = (e) => { guardarPrefs({ sinc: e.target.checked }, { sinSubir: true }); if (e.target.checked) { subirPrefs(); toast("Tu personalización irá contigo a cualquier dispositivo"); } };
+  $("#prReset").onclick = () => { const { apariencias, sinc } = prefs(); prefs.v = { ...PREF_BASE }; guardarTema(""); guardarPrefs({ apariencias, sinc }); if (typeof PRED !== "undefined") PRED.clear(); repinta(); toast("Personalización como al principio"); };
 };
 
 // ---------------------------------------------------------------- Series

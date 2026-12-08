@@ -421,6 +421,9 @@ def preferencias_validas(b):
         out["gustos"] = {"v": 2, "w": w, "fecha": str(g.get("fecha") or "")[:10]}
     if isinstance(b.get("listas"), list):  # tus listas (sección Listas)
         out["listas"] = listas_validas(b["listas"])
+    pz = b.get("personalizar")  # Personalizar con tu cuenta: {t: fecha ISO, d: {...}} (máx. 40 KB)
+    if isinstance(pz, dict) and isinstance(pz.get("d"), dict) and len(json.dumps(pz, ensure_ascii=False)) <= 40000:
+        out["personalizar"] = {"t": str(pz.get("t") or "")[:40], "d": pz["d"]}
     return out
 
 

@@ -78,13 +78,23 @@ const ICONS = {
 };
 const icon = (n, fill = false) => `<span class="i"><svg viewBox="0 0 24 24" fill="${fill ? "currentColor" : "none"}" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round">${ICONS[n] || ""}</svg></span>`;
 
-// color de la nota: rojo → ámbar → verde
+// color de la nota (Personalizar › Colores): «clasico» rojo → ámbar → verde, «sobrio» gris → dorado, «daltonico» naranja ↔ azul
 function scoreColor(n) {
   if (n == null) return "var(--surface-3)";
+  const modo = typeof prefs === "function" ? prefs().colNotas : "";
+  if (modo === "sobrio") { const t = clamp(n / 10, 0, 1); return `hsl(43 ${Math.round(t ** 1.6 * 82)}% ${Math.round(50 + t * 6)}%)`; }
+  if (modo === "daltonico") { const d = clamp(Math.abs(n - 5.5) / 4.5, 0, 1); return `hsl(${n < 5.5 ? 28 : 208} ${Math.round(12 + d * 68)}% ${Math.round(62 - d * 4)}%)`; }
   const h = n < 5 ? (350 + (n / 5) * 54) % 360 : 44 + ((n - 5) / 5) * 102;
   return `hsl(${h.toFixed(0)} ${n < 5 ? 72 : 64}% ${n < 5 ? 60 : 57}%)`;
 }
-const scoreBadge = (n, cls = "") => (n == null ? `<span class="score none ${cls}">–</span>` : `<span class="score ${cls}" style="--c:${scoreColor(n)}">${fmtNota(n)}</span>`);
+// cómo se ve tu nota (Personalizar › Formas): número, número en círculo, con barra o estrellas (sobre 5)
+function scoreBadge(n, cls = "") {
+  if (n == null) return `<span class="score none ${cls}">–</span>`;
+  const e = typeof prefs === "function" ? prefs().notaEstilo : "";
+  if (e === "estrellas") return `<span class="score est ${cls}" style="--c:${scoreColor(n)};--p:${clamp(n * 10, 0, 100)}%" aria-label="${fmtNota(n)}" title="${fmtNota(n)}"><i>★★★★★</i></span>`;
+  if (e === "barra") return `<span class="score barra ${cls}" style="--c:${scoreColor(n)};--p:${clamp(n * 10, 0, 100)}%">${fmtNota(n)}<i></i></span>`;
+  return `<span class="score ${e === "circulo" ? "circ " : ""}${cls}" style="--c:${scoreColor(n)}">${fmtNota(n)}</span>`;
+}
 // escala en la que ves y escribes tus notas (Personalizar): por dentro siempre se guardan de 0 a 10 con un decimal
 const escalaNota = () => (typeof prefs === "function" && prefs().escala) || "10d";
 function fmtNota(n) {
@@ -245,6 +255,7 @@ async function api(path, opts = {}) {
 async function loadAll() {
   const [db, est, cat, cart] = await Promise.all([api("db"), api("estrenos"), api("catalogo"), api("cartelera").catch(() => ({ cines: [] }))]);
   S.db = db; S.est = est; S.cat = cat; S.cartTodo = cart; S.prof = null;
+  prefsDeCuenta();
   filtrarCartelera(); avisarDemanda(); cargarDirectores();
   if (!ro()) setTimeout(() => calcularAvisos().catch(() => {}), 2500);
   if (!ro()) setTimeout(completarRecientes, 4000);
@@ -268,13 +279,13 @@ async function comprobarCambios() {
   comprobarCambios.ocupado = true;
   try {
     const db = await api("db");
-    const firma = (d) => `${d.actualizado || ""}|${d.peliculas.length}|${d.series.length}|${d.pendientes.length}`;
+    const firma = (d) => `${d.actualizado || ""}|${d.peliculas.length}|${d.series.length}|${d.pendientes.length}|${(d.preferencias && d.preferencias.mod) || ""}`;
     if (firma(db) !== firma(S.db)) {
       for (const col of ["peliculas", "pendientes", "series"]) { // lo que aún se está guardando no desaparece
         const prov = (S.db[col] || []).filter((x) => String(x.id).startsWith("tmp"));
         if (prov.length) db[col] = [...(db[col] || []), ...prov];
       }
-      S.db = db; filtrarCartelera(); renderChrome(); datosCambiados();
+      S.db = db; if (prefsDeCuenta()) render._keep = true; filtrarCartelera(); renderChrome(); datosCambiados();
     } else S.db.estado = db.estado;
   } catch (e) { /* sin conexión: ya se mirará luego */ } finally { comprobarCambios.ocupado = false; }
 }
@@ -801,7 +812,45 @@ const SECCIONES_INICIO = [
   ["ultimas", "Lo último que has visto"], ["amigos", "Tus amigos: lo que te recomiendan y lo último que han visto"], ["taldia", "Tal día como hoy"], ["premios", "Temporada de premios"], ["estrenos", "Todos los próximos estrenos"],
 ];
 const ACENTOS = { coral: "#ff6b4a", rojo: "#e5383b", ambar: "#f2a33a", verde: "#2fa36b", azul: "#3d7ff5", violeta: "#8f7cff", rosa: "#e75fa0" };
+const ACENTOS2 = { violeta: "#8f7cff", lavanda: "#b8a9ff", cian: "#3cc8e6", dorado: "#e0b04a", verde: "#4cc38a", rosa: "#f07ab8", blanco: "#e9e6f5" };
+// temas completos (Personalizar › Aspecto): cada uno con su versión oscura y/o clara; «proyector» es el de siempre (styles.css)
+const PALETAS = {
+  proyector: { n: "Proyector", d: "Noche añil y coral, el de siempre", ac: "#ff6b4a" },
+  negra: { n: "Sala negra", d: "Negro puro: gasta menos batería en pantallas OLED", ac: "#ff6b4a",
+    oscuro: { sala: "#000000", "sala-2": "#0b0b0e", butaca: "#141418", "butaca-2": "#1f1f25", "surface-3": "#2b2b33", papel: "#f2f2f5", "papel-2": "#bdbdc8", "papel-3": "#8f8f9c", tinta: "#0b0b0e", bombilla: "#8f7cff", salida: "#3ddc84", cartel: "#141418", hoja: "#0b0b0e", sombra: "#000" } },
+  papel: { n: "Papel", d: "Crema y tinta marrón; de noche, sepia", ac: "#b5482a",
+    claro: { sala: "#f4ecdc", "sala-2": "#ebe0ca", butaca: "#fbf6ea", "butaca-2": "#e4d6bb", "surface-3": "#d8c6a4", papel: "#3b2a1c", "papel-2": "#5e4632", "papel-3": "#7a6450", tinta: "#fbf6ea", bombilla: "#8a5a2b", salida: "#4f7a2a", cartel: "#e4d6bb", hoja: "#fbf6ea", sombra: "rgba(60, 40, 20, .35)" },
+    oscuro: { sala: "#1d1711", "sala-2": "#261e16", butaca: "#30261c", "butaca-2": "#3d3024", "surface-3": "#4c3c2d", papel: "#f1e6d2", "papel-2": "#cdbb9f", "papel-3": "#a89478", tinta: "#1d1711", bombilla: "#d9a35b", salida: "#8fbf5a", cartel: "#30261c", hoja: "#261e16", sombra: "#000" } },
+  noir: { n: "Noir", d: "Grises y un solo color", ac: "#e23b3b",
+    oscuro: { sala: "#121212", "sala-2": "#1a1a1a", butaca: "#232323", "butaca-2": "#2e2e2e", "surface-3": "#3a3a3a", papel: "#ededed", "papel-2": "#bdbdbd", "papel-3": "#949494", tinta: "#121212", bombilla: "#d6d6d6", salida: "#e9e9e9", cartel: "#232323", hoja: "#1a1a1a", sombra: "#000" },
+    claro: { sala: "#f3f3f1", "sala-2": "#e8e8e5", butaca: "#ffffff", "butaca-2": "#dcdcd8", "surface-3": "#cfcfca", papel: "#161616", "papel-2": "#3d3d3d", "papel-3": "#5c5c5c", tinta: "#fafafa", bombilla: "#2e2e2e", salida: "#2c2c2c", cartel: "#dcdcd8", hoja: "#ffffff", sombra: "rgba(0, 0, 0, .3)" } },
+  technicolor: { n: "Technicolor", d: "Saturado: azul de medianoche, rojo y amarillo", ac: "#ff2e63",
+    oscuro: { sala: "#0f1a2e", "sala-2": "#15233d", butaca: "#1d2f50", "butaca-2": "#263c64", "surface-3": "#304a78", papel: "#fff4e0", "papel-2": "#f0d9b5", "papel-3": "#c9b28d", tinta: "#0f1a2e", bombilla: "#ffc93c", salida: "#2ee6a6", cartel: "#1d2f50", hoja: "#15233d", sombra: "#000" } },
+  neon: { n: "Neón", d: "Cian y magenta sobre negro", ac: "#ff2bd6",
+    oscuro: { sala: "#07070f", "sala-2": "#0e0e1c", butaca: "#15152a", "butaca-2": "#1f1f3a", "surface-3": "#2a2a4d", papel: "#e8fbff", "papel-2": "#a9d8e6", "papel-3": "#7aa9b8", tinta: "#07070f", bombilla: "#22e4ff", salida: "#39ff88", cartel: "#15152a", hoja: "#0e0e1c", sombra: "#000" } },
+};
+// parejas de letras: títulos (display), créditos (estrecha) y texto; las que no son las de siempre se cargan al elegirlas
+const FUENTES = {
+  proyector: { n: "Proyector", d: "Montserrat · Sofia Sans · Instrument Sans" },
+  clasica: { n: "Clásica", d: "Fraunces y Libre Franklin", display: '"Fraunces", Georgia, serif', creditos: '"Libre Franklin", Arial, sans-serif', texto: '"Libre Franklin", system-ui, sans-serif',
+    url: "family=Fraunces:opsz,wght@9..144,500;9..144,700;9..144,800&family=Libre+Franklin:ital,wght@0,400;0,500;0,600;0,700;1,400" },
+  cartelera: { n: "Cartelera", d: "Bebas Neue, Oswald e Inter", display: '"Bebas Neue", Impact, sans-serif', creditos: '"Oswald", "Arial Narrow", sans-serif', texto: '"Inter", system-ui, sans-serif',
+    url: "family=Bebas+Neue&family=Oswald:wght@400;500;600&family=Inter:ital,wght@0,400;0,500;0,600;0,700;1,400" },
+  maquina: { n: "Máquina de escribir", d: "Courier Prime, como un guion", display: '"Courier Prime", "Courier New", monospace', creditos: '"Courier Prime", "Courier New", monospace', texto: '"Courier Prime", "Courier New", monospace',
+    url: "family=Courier+Prime:ital,wght@0,400;0,700;1,400" },
+  editorial: { n: "Editorial", d: "Playfair Display y Source Serif", display: '"Playfair Display", Georgia, serif', creditos: '"Source Sans 3", Arial, sans-serif', texto: '"Source Serif 4", Georgia, serif',
+    url: "family=Playfair+Display:wght@600;700;800&family=Source+Sans+3:wght@400;500;600&family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400" },
+  facil: { n: "Lectura fácil", d: "Atkinson Hyperlegible en todo", display: '"Atkinson Hyperlegible", Verdana, sans-serif', creditos: '"Atkinson Hyperlegible", Verdana, sans-serif', texto: '"Atkinson Hyperlegible", Verdana, sans-serif',
+    url: "family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400" },
+};
+// letra para sinopsis, reseñas y biografías (aparte del resto)
+const LECTURAS = { "": { n: "La del texto" }, serif: { n: "Source Serif", f: '"Source Serif 4", Georgia, serif', url: "family=Source+Serif+4:ital,opsz,wght@0,8..60,400;0,8..60,600;1,8..60,400" },
+  literata: { n: "Literata", f: '"Literata", Georgia, serif', url: "family=Literata:ital,opsz,wght@0,7..72,400;0,7..72,600;1,7..72,400" }, facil: { n: "Atkinson", f: '"Atkinson Hyperlegible", Verdana, sans-serif', url: "family=Atkinson+Hyperlegible:ital,wght@0,400;0,700;1,400" } };
+const GEN_HUE_BASE = { ...GEN_HUE };
 const PREF_BASE = { inicio2: ["hoy", "mes", "cines", "avisos", "encantar", "sigue", "pronto", "amigos", "ultimas", "taldia", "premios"], acento: "coral", texto: 100, densidad: "comoda", notaTarjeta: "final" };
+// lo que forma «una apariencia» (se puede guardar con nombre y cambiar de una a otra)
+const APARIENCIA = ["tema", "paleta", "acento", "acento2", "colNotas", "genHue", "fichaTinte", "contraste", "fuentes", "mayus", "lectura", "interlineado", "anchoTexto", "cifras",
+  "esquinas", "notaEstilo", "bordeCartel", "anim", "grano", "cabecera", "fondoInicio", "texto", "densidad", "cartas"];
 function prefs() {
   if (!prefs.v) { try { prefs.v = { ...PREF_BASE, ...JSON.parse(localStorage.getItem("filora.prefs") || "{}") }; } catch (e) { prefs.v = { ...PREF_BASE }; } }
   // dic-2026: secciones nuevas de Inicio; a quien ya tenía su orden se le añaden en su sitio (sin tocar lo demás)
@@ -822,29 +871,166 @@ function prefs() {
   }
   return prefs.v;
 }
-function guardarPrefs(cambios) {
-  prefs.v = { ...prefs(), ...cambios };
+const temaGuardado = () => { try { const t = localStorage.getItem("filora.tema"); return t === "light" || t === "dark" ? t : ""; } catch (e) { return ""; } };
+function guardarTema(t) { try { t ? localStorage.setItem("filora.tema", t) : localStorage.removeItem("filora.tema"); } catch (e) { /* */ } }
+function guardarPrefs(cambios, { sinSubir = false, t = null } = {}) {
+  prefs.v = { ...prefs(), ...cambios, t: t || new Date().toISOString() };
   try { localStorage.setItem("filora.prefs", JSON.stringify(prefs.v)); } catch (e) { /* */ }
   aplicarPrefs();
+  if (!sinSubir) subirPrefs();
+}
+const hexRgb = (h) => { const m = /^#?([0-9a-f]{6})$/i.exec(String(h || "").trim()); if (!m) return null; const n = parseInt(m[1], 16); return `${n >> 16}, ${(n >> 8) & 255}, ${n & 255}`; };
+const TOKENS_PALETA = ["sala", "sala-2", "butaca", "butaca-2", "surface-3", "papel", "papel-2", "papel-3", "tinta", "bombilla", "salida", "cartel", "hoja", "sombra", "fg-rgb", "bg-rgb", "acento-rgb", "linea", "linea-2"];
+// el tema que toca de verdad: el que elegiste (o el del sistema) si el tema de colores lo tiene; si no, el que tenga
+function esquemaPaleta(p = prefs()) {
+  const quiere = temaGuardado() || (matchMedia("(prefers-color-scheme: light)").matches ? "light" : "dark");
+  const pal = PALETAS[p.paleta];
+  if (!pal || (!pal.oscuro && !pal.claro)) return { quiere, es: quiere, tokens: null, pal: PALETAS.proyector };
+  const es = (quiere === "light" ? pal.claro : pal.oscuro) ? quiere : pal.oscuro ? "dark" : "light";
+  return { quiere, es, tokens: es === "light" ? pal.claro : pal.oscuro, pal };
+}
+function cargarFuentes(id, q) {
+  let l = document.getElementById(id);
+  if (!q) { if (l) l.remove(); return; }
+  const href = `https://fonts.googleapis.com/css2?${q}&display=swap`;
+  if (!l) { l = document.createElement("link"); l.id = id; l.rel = "stylesheet"; document.head.appendChild(l); }
+  if (l.getAttribute("href") !== href) l.href = href;
 }
 function aplicarPrefs() {
-  const p = prefs(), r = document.documentElement;
-  const ac = ACENTOS[p.acento] || ACENTOS.coral;
-  r.style.setProperty("--telon", ac);
-  r.style.setProperty("--telon-2", ac);
+  const p = prefs(), r = document.documentElement, st = r.style;
+  // tema de colores (con su versión clara u oscura) y el tema claro/oscuro que toca
+  const E = esquemaPaleta(p), T = E.tokens;
+  for (const k of TOKENS_PALETA) st.removeProperty("--" + k);
+  if (T) {
+    for (const [k, x] of Object.entries(T)) st.setProperty("--" + k, x);
+    st.setProperty("--fg-rgb", hexRgb(T.papel)); st.setProperty("--bg-rgb", hexRgb(T.sala)); st.setProperty("--acento-rgb", hexRgb(T.bombilla));
+    st.setProperty("--linea", `rgba(${hexRgb(T.papel)}, ${E.es === "light" ? ".14" : ".13"})`); st.setProperty("--linea-2", `rgba(${hexRgb(T.papel)}, .28)`);
+  }
+  if (E.es !== E.quiere || temaGuardado()) r.dataset.theme = E.es; else delete r.dataset.theme;
+  r.dataset.paleta = PALETAS[p.paleta] ? p.paleta : "proyector";
+  // acentos: el del tema de colores, uno de la lista o uno libre (#rrggbb)
+  const ac = p.acento === "auto" ? E.pal.ac : ACENTOS[p.acento] || (hexRgb(p.acento) ? p.acento : ACENTOS.coral);
+  st.setProperty("--telon", ac); st.setProperty("--telon-2", ac); st.setProperty("--telon-rgb", hexRgb(ac));
+  const ac2 = ACENTOS2[p.acento2] || (hexRgb(p.acento2) ? p.acento2 : null);
+  if (ac2) { st.setProperty("--bombilla", ac2); st.setProperty("--acento-rgb", hexRgb(ac2)); }
+  // color de cada género (barras, huecos sin cartel)
+  Object.assign(GEN_HUE, GEN_HUE_BASE, p.genHue || {});
+  // letras
+  const F = FUENTES[p.fuentes] || FUENTES.proyector, L = LECTURAS[p.lectura] || LECTURAS[""];
+  for (const k of ["display", "creditos", "texto"]) F[k] ? st.setProperty("--" + k, F[k]) : st.removeProperty("--" + k);
+  cargarFuentes("fuentesExtra", F.url); cargarFuentes("fuentesLectura", L.url && L.url !== F.url ? L.url : null);
+  L.f ? st.setProperty("--lectura", L.f) : st.removeProperty("--lectura");
+  r.dataset.fuentes = FUENTES[p.fuentes] ? p.fuentes : "proyector";
+  st.setProperty("--lh", { junto: "1.42", amplio: "1.78" }[p.interlineado] || "1.55");
+  const ancho = { estrecho: "60ch", ancho: "none" }[p.anchoTexto];
+  ancho ? st.setProperty("--ancho-lectura", ancho) : st.removeProperty("--ancho-lectura");
   r.style.zoom = p.texto && p.texto !== 100 ? String(p.texto / 100) : "";
-  r.classList.toggle("denso", p.densidad === "compacta");
-  // carátulas: tamaño y qué llevan encima o debajo
-  r.classList.toggle("cart-peq", p.cartas === "peq");
-  r.classList.toggle("cart-gra", p.cartas === "gra");
+  // clases de html: cada opción de forma y detalle
+  const cl = { denso: p.densidad === "compacta", "cart-peq": p.cartas === "peq", "cart-gra": p.cartas === "gra", contraste: !!p.contraste, "sin-mayus": p.mayus === "no",
+    lectura: !!(L.f || p.interlineado || p.anchoTexto), "cifras-normales": p.cifras === "normal", redondo: p.esquinas === "redondas", "cartel-filo": p.bordeCartel === "filo",
+    "cartel-sombra": p.bordeCartel === "sombra", "anim-red": p.anim === "red", "anim-no": p.anim === "no", grano: !!p.grano, "top-oculta": p.cabecera === "oculta" };
+  for (const [k, x] of Object.entries(cl)) r.classList.toggle(k, x);
   const C = { ...CARTA_BASE, ...(p.carta || {}) };
   for (const k of Object.keys(CARTA_BASE)) r.classList.toggle("sin-" + k, !C[k]);
+  // barra del navegador y el icono de la pestaña con tus colores
+  const fondo = T ? T.sala : E.es === "light" ? "#f5f3fb" : "#13102e";
+  document.querySelectorAll('meta[name="theme-color"]').forEach((m) => { m.content = fondo; });
+  const b2 = ac2 || (T ? T.bombilla : "#8f7cff");
+  const ico = `<svg xmlns='http://www.w3.org/2000/svg' viewBox='-14 -14 128 128'><rect x='-14' y='-14' width='128' height='128' rx='${p.esquinas === "redondas" ? 40 : 24}' fill='${fondo}'/><path fill='${ac}' d='M0 0H82.0L67.4 14.6H14.6V85.4L0 100Z M14.6 38.2H61.8L47.2 52.8H14.6Z'/><path fill='${b2}' d='M91.0 9.0L100 0V100H23.6L32.6 91.0H91.0Z'/></svg>`;
+  const li = document.querySelector('link[rel="icon"]');
+  if (li) li.href = "data:image/svg+xml," + encodeURIComponent(ico);
 }
 // qué enseña cada carátula (Personalizar): tu % de afinidad, la nota de las webs, dónde verla, año y director, tu nota
 const CARTA_BASE = { pct: true, webs: true, logos: true, sub: true, nota: true };
 // la ficha que se abre al tocar una película: «rapida» (ventana, por defecto) o «pagina» (la página completa)
 const fichaPagina = () => prefs().ficha === "pagina";
 function hrefPaginaPeli(p) { const i = (p && p.ids) || {}; return i.wikidata ? `#/pelicula?q=${i.wikidata}&pagina=1` : i.imdb ? `#/pelicula?imdb=${i.imdb}&pagina=1` : null; }
+// apariencias con nombre («Noche», «Día»…): guardan solo lo de APARIENCIA (y el tema claro/oscuro)
+function aparienciaActual() {
+  const p = prefs(), d = {};
+  for (const k of APARIENCIA) if (k !== "tema" && p[k] !== undefined) d[k] = p[k];
+  d.tema = temaGuardado();
+  return d;
+}
+function ponerApariencia(d) {
+  const limpio = {};
+  for (const k of APARIENCIA) if (k !== "tema") limpio[k] = d[k];
+  guardarTema(d.tema || "");
+  guardarPrefs({ ...limpio, temaSinc: d.tema || "" });
+}
+// Personalizar va con tu cuenta (preferencias.personalizar {t, d}) si lo dejas marcado: gana la más reciente
+const PREFS_LOCALES = ["t", "sinc", "inicioV2", "inicioV3"];
+const prefsSinc = () => prefs().sinc !== false;
+function prefsParaSubir() { const d = { ...prefs(), temaSinc: temaGuardado() }; for (const k of PREFS_LOCALES) delete d[k]; return d; }
+function subirPrefs() {
+  if (!prefsSinc() || typeof ro !== "function" || ro() || !S.db) return;
+  clearTimeout(subirPrefs._t);
+  subirPrefs._t = setTimeout(() => {
+    const pc = { t: prefs().t || new Date().toISOString(), d: prefsParaSubir() };
+    S.db.preferencias = { ...(S.db.preferencias || {}), personalizar: pc };
+    api("preferencias", { method: "PUT", body: { personalizar: pc } }).then((x) => { if (x && x.mod && S.db) S.db.preferencias = { ...S.db.preferencias, mod: x.mod }; }).catch(() => {});
+  }, 800);
+}
+// al cargar tu colección: si la de tu cuenta es más nueva, se usa; si la de aquí es más nueva, se sube
+function prefsDeCuenta() {
+  if (!prefsSinc() || typeof ro !== "function" || ro() || !S.db) return false;
+  const pc = (S.db.preferencias || {}).personalizar, loc = prefs().t || "";
+  if (pc && pc.d && (pc.t || "") > loc) {
+    const d = { ...pc.d };
+    guardarTema(d.temaSinc || "");
+    prefs.v = null;
+    const quedan = Object.fromEntries(PREFS_LOCALES.filter((k) => k !== "t").map((k) => [k, prefs()[k]]));
+    prefs.v = { ...PREF_BASE, ...d, ...quedan, t: pc.t };
+    try { localStorage.setItem("filora.prefs", JSON.stringify(prefs.v)); } catch (e) { /* */ }
+    aplicarPrefs();
+    return true;
+  }
+  if (loc && (!pc || loc > (pc.t || ""))) subirPrefs();
+  return false;
+}
+// tinte de la ficha con el color de su cartel (Personalizar › Colores): un tono plano, sin degradado
+const TINTES = new Map();
+function tintarFichas(root = document) {
+  if (!prefs().fichaTinte) return;
+  root.querySelectorAll(".fd:not([data-tinte])").forEach((fd) => {
+    fd.dataset.tinte = "1";
+    const img = fd.querySelector(".fd-cartel-img img");
+    const caja = fd.closest(".sheet") || fd.closest(".pg") || fd;
+    const poner = (c) => { if (c && caja.isConnected) { caja.style.setProperty("--tinte", c); caja.classList.add("tinte"); } };
+    if (!img || !img.src) return;
+    if (TINTES.has(img.src)) return poner(TINTES.get(img.src));
+    const im = new Image();
+    im.crossOrigin = "anonymous"; im.referrerPolicy = "no-referrer";
+    im.onload = () => {
+      try {
+        const cv = document.createElement("canvas"); cv.width = 24; cv.height = 36;
+        const cx = cv.getContext("2d"); cx.drawImage(im, 0, 0, 24, 36);
+        const px = cx.getImageData(0, 0, 24, 36).data;
+        let R = 0, G = 0, Bl = 0, W = 0;
+        for (let i = 0; i < px.length; i += 4) { // pesan más los píxeles con color (no el negro ni el blanco)
+          const r = px[i], g = px[i + 1], b = px[i + 2], mx = Math.max(r, g, b), mn = Math.min(r, g, b), w = 0.05 + (mx - mn) / 255 * (mx > 30 && mn < 235 ? 1 : 0.1);
+          R += r * w; G += g * w; Bl += b * w; W += w;
+        }
+        const c = `rgb(${Math.round(R / W)}, ${Math.round(G / W)}, ${Math.round(Bl / W)})`;
+        TINTES.set(img.src, c); poner(c);
+      } catch (e) { TINTES.set(img.src, null); } // el servidor del cartel no deja leerlo: sin tinte
+    };
+    im.onerror = () => TINTES.set(img.src, null);
+    im.src = img.src;
+  });
+}
+// cabecera que se esconde al bajar y vuelve al subir (Personalizar › Detalles)
+(function cabeceraOculta() {
+  let y0 = 0;
+  addEventListener("scroll", () => {
+    const y = window.scrollY, top = document.querySelector(".top");
+    if (!top) return;
+    if (!document.documentElement.classList.contains("top-oculta")) { top.classList.remove("escondida"); return; }
+    if (Math.abs(y - y0) < 6) return;
+    top.classList.toggle("escondida", y > y0 && y > 120);
+    y0 = y;
+  }, { passive: true });
+})();
 aplicarPrefs();
 
 function pcard(p, opts = {}) {
