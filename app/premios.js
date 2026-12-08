@@ -179,9 +179,10 @@ const afHTML = (f, anio) => (f ? `<span class="pv-af" data-af="${esc(f.i || "")}
 
 VIEWS.premios = async (v, qs) => {
   const st = S.premio_;
-  const ver = ["edicion", "records", "todos"].includes(qs.get("ver")) ? qs.get("ver") : "historia";
-  const estante = (on) => `<div class="pv-estante">${PREMIOS_ORDEN.map(([k, n]) => `<a class="pr-est ${k === on ? "on" : ""}" href="#/premios?p=${k}" aria-label="${n}">${estatuilla(k)}<span>${n}</span></a>`).join("")}<a class="pr-est pr-est-mas ${on === "todos" || esPremioQ(on) ? "on" : ""}" href="#/premios?ver=todos" aria-label="Todos los premios">${estatuilla("laurel")}<span>${esPremioQ(on) && S.premios[on] ? esc(S.premios[on].nombre) : "Más premios"}</span></a></div>`;
+  const ver = ["edicion", "records", "todos", "mios"].includes(qs.get("ver")) ? qs.get("ver") : "historia";
+  const estante = (on) => `<div class="pv-estante">${PREMIOS_ORDEN.map(([k, n]) => `<a class="pr-est ${k === on ? "on" : ""}" href="#/premios?p=${k}" aria-label="${n}">${estatuilla(k)}<span>${n}</span></a>`).join("")}<a class="pr-est pr-est-mios ${on === "mios" ? "on" : ""}" href="#/premios?ver=mios" aria-label="Tus premios">${estatuilla("laurel")}<span>Tus premios</span></a><a class="pr-est pr-est-mas ${on === "todos" || esPremioQ(on) ? "on" : ""}" href="#/premios?ver=todos" aria-label="Todos los premios">${estatuilla("laurel")}<span>${esPremioQ(on) && S.premios[on] ? esc(S.premios[on].nombre) : "Más premios"}</span></a></div>`;
   if (ver === "todos") { v.innerHTML = estante("todos") + directorioHTML(); directorioEventos(v); return; }
+  if (ver === "mios") { v.innerHTML = estante("mios") + `<div class="mp">${misPremiosHTML(qs)}</div>`; if (typeof mejorarFotos === "function") mejorarFotos(v); return; }
   let pq = qs.get("p");
   if (esPremioQ(pq) && localDeQ(pq)) pq = localDeQ(pq);
   // una categoría suelta de Wikidata (desde una persona o una película): al premio al que pertenece

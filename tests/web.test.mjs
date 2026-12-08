@@ -1294,6 +1294,36 @@ await prueba("Cuenta: crear con correo y cuenta pública; olvidé mi contraseña
   assert.deepEqual(enviados[1], ["olvide", { correo: "marta@correo.es" }]);
 });
 
+// Tus premios: una gala por año solo con lo que has visto
+await prueba("Tus premios: gala del año con tus vistas, por año visto y de estreno", async (p, e) => {
+  const v = (id, titulo, nota, extra) => peli(id, titulo, { nota, fechaVisto: "2025-05-10", ...extra });
+  e.db.peliculas.push(
+    v("m1", "Ganadora clara", 9.5, { anio: 2025, director: "Ana Directora", pais: "España", generos: ["Terror"], reparto: [{ n: "Actriz Uno", q: "Q901" }], notasWeb: { fa: [6.0, 100] }, lugar: "Yelmo Ocimax" }),
+    v("m2", "Segunda", 8.0, { anio: 2025, director: "Ana Directora", pais: "España", generos: ["Terror"], reparto: [{ n: "Actriz Uno", q: "Q901" }], lugar: "Yelmo Ocimax" }),
+    v("m3", "Tercera", 6.0, { anio: 2019, director: "Otro", pais: "Francia", generos: ["Comedia"], notasWeb: { fa: [8.5, 100] } }),
+    v("m4", "Cuarta", 5.0, { anio: 2025, director: "Otro Más", pais: "Estados Unidos", generos: ["Comedia"] }));
+  await ir(p, "#/premios?ver=mios&a=2025");
+  await p.waitForSelector(".mp .pv-hcab");
+  if (process.env.CAPTURAS) await p.screenshot({ path: join(process.env.CAPTURAS, "tus_premios_2025.png"), fullPage: true });
+  const txt = await p.textContent(".mp");
+  assert.match(txt, /Gala 2025/);
+  const gana = await p.textContent("#mp-pelicula .pv-w .pv-w-t");
+  assert.equal(gana.trim(), "Ganadora clara", "gana la de mejor nota");
+  assert.match(await p.textContent("#mp-direccion .pv-w"), /Ana Directora/);
+  assert.match(await p.textContent("#mp-espanola"), /Mejor película española/);
+  assert.match(await p.textContent("#mp-sorpresa .pv-w"), /Ganadora clara/, "la sorpresa: 9,5 frente a 6 de las webs");
+  assert.match(await p.textContent("#mp-decepcion .pv-w"), /Tercera/);
+  // por año de estreno: 2025 sin «Tercera» (de 2019) y con menos de 3 películas no hay gala ese año
+  await ir(p, "#/premios?ver=mios&m=estreno");
+  await p.waitForSelector(".mp .mp-cab");
+  assert.match(await p.textContent(".mp"), /Gala 2025/);
+  assert.doesNotMatch(await p.textContent("#mp-pelicula"), /Tercera/);
+  // tocar la ganadora abre su ficha rápida
+  await p.click("#mp-pelicula .pv-w-t a");
+  await p.waitForSelector("#modal:not([hidden]) .fd-t", { timeout: 8000 });
+  assert.match(await p.textContent("#modal .fd-t"), /Ganadora clara/);
+});
+
 await navegador.close();
 servidor.close();
 if (fallos) { console.log(`\n${fallos} ${fallos === 1 ? "prueba falla" : "pruebas fallan"}`); process.exit(1); }

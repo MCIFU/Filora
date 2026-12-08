@@ -3563,3 +3563,28 @@ td .pz-gana { position: static; display: inline-grid; width: 20px; height: 20px;
 .empty { padding: 64px 20px; }
 .empty .h2 { font-size: clamp(22px, 2vw, 28px); }
 @media (max-width: 760px) { .vac-tira span { width: 58px; } }
+
+/* ---------------- Tus premios (app/mispremios.js, #/premios?ver=mios) ---------------- */
+.mp-cab { display: flex; flex-wrap: wrap; align-items: end; justify-content: space-between; gap: 14px 24px; margin: 26px 0 18px; }
+.mp-cab .h1 { margin: 0; } .mp-cab p { margin: 6px 0 0; color: var(--papel-2); }
+.seg a { padding: 0 14px; height: 36px; display: inline-flex; align-items: center; font-weight: 600; font-size: 13.5px; color: var(--papel-2); white-space: nowrap; }
+.seg a + a { border-left: 1.5px solid var(--linea-2); }
+.seg a:hover { color: var(--papel); } .seg a.on { background: var(--papel); color: var(--tinta); }
+.mp-anios { display: flex; flex-wrap: wrap; } .mp-anios a { flex: 0 0 auto; min-width: 84px; }
+.mp-cat { grid-template-columns: 180px minmax(0, 1fr); }
+.mp-cat .mp-cat-t { font: 800 16px/1.2 var(--display); text-transform: uppercase; overflow-wrap: anywhere; hyphens: auto; }
+@media (max-width: 760px) { .mp-cat { grid-template-columns: 1fr; } }
+.mp-tu { display: flex; align-items: center; gap: 8px; margin-top: 4px; } .mp-tu .score { position: static; }
+.mp-dif { font-size: 12.5px; color: var(--papel-3); }
+.mp-todas { margin-top: 44px; }
+.mp-hist-tira { display: grid; grid-auto-flow: column; grid-auto-columns: 112px; gap: 14px; overflow-x: auto; padding-bottom: 8px; }
+.mp-hist { display: grid; gap: 2px; align-content: start; min-width: 0; opacity: .8; }
+.mp-hist:hover, .mp-hist.on { opacity: 1; }
+.mp-hist-c { display: block; aspect-ratio: 2 / 3; overflow: hidden; background: var(--cartel); box-shadow: 0 12px 24px -16px var(--sombra); }
+.mp-hist.on .mp-hist-c { box-shadow: 0 0 0 2px #e0b44a, 0 12px 24px -16px var(--sombra); }
+.mp-hist b { font: 800 18px/1 var(--display); margin-top: 6px; }
+.mp-hist > span:last-child { font-size: 13px; color: var(--papel-2); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.mp-palms { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 18px 40px; margin-top: 26px; }
+.mp-palm ol { margin: 6px 0 0; padding-left: 22px; } .mp-palm li { padding: 6px 0; border-bottom: 1px solid var(--linea); }
+.mp-palm li a { font-weight: 600; } .mp-palm li span { display: block; font-size: 13px; color: var(--papel-3); }
+@media (max-width: 760px) { .mp-cab .seg { width: 100%; } .mp-cab .seg a { flex: 1; justify-content: center; white-space: normal; text-align: center; height: auto; min-height: 40px; padding: 6px 8px; } }
