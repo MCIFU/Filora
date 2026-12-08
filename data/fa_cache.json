@@ -10,7 +10,13 @@
 "Acción"
 ],
 "poster": "https://pics.filmaffinity.com/dune_part_three-863807991-mmed.jpg",
-"nota_t": "2026-12-01"
+"nota_t": "2026-12-08",
+"duracion": 151,
+"premios": [
+"2026: Premios Globos de Oro: Nominada a Mejor banda sonora original.",
+"2026: Critics Choice Awards: 11 nominaciones",
+"2026: American Film Institute (AFI): Nominada a Top 10 - Mejores películas del año (por orden alfabético)."
+]
 },
 "740344": {
 "director": "Michael Showalter",
@@ -58,7 +64,7 @@
 "poster": "https://pics.filmaffinity.com/la_bola_negra-140630574-mmed.jpg",
 "nota": [
 7.8,
-27350
+28079
 ],
 "crit": [
 7,
@@ -66,13 +72,14 @@
 0
 ],
 "premios": [
+"2026: Premios Globos de Oro: 7 nominaciones",
 "2026: Festival de Cannes: Mejor dirección. 2 nominaciones",
 "2026: Festival de San Sebastián: Premio del Público.",
 "2026: Premios del Cine Europeo (EFA): 10 nominaciones",
-"2026: Festival de Toronto (TIFF): Premio del Público (Mejor película).",
-"2026: Premios Gotham: Premio del público. 2 nominaciones"
+"2026: Festival de Toronto (TIFF): Premio del Público (Mejor película)."
 ],
-"nota_t": "2026-12-01"
+"nota_t": "2026-12-08",
+"duracion": 158
 },
 "846261": {
 "director": "David Ayer",
@@ -87,14 +94,18 @@
 "poster": "https://pics.filmaffinity.com/heart_of_the_beast-655099323-mmed.jpg",
 "nota": [
 6.2,
-6147
+6464
 ],
 "crit": [
 2,
 4,
 1
 ],
-"nota_t": "2026-12-01"
+"nota_t": "2026-12-08",
+"duracion": 101,
+"premios": [
+"2026: Asociación de Críticos Norteamericanos (NBR): Nominada a Mejores películas del año (por orden alfabético)."
+]
 },
 "507872": {
 "director": "Joel Crawford / Januel Mercado",
@@ -223,14 +234,19 @@
 "poster": "https://pics.filmaffinity.com/spider_man_brand_new_day-237020817-mmed.jpg",
 "nota": [
 7.0,
-16434
+16682
 ],
 "crit": [
 1,
 6,
 0
 ],
-"nota_t": "2026-12-01"
+"nota_t": "2026-12-08",
+"duracion": 145,
+"premios": [
+"2026: Premios Globos de Oro: Nominada a Logro en taquilla.",
+"2026: Critics Choice Awards: Nominada a Mejores dobles de acción."
+]
 },
 "546833": {
 "director": "Christopher Nolan",
@@ -832,14 +848,15 @@
 "poster": "https://pics.filmaffinity.com/the_cat_in_the_hat-251267191-mmed.jpg",
 "nota": [
 6.2,
-319
+345
 ],
 "crit": [
 2,
 4,
 1
 ],
-"nota_t": "2026-12-01"
+"nota_t": "2026-12-08",
+"duracion": 105
 },
 "999787": {
 "director": "Daniel Monzón",
@@ -852,7 +869,7 @@
 "poster": "https://pics.filmaffinity.com/ruega_por_nosotras-406628296-mmed.jpg",
 "nota": [
 6.9,
-1961
+2201
 ],
 "crit": [
 5,
@@ -862,7 +879,8 @@
 "premios": [
 "2026: Premios Feroz: Nominada a Mejor actriz de reparto."
 ],
-"nota_t": "2026-12-01"
+"nota_t": "2026-12-08",
+"duracion": 136
 },
 "710022": {
 "director": "Scott Waugh",
@@ -967,14 +985,15 @@
 "poster": "https://pics.filmaffinity.com/ebenezer-321560689-mmed.jpg",
 "nota": [
 6.7,
-1075
+1260
 ],
 "crit": [
 1,
 4,
 2
 ],
-"nota_t": "2026-12-01"
+"nota_t": "2026-12-08",
+"duracion": 116
 },
 "366928": {
 "director": "Martin McDonagh",
@@ -1066,10 +1085,16 @@
 ],
 "poster": "https://pics.filmaffinity.com/trinidad-312295503-mmed.jpg",
 "nota": [
-5.1,
-22
+4.0,
+89
 ],
-"nota_t": "2026-12-01"
+"nota_t": "2026-12-08",
+"duracion": 115,
+"crit": [
+3,
+0,
+1
+]
 },
 "906872": {
 "director": "Ervin Han / Raúl García",
@@ -1094,10 +1119,11 @@
 ],
 "poster": "https://pics.filmaffinity.com/hvis_ingen_gar_i_fella-798734028-mmed.jpg",
 "nota": [
-5.3,
-44
+5.2,
+50
 ],
-"nota_t": "2026-12-01"
+"nota_t": "2026-12-08",
+"duracion": 80
 },
 "897230": {
 "director": "Isaki Lacuesta",
@@ -1121,14 +1147,15 @@
 "poster": "https://pics.filmaffinity.com/the_hunger_games_sunrise_on_the_reaping-494580326-mmed.jpg",
 "nota": [
 6.4,
-1974
+2493
 ],
 "crit": [
 2,
 4,
 1
 ],
-"nota_t": "2026-12-01"
+"nota_t": "2026-12-08",
+"duracion": 158
 },
 "210497": {
 "director": "Belén Macías",
@@ -1337,15 +1364,16 @@
 ],
 "poster": "https://pics.filmaffinity.com/focker_in_law-431643787-mmed.jpg",
 "nota": [
-5.6,
-215
+5.7,
+405
 ],
 "crit": [
 0,
 5,
 2
 ],
-"nota_t": "2026-12-01"
+"nota_t": "2026-12-08",
+"duracion": 105
 },
 "301992": {
 "director": "Rob Savage",
@@ -1367,7 +1395,8 @@
 "Ciencia ficción"
 ],
 "poster": "https://pics.filmaffinity.com/avengers_doomsday-108428991-mmed.jpg",
-"nota_t": "2026-12-01"
+"nota_t": "2026-12-08",
+"duracion": 150
 },
 "279550": {
 "director": "Aaron Sorkin",
@@ -1621,14 +1650,15 @@
 "poster": "https://pics.filmaffinity.com/hexed-407995099-mmed.jpg",
 "nota": [
 6.3,
-258
+506
 ],
 "crit": [
 3,
 2,
 2
 ],
-"nota_t": "2026-12-01"
+"nota_t": "2026-12-08",
+"duracion": 103
 },
 "796217": {
 "director": "Padraic McKinley",
@@ -1641,8 +1671,8 @@
 ],
 "poster": "https://pics.filmaffinity.com/the_weight-365193323-mmed.jpg",
 "nota": [
-6.2,
-429
+6.3,
+558
 ],
 "crit": [
 5,
@@ -1652,7 +1682,8 @@
 "premios": [
 "2026: Festival de Valladolid - Seminci: Nominada a Mejor Película - Espiga de Oro."
 ],
-"nota_t": "2026-12-01"
+"nota_t": "2026-12-08",
+"duracion": 115
 },
 "247502": {
 "director": "Dani de la Orden",
@@ -1665,7 +1696,7 @@
 "poster": "https://pics.filmaffinity.com/el_director-562682472-mmed.jpg",
 "nota": [
 6.8,
-1145
+1558
 ],
 "crit": [
 4,
@@ -1675,7 +1706,8 @@
 "premios": [
 "2026: Festival de Sevilla: Mejor guión. 2 nominaciones"
 ],
-"nota_t": "2026-12-01"
+"nota_t": "2026-12-08",
+"duracion": 115
 },
 "875260": {
 "director": "Ione Hernández Sáenz",
@@ -1751,7 +1783,17 @@
 "Comedia"
 ],
 "poster": "https://pics.filmaffinity.com/violent_night_2-783079018-mmed.jpg",
-"nota_t": "2026-12-01"
+"nota_t": "2026-12-08",
+"duracion": 110,
+"nota": [
+5.4,
+97
+],
+"crit": [
+3,
+3,
+1
+]
 },
 "774585": {
 "director": "José Corbacho",
@@ -1764,10 +1806,16 @@
 ],
 "poster": "https://pics.filmaffinity.com/burundanga-862734937-mmed.jpg",
 "nota": [
-2.7,
-35
+3.0,
+86
 ],
-"nota_t": "2026-12-01"
+"nota_t": "2026-12-08",
+"duracion": 88,
+"crit": [
+2,
+1,
+0
+]
 },
 "805989": {
 "director": "Ken Russell",
@@ -1799,7 +1847,17 @@
 "Comedia"
 ],
 "poster": "https://pics.filmaffinity.com/desposados-570159762-mmed.jpg",
-"nota_t": "2026-12-01"
+"nota_t": "2026-12-08",
+"duracion": 83,
+"nota": [
+4.0,
+64
+],
+"crit": [
+0,
+0,
+1
+]
 },
 "259916": {
 "director": "Gregg Araki",
@@ -1813,17 +1871,18 @@
 "poster": "https://pics.filmaffinity.com/i_want_your_sex-692353349-mmed.jpg",
 "nota": [
 5.4,
-343
+376
 ],
 "crit": [
 3,
-3,
-1
+4,
+0
 ],
 "premios": [
 "2026: Festival de Gijón: Nominada a Mejor película (FICX Premiere)."
 ],
-"nota_t": "2026-12-01"
+"nota_t": "2026-12-08",
+"duracion": 90
 },
 "812894": {
 "director": "Pawel Pawlikowski",
@@ -1836,7 +1895,7 @@
 "poster": "https://pics.filmaffinity.com/fatherland-377223627-mmed.jpg",
 "nota": [
 7.0,
-542
+1109
 ],
 "crit": [
 7,
@@ -1844,24 +1903,28 @@
 0
 ],
 "premios": [
+"2026: Premios Globos de Oro: 2 nominaciones",
 "2026: Festival de Cannes: Mejor dirección. 2 nominaciones",
 "2026: Premios del Cine Europeo (EFA): 11 nominaciones",
+"2026: Asociación de Críticos de Los Ángeles (LAFCA): Mejor fotografía.",
 "2026: Premios Gotham: 2 nominaciones"
 ],
-"nota_t": "2026-12-01"
+"nota_t": "2026-12-08",
+"duracion": 82
 },
 "525057": {
 "director": "Jordan Firstman",
 "pais": "Estados Unidos",
-"sinopsis": "La vida de un promotor de fiestas underground en decadencia da un giro cuando tiene que hacerse cargo de un hijo de 10 años cuya existencia desconocía.\n\nPreestreno: Festival de Cannes 2026 (Un Certain Regard)",
+"sinopsis": "La vida de Peter, un promotor de fiestas underground en decadencia, da un giro cuando tiene que hacerse cargo de un hijo de 10 años cuya existencia desconocía.",
 "original": "Club Kid",
 "generos": [
-"Drama"
+"Drama",
+"Comedia"
 ],
 "poster": "https://pics.filmaffinity.com/club_kid-180771256-mmed.jpg",
 "nota": [
-7.6,
-347
+7.5,
+1068
 ],
 "crit": [
 7,
@@ -1869,11 +1932,14 @@
 0
 ],
 "premios": [
+"2026: Premios Globos de Oro: Nominada a Mejor película - Drama.",
 "2026: Festival de Cannes: Nominada a Un Certain Regard: Mejor película.",
-"2026: Premios Gotham: 2 nominaciones",
-"2026: Premios British Independent Film Awards (BIFA): Nominada a Mejor película internacional independiente."
+"2026: Premios Independent Spirit Awards: 3 nominaciones",
+"2026: Asociación de Críticos Norteamericanos (NBR): Mejor dirección novel. 2 nominaciones",
+"2026: Premios Gotham: 2 nominaciones"
 ],
-"nota_t": "2026-12-01"
+"nota_t": "2026-12-08",
+"duracion": 126
 },
 "707193": {
 "director": "Alexandre Castagnetti",
@@ -2430,9 +2496,10 @@
 "poster": "https://pics.filmaffinity.com/gekijoban_maho_shojo_madoka_magica_walpurgis_no_kaiten-249783119-mmed.jpg",
 "nota": [
 6.6,
-40
+50
 ],
-"nota_t": "2026-12-01"
+"nota_t": "2026-12-08",
+"duracion": 120
 },
 "105531": {
 "director": "John Rice",
@@ -2624,7 +2691,7 @@
 "poster": "https://pics.filmaffinity.com/dune-209834814-mmed.jpg",
 "nota": [
 7.2,
-52982
+53075
 ],
 "crit": [
 5,
@@ -2639,7 +2706,8 @@
 "2021: National Board of Review (NBR): Mejores películas del año",
 "2021: American Film Institute (AFI): Top 10 - Mejores películas del año"
 ],
-"nota_t": "2026-12-01"
+"nota_t": "2026-12-08",
+"duracion": 155
 },
 "180929": {
 "director": "Denis Villeneuve",
@@ -2654,7 +2722,7 @@
 "poster": "https://pics.filmaffinity.com/dune_part_two-802143593-mmed.jpg",
 "nota": [
 7.6,
-39580
+39669
 ],
 "crit": [
 5,
@@ -2669,7 +2737,8 @@
 "2024: Premios del Sindicato de Actores (SAG): Nominada a Mejores especialistas de acción (Largometraje).",
 "2024: Premios del Sindicato de Productores (PGA): Nominada a Mejor película."
 ],
-"nota_t": "2026-12-01"
+"nota_t": "2026-12-08",
+"duracion": 166
 },
 "195149": {
 "director": "Javier Martinez / Christian Garnez",
