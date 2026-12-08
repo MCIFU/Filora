@@ -708,6 +708,7 @@ function render() {
   const keep = render._keep;
   render._keep = false;
   const pintar = () => {
+    v.ondragstart = v.ondragover = v.ondrop = v.ondragend = null;
     v.onclick = null; // cada página pone el suyo (si no, el de la anterior seguiría escuchando)
     window.__arrancada = true; // index.html: ya no hace falta el aviso de «Filora no termina de arrancar»
     VIEWS[name](v, qs);

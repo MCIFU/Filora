@@ -59,6 +59,23 @@ function cambiarLista(id, fn) {
   guardarListas(L);
   return l;
 }
+// mover un elemento a la posición de otro (arrastrar y soltar)
+function moverA(arr, i, j) { if (i < 0 || j < 0 || i === j) return arr; const [x] = arr.splice(i, 1); arr.splice(j, 0, x); return arr; }
+function ordenarMisListas(id, a) { // a: id de la lista en cuyo sitio se suelta, o ±1 para subir/bajar un puesto
+  const L = misListas().slice(), i = L.findIndex((l) => l.id === id), j = typeof a === "number" ? i + a : L.findIndex((l) => l.id === a);
+  if (i < 0 || j < 0 || j >= L.length) return false;
+  guardarListas(moverA(L, i, j)); return true;
+}
+// arrastrar y soltar con el ratón dentro de #view (propiedades, no addEventListener: render las limpia)
+function arrastre(v, attr, fin) {
+  let de = null;
+  const sel = `[data-${attr}]`, val = (el) => el.getAttribute(`data-${attr}`), limpia = () => $$(".arr, .arr-sobre", v).forEach((x) => x.classList.remove("arr", "arr-sobre"));
+  v.ondragstart = (e) => { const el = e.target.closest && e.target.closest(sel); if (!el) return; de = val(el); el.classList.add("arr"); e.dataTransfer.effectAllowed = "move"; try { e.dataTransfer.setData("text/plain", de); } catch (x) { /* nada */ } };
+  v.ondragover = (e) => { if (de == null) return; const el = e.target.closest && e.target.closest(sel); if (!el) return; e.preventDefault(); e.dataTransfer.dropEffect = "move";
+    $$(".arr-sobre", v).forEach((x) => x !== el && x.classList.remove("arr-sobre")); if (val(el) !== de) el.classList.add("arr-sobre"); };
+  v.ondrop = (e) => { if (de == null) return; const el = e.target.closest && e.target.closest(sel), a = de; e.preventDefault(); de = null; limpia(); if (el && val(el) !== a) fin(a, val(el)); };
+  v.ondragend = () => { de = null; limpia(); };
+}
 // «Añadir a una lista» (en las fichas y en las listas): marca o desmarca en cada una de tus listas
 function abrirAListas(p) {
   const it = itemDe(p), k = claveItem(it), vuelve = $("#modal").hidden ? null : $("#modal").dataset.film; // desde la ficha rápida, «Listo» vuelve a ella
@@ -231,6 +248,7 @@ function enlazarLista(v, L) {
       if (it) { p.disabled = true; await addPending({ titulo: it.titulo, tituloOriginal: it.tituloOriginal, anio: it.anio, poster: it.poster, ids: it.ids, director: it.director, generos: it.generos, imdbNota: it.imdbNota, fecha: it.estreno }, `Desde la lista «${L.nombre}»`); it.pend = true; p.classList.add("on"); } }
   };
   if (!L.tuya) return;
+  arrastre(v, "lsk", (a, b) => { cambiarLista(L.tuya.id, (l) => { const i = l.items.findIndex((x) => claveItem(x) === a), j = l.items.findIndex((x) => claveItem(x) === b); moverA(l.items, i, j); }); otra(); });
   $("#lsBorrar", v).onclick = () => { if (!confirm(`¿Borrar la lista «${L.nombre}»? Las películas no se tocan.`)) return; guardarListas(misListas().filter((l) => l.id !== L.tuya.id)); toast("Lista borrada", "trash"); location.hash = "#/listas"; };
   const comp = $("#lsCompartir", v);
   if (comp) comp.onclick = () => compartirLista(L.tuya);
@@ -322,7 +340,7 @@ function heroLista(L) {
 function cartaPeli(p, L) {
   const href = hrefPeli(p), tag = href ? "a" : "div", st = S.lis, k = claveItem(itemDe(p));
   const n = st.orden === "puesto" ? p._i + 1 : 0, mover = L.tuya && st.orden === "puesto" && !st.f;
-  return `<div class="lsa-c ${p.mia ? "vista" : ""}" ${p.mia ? `data-open="${p.mia.id}"` : ""}>
+  return `<div class="lsa-c ${p.mia ? "vista" : ""}" ${p.mia ? `data-open="${p.mia.id}"` : ""}${mover ? ` draggable="true" data-lsk="${esc(k)}"` : ""}>
     <${tag} class="lsa-cc" ${href ? `href="${href}"` : ""} ${!p.poster && (p.ids || {}).imdb ? `data-lstt="${p.ids.imdb}"` : ""}>${posterHTML(p)}${notaPeli(p)}
       ${n ? `<span class="lsa-n ${!L.tuya && n <= 3 ? "p" + n : ""}">${n}</span>` : ""}${p.mia ? `<span class="ex-tag vista">${icon("check")}Vista</span>` : p.estreno ? `<span class="ex-tag prox"><b>${+p.estreno.slice(8)}</b>${MESES[+p.estreno.slice(5, 7) - 1].slice(0, 3)}</span>` : p.pend ? `<span class="ex-tag pend">Pendiente</span>` : ""}</${tag}>
     <span class="lsa-bt">${L.tuya ? `${mover ? `<button class="icon-btn" data-lsmov="${esc(k)}|-1" title="Subir un puesto">${icon("chevleft")}</button><button class="icon-btn" data-lsmov="${esc(k)}|1" title="Bajar un puesto">${icon("chevright")}</button>` : ""}<button class="icon-btn" data-lsquita="${esc(k)}" title="Quitar de la lista">${icon("x")}</button>` : botonAListas(p)}${!p.mia && !p.pend && !ro() ? `<button class="icon-btn" data-lspend="${p._i}" title="Guardar en pendientes">${icon("bookmark")}</button>` : ""}</span>
@@ -337,7 +355,7 @@ function portada(v, D, T) {
   const dia = !q ? listaDelDia(T) : null;
   if (dia) CARTEL_USADO.add((pelisDe(dia).find((p) => p.poster) || {}).poster);
   const nFil = T.filter((L) => L.grupo !== "tuyas").length, hechas = T.filter((L) => { const R = resumenLista(L); return R.n && R.vistas === R.n; }).length;
-  const tuyas = (L) => L.length ? `<button class="lsa-l lsa-nueva" id="lsNueva"><span class="ls-col">${icon("plus")}</span><span class="lsa-t">Nueva lista</span><span class="lsa-s">Junta las películas que quieras</span></button>${L.map(tarjetaLista).join("")}`
+  const tuyas = (L) => L.length ? `<button class="lsa-l lsa-nueva" id="lsNueva"><span class="ls-col">${icon("plus")}</span><span class="lsa-t">Nueva lista</span><span class="lsa-s">Junta las películas que quieras</span></button>${L.map((l, i) => L.length < 2 ? tarjetaLista(l) : `<div class="lsa-ord" draggable="true" data-lsord="${esc(l.tuya.id)}">${tarjetaLista(l)}<span class="lsa-bt">${i ? `<button class="icon-btn" data-lsordmov="${esc(l.tuya.id)}|-1" title="Antes">${icon("chevleft")}</button>` : ""}${i < L.length - 1 ? `<button class="icon-btn" data-lsordmov="${esc(l.tuya.id)}|1" title="Después">${icon("chevright")}</button>` : ""}</span></div>`).join("")}`
     : `<button class="lsa-vacia" id="lsNueva"><span class="lsa-vacia-i">${icon("listadd")}</span><span><b>Crea tu primera lista</b><small>«Para ver en Navidad», «Las de mi infancia», «Terror para el sábado»… Añade películas desde aquí o con el botón de lista ${icon("listadd")} de cualquier ficha.</small></span><span class="btn btn-primary">${icon("plus")}Nueva lista</span></button>`;
   v.innerHTML = `<div class="lsa">
     <header class="ls-portada"><div><h1 class="h1">Listas</h1><p class="muted">${nFil} listas de las mejores películas por temas, géneros, épocas y países${hechas ? ` · <b class="ls-hechas">${icon("check")}has completado ${hechas}</b>` : ""}.</p></div>
@@ -346,12 +364,14 @@ function portada(v, D, T) {
     ${dia ? heroLista(dia) : ""}
     ${!grupos.length ? `<div class="empty"><div class="h2">Ninguna lista con «${esc(S.lis.q)}»</div>Prueba con un género, un país o una década.</div>` : ""}
     ${grupos.map(([g, n, L]) => { const todo = g === "tuyas" || q || abiertos[g] || L.length <= LIM_GRUPO + 2;
-      return `<section class="lsa-g" id="lsg-${g}"><div class="lsa-gh"><h2>${esc(n)}</h2><span>${g === "tuyas" ? (L.length ? `${L.length}` : "") : `${L.length} listas`}</span></div>
+      return `<section class="lsa-g" id="lsg-${g}"><div class="lsa-gh"><h2>${esc(n)}</h2><span>${g === "tuyas" ? (L.length > 1 && !q ? `${L.length} · arrastra o usa ‹ › para ordenarlas` : L.length ? `${L.length}` : "") : `${L.length} listas`}</span></div>
       <div class="lsa-rej ${g === "tuyas" && !L.length ? "sin" : ""}">${g === "tuyas" ? tuyas(L) : (todo ? L : L.slice(0, LIM_GRUPO)).map(tarjetaLista).join("")}</div>
       ${!todo ? `<button class="btn lsa-vermas" data-lsabre="${g}">${icon("chevdown")}Ver las ${L.length} listas de ${esc(n.toLowerCase())}</button>` : ""}</section>`; }).join("")}
   </div>`;
   $$("[data-lsir]", v).forEach((b) => (b.onclick = () => { const s = $(`#lsg-${b.dataset.lsir}`); if (s) s.scrollIntoView({ behavior: "smooth", block: "start" }); }));
   $$("[data-lsabre]", v).forEach((b) => (b.onclick = () => { abiertos[b.dataset.lsabre] = true; render._keep = true; render(); }));
+  v.onclick = (ev) => { const b = ev.target.closest("[data-lsordmov]"); if (!b) return; ev.preventDefault(); const [id, d] = b.dataset.lsordmov.split("|"); if (ordenarMisListas(id, +d)) { render._keep = true; render(); } };
+  arrastre(v, "lsord", (a, b) => { if (ordenarMisListas(a, b)) { render._keep = true; render(); } });
 }
 function lista(v, L, T) {
   const R = resumenLista(L), P = filtrarLista(L);

@@ -871,6 +871,26 @@ await prueba("Listas A «Estantería»: portada, una lista con puestos y filtros
   await p.waitForFunction(() => /Sospechosos/.test(document.querySelector(".lsa-c .lsa-ti")?.textContent || ""), null, { timeout: 8000 });
   await p.waitForTimeout(600);
   assert.deepEqual(e.db.preferencias.listas[0].items.map((x) => x.t), ["Sospechosos habituales", "El orfanato"]);
+  // y arrastrando: la segunda al sitio de la primera
+  await p.dragAndDrop(".lsa-c:nth-child(2)", ".lsa-c:nth-child(1)");
+  await p.waitForFunction(() => /El orfanato/.test(document.querySelector(".lsa-c .lsa-ti")?.textContent || ""), null, { timeout: 8000 });
+  await p.waitForTimeout(600);
+  assert.deepEqual(e.db.preferencias.listas[0].items.map((x) => x.t), ["El orfanato", "Sospechosos habituales"]);
+  // ordenar tus listas en la portada: con ‹ › y arrastrando
+  await ir(p, "#/listas");
+  await p.click("#lsNueva"); await p.fill("#lsNvN", "Terror"); await p.click("#lsNv button.btn-primary");
+  await p.waitForSelector("#lsBq", { state: "visible", timeout: 8000 });
+  await ir(p, "#/listas");
+  await p.waitForFunction(() => document.querySelectorAll(".lsa-ord").length === 2, null, { timeout: 8000 });
+  const nombres = () => p.$$eval("#lsg-tuyas .lsa-ord .lsa-t", (x) => x.map((y) => y.textContent));
+  assert.deepEqual(await nombres(), ["Terror", "Para Navidad"], "la nueva, primero");
+  await p.hover("#lsg-tuyas .lsa-ord");
+  await p.click('.lsa-ord [data-lsordmov$="|1"]');
+  await p.waitForFunction(() => /Para Navidad/.test(document.querySelector("#lsg-tuyas .lsa-ord .lsa-t")?.textContent || ""), null, { timeout: 8000 });
+  await p.dragAndDrop("#lsg-tuyas .lsa-ord:last-child", "#lsg-tuyas .lsa-ord:nth-child(2)");
+  await p.waitForFunction(() => /Terror/.test(document.querySelector("#lsg-tuyas .lsa-ord .lsa-t")?.textContent || ""), null, { timeout: 8000 });
+  await p.waitForTimeout(600);
+  assert.deepEqual(e.db.preferencias.listas.map((x) => x.nombre), ["Terror", "Para Navidad"], "el orden se guarda en tu perfil");
   await ir(p, "#/listas?l=giros");
   await p.waitForSelector(".lsa-c", { timeout: 8000 });
   // guardar en pendientes desde una lista: una sola vez aunque la página se haya repintado

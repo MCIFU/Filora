@@ -3588,3 +3588,13 @@ td .pz-gana { position: static; display: inline-grid; width: 20px; height: 20px;
 .mp-palm ol { margin: 6px 0 0; padding-left: 22px; } .mp-palm li { padding: 6px 0; border-bottom: 1px solid var(--linea); }
 .mp-palm li a { font-weight: 600; } .mp-palm li span { display: block; font-size: 13px; color: var(--papel-3); }
 @media (max-width: 760px) { .mp-cab .seg { width: 100%; } .mp-cab .seg a { flex: 1; justify-content: center; white-space: normal; text-align: center; height: auto; min-height: 40px; padding: 6px 8px; } }
+
+/* ordenar tus listas y sus películas arrastrando (dic-2026) */
+.lsa-ord { position: relative; min-width: 0; }
+.lsa-ord .lsa-l { width: 100%; }
+.lsa-ord .lsa-bt { top: 8px; right: 8px; }
+.lsa-ord:hover .lsa-bt, .lsa-ord .lsa-bt:focus-within { opacity: 1; }
+:is(.lsa-ord, .lsa-c)[draggable="true"] { cursor: grab; }
+:is(.lsa-ord, .lsa-c).arr { opacity: .4; }
+:is(.lsa-ord, .lsa-c).arr-sobre { outline: 2px dashed var(--bombilla); outline-offset: 4px; }
+@media (hover: none) { .lsa-ord .lsa-bt { opacity: 1; } }
