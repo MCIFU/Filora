@@ -1,0 +1,121 @@
+"""Las 6 webs de la nota de las webs (FilmAffinity, IMDb, Letterboxd, SensaCine, Metacritic y TMDb) y la sinopsis
+en español. Sin red: las páginas y la API de TMDb se simulan."""
+import json
+import os
+import sys
+import unittest
+from pathlib import Path
+
+ROOT = Path(__file__).resolve().parent.parent
+sys.path.insert(0, str(ROOT / "tools"))
+import webs  # noqa: E402
+
+FA = ('<html><span itemprop="ratingValue" content="7,9"></span><span itemprop="ratingCount" content="71546"></span>'
+      '<dl><dt>Sinopsis</dt><dd class="" itemprop="description">Tanto Gi Taek como su familia están sin trabajo. (FILMAFFINITY)</dd></dl></html>')
+LB = '<script>{"aggregateRating":{"ratingValue":4.51,"ratingCount":6103312}}</script>'
+SC = '<div>Medios 4,3 <span>x</span> Usuarios 4,3</div>'
+MC = ('<script type="application/ld+json">{"@type":"Movie","name":"Parasite","datePublished":"2019-10-11",'
+      '"aggregateRating":{"@type":"AggregateRating","name":"Metascore","ratingValue":97,"reviewCount":56}}</script>')
+TM = {"id": 496243, "vote_average": 8.489, "vote_count": 21887, "overview": "Una familia pobre se infiltra en la casa de una familia rica."}
+
+
+class SeisWebs(unittest.TestCase):
+    def setUp(self):
+        self.antes = (webs._get, os.environ.get("TMDB_KEY"))
+        webs._cache.clear()
+        self.urls = []
+
+        def falso(url, timeout=10, intentos=2, cabeceras=None):
+            self.urls.append(url)
+            if "filmaffinity" in url:
+                return FA
+            if "letterboxd" in url:
+                return LB
+            if "sensacine" in url:
+                return SC
+            if "metacritic.com/movie/parasite/" in url:
+                return MC
+            if "api.themoviedb.org/3/movie/496243" in url:
+                assert "language=es-ES" in url
+                return json.dumps(TM)
+            if "api.themoviedb.org/3/find/tt6751668" in url:
+                return json.dumps({"movie_results": [TM]})
+            raise OSError("404")
+        webs._get = falso
+
+    def tearDown(self):
+        webs._get = self.antes[0]
+        if self.antes[1] is None:
+            os.environ.pop("TMDB_KEY", None)
+        else:
+            os.environ["TMDB_KEY"] = self.antes[1]
+        webs._cache.clear()
+
+    def test_leer_metacritic(self):
+        self.assertEqual(webs.leer_mc(MC), {"v": 97, "n": 56})
+        self.assertIsNone(webs.leer_mc("<html>sin nota</html>"))
+
+    def test_sinopsis_fa_sin_firma(self):
+        self.assertEqual(webs.sinopsis_fa(FA), "Tanto Gi Taek como su familia están sin trabajo.")
+
+    def test_seis_webs_con_clave(self):
+        os.environ["TMDB_KEY"] = "a" * 32
+        n = webs.notas("520465", "parasite-2019", "255238", "movie/parasite", "496243")
+        self.assertEqual(n["fa"], {"v": 7.9, "n": 71546})
+        self.assertEqual(n["lb"]["v"], 4.51)
+        self.assertEqual(n["sc"], {"prensa": 4.3, "usuarios": 4.3})
+        self.assertEqual(n["mc"], {"v": 97, "n": 56})
+        self.assertEqual(n["tm"], {"v": 8.49, "n": 21887})
+        self.assertEqual(n["sinopsis"], "Tanto Gi Taek como su familia están sin trabajo.", "primero la de FilmAffinity")
+        self.assertTrue(any("api_key=" + "a" * 32 in u for u in self.urls), "clave corta: api_key")
+
+    def test_token_largo_va_en_cabecera(self):
+        os.environ["TMDB_KEY"] = "e" * 200
+        cab = {}
+        orig = webs._get
+
+        def mira(url, timeout=10, intentos=2, cabeceras=None):
+            if "themoviedb" in url:
+                cab.update(cabeceras or {})
+                self.assertNotIn("api_key", url)
+            return orig(url, timeout, intentos, cabeceras)
+        webs._get = mira
+        self.assertEqual(webs.tmdb_peli("496243")["v"], 8.49)
+        self.assertEqual(cab.get("Authorization"), "Bearer " + "e" * 200)
+
+    def test_sin_clave_tmdb_no_se_pide(self):
+        orig = webs._clave_tmdb
+        webs._clave_tmdb = lambda: None
+        try:
+            n = webs.notas(None, None, None, None, "496243")
+        finally:
+            webs._clave_tmdb = orig
+        self.assertNotIn("tm", n)
+        self.assertFalse(any("themoviedb" in u for u in self.urls))
+
+    def test_sinopsis_de_tmdb_si_fa_no_la_tiene(self):
+        os.environ["TMDB_KEY"] = "a" * 32
+        n = webs.notas(None, None, None, None, "496243")
+        self.assertEqual(n["sinopsis"], TM["overview"])
+        self.assertEqual(n["tm"]["n"], 21887)
+
+    def test_id_de_tmdb_por_imdb(self):
+        os.environ["TMDB_KEY"] = "a" * 32
+        self.assertEqual(webs.tm_por_imdb("tt6751668"), "496243")
+
+    def test_metacritic_por_titulo_en_ingles(self):
+        orig = webs.sugerencias_imdb
+        webs.sugerencias_imdb = lambda q: [{"id": "tt6751668", "l": "Parasite", "y": 2019}]
+        try:
+            self.assertEqual(webs.mc_buscar("tt6751668"), "movie/parasite")
+        finally:
+            webs.sugerencias_imdb = orig
+
+    def test_slug(self):
+        self.assertEqual(webs._slug_mc("Dune: Part Two"), "dune-part-two")
+        self.assertEqual(webs._slug_mc("Amélie & Nino's"), "amelie-and-ninos")
+        self.assertEqual(webs._slug_mc("Juror #2"), "juror-2")
+
+
+if __name__ == "__main__":
+    unittest.main(verbosity=1)

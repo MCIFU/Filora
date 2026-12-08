@@ -90,11 +90,11 @@ const pintaFicha = (B) => `<article class="fd fd-${B.modo}">
 const fdCredito = (l, val) => (val ? `<div><dt>${l}</dt><dd>${val}</dd></div>` : "");
 const fdDl = (filas) => `<dl class="fd-creditos">${filas.join("")}</dl>`;
 const B_EXTRAS = `<div id="fExtras" class="extras-ficha"></div>`; // premios
-const B_NOTAS = `<div id="fNotas" class="fd-notas"><div class="dim cargando-mini">Consultando FilmAffinity, IMDb, Letterboxd y SensaCine…</div></div>`;
+const B_NOTAS = `<div id="fNotas" class="fd-notas"><div class="dim cargando-mini">Consultando FilmAffinity, IMDb, Letterboxd, SensaCine, Metacritic y TMDb…</div></div>`;
 const B_DONDE = `<section id="fDonde" class="fx-sec dv"></section>`;
 // la afinidad de una película que no has visto, como cifra de la cabecera
 const predCifra = (m) => `${matchTag(m.pct, m.critica)}<span><small class="nivel-txt nivel-${m.nivel.cls}">${m.nivel.txt}</small><b>Para ti</b>${m.why.length ? `<em class="fd-porque">${esc(m.why[0])}</em>` : ""}</span>`;
-// cifras: la nota de las webs (media sobre 10 de FilmAffinity, IMDb, Letterboxd y SensaCine) y la nota final
+// cifras: la nota de las webs (media sobre 10 de FilmAffinity, IMDb, Letterboxd, SensaCine, Metacritic y TMDb) y la nota final
 const cifraWebs = (v, n) => (v == null ? "" : `${scoreBadge(v)}<span><small>Nota de las webs</small><b>de ${n} webs</b></span>`);
 const cifraFinal = (v) => (v == null ? "" : `${scoreBadge(v)}<span><small>Nota final</small><b>tuya + webs</b></span>`);
 function pintaNotaWebs(p, n) {
@@ -105,7 +105,7 @@ function pintaNotaWebs(p, n) {
   const f = document.getElementById("fdFinal"), mia = p.nota != null ? p.nota : null;
   if (f && mia != null) f.innerHTML = cifraFinal(Math.round((0.5 * mia + 0.5 * m.v) * 10) / 10);
 }
-// las 4 webs de referencia, siempre: logotipo, nota y votos (sin nota todavía, el enlace a su búsqueda)
+// las 6 webs de referencia, siempre: logotipo, nota y votos (sin nota todavía, el enlace a su búsqueda)
 function notasCompactasHTML(p, n) {
   const L = Object.fromEntries(extLinks(p).map((l) => [l.n, l]));
   const t = (web, nota, escala, pie) => { const l = L[web]; return nota == null
@@ -116,6 +116,8 @@ function notasCompactasHTML(p, n) {
     t("IMDb", n.imdb ? fmt1(n.imdb.v) : null, 10, n.imdb && votos(n.imdb.n)),
     t("Letterboxd", n.lb ? n.lb.v.toLocaleString("es-ES", { minimumFractionDigits: 1, maximumFractionDigits: 2 }) : null, 5, n.lb && votos(n.lb.n)),
     t("SensaCine", n.sc ? fmt1(n.sc.prensa ?? n.sc.usuarios) : null, 5, n.sc && (n.sc.prensa != null ? "prensa" : "usuarios")),
+    t("Metacritic", n.mc && n.mc.v != null ? String(n.mc.v) : null, 100, n.mc && n.mc.n ? `${n.mc.n} críticas` : n.mc ? "crítica" : null),
+    t("TMDb", tmVale(n.tm) ? fmt1(n.tm.v) : null, 10, tmVale(n.tm) && votos(n.tm.n)),
   ].join("");
 }
 // Taquillazo: recaudó al menos 5 veces su presupuesto (y más de 50 M$), o más de 1.000 M$

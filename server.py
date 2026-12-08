@@ -533,7 +533,7 @@ class Handler(BaseHTTPRequestHandler):
                 except Exception:
                     return self.send_json({})
             if parts[1:] == ["notas"]:
-                return self.send_json(webs.notas(q1("fa"), q1("lb"), q1("ac")))
+                return self.send_json(webs.notas(q1("fa"), q1("lb"), q1("ac"), q1("mc"), q1("tm")))
             if parts[1:] == ["taquilla"]:  # &detalle=1: todo para la pestaña «Taquilla» de la página de la película
                 return self.send_json(webs.taquilla_detalle(q1("imdb")) if q1("detalle") else webs.taquilla_imdb(q1("imdb")))
             if parts[1:] == ["explorar"]:  # catálogo de las plataformas (Colección · Por ver)
@@ -693,11 +693,7 @@ class Handler(BaseHTTPRequestHandler):
                     db, res = excel.import_pro(excel.XLSX_PATH, load_db())
                     save_db(db)
                 return self.send_json({"ok": True, **res})
-            if parts[1:] == ["estrenos", "actualizar"]:
-                cfg = read_json(CFG_PATH, {}) or {}
-                if cfg.get("tmdbKey"):
-                    n = refresh_estrenos_tmdb()
-                    return self.send_json({"ok": True, "estrenos": n})
+            if parts[1:] == ["estrenos", "actualizar"]:  # siempre FilmAffinity (la clave de TMDb es solo para notas y sinopsis)
                 import cartelera
                 cartelera.main()
                 est = read_json(EST_PATH, {})
@@ -769,12 +765,12 @@ class Handler(BaseHTTPRequestHandler):
 
 def _necesita_notas_web(p, viejas=60):
     i, w = p.get("ids") or {}, p.get("notasWeb")
-    if not (i.get("filmaffinity") or i.get("letterboxd") or i.get("allocine")):
+    if not any(i.get(k) for k in WEBS_IDS):
         return False
     if not w:
         return True
     dias = (date.today() - date.fromisoformat(w.get("t", "2000-01-01"))).days
-    falta = (i.get("filmaffinity") and not w.get("fa")) or (i.get("letterboxd") and not w.get("lb")) or (i.get("allocine") and not w.get("sc"))
+    falta = any(i.get(k) and not w.get("sc" if c == "ac" else c) for k, c in CORTO_IDS.items() if k != "tmdb" or webs.hay_tmdb())
     reciente = (p.get("anio") or 0) >= date.today().year - 1  # las de este año y el pasado aún reciben votos: cada semana
     return dias > (7 if reciente else viejas) or (falta and dias > 3)
 
@@ -911,7 +907,8 @@ def plataformas_pendientes(dias=1):
     guardar()
 
 
-WEBS_IDS = {"filmaffinity": "P480", "letterboxd": "P6127", "allocine": "P1265"}
+WEBS_IDS = {"filmaffinity": "P480", "letterboxd": "P6127", "allocine": "P1265", "metacritic": "P1712", "tmdb": "P4947"}
+CORTO_IDS = {"filmaffinity": "fa", "letterboxd": "lb", "allocine": "ac", "metacritic": "mc", "tmdb": "tm"}
 
 
 def completar_ids_notas(limite=60):
@@ -926,7 +923,8 @@ def completar_ids_notas(limite=60):
     qs = {p["ids"]["wikidata"]: p["id"] for p in faltan if (p.get("ids") or {}).get("wikidata")}
     lista = list(qs)
     for i in range(0, len(lista), 150):
-        q = "SELECT ?f ?fa ?lb ?ac WHERE { VALUES ?f { %s } OPTIONAL { ?f wdt:P480 ?fa } OPTIONAL { ?f wdt:P6127 ?lb } OPTIONAL { ?f wdt:P1265 ?ac } }" % " ".join("wd:" + x for x in lista[i:i + 150])
+        q = "SELECT ?f %s WHERE { VALUES ?f { %s } %s }" % (" ".join("?" + c for c in CORTO_IDS.values()), " ".join("wd:" + x for x in lista[i:i + 150]),
+                                                           " ".join(f"OPTIONAL {{ ?f wdt:{WEBS_IDS[k]} ?{c} }}" for k, c in CORTO_IDS.items()))
         try:
             code, data, _ = wmcache.leer("https://query.wikidata.org/sparql?format=json&query=" + urllib.parse.quote(q))
             filas = json.loads(data.decode("utf-8"))["results"]["bindings"] if code == 200 else []
@@ -934,7 +932,7 @@ def completar_ids_notas(limite=60):
             filas = []
         for b in filas:
             pid = qs.get(b["f"]["value"].rsplit("/", 1)[-1])
-            for k, c in (("filmaffinity", "fa"), ("letterboxd", "lb"), ("allocine", "ac")):
+            for k, c in CORTO_IDS.items():
                 if pid and c in b:
                     nuevos.setdefault(pid, {}).setdefault(k, b[c]["value"])
     hechas = 0
@@ -942,13 +940,13 @@ def completar_ids_notas(limite=60):
         ids = {**(p.get("ids") or {}), **nuevos.get(p["id"], {})}
         if all(ids.get(k) for k in WEBS_IDS) or hechas >= limite:
             continue
-        t = p.get("intentoIds")
+        t = p.get("intentoIds2")  # «2»: desde que hay Metacritic y TMDb se busca una vez más
         if t and (hoy - date.fromisoformat(t[:10])).days < 30:
             continue
         try:
             extra = webs.ids_notas(p.get("tituloOriginal") or p.get("titulo"), p.get("anio"), ids.get("imdb"), {k: bool(ids.get(k)) for k in WEBS_IDS})
             if not extra.get("filmaffinity") and not ids.get("filmaffinity") and p.get("tituloOriginal") and p.get("titulo") != p.get("tituloOriginal"):
-                extra = {**webs.ids_notas(p.get("titulo"), p.get("anio"), None, {"letterboxd": True, "allocine": True}), **extra}
+                extra = {**webs.ids_notas(p.get("titulo"), p.get("anio"), None, {"letterboxd": True, "allocine": True, "metacritic": True, "tmdb": True}), **extra}
         except Exception:
             extra = {}
         nuevos.setdefault(p["id"], {}).update(extra)
@@ -971,7 +969,7 @@ def completar_ids_notas(limite=60):
                 ids.update(añade)
                 cambiadas.append(it["id"])
             if intento:
-                it["intentoIds"] = intento
+                it["intentoIds2"] = intento
             it["mod"] = ahora()
         save_db(db)
     if cambiadas:  # con los ids nuevos, sus notas ya
@@ -1132,7 +1130,11 @@ def completar_notas_web(solo=None, espera=20, viejas=60, forzar=False):
             db = load_db()
             for p in db["peliculas"]:
                 if p["id"] in hechas:
-                    p["notasWeb"] = {**(p.get("notasWeb") or {}), **hechas[p["id"]]}
+                    h = dict(hechas[p["id"]])
+                    sin = h.pop("_sinopsis", None)
+                    if sin and not p.get("sinopsis"):
+                        p["sinopsis"] = sin
+                    p["notasWeb"] = {**(p.get("notasWeb") or {}), **h}
                     p["mod"] = ahora()
             save_db(db)
         hechas.clear()
@@ -1142,14 +1144,15 @@ def completar_notas_web(solo=None, espera=20, viejas=60, forzar=False):
         if not p:
             continue
         i = p.get("ids") or {}
-        n = webs.notas_externas(i.get("filmaffinity"), i.get("letterboxd"), i.get("allocine"))
+        n = webs.notas_externas(i.get("filmaffinity"), i.get("letterboxd"), i.get("allocine"), i.get("metacritic"), i.get("tmdb"))
         w = {"t": date.today().isoformat()}
-        if n.get("fa"):
-            w["fa"] = [n["fa"]["v"], n["fa"].get("n")]
-        if n.get("lb"):
-            w["lb"] = [n["lb"]["v"], n["lb"].get("n")]
+        for c in ("fa", "lb", "mc", "tm"):
+            if (n.get(c) or {}).get("v") is not None:
+                w[c] = [n[c]["v"], n[c].get("n")]
         if n.get("sc"):
             w["sc"] = n["sc"]
+        if n.get("sinopsis") and not p.get("sinopsis"):
+            w["_sinopsis"] = n["sinopsis"]
         hechas[pid] = w
         if len(hechas) >= 20:
             guardar()

@@ -1,4 +1,4 @@
-"""Nota de las 4 webs (FilmAffinity, IMDb, Letterboxd y SensaCine) de muchas películas por su id de IMDb.
+"""Nota de las 6 webs (FilmAffinity, IMDb, Letterboxd, SensaCine, Metacritic y TMDb) de muchas películas por su id de IMDb.
 
 Para las carátulas de «Por ver» (Colección): el catálogo de JustWatch solo trae la nota de IMDb. Aquí se buscan
 los ids de las otras webs en Wikidata (por lotes, P480/P6127/P1265; si falta Letterboxd, su redirección por IMDb)
@@ -19,6 +19,7 @@ import wmcache
 ROOT = Path(__file__).resolve().parent.parent
 FICHERO = ROOT / "data" / "cache" / "notasweb.json"
 DIAS = 7
+VERSION = 2  # 2: con Metacritic y TMDb (lo guardado antes se vuelve a pedir)
 _cerrojo = threading.Lock()
 _mem = None
 
@@ -45,14 +46,14 @@ def _guardar():
 
 def _ids_wikidata(tts):
     """{tt: {fa, lb, ac}} de Wikidata en una consulta."""
-    q = ('SELECT ?i ?fa ?lb ?ac WHERE { VALUES ?i { %s } ?f wdt:P345 ?i . OPTIONAL { ?f wdt:P480 ?fa } '
-         'OPTIONAL { ?f wdt:P6127 ?lb } OPTIONAL { ?f wdt:P1265 ?ac } }') % " ".join(f'"{t}"' for t in tts)
+    q = ('SELECT ?i ?fa ?lb ?ac ?mc ?tm WHERE { VALUES ?i { %s } ?f wdt:P345 ?i . OPTIONAL { ?f wdt:P480 ?fa } '
+         'OPTIONAL { ?f wdt:P6127 ?lb } OPTIONAL { ?f wdt:P1265 ?ac } OPTIONAL { ?f wdt:P1712 ?mc } OPTIONAL { ?f wdt:P4947 ?tm } }') % " ".join(f'"{t}"' for t in tts)
     code, data, _ = wmcache.leer("https://query.wikidata.org/sparql?format=json&query=" + urllib.parse.quote(q))
     out = {}
     if code == 200:
         for b in json.loads(data.decode("utf-8")).get("results", {}).get("bindings", []):
             x = out.setdefault(b["i"]["value"], {})
-            for k in ("fa", "lb", "ac"):
+            for k in ("fa", "lb", "ac", "mc", "tm"):
                 if k in b and not x.get(k):
                     x[k] = b[k]["value"]
     return out
@@ -64,7 +65,7 @@ def notas_de(tts):
     ahora = time.time()
     with _cerrojo:
         C = _cache()
-        hechas = {t: C[t]["n"] for t in tts if t in C and ahora - C[t]["t"] < DIAS * 86400}
+        hechas = {t: C[t]["n"] for t in tts if t in C and C[t].get("v") == VERSION and ahora - C[t]["t"] < DIAS * 86400}
     faltan = [t for t in tts if t not in hechas]
     if faltan:
         try:
@@ -76,7 +77,12 @@ def notas_de(tts):
             i = ids.get(tt, {})
             if not i.get("lb"):
                 i["lb"] = webs.lb_por_imdb(tt)
-            n = webs.notas(i.get("fa"), i.get("lb"), i.get("ac")) if any(i.values()) else {}
+            if not i.get("tm"):
+                i["tm"] = webs.tm_por_imdb(tt)
+            if not i.get("mc"):
+                i["mc"] = webs.mc_buscar(tt)
+            n = webs.notas(i.get("fa"), i.get("lb"), i.get("ac"), i.get("mc"), i.get("tm")) if any(i.values()) else {}
+            n = {k: v for k, v in n.items() if k != "sinopsis"}  # las carátulas no la necesitan
             r = imdb_notas.nota(tt)
             if r:
                 n = {**n, "imdb": {"v": r[0], "n": r[1]}}
@@ -87,7 +93,7 @@ def notas_de(tts):
         with _cerrojo:
             C = _cache()
             for tt, n in nuevas.items():
-                C[tt] = {"t": ahora, "n": n}
+                C[tt] = {"t": ahora, "n": n, "v": VERSION}
             if len(C) > 20000:  # que no crezca sin fin
                 for k in sorted(C, key=lambda k: C[k]["t"])[:5000]:
                     C.pop(k, None)
@@ -99,14 +105,14 @@ def notas_de(tts):
 # ---------------------------------------------------------------- por id de FilmAffinity (Cartelera y Estrenos)
 def _por_fa_wikidata(fas):
     """{fa: {tt, lb, ac}} de Wikidata en una consulta (P480 = id de FilmAffinity)."""
-    q = ('SELECT ?fa ?tt ?lb ?ac WHERE { VALUES ?fa { %s } ?f wdt:P480 ?fa . OPTIONAL { ?f wdt:P345 ?tt } '
-         'OPTIONAL { ?f wdt:P6127 ?lb } OPTIONAL { ?f wdt:P1265 ?ac } }') % " ".join(f'"{f}"' for f in fas)
+    q = ('SELECT ?fa ?tt ?lb ?ac ?mc ?tm WHERE { VALUES ?fa { %s } ?f wdt:P480 ?fa . OPTIONAL { ?f wdt:P345 ?tt } '
+         'OPTIONAL { ?f wdt:P6127 ?lb } OPTIONAL { ?f wdt:P1265 ?ac } OPTIONAL { ?f wdt:P1712 ?mc } OPTIONAL { ?f wdt:P4947 ?tm } }') % " ".join(f'"{f}"' for f in fas)
     code, data, _ = wmcache.leer("https://query.wikidata.org/sparql?format=json&query=" + urllib.parse.quote(q))
     out = {}
     if code == 200:
         for b in json.loads(data.decode("utf-8")).get("results", {}).get("bindings", []):
             x = out.setdefault(b["fa"]["value"], {})
-            for k in ("tt", "lb", "ac"):
+            for k in ("tt", "lb", "ac", "mc", "tm"):
                 if k in b and not x.get(k):
                     x[k] = b[k]["value"]
     return out
@@ -122,7 +128,7 @@ def notas_fa(pelis):
     with _cerrojo:
         C = _cache()
         hechas = {f"fa:{p['fa']}": C[f"fa:{p['fa']}"]["n"] for p in pelis
-                  if f"fa:{p['fa']}" in C and ahora - C[f"fa:{p['fa']}"]["t"] < DIAS * 86400}
+                  if f"fa:{p['fa']}" in C and C[f"fa:{p['fa']}"].get("v") == VERSION and ahora - C[f"fa:{p['fa']}"]["t"] < DIAS * 86400}
     faltan = [p for p in pelis if f"fa:{p['fa']}" not in hechas]
     if faltan:
         try:
@@ -144,13 +150,18 @@ def notas_fa(pelis):
                 i["lb"] = webs.lb_por_imdb(i["tt"])
             if not i.get("ac") and p.get("t"):
                 i["ac"] = webs.sc_buscar(p["t"], y)
-            n = webs.notas(fa, i.get("lb"), i.get("ac"))
+            if not i.get("tm") and i.get("tt"):
+                i["tm"] = webs.tm_por_imdb(i["tt"])
+            if not i.get("mc") and i.get("tt"):
+                i["mc"] = webs.mc_buscar(i["tt"], p.get("o"), y)
+            n = webs.notas(fa, i.get("lb"), i.get("ac"), i.get("mc"), i.get("tm"))
             r = imdb_notas.nota(i["tt"]) if i.get("tt") else None
             if r:
                 n = {**n, "imdb": {"v": r[0], "n": r[1]}}
+            n = {k: v for k, v in n.items() if k != "sinopsis"}  # las carátulas no la necesitan
             if set(n) == {"sc"} and n["sc"].get("prensa") is None:
                 n = {}  # solo «usuarios» de SensaCine y nada más: son ganas de verla (sin estrenar), no una nota
-            ids = {"imdb": i.get("tt"), "fa": fa, "lb": i.get("lb"), "ac": i.get("ac")}
+            ids = {"imdb": i.get("tt"), "fa": fa, "lb": i.get("lb"), "ac": i.get("ac"), "mc": i.get("mc"), "tm": i.get("tm")}
             return f"fa:{fa}", {**n, "ids": {k: v for k, v in ids.items() if v}}
 
         with ThreadPoolExecutor(max_workers=4) as ex:
@@ -158,7 +169,7 @@ def notas_fa(pelis):
         with _cerrojo:
             C = _cache()
             for k, n in nuevas.items():
-                C[k] = {"t": ahora, "n": n}
+                C[k] = {"t": ahora, "n": n, "v": VERSION}
             _guardar()
         hechas.update(nuevas)
     return hechas

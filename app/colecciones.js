@@ -587,10 +587,8 @@ async function cargarTrama(p) {
     const sl = (e && e.sitelinks) || {};
     const yt = valores(e, "P1651")[0];
     const t = document.getElementById("fTrailer"); if (t && yt && fichaAbierta(p.id)) t.innerHTML = trailerHTML(p, yt);
-    const tr = await tramaWiki(sl.eswiki && sl.eswiki.title, sl.enwiki && sl.enwiki.title);
-    const box = document.getElementById("fTrama");
-    if (box && tr && fichaAbierta(p.id)) { box.innerHTML = tramaHTML(tr, true); box.hidden = false; }
-  } catch (e) { /* sin trama */ }
+    await cargarSinopsis(document.getElementById("fTrama"), p, { esw: sl.eswiki && sl.eswiki.title, corta: true, vivo: () => fichaAbierta(p.id) });
+  } catch (e) { /* sin sinopsis */ }
 }
 // Reparto con fotos y personajes (Wikidata): el guardado, completado con su ficha de Wikidata
 async function cargarReparto(p) {

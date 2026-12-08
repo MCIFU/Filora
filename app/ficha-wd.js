@@ -165,7 +165,7 @@ VIEWS.pelicula = async (v, qs, rapida = false) => {
   // por estrenar: la fecha de España (estrenos de FilmAffinity) antes que la primera de Wikidata (suele ser la de EE. UU.)
   const eEs = sinEstrenar ? estrenoDe(titulo, original || ((e.sitelinks || {}).enwiki || {}).title || titulo, anio) : null, fEs = eEs && eEs.fecha > todayISO() ? eEs.fecha : null;
   if (fEs) fechas.unshift(fEs);
-  const P = { imdb: "P345", filmaffinity: "P480", rt: "P1258", letterboxd: "P6127", tmdb: "P4947", allocine: "P1265" };
+  const P = { imdb: "P345", filmaffinity: "P480", rt: "P1258", letterboxd: "P6127", tmdb: "P4947", allocine: "P1265", metacritic: "P1712" };
   const ids = { wikidata: q };
   for (const [k, p] of Object.entries(P)) { const x = valores(e, p)[0]; if (x) ids[k] = String(x); }
   const generos = [];
@@ -198,7 +198,7 @@ VIEWS.pelicula = async (v, qs, rapida = false) => {
       : ro() ? "" : futura ? `<button class="btn btn-primary btn-sm" id="pePend">${icon("bookmark")}Guardar en pendientes</button>` : `<button class="btn btn-primary btn-sm" id="peVista">${icon("plus")}La he visto</button><button class="btn btn-sm" id="pePend">${icon("bookmark")}A pendientes</button>`),
     resena: "",
     extras: B_EXTRAS, donde: B_DONDE,
-    trama: `<section id="peTrama"><div class="sub">Sobre la película</div><p class="ps-bio pe-sin">${esc((e.descriptions && (e.descriptions.es || e.descriptions.en || {}).value) || "")}</p></section>`,
+    trama: `<section id="peTrama" hidden></section>`,
     reparto: ((h) => (h ? `<section><div class="sub">Reparto</div><div class="fx-reparto">${h}</div></section>` : ""))(R.map((r) => persona(r.q, esc(r.ps || (r.pq ? etiqueta(refs[r.pq]) : "")))).join("")), // sin nombres (Wikidata no responde), sin título vacío
     trailer: `<section>${trailerHTML(peli, valores(e, "P1651")[0])}</section>`,
     taquilla: `<section id="peTaquilla"></section>`,
@@ -220,8 +220,8 @@ VIEWS.pelicula = async (v, qs, rapida = false) => {
     const c = $(".fd-cartel-img", v); if (c) c.innerHTML = posterHTML(peli);
     const h = $(".pgc-hero", v); if (h && !$(".pgc-fondo", h)) h.insertAdjacentHTML("afterbegin", `<div class="pgc-fondo"><img src="${esc(r.poster)}" alt="" referrerpolicy="no-referrer"></div>`);
   });
-  // trama de Wikipedia
-  tramaWiki(esw, enw).then((tr) => { const b = $("#peTrama", v); if (b && tr) b.innerHTML = tramaHTML(tr, rapida); });
+  // sinopsis sencilla en español (FilmAffinity, TMDb o Wikipedia en español; nunca en inglés)
+  cargarSinopsis($("#peTrama", v), { ...peli, futura, ...(mia && mia.sinopsis ? { sinopsis: mia.sinopsis } : {}) }, { esw, corta: rapida, vivo });
   cargarExtras({ ...peli, futura, nota: mia ? mia.nota : null });
   // predicción
   if (!mia && S.db.peliculas.length) (async () => {

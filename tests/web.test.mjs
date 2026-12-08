@@ -179,6 +179,30 @@ await prueba("Ficha: créditos, reparto y taquilla", async (p) => {
   assert.doesNotMatch(await p.textContent(".fc"), /Rotten Tomatoes/);
 });
 
+await prueba("Seis webs: Metacritic y TMDb con su logo, en la nota de las webs y con la sinopsis en español", async (p, e) => {
+  e.db.peliculas[0] = { ...e.db.peliculas[0], ids: { ...(e.db.peliculas[0].ids || {}), filmaffinity: "900900", letterboxd: "the-impossible", allocine: "190000", metacritic: "movie/the-impossible", tmdb: "80278" } };
+  const pedidas = [];
+  await p.route(`${BASE}/api/notas**`, (r) => { const q = new URL(r.request().url()).searchParams; pedidas.push(Object.fromEntries(q));
+    return r.fulfill({ json: { fa: { v: 6.8, n: 70000 }, lb: { v: 3.6, n: 200000 }, sc: { prensa: 3.8, usuarios: 4.1 }, mc: { v: 73, n: 40 }, tm: { v: 7.4, n: 5000 },
+      sinopsis: "Una familia de vacaciones en Tailandia se separa por el tsunami de 2004. Cada uno lucha por sobrevivir y volver a encontrarse. La madre, herida, se aferra a su hijo mayor mientras el padre busca a los pequeños entre el caos de los hospitales y los campamentos. Basada en una historia real que conmovió al mundo entero y que se contó en todas partes durante años. Y una frase más para que haya que recortar la sinopsis en la ficha rápida." } }); });
+  await ir(p, `#/coleccion?ficha=${e.db.peliculas[0].id}`);
+  await p.waitForFunction(() => document.querySelectorAll("#fNotas .nw:not(.nw-sin)").length === 5, null, { timeout: 8000 }); // IMDb no viene en este simulacro
+  const txt = await p.textContent("#fNotas");
+  assert.match(txt, /73\s*\/100/, "Metascore sobre 100");
+  assert.match(txt, /7,4\s*\/10/, "TMDb sobre 10");
+  assert.ok(await p.$('#fNotas img[src$="metacritic.png"]') && await p.$('#fNotas img[src$="tmdb.png"]'), "con sus logotipos");
+  const q = pedidas[0];
+  assert.equal(q.mc, "movie/the-impossible"); assert.equal(q.tm, "80278");
+  await p.waitForFunction(() => /Tailandia se separa/.test(document.querySelector("#fTrama")?.textContent || ""), null, { timeout: 8000 });
+  const sin = await p.textContent("#fTrama .sinopsis");
+  assert.ok(sin.length <= 460 && /\.$/.test(sin.trim()), `sinopsis corta y en frases completas (${sin.length})`);
+  assert.doesNotMatch(sin, /Y una frase más/, "la ficha rápida recorta");
+  const m = await p.evaluate(() => mediaWebs({ fa: { v: 6.8 }, lb: { v: 3.6 }, sc: { prensa: 3.8, usuarios: 4.1 }, mc: { v: 73 }, tm: { v: 7.4, n: 5000 } }));
+  assert.deepEqual(m, { v: 7.3, n: 5 }, "Metacritic sobre 100 y TMDb cuentan en la media");
+  assert.equal(await p.evaluate(() => mediaWebs({ tm: { v: 9.9, n: 3 } })), null, "TMDb con menos de 20 votos no cuenta");
+  assert.equal(await p.evaluate(() => WEBS_FINAL.length), 6, "las 6 en la nota final de Personalizar");
+});
+
 await prueba("Ficha incompleta: se completa sola al abrirla", async (p, e) => {
   e.db.peliculas[1] = { ...e.db.peliculas[1], titulo: "crepusculo amanecer parte 2", anio: 2012 };
   await ir(p, "#/coleccion?ficha=p22");
@@ -768,7 +792,7 @@ await prueba("Ficha: «Dónde verla» con logotipos, notas de las webs arriba y 
   assert.match(await p.textContent("#fTaquilla"), /Nacional/);
   assert.match(await p.textContent("#fTaquilla"), /Internacional/);
   assert.equal(await p.evaluate(() => document.querySelectorAll(".fd-creditos").length), 1, "los créditos solo arriba");
-  await p.waitForFunction(() => document.querySelectorAll("#fNotas .nw").length === 4, null, { timeout: 8000 });
+  await p.waitForFunction(() => document.querySelectorAll("#fNotas .nw").length === 6, null, { timeout: 8000 });
   assert.ok(await p.$(".fdc-izq #fTrailer"), "el tráiler va bajo «Dónde verla»");
   assert.ok(await p.$(".fd-top .fc-pagina"), "los botones arriba, junto a «Ficha rápida»");
   assert.doesNotMatch(await p.textContent("#fDonde"), /según JustWatch/);

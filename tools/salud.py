@@ -32,6 +32,8 @@ FUENTES = [
     ("filmaffinity", "FilmAffinity", "Nota de FilmAffinity y nota de las webs"),
     ("letterboxd", "Letterboxd", "Nota de Letterboxd y nota de las webs"),
     ("sensacine", "SensaCine", "Notas de prensa y usuarios de SensaCine"),
+    ("metacritic", "Metacritic", "Metascore (crítica de EE. UU.) y nota de las webs"),
+    ("tmdb", "TMDb", "Nota de TMDb y sinopsis en español (necesita la clave gratuita de Ajustes)"),
     ("justwatch", "JustWatch", "Dónde verla, «Por ver», novedades y avisos de pendientes"),
     ("boxofficemojo", "Box Office Mojo", "Taquilla y presupuesto"),
     ("icaa", "ICAA (Ministerio de Cultura)", "Datos de España: espectadores, distribuidora, ayudas"),
@@ -156,7 +158,7 @@ def _nota_y_buscador(clave, buscar, leer_ficha):
     else:
         eb = None if ident else "el buscador no encuentra la película de prueba"
     if not ident:
-        ident = {"filmaffinity": "520465", "letterboxd": "parasite-2019", "sensacine": "255238"}[clave]
+        ident = {"filmaffinity": "520465", "letterboxd": "parasite-2019", "sensacine": "255238", "metacritic": "movie/parasite"}[clave]
     v = leer_ficha(ident)
     if not v:
         return "fallo", "La ficha responde pero no se puede leer la nota: la web ha cambiado su página"
@@ -191,6 +193,26 @@ def c_sensacine():
         r = webs.leer_sc(h)
         return r and (r.get("prensa") or r.get("usuarios")) and f"Prensa {_n(r.get('prensa'), 1)} · usuarios {_n(r.get('usuarios'), 1)} de 5"
     return _nota_y_buscador("sensacine", lambda: webs.sc_buscar(REF["titulo"], REF["anio"]), leer)
+
+
+def c_metacritic():
+    import webs
+
+    def leer(i):
+        _, h = _get(f"https://www.metacritic.com/{i}/")
+        r = webs.leer_mc(h)
+        return r and r.get("v") is not None and f"Metascore {r['v']} con {_n(r.get('n') or 0)} críticas"
+    return _nota_y_buscador("metacritic", lambda: webs.mc_buscar(REF["tt"], None, REF["anio"]), leer)
+
+
+def c_tmdb():
+    import webs
+    if not webs.hay_tmdb():
+        return "off", "Sin clave: ponla en Ajustes (es gratis: en themoviedb.org, Ajustes de tu cuenta, apartado API)"
+    r = webs.tmdb_peli(imdb=REF["tt"])
+    if not r or r.get("v") is None:
+        return "fallo", "La API de TMDb no responde o la clave no vale"
+    return "ok", f"Nota {_n(r['v'], 1)} con {_n(r.get('n') or 0)} votos{' · sinopsis en español' if r.get('sinopsis') else ''}"
 
 
 def c_justwatch():
@@ -358,7 +380,7 @@ def comprobar(raiz, cfg, act, estado, web, ruta, solo=None):
     raiz = Path(raiz)
     pruebas = {
         "imdb": c_imdb, "imdb_datos": lambda: c_imdb_datos(raiz), "filmaffinity": c_filmaffinity, "letterboxd": c_letterboxd,
-        "sensacine": c_sensacine, "justwatch": c_justwatch, "boxofficemojo": c_boxofficemojo, "icaa": c_icaa,
+        "sensacine": c_sensacine, "metacritic": c_metacritic, "tmdb": c_tmdb, "justwatch": c_justwatch, "boxofficemojo": c_boxofficemojo, "icaa": c_icaa,
         "wikidata": c_wikidata, "wikipedia": c_wikipedia, "cartelera": lambda: c_cartelera(raiz, cfg),
         "actualizacion": lambda: c_actualizacion(act), "github": lambda: c_github(cfg), "vercel": lambda: c_vercel(cfg, web),
         "excel": lambda: c_excel(estado),

@@ -21,7 +21,7 @@ TV_TYPES = {"Q5398426", "Q1259759", "Q15416", "Q526877", "Q63952888", "Q11746724
             "Q3464665", "Q21191270", "Q1366112", "Q581714"}
 
 PROPS = {"imdb": "P345", "filmaffinity": "P480", "rt": "P1258", "letterboxd": "P6127",
-         "tmdb": "P4947", "allocine": "P1265", "tmdbTv": "P4983", "allocineSerie": "P1267"}
+         "tmdb": "P4947", "allocine": "P1265", "metacritic": "P1712", "tmdbTv": "P4983", "allocineSerie": "P1267"}
 
 GENRE_RULES = [
     (r"superh[ée]ro|superhero", "Superhéroes"), (r"terror|horror|slasher", "Terror"),

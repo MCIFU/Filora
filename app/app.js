@@ -151,16 +151,18 @@ function extLinks(p) {
     { n: "IMDb", c: "#c9a200", l: "IMDb", u: ids.imdb ? `https://www.imdb.com/es-es/title/${ids.imdb}/` : `https://www.imdb.com/es-es/find/?q=${qy}` },
     { n: "SensaCine", c: "#e30613", l: "SC", u: ids.allocine ? `https://www.sensacine.com/peliculas/pelicula-${ids.allocine}/` : `https://www.sensacine.com/buscar/?q=${q}` },
     { n: "Letterboxd", c: "#202830", l: "LB", u: ids.letterboxd ? `https://letterboxd.com/film/${ids.letterboxd}/` : `https://letterboxd.com/search/films/${qo}/` },
+    { n: "Metacritic", c: "#001b36", l: "MC", u: ids.metacritic ? `https://www.metacritic.com/${ids.metacritic}/` : `https://www.metacritic.com/search/${qo}/?category=2` },
+    { n: "TMDb", c: "#0d253f", l: "TMDb", u: ids.tmdb ? `https://www.themoviedb.org/movie/${ids.tmdb}?language=es-ES` : `https://www.themoviedb.org/search/movie?query=${qo}&language=es-ES` },
     { n: "JustWatch", c: "#e7b32a", l: "JW", u: `https://www.justwatch.com/es/buscar?q=${q}` },
   ];
 }
 // Logos oficiales de cada web (app/img/logos); si no hay, la sigla sobre su color.
-const LOGOS = { FA: "filmaffinity", IMDb: "imdb", RT: "rottentomatoes", SC: "sensacine", LB: "letterboxd", JW: "justwatch" };
+const LOGOS = { FA: "filmaffinity", IMDb: "imdb", RT: "rottentomatoes", SC: "sensacine", LB: "letterboxd", JW: "justwatch", MC: "metacritic", TMDb: "tmdb" };
 const logoWeb = (sigla, color) => LOGOS[sigla]
   ? `<img class="logo logo-img" src="img/logos/${LOGOS[sigla]}.png" alt="" width="30" height="30" loading="lazy">`
   : `<span class="logo" style="background:${color}">${sigla}</span>`;
-// sinNotas: sin las 4 webs de notas (la ficha ya las enseña arriba con su nota y su enlace)
-const WEBS_NOTA = ["FilmAffinity", "IMDb", "SensaCine", "Letterboxd"];
+// sinNotas: sin las 6 webs de notas (la ficha ya las enseña arriba con su nota y su enlace)
+const WEBS_NOTA = ["FilmAffinity", "IMDb", "SensaCine", "Letterboxd", "Metacritic", "TMDb"];
 const linksHTML = (p, sinNotas) => `<div class="links">${extLinks(p).filter((l) => !sinNotas || !WEBS_NOTA.includes(l.n)).map((l) => `<a class="ext" href="${esc(l.u)}" target="_blank" rel="noopener">${logoWeb(l.l, l.c)}${l.n}</a>`).join("")}</div>`;
 
 // ---------------------------------------------------------------- estado + API
@@ -403,13 +405,16 @@ function afinidades(pr, it) {
   const pais = it.pais ? pr.countries.get(it.pais) : null;
   return { g: ws ? gs / ws : 0, d: dir ? dir.adj : 0, e: dec && dec.n ? dec.adj : 0, c: pais && pais.n ? pais.adj : 0, best, worst, dir, dec, pais };
 }
-// consenso de la crítica y el público fuera de IMDb (sobre 10): FilmAffinity, Letterboxd y SensaCine (prensa y usuarios)
+// consenso de la crítica y el público fuera de IMDb (sobre 10): FilmAffinity, Letterboxd, SensaCine (prensa y usuarios),
+// Metacritic (crítica de EE. UU., 0-100) y TMDb
 function notaCritica(it) {
   const w = it.notasWeb || {}, v = [];
   const fa = w.fa || (it.faNota && it.faNota[1] >= 30 ? it.faNota : null); // estrenos y cartelera: nota de FilmAffinity del robot
   if (fa) v.push(fa[0]);
   if (w.lb) v.push(w.lb[0] * 2);
   if (w.sc) for (const x of [w.sc.prensa, w.sc.usuarios]) if (x != null) v.push(x * 2);
+  if (w.mc && w.mc[0] != null) v.push(w.mc[0] / 10);
+  if (w.tm && w.tm[0] != null && (w.tm[1] || 0) >= 20) v.push(w.tm[0]);
   return v.length ? mean(v) : null;
 }
 // cuánto sabe Filora de una película para juzgarla (0–1): crítica, IMDb, director y géneros que conoces
@@ -787,10 +792,12 @@ function notasWebDe(p) {
   if (w.fa) out.push(["FilmAffinity", w.fa[0]]);
   if (w.lb) out.push(["Letterboxd", w.lb[0] * 2]);
   if (w.sc) { const v = [w.sc.prensa, w.sc.usuarios].filter((x) => x != null); if (v.length) out.push(["SensaCine", mean(v) * 2]); }
+  if (w.mc && w.mc[0] != null) out.push(["Metacritic", w.mc[0] / 10]);
+  if (w.tm && w.tm[0] != null && (w.tm[1] || 0) >= 20) out.push(["TMDb", w.tm[0]]);
   return out;
 }
 // Personalizar: cuánto pesa tu nota (pesoTu, %) y cuánto cada web (websFinal: 0 = no cuenta, 1 normal, 2 doble)
-const WEBS_FINAL = ["IMDb", "FilmAffinity", "Letterboxd", "SensaCine"];
+const WEBS_FINAL = ["IMDb", "FilmAffinity", "Letterboxd", "SensaCine", "Metacritic", "TMDb"];
 function mediaFinalWebs(p) {
   const W = (typeof prefs === "function" && prefs().websFinal) || {};
   let s = 0, n = 0;

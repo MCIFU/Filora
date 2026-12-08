@@ -905,6 +905,9 @@ VIEWS.ajustes = (v) => {
       <p class="dim" style="font-size:12.5px">Estado: ${e.github ? `${esc(e.github)} · ${esc(e.sync || "pendiente")}` : "sin configurar"}${e.github && e.sync_at ? ` · última vez ${new Date(e.sync_at).toLocaleTimeString("es-ES", { hour: "2-digit", minute: "2-digit" })}` : ""}</p>
       <div class="acts" style="margin-bottom:8px"><input class="input" id="ghRepo" placeholder="Repositorio privado (MCIFU/filora-datos)" value="${esc(e.github || "MCIFU/filora-datos")}" style="flex:1" autocapitalize="none" spellcheck="false"></div>
       <div class="acts"><input class="input" id="ghTok" type="password" autocomplete="off" placeholder="${e.github ? "Clave guardada ✓ (escribe para cambiarla)" : "Clave de GitHub (github_pat_…)"}" style="flex:1"><button class="btn" id="ghSave">Guardar</button><button class="btn btn-ghost" id="ghNow">${icon("refresh")}Sincronizar ahora</button></div></div>
+    <div class="card"><h3>${icon("star")} TMDb: nota y sinopsis en español</h3><p>La nota de TMDb (una de las 6 webs) y la sinopsis en español cuando FilmAffinity no la tiene se piden a su API oficial, que es gratis: crea una cuenta en themoviedb.org y, en los ajustes de tu cuenta, apartado API, copia la «clave de API» o el «token de lectura».</p>
+      <p class="dim" style="font-size:12.5px">Estado: ${e.tmdb ? "clave guardada" : "sin clave (TMDb sale con —)"}</p>
+      <div class="acts"><input class="input" id="tmdbKey" type="password" autocomplete="off" placeholder="${e.tmdb ? "Clave guardada ✓ (escribe para cambiarla)" : "Clave de API de TMDb"}" style="flex:1"><button class="btn" id="tmdbSave">Guardar</button></div></div>
     <div class="card"><h3>${icon("refresh")} Completar tu colección</h3><p>Al arrancar, Filora completa sola 30 películas sin cartel o datos y pone al día la taquilla y las notas. Si quieres repasarlas todas ahora:</p>
       <div id="completarBox">${botonCompletar()}</div></div>
     <details class="card aj-avanzado"><summary><h3>${icon("globe")} Sincronizar con la web de Vercel (avanzado)</h3></summary><p>Escribe la dirección de tu web y el mismo <b>PIN</b> que configuraste en Vercel. Tu PC y la web se sincronizarán solos (al arrancar, tras cada cambio y cada 5 minutos), así lo que añadas desde el móvil llega a tu Excel.</p>
@@ -929,6 +932,16 @@ VIEWS.ajustes = (v) => {
     await api("config", { method: "POST", body: { gh_repo: repo, ...(token ? { gh_token: token } : {}) } });
     const r = await api("sync", { method: "POST" }); await refreshDB();
     toast(r.ok ? "Sincronizado con GitHub" : r.sync, r.ok ? "check" : "x"); VIEWS.ajustes(v);
+  };
+  $("#tmdbSave").onclick = async () => {
+    const k = $("#tmdbKey").value.trim();
+    if (!/^[\w.-]{20,400}$/.test(k)) return toast("Esa clave no parece de TMDb", "x");
+    await api("config", { method: "POST", body: { tmdbKey: k } });
+    await refreshDB();
+    let ok = false;
+    try { const r = await api("salud", { method: "POST", body: { solo: ["tmdb"] } }); ok = ((r.fuentes || []).find((f) => f.id === "tmdb") || {}).estado === "ok"; } catch (er) { /* sin comprobar */ }
+    toast(ok ? "Clave de TMDb guardada y comprobada" : "Clave guardada, pero TMDb no la acepta: revísala", ok ? "check" : "x");
+    VIEWS.ajustes(v);
   };
   $("#ghNow").onclick = async () => { const r = await api("sync", { method: "POST" }); await refreshDB(); toast(r.ok ? "Sincronizado" : r.sync, r.ok ? "check" : "x"); VIEWS.ajustes(v); };
   pintarCompletar();

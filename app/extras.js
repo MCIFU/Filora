@@ -48,14 +48,14 @@ async function notaIMDb(tt) {
   const d = (await notasImdbIds([tt]))[tt];
   return d ? { v: d[0], n: d[1] } : null;
 }
-// Cada película con sus 4 webs: si le falta la ficha de FilmAffinity, Letterboxd o SensaCine, se busca en
-// Wikidata y, en el PC, en las propias webs (/api/idsnotas); lo encontrado se guarda en tu colección.
-const WEBS_NOTAS = [["filmaffinity", "P480"], ["letterboxd", "P6127"], ["allocine", "P1265"]];
+// Cada película con sus 6 webs: si le falta la ficha de FilmAffinity, Letterboxd, SensaCine, Metacritic o TMDb, se
+// busca en Wikidata y, en el PC, en las propias webs (/api/idsnotas); lo encontrado se guarda en tu colección.
+const WEBS_NOTAS = [["filmaffinity", "P480"], ["letterboxd", "P6127"], ["allocine", "P1265"], ["metacritic", "P1712"], ["tmdb", "P4947"]];
 async function idsQueFaltan(p) {
   const ids = { ...(p.ids || {}) };
   const faltan = () => WEBS_NOTAS.map(([k]) => k).filter((k) => !ids[k]);
   if (!faltan().length) return ids;
-  const k = "idsw." + (ids.imdb || ids.wikidata || norm(p.titulo) + (p.anio || "")), hit = cacheLeer(k, 30);
+  const k = "idsw2." + (ids.imdb || ids.wikidata || norm(p.titulo) + (p.anio || "")), hit = cacheLeer(k, 30);
   if (hit) return { ...hit, ...ids };
   if (ids.wikidata && typeof entidadesWD === "function") {
     try { const e = (await entidadesWD([ids.wikidata], "claims"))[ids.wikidata]; for (const [c, pr] of WEBS_NOTAS) if (!ids[c]) { const v = valores(e, pr)[0]; if (v) ids[c] = String(v); } } catch (er) { /* sin Wikidata */ }
@@ -74,29 +74,43 @@ async function idsQueFaltan(p) {
     .then((n) => { const i = S.db.peliculas.findIndex((x) => x.id === p.id); if (i >= 0 && n) S.db.peliculas[i] = { ...S.db.peliculas[i], ...n }; }).catch(() => {});
   return ids;
 }
-async function notasDe(p) {
-  const clave = "notas2." + ((p.ids || {}).imdb || (p.ids || {}).wikidata || norm(p.titulo));
+// la ficha pide las notas (cargarExtras) y la sinopsis (cargarSinopsis) a la vez: una sola consulta
+const NOTAS_EN_CURSO = new Map();
+function notasDe(p) {
+  const clave = "notas3." + ((p.ids || {}).imdb || (p.ids || {}).wikidata || norm(p.titulo));
+  if (!NOTAS_EN_CURSO.has(clave)) {
+    const pr = notasDe1(p, clave);
+    NOTAS_EN_CURSO.set(clave, pr);
+    pr.finally(() => setTimeout(() => NOTAS_EN_CURSO.delete(clave), 1000)).catch(() => {});
+  }
+  return NOTAS_EN_CURSO.get(clave);
+}
+async function notasDe1(p, clave) {
   const hit = cacheLeer(clave, 5);
   if (hit) return hit; // completa: 5 días; si falta alguna web, unas horas
   const ids = await idsQueFaltan(p);
-  const q = new URLSearchParams(Object.entries({ fa: ids.filmaffinity, lb: ids.letterboxd, ac: ids.allocine }).filter(([, v]) => v));
+  const q = new URLSearchParams(Object.entries({ fa: ids.filmaffinity, lb: ids.letterboxd, ac: ids.allocine, mc: ids.metacritic, tm: ids.tmdb }).filter(([, v]) => v));
   const [imdb, otras] = await Promise.all([
     notaIMDb(ids.imdb).catch(() => null),
     [...q].length ? fetch(`${WEB_FILORA()}/api/notas?${q}`).then((r) => (r.ok ? r.json() : {})).catch(() => ({})) : {},
   ]);
   const out = { ...otras, ...(imdb ? { imdb } : {}) };
-  const falta = !(out.fa && out.lb && out.sc && out.imdb);
+  const falta = !(out.fa && out.lb && out.sc && out.imdb) || (ids.metacritic && !out.mc);
   if (Object.keys(out).length) cacheGuardar(clave, out, falta ? 4.8 * 864e5 : 0); // incompleta: se reintenta en unas horas
   return out;
 }
 const votos = (n) => (n == null ? "" : n >= 1e6 ? `${fmt1(n / 1e6)} M votos` : n >= 1e3 ? `${fmtInt(n / 1e3)} mil votos` : `${fmtInt(n)} votos`);
-// media de las webs sobre 10 (como la nota final, pero sin tu nota): IMDb, FilmAffinity, Letterboxd×2, SensaCine×2
+// media de las webs sobre 10 (como la nota final, pero sin tu nota): IMDb, FilmAffinity, Letterboxd×2, SensaCine×2,
+// Metacritic÷10 y TMDb (con al menos 20 votos)
+const tmVale = (t) => t && t.v != null && (t.n || 0) >= 20;
 function mediaWebs(n) {
   const v = [];
   if (n.imdb) v.push(n.imdb.v);
-  if (n.fa) v.push(n.fa.v);
+  if (n.fa && n.fa.v != null) v.push(n.fa.v);
   if (n.lb) v.push(n.lb.v * 2);
   if (n.sc) { const x = [n.sc.prensa, n.sc.usuarios].filter((y) => y != null); if (x.length) v.push(mean(x) * 2); }
+  if (n.mc && n.mc.v != null) v.push(n.mc.v / 10);
+  if (tmVale(n.tm)) v.push(n.tm.v);
   return v.length ? { v: Math.round(mean(v) * 10) / 10, n: v.length } : null;
 }
 function notasHTML(p, n) {
@@ -111,6 +125,8 @@ function notasHTML(p, n) {
   if (n.fa) tiles.push(t("FilmAffinity", fmt1(n.fa.v), 10, votos(n.fa.n)));
   if (n.lb) tiles.push(t("Letterboxd", n.lb.v.toLocaleString("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 2 }), 5, votos(n.lb.n)));
   if (n.sc) tiles.push(t("SensaCine", fmt1(n.sc.prensa ?? n.sc.usuarios), 5, n.sc.prensa != null ? `Prensa${n.sc.usuarios != null ? ` · usuarios ${fmt1(n.sc.usuarios)}` : ""}` : "Usuarios"));
+  if (n.mc && n.mc.v != null) tiles.push(t("Metacritic", String(n.mc.v), 100, n.mc.n ? `${n.mc.n} críticas` : "Crítica"));
+  if (tmVale(n.tm)) tiles.push(t("TMDb", fmt1(n.tm.v), 10, votos(n.tm.n)));
   if (!tiles.length) return "";
   const m = p.nota == null ? mediaWebs(n) : null; // aún no la has visto: su nota es la media de las webs
   return `<div class="sub">Notas en otras webs</div>${m ? `<div class="media-webs">${scoreBadge(m.v, "lg")}<div><div class="lbl">Nota de las webs</div><div class="dim">Media de ${m.n} ${m.n === 1 ? "web" : "webs"} sobre 10. Cuando la veas y le pongas tu nota, la nota final será mitad tuya y mitad de las webs.</div></div></div>` : ""}<div class="notas-ext">${tiles.join("")}</div>`;
@@ -381,13 +397,13 @@ async function completarLote(pelis, avance) {
   const conImdb = pelis.filter((p) => p.ids && p.ids.imdb);
   for (let i = 0; i < conImdb.length; i += 60) {
     const trozo = conImdb.slice(i, i + 60);
-    const sparql = `SELECT ?imdb ?item ?enwiki ?fa ?rt ?lb ?tmdb ?ac ?dur ?pais ?paisLabel (GROUP_CONCAT(DISTINCT ?genLabel; separator="|") AS ?gens) WHERE {
+    const sparql = `SELECT ?imdb ?item ?enwiki ?fa ?rt ?lb ?tmdb ?ac ?mc ?dur ?pais ?paisLabel (GROUP_CONCAT(DISTINCT ?genLabel; separator="|") AS ?gens) WHERE {
       VALUES ?imdb { ${trozo.map((p) => `"${p.ids.imdb}"`).join(" ")} } ?item wdt:P345 ?imdb .
       OPTIONAL { ?enwiki schema:about ?item; schema:isPartOf <https://en.wikipedia.org/> }
-      OPTIONAL { ?item wdt:P480 ?fa } OPTIONAL { ?item wdt:P1258 ?rt } OPTIONAL { ?item wdt:P6127 ?lb } OPTIONAL { ?item wdt:P4947 ?tmdb } OPTIONAL { ?item wdt:P1265 ?ac }
+      OPTIONAL { ?item wdt:P480 ?fa } OPTIONAL { ?item wdt:P1258 ?rt } OPTIONAL { ?item wdt:P6127 ?lb } OPTIONAL { ?item wdt:P4947 ?tmdb } OPTIONAL { ?item wdt:P1265 ?ac } OPTIONAL { ?item wdt:P1712 ?mc }
       OPTIONAL { ?item wdt:P2047 ?dur } OPTIONAL { ?item wdt:P495 ?pais . ?pais rdfs:label ?paisLabel FILTER(lang(?paisLabel)="es") }
       OPTIONAL { ?item wdt:P136 ?g . ?g rdfs:label ?genLabel FILTER(lang(?genLabel) IN ("es","en")) }
-    } GROUP BY ?imdb ?item ?enwiki ?fa ?rt ?lb ?tmdb ?ac ?dur ?pais ?paisLabel`;
+    } GROUP BY ?imdb ?item ?enwiki ?fa ?rt ?lb ?tmdb ?ac ?mc ?dur ?pais ?paisLabel`;
     try {
       const r = await wmFetch("https://query.wikidata.org/sparql?format=json&query=" + encodeURIComponent(sparql));
       const filas = (await r.json()).results.bindings;
@@ -398,7 +414,7 @@ async function completarLote(pelis, avance) {
         const b = porImdb[p.ids.imdb];
         if (!b) continue;
         const v = (x) => b[x] && b[x].value;
-        Object.assign(p.ids, Object.fromEntries(Object.entries({ wikidata: v("item")?.split("/").pop(), filmaffinity: v("fa"), rt: v("rt"), letterboxd: v("lb"), tmdb: v("tmdb"), allocine: v("ac") }).filter(([, x]) => x)));
+        Object.assign(p.ids, Object.fromEntries(Object.entries({ wikidata: v("item")?.split("/").pop(), filmaffinity: v("fa"), rt: v("rt"), letterboxd: v("lb"), tmdb: v("tmdb"), allocine: v("ac"), metacritic: v("mc") }).filter(([, x]) => x)));
         if (!p.pais && v("paisLabel")) p.pais = v("paisLabel");
         if (!p.duracion && v("dur")) p.duracion = Math.round(+v("dur"));
         if (!(p.generos || []).length && v("gens")) p.generos = generosDesde(v("gens").replace(/\|/g, ","));
@@ -518,22 +534,24 @@ async function completarNotasImdb() {
 const DIAS = (iso) => (iso ? (Date.now() - Date.parse(iso)) / 864e5 : 1e9);
 function necesitaNotasWeb(p) {
   const i = p.ids || {}, w = p.notasWeb;
-  if (!(i.filmaffinity || i.letterboxd || i.allocine)) return false;
+  if (!(i.filmaffinity || i.letterboxd || i.allocine || i.metacritic || i.tmdb)) return false;
   if (!w) return true;
   if (DIAS(w.t) > 60) return true;
-  const falta = (i.filmaffinity && !w.fa) || (i.letterboxd && !w.lb) || (i.allocine && !w.sc);
+  const falta = (i.filmaffinity && !w.fa) || (i.letterboxd && !w.lb) || (i.allocine && !w.sc) || (i.metacritic && !w.mc);
   return falta && DIAS(w.t) > 3;
 }
 async function notasWebDeWeb(p) {
   const i = p.ids || {};
-  const q = new URLSearchParams(Object.entries({ fa: i.filmaffinity, lb: i.letterboxd, ac: i.allocine }).filter(([, v]) => v));
+  const q = new URLSearchParams(Object.entries({ fa: i.filmaffinity, lb: i.letterboxd, ac: i.allocine, mc: i.metacritic, tm: i.tmdb }).filter(([, v]) => v));
   const r = await fetch(`${WEB_FILORA()}/api/notas?${q}`);
   if (!r.ok) throw new Error(r.status);
   const n = await r.json();
   const w = { t: new Date().toISOString().slice(0, 10) };
-  if (n.fa) w.fa = [n.fa.v, n.fa.n];
+  if (n.fa && n.fa.v != null) w.fa = [n.fa.v, n.fa.n];
   if (n.lb) w.lb = [n.lb.v, n.lb.n];
   if (n.sc) w.sc = n.sc;
+  if (n.mc && n.mc.v != null) w.mc = [n.mc.v, n.mc.n];
+  if (n.tm && n.tm.v != null) w.tm = [n.tm.v, n.tm.n];
   return w;
 }
 async function completarNotasWeb() {

@@ -185,10 +185,10 @@ function noMeInteresa(it) {
 }
 
 // ---------------------------------------------------------------- la nota de las webs en cada carátula
-// Media sobre 10 de FilmAffinity, IMDb, Letterboxd y SensaCine (como en la ficha). Al principio, la de IMDb que trae el
+// Media sobre 10 de FilmAffinity, IMDb, Letterboxd, SensaCine, Metacritic y TMDb (como en la ficha). Al principio, la de IMDb que trae el
 // catálogo; las carátulas que se ven piden las demás al PC por lotes (/api/notasweb; se guardan una semana).
 const NW = new Map();
-function leerNW(tt) { if (!NW.has(tt)) { const c = typeof cacheLeer === "function" ? cacheLeer("nw." + tt, 7) : null; if (c) NW.set(tt, c); } return NW.get(tt); }
+function leerNW(tt) { if (!NW.has(tt)) { const c = typeof cacheLeer === "function" ? cacheLeer("nw2." + tt, 7) : null; if (c) NW.set(tt, c); } return NW.get(tt); }
 // Clave: el id de IMDb o, en la cartelera y los estrenos (que solo traen el de FilmAffinity), «fa:<id>».
 const META_NW = new Map();
 function notaWebsHTML(it) {
@@ -197,7 +197,7 @@ function notaWebsHTML(it) {
   const base = n || (it.faNota && it.faNota[0] ? { fa: { v: it.faNota[0], n: it.faNota[1] } } : null);
   const m = base ? mediaWebs(base) : it.imdbNota ? { v: it.imdbNota[0], n: 1 } : null;
   if (!m) return `<span class="ex-web vacia" data-nwtt="${esc(k)}"></span>`;
-  const webs = base ? ["FilmAffinity", "IMDb", "Letterboxd", "SensaCine"].filter((w, i) => base[["fa", "imdb", "lb", "sc"][i]]) : ["IMDb"];
+  const webs = base ? ["FilmAffinity", "IMDb", "Letterboxd", "SensaCine", "Metacritic", "TMDb"].filter((w, i) => { const x = base[["fa", "imdb", "lb", "sc", "mc", "tm"][i]]; return i === 5 ? tmVale(x) : x; }) : ["IMDb"];
   return `<span class="ex-web ${m.n < 2 ? "prov" : ""}" data-nwtt="${esc(k)}" style="--c:${colorNota(m.v)}" title="Nota de las webs: ${fmt1(m.v)} (media de ${webs.join(", ")})">${fmt1(m.v)}</span>`;
 }
 const colorNota = (v) => (v >= 7.5 ? "var(--salida)" : v >= 6.5 ? "#9be3b9" : v >= 5.5 ? "var(--bombilla)" : "var(--telon-2)");
@@ -223,7 +223,7 @@ async function vaciarNW() {
     for (const [k, n] of Object.entries({ ...a, ...b })) {
       if (!n || !Object.keys(n).some((x) => x !== "ids")) continue;
       NW.set(k, n);
-      if (typeof cacheGuardar === "function") cacheGuardar("nw." + k, n);
+      if (typeof cacheGuardar === "function") cacheGuardar("nw2." + k, n);
       const it = k.startsWith("fa:") ? { fa: k.slice(3) } : { ids: { imdb: k } };
       for (const el of document.querySelectorAll(`[data-nwtt="${k}"]`)) el.outerHTML = notaWebsHTML(it);
     }

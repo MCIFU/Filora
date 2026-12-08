@@ -53,13 +53,13 @@ def query_labels(labels, kind):
     else:
         typ = f"?item wdt:P31 ?tt . VALUES ?tt {{ {TV} }}"
         dates = "OPTIONAL { ?item wdt:P580 ?d } OPTIONAL { ?item wdt:P577 ?d2 }"
-    q = f"""SELECT ?item ?lab ?d ?d2 ?imdb ?fa ?rt ?lb ?tmdb ?tmdbtv ?allo ?enwiki ?es WHERE {{
+    q = f"""SELECT ?item ?lab ?d ?d2 ?imdb ?fa ?rt ?lb ?tmdb ?tmdbtv ?allo ?mc ?enwiki ?es WHERE {{
       VALUES ?lab {{ {vals} }}
       ?item rdfs:label ?lab ; wdt:P345 ?imdb .
       {typ}
       {dates}
       OPTIONAL {{ ?item wdt:P480 ?fa }} OPTIONAL {{ ?item wdt:P1258 ?rt }} OPTIONAL {{ ?item wdt:P6127 ?lb }}
-      OPTIONAL {{ ?item wdt:P4947 ?tmdb }} OPTIONAL {{ ?item wdt:P4983 ?tmdbtv }} OPTIONAL {{ ?item wdt:P1265 ?allo }}
+      OPTIONAL {{ ?item wdt:P4947 ?tmdb }} OPTIONAL {{ ?item wdt:P4983 ?tmdbtv }} OPTIONAL {{ ?item wdt:P1265 ?allo }} OPTIONAL {{ ?item wdt:P1712 ?mc }}
       OPTIONAL {{ ?enwiki schema:about ?item ; schema:isPartOf <https://en.wikipedia.org/> }}
       OPTIONAL {{ ?item rdfs:label ?es FILTER(LANG(?es) = "es") }}
     }}"""
@@ -76,7 +76,7 @@ def query_labels(labels, kind):
                 if m:
                     it["years"].add(int(m.group(1)))
         for key, var in (("imdb", "imdb"), ("filmaffinity", "fa"), ("rt", "rt"), ("letterboxd", "lb"),
-                         ("tmdb", "tmdb"), ("tmdbTv", "tmdbtv"), ("allocine", "allo")):
+                         ("tmdb", "tmdb"), ("tmdbTv", "tmdbtv"), ("allocine", "allo"), ("metacritic", "mc")):
             if g(var) and key not in it["ids"]:
                 it["ids"][key] = g(var)
         if g("enwiki"):

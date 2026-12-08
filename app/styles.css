@@ -3828,3 +3828,20 @@ html.sin-mayus .vp-t, html.sin-mayus .vp-top b { text-transform: none; }
 .pe-noche-n small { display: block; font-size: 12px; }
 .pe-noche-t { font-weight: 700; font-size: 14px; line-height: 1.25; }
 .pe-noche-i.vista .pe-noche-t a { color: var(--salida); }
+
+/* Sinopsis en español y trama completa plegada (dic-2026) */
+.trama-wiki { margin-top: 10px; max-width: 72ch; }
+.trama-wiki > summary { cursor: pointer; color: var(--papel-3); font-size: 13.5px; list-style: none; }
+.trama-wiki > summary::-webkit-details-marker { display: none; }
+.trama-wiki > summary::before { content: "+ "; color: var(--telon); font-weight: 700; }
+.trama-wiki[open] > summary::before { content: "− "; }
+.trama-wiki .trama { margin-top: 8px; }
+/* las 6 webs en una rejilla de 3 × 2 (dic-2026) */
+.fd-notas:not([hidden]) { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); max-width: 620px; }
+.fd-notas .nw { min-width: 0; }
+.fd-notas .nw > span { margin-left: auto; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.fd-notas .cargando-mini { grid-column: 1 / -1; }
+@media (max-width: 560px) { .fd-notas:not([hidden]) { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
+.pgn-webs { grid-template-columns: repeat(6, minmax(0, 1fr)); }
+@media (max-width: 1100px) { .pgn-webs { grid-template-columns: repeat(3, minmax(0, 1fr)); } }
+@media (max-width: 560px) { .pgn-webs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }

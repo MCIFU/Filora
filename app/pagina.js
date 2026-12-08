@@ -422,14 +422,16 @@ async function notasPg(C, box) {
   if (!C.mia && S.db.peliculas.length) { const p2 = { ...C.peli }; if (n.imdb) p2.imdbNota = [n.imdb.v, n.imdb.n]; pred = predict(p2); }
   const sc = n.sc || {};
   box.innerHTML = `<div class="pgn">
-    <section><div class="sub">Las cuatro webs</div><div class="pgn-webs">
+    <section><div class="sub">Las seis webs</div><div class="pgn-webs">
       ${web("FilmAffinity", n.fa ? fmt1(n.fa.v) : null, 10, n.fa && n.fa.n)}
       ${web("IMDb", n.imdb ? fmt1(n.imdb.v) : null, 10, n.imdb && n.imdb.n)}
       ${web("Letterboxd", n.lb ? fmt2(n.lb.v) : null, 5, n.lb && n.lb.n)}
       ${web("SensaCine", sc.prensa != null || sc.usuarios != null ? fmt1(sc.prensa ?? sc.usuarios) : null, 5, null, sc.prensa != null ? `<small>Prensa${sc.usuarios != null ? ` · usuarios ${fmt1(sc.usuarios)}` : ""}</small>` : sc.usuarios != null ? "<small>Usuarios</small>" : "")}
+      ${web("Metacritic", n.mc && n.mc.v != null ? String(n.mc.v) : null, 100, null, n.mc && n.mc.n ? `<small>${n.mc.n} críticas de EE. UU.</small>` : "")}
+      ${web("TMDb", tmVale(n.tm) ? fmt1(n.tm.v) : null, 10, tmVale(n.tm) && n.tm.n)}
     </div></section>
     <div class="pgn-dos">
-      <section class="pgn-media"><div class="sub">Nota de las webs</div>${m ? `<div class="pgn-big">${scoreBadge(m.v, "lg")}<p>Media sobre 10 de ${plural(m.n, "web", "webs")} (Letterboxd y SensaCine, que puntúan sobre 5, cuentan doble).${pctl != null ? ` <b>Mejor valorada que el ${pctl} % de las películas que has visto.</b>` : ""}</p></div>` : `<p class="dim">${C.futura ? "Aún no se ha estrenado." : "Ninguna web tiene nota todavía."}</p>`}
+      <section class="pgn-media"><div class="sub">Nota de las webs</div>${m ? `<div class="pgn-big">${scoreBadge(m.v, "lg")}<p>Media sobre 10 de ${plural(m.n, "web", "webs")} (Letterboxd y SensaCine puntúan sobre 5 y Metacritic sobre 100: se pasan a 10).${pctl != null ? ` <b>Mejor valorada que el ${pctl} % de las películas que has visto.</b>` : ""}</p></div>` : `<p class="dim">${C.futura ? "Aún no se ha estrenado." : "Ninguna web tiene nota todavía."}</p>`}
         ${crit && crit.some(Boolean) ? `<div class="pgn-crit"><div class="sub">Crítica profesional en FilmAffinity</div><div class="pgn-critbar">${[["pos", crit[0], "positivas"], ["neu", crit[1], "neutras"], ["neg", crit[2], "negativas"]].map(([c, v]) => (v ? `<i class="${c}" style="flex:${v}"></i>` : "")).join("")}</div><small>${crit[0] || 0} positivas · ${crit[1] || 0} neutras · ${crit[2] || 0} negativas</small></div>` : ""}
       </section>
       <section class="pgn-tu">${C.mia ? `<div class="sub">Tú y las webs</div><div class="pgn-big">${scoreBadge(C.mia.nota, "lg")}<p>Le pusiste un <b>${fmt1(C.mia.nota)}</b>${m ? `: ${Math.abs(C.mia.nota - m.v) < 0.3 ? "casi lo mismo que las webs" : `${fmt1(Math.abs(C.mia.nota - m.v))} ${C.mia.nota > m.v ? "más" : "menos"} que las webs`}. Nota final ${fmt1(Math.round((0.5 * C.mia.nota + 0.5 * m.v) * 10) / 10)} (mitad tuya, mitad de las webs).` : "."}</p></div>${C.mia.resena ? `<blockquote class="review">${esc(C.mia.resena)}</blockquote>` : ""}`
@@ -457,7 +459,7 @@ async function datosPg(C, box) {
   const l = e.labels || {}, sl = e.sitelinks || {};
   const ID = [["Wikidata", C.q, `https://www.wikidata.org/wiki/${C.q}`], ["IMDb", C.ids.imdb, `https://www.imdb.com/es-es/title/${C.ids.imdb}/`],
     ["FilmAffinity", C.ids.filmaffinity, `https://www.filmaffinity.com/es/film${C.ids.filmaffinity}.html`], ["Letterboxd", C.ids.letterboxd, `https://letterboxd.com/film/${C.ids.letterboxd}/`],
-    ["SensaCine", C.ids.allocine, `https://www.sensacine.com/peliculas/pelicula-${C.ids.allocine}/`], ["TMDb", C.ids.tmdb, `https://www.themoviedb.org/movie/${C.ids.tmdb}`],
+    ["SensaCine", C.ids.allocine, `https://www.sensacine.com/peliculas/pelicula-${C.ids.allocine}/`], ["Metacritic", C.ids.metacritic, `https://www.metacritic.com/${C.ids.metacritic}/`], ["TMDb", C.ids.tmdb, `https://www.themoviedb.org/movie/${C.ids.tmdb}`],
     ["Rotten Tomatoes", C.ids.rt, `https://www.rottentomatoes.com/${C.ids.rt}`],
     ["Wikipedia", sl.eswiki && sl.eswiki.title, `https://es.wikipedia.org/wiki/${encodeURIComponent(((sl.eswiki || {}).title || "").replace(/ /g, "_"))}`],
     ["Wikipedia (inglés)", sl.enwiki && sl.enwiki.title, `https://en.wikipedia.org/wiki/${encodeURIComponent(((sl.enwiki || {}).title || "").replace(/ /g, "_"))}`]].filter((x) => x[1]);

@@ -112,10 +112,24 @@ def poster_imdb(imdb=None, titulo=None, anio=None):
 
 
 # ---------------------------------------------------------------- notas en otras webs
+def sinopsis_fa(h):
+    """La sinopsis de la ficha de FilmAffinity, sin la firma «(FILMAFFINITY)»."""
+    m = re.search(r'itemprop="description"[^>]*>(.*?)</', h, re.S) or re.search(r"<dt>Sinopsis</dt>\s*<dd[^>]*>(.*?)</dd>", h, re.S)
+    if not m:
+        return None
+    import html as _h
+    t = _h.unescape(re.sub(r"<[^>]+>", " ", m.group(1)))
+    t = re.sub(r"\s+", " ", re.sub(r"\(\s*FILMAFFINITY\s*\)", "", t, flags=re.I)).strip()
+    return t or None
+
+
 def leer_fa(h):
     v = re.search(r'itemprop="ratingValue" content="([\d.,]+)"', h) or re.search(r'id="movie-rat-avg"[^>]*>\s*([\d.,]+)', h)
     n = re.search(r'itemprop="ratingCount" content="(\d+)"', h) or re.search(r'id="movie-count-rat"[^>]*>[^\d]*([\d.]+)', h)
-    return {"v": _num(v.group(1)), "n": int(n.group(1).replace(".", "")) if n else None} if v else None
+    sin = sinopsis_fa(h)
+    if not v:
+        return {"sinopsis": sin} if sin else None
+    return {"v": _num(v.group(1)), "n": int(n.group(1).replace(".", "")) if n else None, **({"sinopsis": sin} if sin else {})}
 
 
 def leer_lb(h):
@@ -131,18 +145,51 @@ def leer_sc(h):
     return {"prensa": _num(m.group(1)) if m else None, "usuarios": _num(u.group(1)) if u else None} if m or u else None
 
 
-def notas_externas(fa=None, lb=None, ac=None):
-    """{fa:{v,n}, lb:{v,n}, sc:{prensa,usuarios}} con lo que responda; las webs que fallan se omiten."""
+def _ld_rating(h):
+    """aggregateRating del JSON-LD de la página (Metacritic y TMDb lo traen)."""
+    for m in re.finditer(r'<script type="application/ld\+json"[^>]*>(.*?)</script>', h, re.S):
+        try:
+            d = json.loads(m.group(1))
+        except Exception:
+            continue
+        for x in d if isinstance(d, list) else [d]:
+            r = isinstance(x, dict) and x.get("aggregateRating")
+            if r and r.get("ratingValue") is not None:
+                return r, x
+    return None, None
+
+
+def leer_mc(h):
+    """Metacritic: Metascore (0-100, crítica profesional) y cuántas críticas lo forman."""
+    r, _ = _ld_rating(h)
+    if not r:
+        return None
+    n = r.get("reviewCount") or r.get("ratingCount")
+    return {"v": int(round(float(r["ratingValue"]))), "n": int(n) if n else None}
+
+
+def _ok_mc(mc):
+    return mc if mc and re.fullmatch(r"movie/[a-z0-9-]{1,120}", str(mc)) else None
+
+
+def _ok_tm(tm):
+    return str(tm) if tm and re.fullmatch(r"\d{1,9}", str(tm)) else None
+
+
+def notas_externas(fa=None, lb=None, ac=None, mc=None, tm=None):
+    """{fa:{v,n}, lb:{v,n}, sc:{prensa,usuarios}, mc:{v 0-100,n}, tm:{v,n}} con lo que responda; las webs que fallan se omiten."""
     fa = fa if fa and re.fullmatch(r"\d{3,7}", str(fa)) else None
     lb = lb if lb and re.fullmatch(r"[a-z0-9-]{1,120}", str(lb)) else None
     ac = ac if ac and re.fullmatch(r"\d{2,10}", str(ac)) else None
+    mc, tm = _ok_mc(mc), _ok_tm(tm)
     tareas = {k: v for k, v in {
         "fa": fa and (f"https://www.filmaffinity.com/es/film{fa}.html", leer_fa),
         "lb": lb and (f"https://letterboxd.com/film/{lb}/", leer_lb),
         "sc": ac and (f"https://www.sensacine.com/peliculas/pelicula-{ac}/", leer_sc),
+        "mc": mc and (f"https://www.metacritic.com/{mc}/", leer_mc),
     }.items() if v}
 
-    FUENTE = {"fa": "filmaffinity", "lb": "letterboxd", "sc": "sensacine"}
+    FUENTE = {"fa": "filmaffinity", "lb": "letterboxd", "sc": "sensacine", "mc": "metacritic", "tm": "tmdb"}
 
     def una(kv):
         k, (url, leer) = kv
@@ -154,15 +201,28 @@ def notas_externas(fa=None, lb=None, ac=None):
         salud.anotar(FUENTE[k], "ok" if r else "vacio", None if r else "la página no trae la nota (¿ha cambiado?)")
         return r
 
-    with ThreadPoolExecutor(max_workers=3) as ex:
+    with ThreadPoolExecutor(max_workers=5) as ex:
+        fut_tm = ex.submit(tmdb_peli, tm) if tm else None
         res = dict(zip(tareas, ex.map(una, tareas.items())))
-    return {k: v for k, v in res.items() if v}
+        t = fut_tm.result() if fut_tm else None
+    if t and t.get("v") is not None:
+        res["tm"] = {"v": t["v"], "n": t["n"]}
+    # la sinopsis en español va aparte: la de FilmAffinity y, si no, la de TMDb
+    f = res.get("fa") or {}
+    sin = f.pop("sinopsis", None) or (t or {}).get("sinopsis")
+    if f.get("v") is None:
+        res.pop("fa", None)
+    out = {k: v for k, v in res.items() if v}
+    if sin:
+        out["sinopsis"] = sin
+    return out
 
 
-def notas(fa=None, lb=None, ac=None):
-    clave = f"notas|{fa}|{lb}|{ac}"
-    out = cacheado(clave, 24, lambda: notas_externas(fa, lb, ac))
-    if len(out) < len([x for x in (fa, lb, ac) if x]):  # incompleta: se reintenta pronto
+def notas(fa=None, lb=None, ac=None, mc=None, tm=None):
+    mc, tm = _ok_mc(mc), _ok_tm(tm)
+    clave = f"notas|{fa}|{lb}|{ac}|{mc}|{tm}"
+    out = cacheado(clave, 24, lambda: notas_externas(fa, lb, ac, mc, tm))
+    if len([k for k in out if k != "sinopsis"]) < len([x for x in (fa, lb, ac, mc, tm if hay_tmdb() else None) if x]):  # incompleta: se reintenta pronto
         _cache[clave] = (time.time() - 24 * 3600 + 300, out)
     return out
 
@@ -184,6 +244,110 @@ def lb_por_imdb(imdb):
         return None
     m = re.search(r"letterboxd\.com/film/([a-z0-9-]+)/?$", url)
     return m.group(1) if m else None
+
+
+# ---------------------------------------------------------------- TMDb (API oficial, con la clave gratuita de Ajustes)
+def _clave_tmdb():
+    import os
+    if os.environ.get("TMDB_KEY"):
+        return os.environ["TMDB_KEY"].strip()
+    try:
+        from rutas import CFG_PATH
+        return (json.loads(CFG_PATH.read_text(encoding="utf-8")) or {}).get("tmdbKey") or None
+    except Exception:
+        return None
+
+
+def hay_tmdb():
+    return bool(_clave_tmdb())
+
+
+def _api_tmdb(ruta, **params):
+    """GET a la API v3 de TMDb. Vale la «clave de API» (v3) o el «token de lectura» (v4, largo)."""
+    k = _clave_tmdb()
+    if not k:
+        return None
+    cab = {"Accept": "application/json"}
+    if len(k) > 40:
+        cab["Authorization"] = f"Bearer {k}"
+    else:
+        params["api_key"] = k
+    url = f"https://api.themoviedb.org/3{ruta}?{urllib.parse.urlencode(params)}"
+    return json.loads(_get(url, timeout=10, intentos=2, cabeceras=cab))
+
+
+def tmdb_peli(tm=None, imdb=None):
+    """{id, v, n, sinopsis} de TMDb: nota de sus usuarios (0-10), votos y sinopsis en español de España."""
+    tm, imdb = _ok_tm(tm), imdb if re.fullmatch(r"tt\d+", str(imdb or "")) else None
+    if not (tm or imdb) or not hay_tmdb():
+        return None
+
+    def pedir():
+        try:
+            if tm:
+                d = _api_tmdb(f"/movie/{tm}", language="es-ES")
+            else:
+                d = ((_api_tmdb(f"/find/{imdb}", external_source="imdb_id", language="es-ES") or {}).get("movie_results") or [None])[0]
+        except Exception as e:
+            salud.anotar("tmdb", "error", e)
+            raise
+        if not d or not d.get("id"):
+            salud.anotar("tmdb", "ok")
+            return {}
+        salud.anotar("tmdb", "ok")
+        n = int(d.get("vote_count") or 0)
+        return {"id": str(d["id"]), "v": round(float(d.get("vote_average") or 0), 2) if n else None, "n": n or None,
+                "sinopsis": (d.get("overview") or "").strip() or None}
+    try:
+        return cacheado(f"tmdb|{tm}|{imdb}", 24, pedir) or None
+    except Exception:
+        return None
+
+
+def tm_por_imdb(imdb):
+    """Id de TMDb de una película por su id de IMDb (API /find)."""
+    r = tmdb_peli(imdb=imdb)
+    return r and r.get("id")
+
+
+def _slug_mc(t):
+    import unicodedata
+    t = unicodedata.normalize("NFKD", str(t)).encode("ascii", "ignore").decode().lower()
+    t = re.sub(r"['’.]", "", t.replace("&", "and"))
+    return re.sub(r"[^a-z0-9]+", "-", t).strip("-")[:120]
+
+
+def mc_buscar(imdb=None, titulo=None, anio=None):
+    """Metacritic: su dirección es el título en inglés («movie/parasite»; si se repite, «-año»).
+    El título en inglés sale del buscador de IMDb; se comprueba que el año de la ficha coincida."""
+    nombres = []
+    if re.fullmatch(r"tt\d+", str(imdb or "")):
+        d = cacheado(f"imdb|{imdb}", 24, lambda: sugerencias_imdb(imdb))
+        x = next((x for x in d if x.get("id") == imdb), None)
+        if x:
+            nombres.append(x.get("l"))
+            anio = anio or x.get("y")
+    nombres.append(titulo)
+    vistos = set()
+    for n in nombres:
+        s = _slug_mc(n or "")
+        if not s or s in vistos:
+            continue
+        vistos.add(s)
+        for cand in [s] + ([f"{s}-{anio}"] if anio else []):
+            try:
+                h = _get(f"https://www.metacritic.com/movie/{cand}/", timeout=12, intentos=1)
+            except Exception:
+                continue
+            _, x = _ld_rating(h)
+            if x is None:  # sin Metascore todavía: sirve si el año coincide
+                m = re.search(r'"datePublished":"(\d{4})', h)
+                fecha = m.group(1) if m else ""
+            else:
+                fecha = str(x.get("datePublished") or "")[:4]
+            if not anio or not fecha.isdigit() or abs(int(fecha) - int(anio)) <= 1:
+                return f"movie/{cand}"
+    return None
 
 
 def _anio_cerca(texto, anio):
@@ -226,12 +390,16 @@ def fa_buscar(titulo, anio=None):
 
 
 def ids_notas(titulo=None, anio=None, imdb=None, tiene=None):
-    """Los ids que falten de FilmAffinity (fa), Letterboxd (lb) y SensaCine (ac)."""
+    """Los ids que falten de FilmAffinity, Letterboxd, SensaCine (allocine), Metacritic y TMDb."""
     tiene = tiene or {}
     def buscar():
         out = {}
         if not tiene.get("letterboxd"):
             out["letterboxd"] = lb_por_imdb(imdb)
+        if not tiene.get("tmdb"):
+            out["tmdb"] = tm_por_imdb(imdb)
+        if not tiene.get("metacritic") and (imdb or titulo):
+            out["metacritic"] = mc_buscar(imdb, titulo, anio)
         if titulo and not tiene.get("allocine"):
             out["allocine"] = sc_buscar(titulo, anio)
         if titulo and not tiene.get("filmaffinity"):

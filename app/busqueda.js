@@ -30,18 +30,36 @@ async function tramaWiki(esw, enw) {
   }
   return null;
 }
-function tramaHTML(tr, corta = false) {
-  if (!tr) return "";
-  if (corta) { // la ficha rápida: una sinopsis breve (el texto largo queda para la página de la película)
-    let t = tr.texto.split(/\n+/).map((x) => x.trim()).filter(Boolean)[0] || "";
-    if (t.length > 420) { const c = t.slice(0, 420), f = Math.max(c.lastIndexOf(". "), c.lastIndexOf("."), 0); t = f > 160 ? c.slice(0, f + 1) : c.replace(/\s\S*$/, "") + "…"; }
-    return `<div class="sub">Sinopsis</div><p class="sinopsis">${esc(t)}</p>`;
-  }
-  const parr = tr.texto.split(/\n+/).filter((x) => x.trim());
-  const corto = parr.join(" ").length > 900;
-  return `<div class="sub">${tr.completa ? "Trama" : "Sobre la película"}${tr.lengua === "en" ? " · en inglés" : ""}</div>
-    <div class="trama ${corto ? "plegada" : ""}">${parr.map((x) => `<p>${esc(x)}</p>`).join("")}</div>
-    ${corto ? `<button class="btn btn-sm btn-ghost trama-mas" onclick="this.previousElementSibling.classList.remove('plegada');this.remove()">Leer la trama completa</button>` : ""}`;
+// Sinopsis sencilla y en español (dic-2026, petición del usuario): la de FilmAffinity (o la de TMDb en español) que
+// llegan con las notas de las webs; si no hay, el comienzo del artículo de Wikipedia en español. Nunca en inglés.
+// En la ficha rápida, recortada a frases completas; en la página, entera y, si Wikipedia en español tiene la trama
+// completa, plegada debajo («con spoilers»).
+function sinopsisCorta(t, max = 380) {
+  t = String(t || "").replace(/\s+/g, " ").trim();
+  if (t.length <= max) return t;
+  const frases = t.match(/[^.!?…]+[.!?…]+["»”)]?\s*/g) || [t];
+  let out = "";
+  for (const f of frases) { if ((out + f).length > max && out.length >= 120) break; out += f; }
+  out = out.trim();
+  return out.length > max + 80 ? out.slice(0, max).replace(/\s\S*$/, "") + "…" : out;
+}
+async function sinopsisES(p, esw) {
+  if (p.sinopsis) return { texto: p.sinopsis };
+  const n = typeof notasDe === "function" && !p.futura ? await notasDe(p).catch(() => null) : null;
+  if (n && n.sinopsis) return { texto: n.sinopsis };
+  const tr = esw ? await tramaWiki(esw, null) : null; // solo la Wikipedia en español
+  if (tr) return { texto: tr.texto.split(/\n+/).map((x) => x.trim()).filter(Boolean)[0] || "", wiki: tr };
+  return null;
+}
+async function cargarSinopsis(box, p, { esw, corta, vivo = () => true } = {}) {
+  if (!box) return;
+  const [s, wiki] = await Promise.all([sinopsisES(p, esw).catch(() => null), !corta && esw ? tramaWiki(esw, null).catch(() => null) : null]);
+  if (!vivo() || !box.isConnected) return;
+  if (!s || !s.texto) { if (box.dataset.vacia !== "no") box.hidden = true; return; }
+  const texto = corta ? sinopsisCorta(s.texto) : s.texto;
+  const larga = !corta && wiki && wiki.completa && wiki.texto.length > texto.length + 200 ? wiki : null;
+  box.innerHTML = `<div class="sub">Sinopsis</div><p class="sinopsis">${esc(texto)}</p>${larga ? `<details class="trama-wiki"><summary>La trama completa, con spoilers · Wikipedia</summary><div class="trama">${larga.texto.split(/\n+/).filter((x) => x.trim()).map((x) => `<p>${esc(x)}</p>`).join("")}</div></details>` : ""}`;
+  box.hidden = false;
 }
 // Tráiler en YouTube: el oficial de Wikidata (P1651) si lo hay, y búsquedas en versión original y en español
 function trailerHTML(p, ytId) {
@@ -110,7 +128,7 @@ async function wikiDesdeQ(ids) {
     const gl = cv(e, "P136").flatMap((g) => [lab(labs[g], "es"), lab(labs[g], "en")]).map((x) => x.toLowerCase());
     const generos = [];
     for (const g of gl) for (const [rx, n] of WD_GEN) if (rx.test(g) && !generos.includes(n)) generos.push(n);
-    const P = { imdb: "P345", filmaffinity: "P480", rt: "P1258", letterboxd: "P6127", tmdb: "P4947", allocine: "P1265" };
+    const P = { imdb: "P345", filmaffinity: "P480", rt: "P1258", letterboxd: "P6127", tmdb: "P4947", allocine: "P1265", metacritic: "P1712" };
     const idsExt = { wikidata: e.id };
     for (const [k, p] of Object.entries(P)) { const v = cv(e, p)[0]; if (v) idsExt[k] = String(v); }
     const dur = cv(e, "P2047")[0];
