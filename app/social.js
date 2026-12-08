@@ -82,7 +82,7 @@ function cartaAjena(p, u, sub = "") {
   const mia = typeof vistaYa === "function" ? vistaYa(p) : null;
   const href = mia ? `#/coleccion?ficha=${mia.id}` : fichaDe(p);
   return `<a class="ia-c sc-c" href="${href}"><span class="ia-c-cartel">${posterHTML(p)}<span class="sc-nota" title="Nota de ${esc(u)}">${scoreBadge(p.nota)}</span>${mia ? `<span class="sc-tuya" title="Tu nota">tú ${fmt1(mia.nota)}</span>` : ""}</span>
-    <span class="ia-c-t">${esc(p.titulo)}</span><span class="ia-c-s">${sub || esc([p.anio, splitDir(p.director)[0]].filter(Boolean).join(" · "))}</span></a>`;
+    <span class="ia-c-t">${esc(tit(p))}</span><span class="ia-c-s">${sub || esc([p.anio, splitDir(p.director)[0]].filter(Boolean).join(" · "))}</span></a>`;
 }
 function botonSeguir(u, rel, publico) {
   if (!rel) return "";
@@ -308,7 +308,7 @@ function cartaBuzon(r) {
   const p = { titulo: r.peli.titulo, anio: r.peli.anio, poster: r.peli.poster, ids: r.peli.ids || {}, director: r.peli.director || "" };
   const mia = typeof vistaYa === "function" ? vistaYa(p) : null, m = !mia && typeof conPct === "function" ? conPct({ ...p }).m : null;
   return `<div class="ia-c sc-bz"><a class="ia-c-cartel" href="${mia ? `#/coleccion?ficha=${mia.id}` : fichaDe(p)}">${posterHTML(p)}${m ? matchTag(m.pct, m.critica) : mia ? scoreBadge(mia.nota) : ""}</a>
-    <span class="ia-c-t">${esc(p.titulo)}</span><span class="ia-c-s">De <a href="#/perfil?u=${encodeURIComponent(r.de)}">${esc(r.de)}</a>${r.nota != null ? ` · le dio un ${fmt1(r.nota)}` : ""} · ${haceTxt(r.fecha)}</span>
+    <span class="ia-c-t">${esc(tit(p))}</span><span class="ia-c-s">De <a href="#/perfil?u=${encodeURIComponent(r.de)}">${esc(r.de)}</a>${r.nota != null ? ` · le dio un ${fmt1(r.nota)}` : ""} · ${haceTxt(r.fecha)}</span>
     ${r.msg ? `<q class="sc-bz-m">${esc(r.msg)}</q>` : ""}
     <span class="sc-bz-acc">${!mia ? `<button class="btn btn-sm" data-bzpend="${r.id}">${icon("bookmark")}A pendientes</button>` : `<span class="dim">Ya la viste</span>`}<button class="icon-btn" data-bzquita="${r.id}" title="Quitar">${icon("x")}</button></span></div>`;
 }
@@ -370,7 +370,7 @@ VIEWS.perfil = async (v, qs) => {
     T.innerHTML = `${L.length ? `<section class="sc-sec"><h2>Lo último que ha visto</h2><div class="posters sc-rej">${L.map((p) => cartaAjena(p, u, haceTxt(fechaPeli(p)))).join("")}</div></section>` : `<div class="empty">Aún no ha apuntado ninguna película.</div>`}
       ${fav.length ? `<section class="sc-sec"><h2>Sus favoritas</h2><div class="ia-tira">${fav.map((p) => cartaAjena(p, u)).join("")}</div></section>` : ""}
       ${(pf.pendientes || []).length ? `<section class="sc-sec"><h2>Quiere ver <small>${pf.pendientes.length}</small></h2><div class="ia-tira">${pf.pendientes.slice(0, 30).map((w) => { const p = { ...w, ids: w.ids || {} }, mia = vistaYa(p);
-        return `<a class="ia-c" href="${mia ? `#/coleccion?ficha=${mia.id}` : fichaDe(p)}"><span class="ia-c-cartel">${posterHTML(p)}${mia ? `<span class="sc-tuya">tú ${fmt1(mia.nota)}</span>` : ""}</span><span class="ia-c-t">${esc(p.titulo)}</span><span class="ia-c-s">${p.anio || ""}</span></a>`; }).join("")}</div></section>` : ""}`;
+        return `<a class="ia-c" href="${mia ? `#/coleccion?ficha=${mia.id}` : fichaDe(p)}"><span class="ia-c-cartel">${posterHTML(p)}${mia ? `<span class="sc-tuya">tú ${fmt1(mia.nota)}</span>` : ""}</span><span class="ia-c-t">${esc(tit(p))}</span><span class="ia-c-s">${p.anio || ""}</span></a>`; }).join("")}</div></section>` : ""}`;
   } else if (tab === "coleccion") pintarColeccionAjena(T, P, u);
   else if (tab === "gustos") T.innerHTML = gustosHTML(P, nombre, soyYo);
   else if (tab === "paravos") pintarParaVosotros(T, pf, rel, vivo);
@@ -429,9 +429,9 @@ function pintarParaVosotros(T, pf, rel, vivo) {
     try { if (S.cat && S.cat.length && P.filter((p) => p.nota != null).length >= 10) juntos = recsJuntos({ nombre, P: P.filter((p) => p.nota != null) }); } catch (e) { /* sin catálogo */ }
     T.innerHTML = `
       <section class="sc-sec"><h2>Le encantaron y te encajan</h2>${suyas.length ? `<div class="ia-tira">${suyas.map((p) => `<a class="ia-c sc-c" href="${fichaDe(p)}"><span class="ia-c-cartel">${posterHTML(p)}${matchTag(p.m.pct, p.m.critica)}</span>
-        <span class="ia-c-t">${esc(p.titulo)}</span><span class="ia-c-s">A ${esc(nombre)} le ${p.nota >= 9 ? "encantó" : "gustó"} (${fmt1(p.nota)}) y a ti te encaja un ${p.m.pct} %</span></a>`).join("")}</div>` : `<p class="dim">Ya has visto todas las que más le gustaron.</p>`}</section>
+        <span class="ia-c-t">${esc(tit(p))}</span><span class="ia-c-s">A ${esc(nombre)} le ${p.nota >= 9 ? "encantó" : "gustó"} (${fmt1(p.nota)}) y a ti te encaja un ${p.m.pct} %</span></a>`).join("")}</div>` : `<p class="dim">Ya has visto todas las que más le gustaron.</p>`}</section>
       <section class="sc-sec"><h2>De las tuyas, le gustarían</h2>${paraEl.length ? `<div class="ia-tira">${paraEl.map(({ p, m }) => `<div class="ia-c sc-c"><a class="ia-c-cartel" href="#/coleccion?ficha=${p.id}">${posterHTML(p)}<span class="match nivel-${m.nivel.cls}">${m.pct}%</span></a>
-        <span class="ia-c-t">${esc(p.titulo)}</span><span class="ia-c-s">Le encaja un ${m.pct} % · tú le diste un ${fmt1(p.nota)}</span>${amigos ? `<button class="btn btn-sm sc-recb" data-compartir="${esc(JSON.stringify(itemDe(p)))}">${icon("users")}Recomiéndasela</button>` : ""}</div>`).join("")}</div>${!amigos ? `<p class="dim">Para recomendársela tenéis que ser amigos (os seguís los dos).</p>` : ""}` : `<p class="dim">${pred ? "Ya ha visto todas las que más te gustaron." : "Necesita al menos 10 notas para calcular qué le gustaría."}</p>`}</section>
+        <span class="ia-c-t">${esc(tit(p))}</span><span class="ia-c-s">Le encaja un ${m.pct} % · tú le diste un ${fmt1(p.nota)}</span>${amigos ? `<button class="btn btn-sm sc-recb" data-compartir="${esc(JSON.stringify(itemDe(p)))}">${icon("users")}Recomiéndasela</button>` : ""}</div>`).join("")}</div>${!amigos ? `<p class="dim">Para recomendársela tenéis que ser amigos (os seguís los dos).</p>` : ""}` : `<p class="dim">${pred ? "Ya ha visto todas las que más te gustaron." : "Necesita al menos 10 notas para calcular qué le gustaría."}</p>`}</section>
       ${juntos.length ? `<section class="sc-sec"><h2>Para ver juntos</h2><div class="rms">${juntos.map((r) => cartaJuntos(r, nombre)).join("")}</div><p class="dim" style="font-size:12.5px">Ninguno de los dos la ha visto; primero las que más gustan al que menos le va a gustar.</p></section>` : ""}`;
   }, 20);
 }
@@ -460,7 +460,7 @@ function pintarListasAjenas(T, pf) {
     T.innerHTML = `<div class="pf-barra"><button class="btn btn-sm" id="pfLv">${icon("chevleft")}Sus listas</button></div><h2 class="h2">${esc(abierta.nombre)}</h2>${abierta.desc ? `<p class="muted">${esc(abierta.desc)}</p>` : ""}
       ${colab ? `<p class="sc-aviso-s">${icon("users")}Compartida contigo: añade películas desde el botón de lista ${icon("listadd")} de cualquier ficha, o quítalas aquí.</p>` : ""}
       <div class="posters sc-rej">${P.map((p, i) => { const mia = vistaYa(p), it = abierta.items[i];
-        return `<div class="ia-c sc-c"><a class="ia-c-cartel" href="${mia ? `#/coleccion?ficha=${mia.id}` : fichaDe(p)}">${posterHTML(p)}${mia ? `<span class="sc-tuya">tú ${fmt1(mia.nota)}</span>` : ""}</a><span class="ia-c-t">${esc(p.titulo)}</span>
+        return `<div class="ia-c sc-c"><a class="ia-c-cartel" href="${mia ? `#/coleccion?ficha=${mia.id}` : fichaDe(p)}">${posterHTML(p)}${mia ? `<span class="sc-tuya">tú ${fmt1(mia.nota)}</span>` : ""}</a><span class="ia-c-t">${esc(tit(p))}</span>
           <span class="ia-c-s">${p.anio || ""}${it.por ? ` · la añadió ${esc(it.por)}` : ""}</span>${colab ? `<button class="icon-btn sc-quita" data-lsqt="${i}" title="Quitar de la lista">${icon("x")}</button>` : ""}</div>`; }).join("")}</div>
       ${colab ? `<button class="btn btn-sm btn-ghost" id="pfSalir">Dejar de colaborar en esta lista</button>` : ""}`;
     $("#pfLv", T).onclick = () => { S.pf.lista = null; pintarListasAjenas(T, pf); };

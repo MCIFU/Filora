@@ -38,7 +38,7 @@ function recsJuntos(otro) {
 function cartaJuntos(r, nombre) {
   return `<article class="rm">
     <a class="rm-cartel" href="${fichaDe(r)}">${posterHTML(r)}</a>
-    <a class="rm-t" href="${fichaDe(r)}">${esc(r.titulo)}</a>
+    <a class="rm-t" href="${fichaDe(r)}">${esc(tit(r))}</a>
     <div class="rm-s">${esc([r.anio, splitDir(r.director)[0]].filter(Boolean).join(" · "))}</div>
     <div class="jt-pcts"><span><b>${r.m.pct}%</b>tú</span><span><b>${r.m2.pct}%</b>${esc(nombre)}</span></div>
   </article>`;

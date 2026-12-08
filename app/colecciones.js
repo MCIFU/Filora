@@ -81,7 +81,7 @@ function seriesFiltradas() {
   return L.sort(by[c.sort] || by.nota);
 }
 const serieCard = (s) => `<div class="pcard" data-serie="${s.id}"><div class="frame">${posterHTML({ ...s, anio: s.anios, generos: serieGen(s) })}${scoreBadge(s.nota)}</div>
-  <div class="meta"><div class="t">${esc(s.titulo)}</div><div class="s">${esc([s.anios, tipoSerie(s)].filter(Boolean).join(" · "))}</div></div></div>`;
+  <div class="meta"><div class="t">${esc(tit(s))}</div><div class="s">${esc([s.anios, tipoSerie(s)].filter(Boolean).join(" · "))}</div></div></div>`;
 VIEWS.coleccion = (v, qs) => {
   const series = qs.get("t") === "series";
   const c = series ? S.collS : S.coll;
@@ -150,7 +150,7 @@ VIEWS.coleccion = (v, qs) => {
         ${!L.length ? `<div class="empty"><div class="h2">Nada por aquí</div>Prueba con otros filtros.</div>` : c.mode === "grid"
           ? `<div class="posters">${shown.map((p) => pcard(p, { final: true })).join("")}</div>`
           : `<div class="list card" style="padding:6px">${shown.map((p) => `<div class="row" data-open="${p.id}"><div class="mini">${posterHTML(p)}</div>
-              <div style="min-width:0"><div class="t">${esc(p.titulo)}${p.favorita ? ` <span style="color:var(--gold)">★</span>` : ""}</div><div class="s">${esc([p.tituloOriginal !== p.titulo ? p.tituloOriginal : null, p.director].filter(Boolean).join(" · "))}</div></div>
+              <div style="min-width:0"><div class="t">${esc(tit(p))}${p.favorita ? ` <span style="color:var(--gold)">★</span>` : ""}</div><div class="s">${esc([p.tituloOriginal !== p.titulo ? p.tituloOriginal : null, p.director].filter(Boolean).join(" · "))}</div></div>
               <div class="c">${esc((p.generos || []).slice(0, 2).join(", "))}</div><div class="c">${esc(p.pais || "")}</div><div class="c num">${p.anio || ""}</div><div class="c dim num" title="Tu nota">tú ${fmt1(p.nota)}</div><span data-tip="${esc(desgloseFinal(p))}">${scoreBadge(notaFinal(p))}</span></div>`).join("")}</div>`}
         ${L.length > c.limit ? `<div class="more"><button class="btn" id="fmore">Mostrar más (${L.length - c.limit})</button></div>` : ""}`;
       const fm = $("#fmore");
@@ -190,6 +190,7 @@ VIEWS.coleccion = (v, qs) => {
 function openFilm(id) {
   const p = S.db.peliculas.find((x) => x.id === id);
   if (!p) return;
+  if (fichaPagina() && hrefPaginaPeli(p)) { if (!$("#modal").hidden) closeModal(); location.hash = hrefPaginaPeli(p); return; } // Personalizar: página completa
   const t = p.taquilla || {};
   const similares = S.db.peliculas.filter((x) => x.id !== p.id && (splitDir(x.director).some((d) => splitDir(p.director).includes(d))))
     .sort((a, b) => (b.nota || 0) - (a.nota || 0)).slice(0, 8);
@@ -337,7 +338,7 @@ SUB.anio = (v, qs) => {
   const maxMes = Math.max(1, ...R.meses.map((m) => m.length));
   const mesTop = R.meses.map((m, i) => [i, m.length]).sort((a, b) => b[1] - a[1])[0];
   const dif = A ? R.n - A.n : null;
-  const peli = (p, etiqueta) => p ? `<div class="an-peli" data-open="${p.id}"><div class="an-cartel">${posterHTML(p)}</div><div><div class="lbl">${etiqueta}</div><div class="an-t">${esc(p.titulo)}</div><div class="dim">${esc([p.anio, splitDir(p.director)[0]].filter(Boolean).join(" · "))}</div>${p.nota != null ? scoreBadge(p.nota) : ""}</div></div>` : "";
+  const peli = (p, etiqueta) => p ? `<div class="an-peli" data-open="${p.id}"><div class="an-cartel">${posterHTML(p)}</div><div><div class="lbl">${etiqueta}</div><div class="an-t">${esc(tit(p))}</div><div class="dim">${esc([p.anio, splitDir(p.director)[0]].filter(Boolean).join(" · "))}</div>${p.nota != null ? scoreBadge(p.nota) : ""}</div></div>` : "";
   const ranking = (L, titulo, enlace) => L.length ? `<div class="an-rank"><div class="sub">${titulo}</div><ol>${L.slice(0, 5).map(([k, X]) => `<li><span>${enlace ? enlace(k) : esc(k)}</span><b>${X.length}</b></li>`).join("")}</ol></div>` : "";
   v.innerHTML = `
   <div class="page-head"><div><h1 class="h1">Tu año en cine</h1></div>
@@ -661,7 +662,7 @@ function openForm(p = null, preset = {}) {
       </div></div>
     <div class="form">
       <div class="field full"><label>Géneros</label><div class="chips" id="fgen">${GENEROS.map((g) => `<button type="button" class="chip ${(d.generos || []).includes(g) ? "on" : ""}" data-g="${g}">${g}</button>`).join("")}</div></div>
-      <div class="field full"><label>Tu nota</label><div class="rating-input">${scoreBadge(d.nota, "lg")}<input type="range" min="0" max="10" step="0.1" value="${d.nota}" id="fnota"><span class="words" id="fwords">${veredicto(d.nota)}</span></div></div>
+      <div class="field full"><label>Tu nota</label><div class="rating-input">${scoreBadge(d.nota, "lg")}<input type="range" min="0" max="10" step="${escalaNota() === "10d" ? 0.1 : 1}" value="${d.nota}" id="fnota"><span class="words" id="fwords">${veredicto(d.nota)}</span></div></div>
       <div class="field s2"><label>Fecha en que la viste</label><input class="input" name="fechaVisto" type="date" value="${esc(d.fechaVisto || "")}"></div>
       <div class="field s2"><label>Dónde</label><select class="select" name="lugar">${lugarOptions(d.lugar)}</select></div>
       <div class="field full"><label>Tu reseña / notas</label><textarea class="textarea" name="resena" placeholder="Qué te pareció, con quién la viste, escenas que recordar…">${esc(d.resena || "")}</textarea></div>
@@ -685,7 +686,7 @@ function openForm(p = null, preset = {}) {
     if (edit) return;
     const t = norm(val("titulo").value), y = +val("anio").value;
     const dup = S.db.peliculas.find((x) => (norm(x.titulo) === t || (x.tituloOriginal && norm(x.tituloOriginal) === t)) && (!y || !x.anio || Math.abs(x.anio - y) <= 1));
-    $("#fdup").innerHTML = dup ? `<div class="card" style="padding:12px 14px;margin-top:16px;border-color:rgba(var(--acento-rgb),.4)">Ya tienes <b>${esc(dup.titulo)}</b> (${dup.anio}) con un ${fmt1(dup.nota)}. <a href="#" data-edit="${dup.id}" style="color:var(--gold)">Editar esa ficha</a></div>` : "";
+    $("#fdup").innerHTML = dup ? `<div class="card" style="padding:12px 14px;margin-top:16px;border-color:rgba(var(--acento-rgb),.4)">Ya tienes <b>${esc(tit(dup))}</b> (${dup.anio}) con un ${fmt1(dup.nota)}. <a href="#" data-edit="${dup.id}" style="color:var(--gold)">Editar esa ficha</a></div>` : "";
   };
   val("titulo").onblur = checkDup;
   val("anio").onchange = checkDup;
@@ -719,7 +720,7 @@ function openForm(p = null, preset = {}) {
       try {
         results = await api(`buscar?q=${encodeURIComponent(s)}`);
         if (my !== seq) return;
-        list.innerHTML = results.length ? results.map((r, i) => `<div class="ac-item" data-i="${i}"><div class="mini">${r.poster ? `<img src="${esc(r.poster)}" referrerpolicy="no-referrer" alt="">` : ""}</div><div><div style="font-weight:600">${esc(r.titulo)} <span class="dim">${r.anio || ""}</span></div><div class="s">${esc([r.tituloOriginal !== r.titulo ? r.tituloOriginal : "", r.director].filter(Boolean).join(" · "))}</div></div></div>`).join("")
+        list.innerHTML = results.length ? results.map((r, i) => `<div class="ac-item" data-i="${i}"><div class="mini">${r.poster ? `<img src="${esc(r.poster)}" referrerpolicy="no-referrer" alt="">` : ""}</div><div><div style="font-weight:600">${esc(tit(r))} <span class="dim">${r.anio || ""}</span></div><div class="s">${esc([r.tituloOriginal !== r.titulo ? r.tituloOriginal : "", r.director].filter(Boolean).join(" · "))}</div></div></div>`).join("")
           : `<div class="ac-empty">Sin resultados. Rellena los datos a mano.</div>`;
         $$(".ac-item", list).forEach((el) => (el.onclick = () => pick(results[+el.dataset.i])));
       } catch (e) {

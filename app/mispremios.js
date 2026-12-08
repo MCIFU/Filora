@@ -85,8 +85,8 @@ function misPremiosHTML(qs) {
   const pal = mpPalmares(todas);
   const n = (x) => (x.nota === "webs" ? (p) => scoreBadge(Math.round(mpWebs(p) * 10) / 10) : x.nota === "dif" ? (p) => `${scoreBadge(p.nota)}<span class="mp-dif">webs ${fmt1(mpWebs(p))}</span>` : (p) => scoreBadge(p.nota));
   const tarjetaPeli = (c, p, gana) => gana
-    ? `<div class="pv-w vista"><a class="pv-w-c" href="#/coleccion?ficha=${encodeURIComponent(p.id)}">${posterHTML(p)}<span class="pv-sello">${estatuilla("laurel")} Ganadora</span></a><b class="pv-w-t"><a href="#/coleccion?ficha=${encodeURIComponent(p.id)}">${esc(p.titulo)}</a></b><span class="pv-obra">${esc([p.anio, splitDir(p.director)[0]].filter(Boolean).join(" · "))}</span><span class="pv-tu mp-tu">${n(c)(p)}</span></div>`
-    : `<div class="pv-nc vista"><a class="pv-nc-c" href="#/coleccion?ficha=${encodeURIComponent(p.id)}">${posterHTML(p)}</a><span class="pv-nc-t"><a href="#/coleccion?ficha=${encodeURIComponent(p.id)}">${esc(p.titulo)}</a></span><span class="pv-tu mp-tu">${n(c)(p)}</span></div>`;
+    ? `<div class="pv-w vista"><a class="pv-w-c" href="#/coleccion?ficha=${encodeURIComponent(p.id)}">${posterHTML(p)}<span class="pv-sello">${estatuilla("laurel")} Ganadora</span></a><b class="pv-w-t"><a href="#/coleccion?ficha=${encodeURIComponent(p.id)}">${esc(tit(p))}</a></b><span class="pv-obra">${esc([p.anio, splitDir(p.director)[0]].filter(Boolean).join(" · "))}</span><span class="pv-tu mp-tu">${n(c)(p)}</span></div>`
+    : `<div class="pv-nc vista"><a class="pv-nc-c" href="#/coleccion?ficha=${encodeURIComponent(p.id)}">${posterHTML(p)}</a><span class="pv-nc-t"><a href="#/coleccion?ficha=${encodeURIComponent(p.id)}">${esc(tit(p))}</a></span><span class="pv-tu mp-tu">${n(c)(p)}</span></div>`;
   const tarjetaPersona = (e, gana) => { const enl = e.q ? `#/persona?q=${e.q}` : `#/persona?n=${encodeURIComponent(e.n)}`, p = e.pelis[0];
     const obra = `${esc(p.titulo)}${e.pelis.length > 1 ? ` y ${e.pelis.length - 1} más` : ""}`;
     return gana
@@ -96,7 +96,7 @@ function misPremiosHTML(qs) {
     <div class="pv-ha-a"><b class="mp-cat-t">${esc(c.n)}</b><span>${c.items.length > 1 ? `${c.items.length} candidat${c.tipo === "persona" ? "os" : "as"}` : "Sin rival"}</span>${c.pie ? `<span>${esc(c.pie)}</span>` : ""}</div>
     <div class="pv-grid">${c.items.map((x, j) => (c.tipo === "persona" ? tarjetaPersona(x, j === 0) : tarjetaPeli(c, x, j === 0))).join("")}</div></section>`;
   // ganadoras de cada año (Mejor película) en una tira
-  const historico = anios.map((x) => { const g = todas.get(x)[0].items[0]; return `<a href="${link({ a: x })}" class="mp-hist ${x === a ? "on" : ""}"><span class="mp-hist-c">${posterHTML(g)}</span><b>${x}</b><span>${esc(g.titulo)}</span></a>`; }).join("");
+  const historico = anios.map((x) => { const g = todas.get(x)[0].items[0]; return `<a href="${link({ a: x })}" class="mp-hist ${x === a ? "on" : ""}"><span class="mp-hist-c">${posterHTML(g)}</span><b>${x}</b><span>${esc(tit(g))}</span></a>`; }).join("");
   const palm = (t, L2) => (L2.length ? `<div class="mp-palm"><div class="sub">${t}</div><ol>${L2.map((x) => `<li><a href="${x.q ? `#/persona?q=${x.q}` : `#/persona?n=${encodeURIComponent(x.n)}`}">${esc(x.n)}</a><span>${x.anios.length} premios · ${x.anios.sort().join(", ")}</span></li>`).join("")}</ol></div>` : "");
   const enCine = L.filter(mpEnCine).length;
   return cab(`

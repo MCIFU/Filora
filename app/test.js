@@ -141,6 +141,6 @@ function resultadoTest(v) {
     <h1 class="tg-p">Tu perfil</h1>
     <div class="tg-cols"><div><h3 class="pb-h">Te interesa</h3><div class="tg-chips">${L.filter(([, x]) => x > 0).map(chip).join("") || `<span class="dim">Nada marcado</span>`}</div></div>
       <div><h3 class="pb-h">No te interesa</h3><div class="tg-chips">${L.filter(([, x]) => x < 0).reverse().map(chip).join("") || `<span class="dim">Nada marcado</span>`}</div></div></div>
-    ${recs.length ? `<h3 class="pb-h tg-h">Con esto, ahora te recomiendo</h3><div class="tg-recs">${recs.map((r) => `<a class="tg-rec" href="${fichaDe(r)}"><span class="tg-rec-c">${posterHTML(r)}</span><b>${esc(r.titulo)}</b>${matchTag(r.m.pct, r.m.critica)}</a>`).join("")}</div>` : ""}
+    ${recs.length ? `<h3 class="pb-h tg-h">Con esto, ahora te recomiendo</h3><div class="tg-recs">${recs.map((r) => `<a class="tg-rec" href="${fichaDe(r)}"><span class="tg-rec-c">${posterHTML(r)}</span><b>${esc(tit(r))}</b>${matchTag(r.m.pct, r.m.critica)}</a>`).join("")}</div>` : ""}
     <div class="tg-otras"><a class="btn btn-primary" href="#/test">Cambiar mis respuestas</a><a class="btn" href="#/recomendaciones">Ir a Para ti</a></div></div>`;
 }

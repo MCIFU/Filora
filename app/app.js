@@ -19,6 +19,8 @@ const money = (v) => {
   if (v >= 1e6) return `$${(v / 1e6).toLocaleString("es-ES", { maximumFractionDigits: 1 })} M`;
   return `$${fmtInt(v)}`;
 };
+// Personalizar · títulos: en español (por defecto) u originales en toda la app (solo lo que se ve; los datos no cambian)
+const tit = (x) => (x && typeof prefs === "function" && prefs().titulos === "original" && (x.tituloOriginal || x.original || x.o)) || (x && x.titulo) || "";
 const splitDir = (d) => String(d || "").split(" / ").map((x) => x.trim()).filter(Boolean);
 const todayISO = () => new Date().toISOString().slice(0, 10);
 const MESES = ["enero", "febrero", "marzo", "abril", "mayo", "junio", "julio", "agosto", "septiembre", "octubre", "noviembre", "diciembre"];
@@ -82,7 +84,26 @@ function scoreColor(n) {
   const h = n < 5 ? (350 + (n / 5) * 54) % 360 : 44 + ((n - 5) / 5) * 102;
   return `hsl(${h.toFixed(0)} ${n < 5 ? 72 : 64}% ${n < 5 ? 60 : 57}%)`;
 }
-const scoreBadge = (n, cls = "") => (n == null ? `<span class="score none ${cls}">–</span>` : `<span class="score ${cls}" style="--c:${scoreColor(n)}">${fmt1(n)}</span>`);
+const scoreBadge = (n, cls = "") => (n == null ? `<span class="score none ${cls}">–</span>` : `<span class="score ${cls}" style="--c:${scoreColor(n)}">${fmtNota(n)}</span>`);
+// escala en la que ves y escribes tus notas (Personalizar): por dentro siempre se guardan de 0 a 10 con un decimal
+const escalaNota = () => (typeof prefs === "function" && prefs().escala) || "10d";
+function fmtNota(n) {
+  if (n == null) return "–";
+  const e = escalaNota();
+  if (e === "10") return String(Math.round(n));
+  if (e === "5") return (Math.round(n) / 2).toLocaleString("es-ES", { maximumFractionDigits: 1 });
+  return fmt1(n);
+}
+const rangoNota = () => ({ "10": "0–10", "5": "0–5 (con medias)" }[escalaNota()] || "0–10");
+function leerNota(txt) { // lo que escribes, en tu escala → 0–10 con un decimal
+  const v = parseFloat(String(txt || "").replace(",", "."));
+  if (!isFinite(v)) return null;
+  const e = escalaNota();
+  if (e === "5") return clamp(Math.round(v * 2), 0, 10);
+  if (e === "10") return clamp(Math.round(v), 0, 10);
+  return Math.round(clamp(v, 0, 10) * 10) / 10;
+}
+const notaParaCampo = (n) => (n == null ? "" : escalaNota() === "5" ? String(n / 2).replace(".", ",") : escalaNota() === "10" ? String(Math.round(n)) : String(n).replace(".", ","));
 function veredicto(n) {
   if (n == null) return "Sin nota";
   if (n >= 9.5) return "Obra maestra absoluta";
@@ -104,7 +125,7 @@ const matchTag = (pct, crit) => { const nv = nivelAfinidad(pct, crit); return `<
 function posterHTML(item, big = false) {
   const g = (item.generos || [])[0];
   const h = GEN_HUE[g] ?? 40;
-  const ph = `<div class="ph" style="--h:${h}"><b>${esc(item.titulo)}</b><span>${esc(item.anio || "")}</span></div>`;
+  const ph = `<div class="ph" style="--h:${h}"><b>${esc(tit(item))}</b><span>${esc(item.anio || "")}</span></div>`;
   if (!item.poster) return ph;
   return `<img src="${esc(item.poster)}" alt="" loading="lazy" decoding="async" referrerpolicy="no-referrer" onerror="this.outerHTML=this.nextElementSibling.innerHTML"><template>${ph}</template>`;
 }
@@ -540,9 +561,26 @@ function logistica(pares) {
 // Φ: probabilidad normal acumulada (para pasar de «nota prevista ± error» a «probabilidad de que te guste»)
 function phi(z) { const t = 1 / (1 + 0.2316419 * Math.abs(z)); const d = 0.3989423 * Math.exp(-z * z / 2); const p = d * t * (0.3193815 + t * (-0.3565638 + t * (1.781478 + t * (-1.821256 + t * 1.330274)))); return z > 0 ? 1 - p : p; }
 
+// Personalizar · «Nunca me recomiendes»: géneros, países y directores vetados (prefs().vetos).
+// Una película vetada sale con un 1 % y «No es para ti», y no aparece en Inicio, Para ti, Por ver ni las listas de recomendaciones.
+function vetada(it) {
+  const V = (typeof prefs === "function" && prefs().vetos) || {};
+  if (!it || !((V.generos || []).length + (V.paises || []).length + (V.directores || []).length)) return null;
+  const g = (it.generos || []).find((x) => (V.generos || []).includes(x));
+  if (g) return g;
+  const pais = norm(Array.isArray(it.pais) ? it.pais.join(",") : it.pais || "");
+  const p = (V.paises || []).find((x) => pais && pais.includes(norm(x)));
+  if (p) return p;
+  const dirs = splitDir(it.director || "").map(norm);
+  return (V.directores || []).find((x) => dirs.includes(norm(x))) || null;
+}
+
 // predicción de nota + motivos para una película que no has visto
 function predict(item) {
   const pr = profile();
+  const veto = vetada(item);
+  if (veto) return { nota: clamp(pr.mu - 2, 0, 10), pct: 1, pctTu: 1, pctCritica: null, info: 0, critica: notaCritica(item), vetada: veto,
+    nivel: { n: 0, txt: "No es para ti", cls: "no" }, why: [`Has pedido que no te recomiende «${veto}» (Personalizar)`] };
   if (pr.modelo === undefined) pr.modelo = entrenarModelo(pr);
   const f = afinidades(pr, item);
   const r = notaImdb(item);
@@ -578,10 +616,11 @@ function predict(item) {
   if (f.dec && f.dec.adj > 0.45) why.push(`Los años ${String(f.dec.key).slice(2)} son una de tus décadas fuertes`);
   if (item.prestigio >= 8.8 && !(r && r[0] >= 8)) why.push("Imprescindible según crítica y público");
   // te dejas llevar por la crítica: su consenso tira de la predicción (casi la mitad), aunque no conozcas al director
-  if (crit != null) s = 0.55 * s + 0.45 * (pr.mu + 1.1 * (crit - (pr.criticaMedia || 7)));
+  const wc = pesoCritica(); // Personalizar: cuánto te dejas llevar por la crítica (0,5 = mitad y mitad)
+  if (crit != null) s = (1 - 0.9 * wc) * s + 0.9 * wc * (pr.mu + 1.1 * (crit - (pr.criticaMedia || 7)));
   // y la reputación: crítica profesional, premios y festivales de la película y del director
   const rep = reputacion(item, f);
-  s += 0.7 * rep.r;
+  s += 1.4 * wc * rep.r;
   why.unshift(...rep.why.slice(0, 2));
   // estrenos con poca información: menos confianza, se acercan a tu media
   if (!item.director && !r && !item.prestigio && crit == null && !rep.r) s = pr.mu + (s - pr.mu) * 0.7;
@@ -597,10 +636,12 @@ function predict(item) {
   const pctTu = clamp(Math.round(100 * p), 2, 98);
   const pc = probCritica(item, rep);
   const pctCritica = pc == null ? null : clamp(Math.round(100 * pc), 2, 98);
-  const pct = pctCritica == null ? pctTu : clamp(Math.round((pctTu + pctCritica) / 2), 2, 98);
+  const pct = pctCritica == null ? pctTu : clamp(Math.round((1 - wc) * pctTu + wc * pctCritica), 2, 98);
   if (pctCritica != null) why.unshift(`Para ti ${pctTu} % · crítica y premios ${pctCritica} %`);
   return { nota: s, pct, pctTu, pctCritica, info, critica: crit, nivel: nivelAfinidad(pct, crit), why: why.slice(0, 4) };
 }
+const pesoCritica = () => { const w = typeof prefs === "function" ? prefs().pesoCritica : null; return w == null ? 0.5 : clamp(w / 100, 0, 1); };
+const umbralEncantar = () => (typeof prefs === "function" && prefs().encantar) || 70; // «Te van a encantar» desde este %
 // La mitad «crítica y premios» (0–1): calidad según las webs (FilmAffinity, Letterboxd, SensaCine e IMDb) más
 // la reputación (crítica profesional, festivales y premios de la película y de su director). 7,8 de media → ~80 %
 function probCritica(item, rep) {
@@ -654,7 +695,10 @@ const NAV = [
   ["ajustes", "Ajustes", "settings"],
   ["personalizar", "Personalizar", "spark"],
 ];
-const navItems = () => NAV.filter((n) => !(STATIC && n[0] === "ajustes") && !(ro() && n[0] === "anadir"));
+// Personalizar: secciones del menú que no usas (prefs().ocultos); Inicio, Ajustes y Personalizar siempre están
+const NAV_FIJOS = ["inicio", "ajustes", "personalizar"];
+const oculta = (k) => !NAV_FIJOS.includes(k) && ((typeof prefs === "function" && prefs().ocultos) || []).includes(k);
+const navItems = () => NAV.filter((n) => !(STATIC && n[0] === "ajustes") && !(ro() && n[0] === "anadir") && !oculta(n[0]));
 function route() {
   const h = location.hash.replace(/^#\/?/, "");
   const [name, qs] = h.split("?");
@@ -669,7 +713,7 @@ function renderChrome() {
   const TAB = ro() ? { inicio: "Inicio", cartelera: "Cartelera", coleccion: "Colección", estrenos: "Estrenos" }
     : { inicio: "Inicio", anadir: "Añadir", cartelera: "Cartelera", coleccion: "Colección" };
   const enTab = Object.keys(TAB).includes(r);
-  $("#tabbar").innerHTML = NAV.filter((n) => TAB[n[0]])
+  $("#tabbar").innerHTML = NAV.filter((n) => TAB[n[0]] && !oculta(n[0]))
     .map(([k, , ic]) => `<a href="#/${k}" class="${r === k ? "on" : ""}">${icon(ic)}<span>${TAB[k]}</span></a>`).join("")
     + `<a href="#" data-more class="${enTab ? "" : "on"}">${icon("list")}<span>Más</span></a>`;
   const e = S.db.estado || {};
@@ -734,12 +778,20 @@ function notasWebDe(p) {
   if (w.sc) { const v = [w.sc.prensa, w.sc.usuarios].filter((x) => x != null); if (v.length) out.push(["SensaCine", mean(v) * 2]); }
   return out;
 }
+// Personalizar: cuánto pesa tu nota (pesoTu, %) y cuánto cada web (websFinal: 0 = no cuenta, 1 normal, 2 doble)
+const WEBS_FINAL = ["IMDb", "FilmAffinity", "Letterboxd", "SensaCine"];
+function mediaFinalWebs(p) {
+  const W = (typeof prefs === "function" && prefs().websFinal) || {};
+  let s = 0, n = 0;
+  for (const [k, v] of notasWebDe(p)) { const w = W[k] ?? 1; s += w * v; n += w; }
+  return n ? s / n : null;
+}
 function notaFinal(p) {
   if (p.nota == null) return null;
-  const w = notasWebDe(p);
-  return w.length ? Math.round((0.5 * p.nota + 0.5 * mean(w.map((x) => x[1]))) * 10) / 10 : p.nota;
+  const m = mediaFinalWebs(p), t = ((typeof prefs === "function" && prefs().pesoTu) ?? 50) / 100;
+  return m != null ? Math.round((t * p.nota + (1 - t) * m) * 10) / 10 : p.nota;
 }
-const desgloseFinal = (p) => [`Tú ${fmt1(p.nota)}`, ...notasWebDe(p).map(([n, v]) => `${n} ${fmt1(v)}`)].join(" · ");
+const desgloseFinal = (p) => { const W = (typeof prefs === "function" && prefs().websFinal) || {}; return [`Tú ${fmtNota(p.nota)}`, ...notasWebDe(p).filter(([n]) => (W[n] ?? 1) > 0).map(([n, v]) => `${n} ${fmt1(v)}${W[n] === 2 ? " (×2)" : ""}`)].join(" · "); };
 
 // ---------------------------------------------------------------- personalización (se guarda en este navegador)
 // filas de Inicio (inicio.js); prefs().inicio2 guarda las elegidas y su orden
@@ -782,14 +834,24 @@ function aplicarPrefs() {
   r.style.setProperty("--telon-2", ac);
   r.style.zoom = p.texto && p.texto !== 100 ? String(p.texto / 100) : "";
   r.classList.toggle("denso", p.densidad === "compacta");
+  // carátulas: tamaño y qué llevan encima o debajo
+  r.classList.toggle("cart-peq", p.cartas === "peq");
+  r.classList.toggle("cart-gra", p.cartas === "gra");
+  const C = { ...CARTA_BASE, ...(p.carta || {}) };
+  for (const k of Object.keys(CARTA_BASE)) r.classList.toggle("sin-" + k, !C[k]);
 }
+// qué enseña cada carátula (Personalizar): tu % de afinidad, la nota de las webs, dónde verla, año y director, tu nota
+const CARTA_BASE = { pct: true, webs: true, logos: true, sub: true, nota: true };
+// la ficha que se abre al tocar una película: «rapida» (ventana, por defecto) o «pagina» (la página completa)
+const fichaPagina = () => prefs().ficha === "pagina";
+function hrefPaginaPeli(p) { const i = (p && p.ids) || {}; return i.wikidata ? `#/pelicula?q=${i.wikidata}&pagina=1` : i.imdb ? `#/pelicula?imdb=${i.imdb}&pagina=1` : null; }
 aplicarPrefs();
 
 function pcard(p, opts = {}) {
   if (opts.final && prefs().notaTarjeta === "tuya") opts = { ...opts, final: false };
   return `<div class="pcard" data-open="${esc(p.id || "")}" ${opts.cat != null ? `data-cat="${opts.cat}"` : ""}>
     <div class="frame" ${opts.final && p.nota != null ? `data-tip="Nota final · ${esc(desgloseFinal(p))}"` : ""}>${posterHTML(p)}${opts.match != null ? matchTag(opts.match) : scoreBadge(opts.final ? notaFinal(p) : p.nota)}${p.favorita ? `<span class="fav">${icon("star", true)}</span>` : ""}</div>
-    <div class="meta"><div class="t">${esc(p.titulo)}</div><div class="s">${esc([p.anio, splitDir(p.director)[0]].filter(Boolean).join(" · "))}</div></div>
+    <div class="meta"><div class="t">${esc(tit(p))}</div><div class="s">${esc([p.anio, splitDir(p.director)[0]].filter(Boolean).join(" · "))}</div></div>
   </div>`;
 }
 function sectionHead(t, link, linkText = "Ver todo") {

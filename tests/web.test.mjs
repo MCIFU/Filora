@@ -985,6 +985,54 @@ await prueba("Personalizar: secciones de Inicio, acento, tamaño de texto y nota
   await p.click("#prReset").catch(() => {});
 });
 
+await prueba("Personalizar 2: vetos, peso de la crítica, nota final, escala, menú, títulos, carátulas, ficha y página de inicio", async (p) => {
+  await ir(p, "#/personalizar");
+  await p.waitForSelector(".pr-grid", { timeout: 8000 });
+  // nunca me recomiendes: un género y un director
+  await p.click('[data-veto-gen="Fantasía"]');
+  await p.fill("#prVetoDir", "Santiago Segura"); await p.click('[data-add-veto="directores"]');
+  await p.waitForSelector('[data-quita-veto="directores|Santiago Segura"]', { timeout: 5000 });
+  await p.click('#prUmbral [data-v="80"]');
+  await p.click('[id="prW-FilmAffinity"] [data-v="0"]');
+  await p.click('#prEscala [data-v="5"]');
+  await p.uncheck('[data-menu="companias"]');
+  await p.click('#prTitulos [data-v="original"]');
+  await p.uncheck('[data-carta="sub"]');
+  await p.$eval("#prCrit", (el) => { el.value = 100; el.dispatchEvent(new Event("change")); });
+  const pr = await p.evaluate(() => JSON.parse(localStorage.getItem("filora.prefs")));
+  assert.deepEqual(pr.vetos.generos, ["Fantasía"]); assert.deepEqual(pr.vetos.directores, ["Santiago Segura"]);
+  assert.equal(pr.encantar, 80); assert.equal(pr.escala, "5"); assert.equal(pr.pesoCritica, 100); assert.deepEqual(pr.ocultos, ["companias"]);
+  const r = await p.evaluate(() => ({ umbral: umbralEncantar(), final: notaFinal({ nota: 8, notasWeb: { fa: [6, 100] }, imdbNota: [7, 5000] }), sinFA: desgloseFinal({ nota: 8, notasWeb: { fa: [6, 100] } }),
+    t: tit({ titulo: "Parásitos", tituloOriginal: "Gisaengchung" }), n: fmtNota(9), leida: leerNota("3,5"), veto: predict({ titulo: "X", director: "Santiago Segura", generos: ["Comedia"] }), sinDato: predict({ titulo: "Y", generos: ["Drama"] }).pct === predict({ titulo: "Y", generos: ["Drama"] }).pctTu,
+    clase: document.documentElement.classList.contains("sin-sub"), menu: !!document.querySelector('#nav a[href="#/companias"]') }));
+  assert.equal(r.umbral, 80);
+  assert.equal(r.final, 7.5, "FilmAffinity no cuenta: (8 + 7) / 2");
+  assert.doesNotMatch(r.sinFA, /FilmAffinity/);
+  assert.equal(r.t, "Gisaengchung");
+  assert.equal(r.n, "4,5"); assert.equal(r.leida, 7);
+  assert.equal(r.veto.pct, 1); assert.equal(r.veto.nivel.txt, "No es para ti"); assert.match(r.veto.why[0], /Santiago Segura/);
+  assert.ok(r.clase, "carátulas sin año ni director"); assert.equal(r.menu, false, "Compañías fuera del menú");
+  // Para ti: sin las vetadas
+  await ir(p, "#/recomendaciones");
+  await p.waitForSelector(".rm-t", { timeout: 8000 });
+  const txt = await p.textContent("#view");
+  assert.doesNotMatch(txt, /laberinto del fauno|Torrente 5/); assert.match(txt, /Mar adentro/);
+  // tus notas en estrellas de 0 a 5
+  await ir(p, "#/coleccion?ver=vistas");
+  await p.waitForSelector('.pcard[data-open="p22"] .score', { timeout: 8000 });
+  assert.equal((await p.textContent('.pcard[data-open="p22"] .score')).trim(), "4");
+  // la página completa al tocar una película, y Filora se abre en Pendientes
+  await ir(p, "#/personalizar");
+  await p.waitForSelector(".pr-grid", { timeout: 8000 });
+  await p.click('#prFicha [data-v="pagina"]'); await p.click('#prIni [data-v="pendientes"]');
+  await ir(p, "#/coleccion?ver=vistas");
+  await p.click('.pcard[data-open="p1"]');
+  await p.waitForFunction(() => location.hash === "#/pelicula?q=Q20&pagina=1", null, { timeout: 8000 });
+  await ir(p, "");
+  await p.waitForFunction(() => location.hash === "#/pendientes", null, { timeout: 8000 });
+  await p.evaluate(() => localStorage.removeItem("filora.prefs"));
+});
+
 await prueba("Inicio: tus 5 películas para hoy se cambian con las flechas, con «Tu mes» y sin Olimpo", async (p, e) => {
   coleccionGrande(e);
   await ir(p, "#/inicio");

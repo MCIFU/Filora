@@ -139,6 +139,9 @@ function leerCopia() {
 }
 addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") guardarCopia(); });
 (async function init() {
+  // Personalizar: con qué página se abre Filora (solo si llegas sin dirección concreta)
+  const ini = prefs().inicioRuta;
+  if (ini && ini !== "inicio" && /^#?\/?(inicio)?$/.test(location.hash)) location.replace(`#/${ini}`);
   setTimeout(avisoSalud, 4000); // Estado de Filora: aviso si alguna web lleva días sin funcionar (solo en el PC)
   const copia = leerCopia();
   if (copia) {

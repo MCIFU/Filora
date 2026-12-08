@@ -173,7 +173,7 @@ function ecard(it) {
   return `<div class="ec ${mia ? "vista" : ""}" ${mia ? `data-open="${mia.id}"` : ""} data-ek="${esc((it.ids || {}).imdb || "")}" ${!mia && !it.plOk && (it.fuente === "premio" || it.fuente === "persona") ? "data-sinpl=\"1\"" : ""}>
     <${href ? `a href="${href}"` : "div"} class="ec-c">${posterHTML({ ...it, poster: it.poster })}${insignia}${etiqueta}${premio}<span class="ec-pl">${mia ? "" : logosDe(it)}</span></${href ? "a" : "div"}>
     ${!mia ? `<span class="ec-acc">${!it.pend && !ro() ? `<button class="ec-mas" data-epend="${esc(it.titulo)}" title="Guardar en pendientes">${icon("bookmark")}</button>` : ""}${typeof botonAListas === "function" ? botonAListas(it).replace('class="icon-btn"', 'class="ec-mas"') : ""}<button class="ec-mas" data-enoint="${esc(it.titulo)}" title="No me interesa: no volver a proponérmela">${icon("eyeoff")}</button></span>` : ""}
-    <div class="ec-t">${esc(it.titulo)}</div><div class="ec-s">${esc(sub)}${it.fuente === "premio" && it.quien.length ? `<br>${esc(it.quien.slice(0, 2).join(", "))}` : ""}</div></div>`;
+    <div class="ec-t">${esc(tit(it))}</div><div class="ec-s">${esc(sub)}${it.fuente === "premio" && it.quien.length ? `<br>${esc(it.quien.slice(0, 2).join(", "))}` : ""}</div></div>`;
 }
 
 // «No me interesa»: no se vuelve a proponer en Por ver, Todas, Para ti ni Inicio (localStorage cine.desc, como en Para ti)
@@ -347,7 +347,7 @@ async function vistaPorVer(v, qs, ver) {
       porVer = [...propias, ...jw.filter((x) => !vistos.has(norm(x.titulo)))];
     }
     const desc = descartadas();
-    porVer = porVer.filter((x) => !desc.has(norm(x.tituloOriginal || x.titulo)));
+    porVer = porVer.filter((x) => !desc.has(norm(x.tituloOriginal || x.titulo)) && !vetada(x));
     porVer.forEach(conPct);
     const orden = { parati: (a, b) => ((b.m || {}).pct ?? 0) - ((a.m || {}).pct ?? 0), imdb: (a, b) => ((b.imdbNota || [])[0] || 0) - ((a.imdbNota || [])[0] || 0),
       nuevas: (a, b) => (b.anio || 0) - (a.anio || 0), titulo: (a, b) => a.titulo.localeCompare(b.titulo, "es"), popular: () => 0 };
@@ -419,7 +419,7 @@ async function vistaPorVer(v, qs, ver) {
     else L = (await catalogo({ pk: n.donde === "gratis" ? "" : pksActivos().join(","), tipo: n.donde === "gratis" ? "gratis" : "suscripcion", gen: n.animo ? ANIMOS[n.animo][1].join(",") : "", orden: "popular", votos: 3000 })).items.map(deJW);
     if (n.donde === "cine" && n.animo) L = L.filter((x) => (x.generos || []).some((g) => ANIMOS[n.animo][1].map((c) => GEN_JW[c]).includes(g)));
     const desc = descartadas();
-    L = L.filter((x) => !vistaYa(x) && !desc.has(norm(x.tituloOriginal || x.titulo)) && (!x.duracion || x.duracion <= n.t)).map(conPct).sort((a, b) => ((b.m || {}).pct ?? 0) - ((a.m || {}).pct ?? 0));
+    L = L.filter((x) => !vistaYa(x) && !desc.has(norm(x.tituloOriginal || x.titulo)) && !vetada(x) && (!x.duracion || x.duracion <= n.t)).map(conPct).sort((a, b) => ((b.m || {}).pct ?? 0) - ((a.m || {}).pct ?? 0));
     const ini = (e.nocheVez * 3) % Math.max(3, Math.min(L.length, 15));
     const tres = L.slice(ini, ini + 3);
     const p = $(".ex-noche-p", box);
@@ -431,7 +431,7 @@ async function vistaPorVer(v, qs, ver) {
     const box = $("#exFilas"); if (!box) return;
     const nov = await fetch(`${API_WEB}/api/novedades?pk=${pksActivos().join(",")}&dias=7`, { signal: AbortSignal.timeout(25000) }).then((r) => (r.ok ? r.json() : [])).catch(() => []);
     const desc = descartadas();
-    const novL = nov.map(deJW).filter((x) => !vistaYa(x) && !desc.has(norm(x.tituloOriginal || x.titulo))).map(conPct).sort((a, b) => ((b.m || {}).pct ?? 0) - ((a.m || {}).pct ?? 0)).slice(0, 14);
+    const novL = nov.map(deJW).filter((x) => !vistaYa(x) && !desc.has(norm(x.tituloOriginal || x.titulo)) && !vetada(x)).map(conPct).sort((a, b) => ((b.m || {}).pct ?? 0) - ((a.m || {}).pct ?? 0)).slice(0, 14);
     const cines = [...fuentesPropias().filter((x) => x.fuente === "cine"), ...((S.est && S.est.estrenos) || []).filter((x) => x.fecha > todayISO()).slice(0, 10).map((x) => ({ titulo: x.titulo, tituloOriginal: x.original, anio: +x.fecha.slice(0, 4), poster: x.poster, generos: x.generos || [], director: x.director, fa: x.fa, ids: { filmaffinity: x.fa }, faNota: x.faNota, estreno: x.fecha, fuente: "prox" }))]
       .filter((x) => !vistaYa(x)).map(conPct).slice(0, 14);
     if (!document.body.contains(box)) return;
@@ -449,7 +449,7 @@ function completarTarjetas(raiz) {
   OBS_EX = OBS_EX || new IntersectionObserver((E) => E.forEach(async (en) => {
     if (!en.isIntersecting) return;
     OBS_EX.unobserve(en.target);
-    const el = en.target, it = [...(vistaPorVer.items || []), ...((vistaPorVer.persona || {}).faltan || [])].find((x) => (x.ids || {}).imdb === el.dataset.ek || x.titulo === el.querySelector(".ec-t").textContent);
+    const el = en.target, it = [...(vistaPorVer.items || []), ...((vistaPorVer.persona || {}).faltan || [])].find((x) => (x.ids || {}).imdb === el.dataset.ek || tit(x) === el.querySelector(".ec-t").textContent);
     if (!it) return;
     // cartel que falta o que no carga (Wikimedia): el de IMDb
     setTimeout(() => { if (it.ids && it.ids.imdb && el.querySelector(".ec-c .ph") && typeof posterWeb === "function") posterWeb({ ids: it.ids }).then((r) => { if (r && r.poster) { it.poster = r.poster; const c = el.querySelector(".ec-c .ph"); if (c) c.outerHTML = `<img src="${esc(r.poster)}" alt="" loading="lazy" referrerpolicy="no-referrer">`; } }); }, it.poster ? 1500 : 0);

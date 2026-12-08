@@ -85,7 +85,7 @@ function abrirAListas(p) {
       return `<button class="al-f ${dentro ? "on" : ""}" data-al="${l.id}"><span class="al-chk">${dentro ? icon("check") : ""}</span><b>${esc(l.nombre)}</b><small>${l.items.length} ${l.items.length === 1 ? "película" : "películas"}</small></button>`; }).join("")
       : `<p class="muted">Aún no tienes listas. Crea la primera:</p>`;
   };
-  modal(`<div class="sheet-body al"><div class="h2">Añadir a una lista</div><p class="muted al-peli">${esc(p.titulo)}${p.anio ? ` (${p.anio})` : ""}</p>
+  modal(`<div class="sheet-body al"><div class="h2">Añadir a una lista</div><p class="muted al-peli">${esc(tit(p))}${p.anio ? ` (${p.anio})` : ""}</p>
     <div id="alL" class="al-lista"></div><div id="alC" class="al-lista"></div>
     <form id="alNueva" class="al-nueva"><input class="input" id="alNombre" maxlength="80" placeholder="Nueva lista: «Para ver en Navidad», «Mis favoritas de terror»…"><button class="btn btn-primary">${icon("plus")}Crear y añadir</button></form>
     <button class="btn al-listo" id="alListo">${vuelve ? "Volver a la ficha" : "Listo"}</button></div>`, "sheet-sm");
@@ -163,7 +163,7 @@ function conEstado(p) {
 }
 function resumenLista(L) {
   const P = pelisDe(L).map(conEstado);
-  return { n: P.length, vistas: P.filter((p) => p.mia).length, encajan: P.filter((p) => !p.mia && p.m && p.m.pct >= 70).length };
+  return { n: P.length, vistas: P.filter((p) => p.mia).length, encajan: P.filter((p) => !p.mia && p.m && p.m.pct >= umbralEncantar()).length };
 }
 const hrefPeli = (p) => (p.mia ? null : p.ids && p.ids.wikidata ? `#/pelicula?q=${p.ids.wikidata}` : p.ids && p.ids.imdb ? `#/pelicula?imdb=${p.ids.imdb}` : p.fa ? `#/pelicula?fa=${p.fa}` : `#/buscar?q=${encodeURIComponent(p.titulo)}`);
 const notaPeli = (p) => (p.mia ? `<span class="ls-tuya" title="Tu nota">${scoreBadge(p.mia.nota)}</span>` : `<span class="ex-ins">${p.m ? `<span class="ex-pct nivel-${p.m.nivel.cls}" title="${esc(p.m.nivel.txt)} · ${p.m.pct} % de que te guste">${p.m.pct}%</span>` : ""}${notaWebsHTML(p)}</span>`);
@@ -203,7 +203,7 @@ function cabeceraLista(L, R, volver) {
       <div class="ls-acc">${tuya ? `<button class="btn btn-sm btn-primary" id="lsAnadir">${icon("plus")}Añadir películas</button><button class="btn btn-sm" id="lsEditar">${icon("edit")}Editar</button><button class="btn btn-sm" id="lsCompartir" title="Tus amigos podrán añadir y quitar películas">${icon("users")}${(tuya.colab || []).length ? `Compartida con ${tuya.colab.length}` : "Compartir con amigos"}</button>` : ""}
         <button class="btn btn-sm" id="lsCopiar" title="Copiar la lista como texto para pegarla donde quieras">${icon("download")}Copiar la lista</button>${tuya ? `<button class="icon-btn btn-danger" id="lsBorrar" title="Borrar la lista">${icon("trash")}</button>` : ""}</div></div>
     <div class="ls-cifras"><div><b>${R.n}</b><small>películas</small></div><div><b>${R.vistas}</b><small>has visto</small></div>
-      <div><b>${f.n}</b><small>te faltan${f.h ? ` · ≈ ${f.h} h` : ""}</small></div><div><b>${R.encajan}</b><small>te encajan ≥ 70 %</small></div>
+      <div><b>${f.n}</b><small>te faltan${f.h ? ` · ≈ ${f.h} h` : ""}</small></div><div><b>${R.encajan}</b><small>te encajan ≥ ${umbralEncantar()} %</small></div>
       <div class="ls-prog" title="Has visto el ${pct} %"><span style="width:${pct}%"></span></div>
       <div class="ls-pct">${R.n && R.vistas === R.n ? `${icon("check")}¡Lista completada!` : `Has visto el ${pct} %`}</div></div>
   </header></div>
@@ -219,7 +219,7 @@ function empiezaPor(L) {
   return `<section class="ls-emp">
     <a class="ls-emp-c" href="${href}" ${!c.poster && (c.ids || {}).imdb ? `data-lstt="${c.ids.imdb}"` : ""}>${posterHTML(c)}</a>
     <div class="ls-emp-b"><small class="ls-emp-e">${icon("spark")}Empieza por esta</small>
-      <a class="ls-emp-t" href="${href}">${esc(c.titulo)}</a>
+      <a class="ls-emp-t" href="${href}">${esc(tit(c))}</a>
       <div class="ls-emp-m">${esc(metaPeli(c))}</div>
       <div class="ls-emp-n">${matchTag(c.m.pct, c.m.critica)}<span class="tk-web"><small>Webs</small>${notaWebsHTML(c)}</span>${!L.tuya ? `<span class="ls-emp-p">n.º ${c._i + 1} de la lista</span>` : ""}</div>
       ${por ? `<p class="ls-emp-w">${esc(por)}</p>` : ""}
@@ -264,7 +264,7 @@ function enlazarLista(v, L) {
   const pintaRes = () => {
     const dentro = new Set(L.tuya.items.map(claveItem));
     res.innerHTML = cand.length ? cand.slice(0, 10).map((p, i) => { const k = claveItem(itemDe(p)), ya = dentro.has(k);
-      return `<button class="ls-res ${ya ? "ya" : ""}" data-lsadd="${i}" ${ya ? "disabled" : ""}><span class="ls-res-c">${posterHTML(p)}</span><span><b>${esc(p.titulo)}</b><small>${esc([p.anio, p.director || p.reparto, p.mia ? "la has visto" : ""].filter(Boolean).join(" · "))}</small></span>${ya ? icon("check") : icon("plus")}</button>`; }).join("")
+      return `<button class="ls-res ${ya ? "ya" : ""}" data-lsadd="${i}" ${ya ? "disabled" : ""}><span class="ls-res-c">${posterHTML(p)}</span><span><b>${esc(tit(p))}</b><small>${esc([p.anio, p.director || p.reparto, p.mia ? "la has visto" : ""].filter(Boolean).join(" · "))}</small></span>${ya ? icon("check") : icon("plus")}</button>`; }).join("")
       : inp.value.trim().length > 1 ? `<div class="dim">Buscando…</div>` : "";
   };
   inp.oninput = () => {
@@ -344,7 +344,7 @@ function cartaPeli(p, L) {
     <${tag} class="lsa-cc" ${href ? `href="${href}"` : ""} ${!p.poster && (p.ids || {}).imdb ? `data-lstt="${p.ids.imdb}"` : ""}>${posterHTML(p)}${notaPeli(p)}
       ${n ? `<span class="lsa-n ${!L.tuya && n <= 3 ? "p" + n : ""}">${n}</span>` : ""}${p.mia ? `<span class="ex-tag vista">${icon("check")}Vista</span>` : p.estreno ? `<span class="ex-tag prox"><b>${+p.estreno.slice(8)}</b>${MESES[+p.estreno.slice(5, 7) - 1].slice(0, 3)}</span>` : p.pend ? `<span class="ex-tag pend">Pendiente</span>` : ""}</${tag}>
     <span class="lsa-bt">${L.tuya ? `${mover ? `<button class="icon-btn" data-lsmov="${esc(k)}|-1" title="Subir un puesto">${icon("chevleft")}</button><button class="icon-btn" data-lsmov="${esc(k)}|1" title="Bajar un puesto">${icon("chevright")}</button>` : ""}<button class="icon-btn" data-lsquita="${esc(k)}" title="Quitar de la lista">${icon("x")}</button>` : botonAListas(p)}${!p.mia && !p.pend && !ro() ? `<button class="icon-btn" data-lspend="${p._i}" title="Guardar en pendientes">${icon("bookmark")}</button>` : ""}</span>
-    <div class="lsa-ti">${esc(p.titulo)}</div><div class="lsa-me">${esc([p.anio, p.director].filter(Boolean).join(" · "))}</div></div>`;
+    <div class="lsa-ti">${esc(tit(p))}</div><div class="lsa-me">${esc([p.anio, p.director].filter(Boolean).join(" · "))}</div></div>`;
 }
 const LIM_GRUPO = 10;
 function portada(v, D, T) {

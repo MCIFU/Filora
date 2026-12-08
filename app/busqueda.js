@@ -418,13 +418,13 @@ function parseGeneros(txt) {
 }
 function valorCelda(p, k) {
   if (k === "generos") return (p.generos || []).join(", ");
-  if (k === "nota") return p.nota == null ? "" : String(p.nota).replace(".", ",");
+  if (k === "nota") return notaParaCampo(p.nota);
   return p[k] ?? "";
 }
 function leerCelda(k, v) {
   v = String(v).trim();
   if (k === "anio" || k === "duracion") return v ? parseInt(v, 10) || null : null;
-  if (k === "nota") return v ? Math.round(clamp(parseFloat(v.replace(",", ".")), 0, 10) * 10) / 10 : null;
+  if (k === "nota") return v ? leerNota(v) : null;
   if (k === "generos") return parseGeneros(v);
   if (k === "titulo" && v && v === v.toUpperCase() && /[A-ZÁÉÍÓÚÑ]/.test(v)) return v.toLowerCase().replace(/(^|[\s:¿¡(-])(\p{L})/gu, (m, a, b) => a + b.toUpperCase());
   return v || null;
@@ -435,7 +435,7 @@ const leerTags = (c) => $$(".tag", c).map((t) => t.dataset.g);
 function setTags(c, gen) { c.innerHTML = (gen || []).map(tagHTML).join("") + `<input class="tag-in" list="xlGeneros" placeholder="${(gen || []).length ? "+" : "+ género"}" autocomplete="off" aria-label="Añadir género">`; }
 function celdaXL(p, k, t, nueva) {
   if (t === "tags") return tagsHTML(nueva ? [] : p.generos, nueva ? "xlTagsNew" : "");
-  const ph = nueva ? (k === "titulo" ? "Escribe el título…" : k === "nota" ? "0–10" : "") : "";
+  const ph = nueva ? (k === "titulo" ? "Escribe el título…" : k === "nota" ? rangoNota() : "") : "";
   return `<input class="xl-in" ${nueva ? `id="xl_${k}"` : ""} data-k="${k}" type="text" ${t === "number" ? 'inputmode="decimal"' : ""} placeholder="${ph}" value="${nueva ? "" : esc(valorCelda(p, k))}" autocomplete="off">`;
 }
 function filaXL(p) {
@@ -487,7 +487,7 @@ VIEWS.buscar = (v, qs) => {
     if (web) {
       const pers = web.personas.length ? `<div class="bq-pers">${web.personas.map((x) => `<a class="pe-pers" href="#/persona?imdb=${x.imdb}&n=${encodeURIComponent(x.nombre)}"><span class="pe-foto">${x.foto ? `<img src="${esc(x.foto)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<b>${inicialesDe(x.nombre)}</b>`}</span><span class="pe-n">${esc(x.nombre)}</span><span class="pe-r">${esc(x.desc)}</span></a>`).join("")}</div>` : "";
       const pelis = web.pelis.length ? `<div class="posters">${web.pelis.map((r) => { const m = tengo.get(r.imdb);
-        return m ? pcard(m) : `<a class="pcard" href="#/pelicula?imdb=${r.imdb}"><div class="frame">${posterHTML(r)}${r.anio && r.anio > new Date().getFullYear() ? `<span class="pronto">Próximamente</span>` : ""}</div><div class="meta"><div class="t">${esc(r.titulo)}</div><div class="s">${esc([r.anio, r.reparto].filter(Boolean).join(" · "))}</div></div></a>`; }).join("")}</div>` : "";
+        return m ? pcard(m) : `<a class="pcard" href="#/pelicula?imdb=${r.imdb}"><div class="frame">${posterHTML(r)}${r.anio && r.anio > new Date().getFullYear() ? `<span class="pronto">Próximamente</span>` : ""}</div><div class="meta"><div class="t">${esc(tit(r))}</div><div class="s">${esc([r.anio, r.reparto].filter(Boolean).join(" · "))}</div></div></a>`; }).join("")}</div>` : "";
       resto = seccion("Personas", pers) + seccion("Películas", pelis);
       if (!resto && !M.length) resto = `<div class="empty">No encuentro nada con «${esc(q)}».</div>`;
     }
@@ -559,7 +559,7 @@ VIEWS.anadir = (v) => {
   <form class="registro" id="rgForm" autocomplete="off">
     <div class="rg-campos">
       <div class="rg-f rg-titulo ac"><label for="rg_titulo"><span>Película</span></label><input class="input" id="rg_titulo" autocomplete="off" placeholder="Escribe el título: te propongo la película con su cartel" role="combobox" aria-controls="rgAc" aria-expanded="false"><div class="ac-list" id="rgAc" role="listbox" hidden></div></div>
-      ${campo("nota", "Tu nota", 'inputmode="decimal" placeholder="0–10"')}
+      ${campo("nota", "Tu nota", `inputmode="decimal" placeholder="${rangoNota()}"`)}
       ${campo("fecha", "La viste el", `type="date" value="${todayISO()}" max="${todayISO()}"`)}
       <label class="rg-f rg-lugar"><span>Dónde</span><input class="input" id="rg_lugar" autocomplete="off" placeholder="Cine, Netflix, en casa…" list="rgLugares">
         <datalist id="rgLugares">${lugares.map((l) => `<option value="${esc(l)}">`).join("")}</datalist></label>
@@ -583,7 +583,7 @@ VIEWS.anadir = (v) => {
   const leer = () => ({
     titulo: F("titulo").value.trim(), duracion: parseInt(F("duracion").value, 10) || null, anio: parseInt(F("anio").value, 10) || null,
     director: F("director").value.trim() || null, pais: F("pais").value.trim() || null,
-    nota: F("nota").value.trim() ? Math.round(clamp(parseFloat(F("nota").value.replace(",", ".")), 0, 10) * 10) / 10 : null,
+    nota: F("nota").value.trim() ? leerNota(F("nota").value) : null,
     fecha: F("fecha").value || todayISO(), lugar: F("lugar").value.trim() || null, resena: F("resena").value.trim(),
   });
   let match = null, t, seq = 0;
@@ -592,7 +592,7 @@ VIEWS.anadir = (v) => {
     if (!d.titulo) { box.innerHTML = `<div class="rg-vacio">Escribe el título y te digo qué película es.</div>`; return; }
     if (!m) { $("#rgMas").open = true; box.innerHTML = `<div class="rg-vacio">No la reconozco todavía. Prueba a añadir el año o el director (se guardará igualmente tal cual).</div>`; return; }
     box.innerHTML = `<div class="rg-mini">${m.poster ? `<img src="${esc(m.poster)}" alt="" referrerpolicy="no-referrer">` : ""}</div>
-      <div class="rg-info"><div class="eyebrow">Es esta</div><div class="rg-t">${esc(m.titulo)}</div>
+      <div class="rg-info"><div class="eyebrow">Es esta</div><div class="rg-t">${esc(tit(m))}</div>
       <div class="dim">${esc(m.tituloEn && norm(m.tituloEn) !== norm(m.titulo) ? m.tituloEn : "")}</div>
       <div class="s">${esc([m.anio, durTxt(d.duracion || m.duracion), m.director, m.pais].filter(Boolean).join(" · "))}</div>
       <div class="s">${esc((m.generos || []).join(" · "))}</div></div>`;
@@ -627,42 +627,42 @@ VIEWS.anadir = (v) => {
   });
   // propuestas con cartel mientras escribes el título (IMDb): ↑/↓ para moverte, Intro o clic para elegir;
   // si no eliges ninguna, Intro añade la película tal cual la has escrito
-  const acL = $("#rgAc"), tit = F("titulo");
+  const acL = $("#rgAc"), inTit = F("titulo");
   let acRes = [], acSel = -1, acT, acSeq = 0;
-  const acCerrar = () => { acL.hidden = true; acSel = -1; tit.setAttribute("aria-expanded", "false"); };
+  const acCerrar = () => { acL.hidden = true; acSel = -1; inTit.setAttribute("aria-expanded", "false"); };
   const acPintar = () => {
-    acL.innerHTML = acRes.map((r, i) => `<div class="ac-item ${i === acSel ? "sel" : ""}" role="option" data-i="${i}"><div class="mini">${r.poster ? `<img src="${esc(r.poster)}" referrerpolicy="no-referrer" alt="">` : ""}</div><div><div style="font-weight:600">${esc(r.titulo)} <span class="dim">${r.anio || ""}</span></div><div class="s">${esc(r.reparto || "")}</div></div></div>`).join("")
+    acL.innerHTML = acRes.map((r, i) => `<div class="ac-item ${i === acSel ? "sel" : ""}" role="option" data-i="${i}"><div class="mini">${r.poster ? `<img src="${esc(r.poster)}" referrerpolicy="no-referrer" alt="">` : ""}</div><div><div style="font-weight:600">${esc(tit(r))} <span class="dim">${r.anio || ""}</span></div><div class="s">${esc(r.reparto || "")}</div></div></div>`).join("")
       + `<div class="ac-empty">¿No está? Pulsa Intro y se añade tal cual.</div>`;
     $$(".ac-item", acL).forEach((el) => (el.onmousedown = (ev) => { ev.preventDefault(); acElegir(acRes[+el.dataset.i]); }));
   };
   const acElegir = (r) => {
     acCerrar();
-    tit.value = r.titulo;
+    inTit.value = r.titulo;
     if (r.anio) { F("anio").value = r.anio; F("anio").classList.remove("auto"); }
     $$(".rg-f .auto").forEach((el) => { if (el !== F("anio")) { el.value = ""; el.classList.remove("auto"); } });
     buscar();
     F("nota").focus();
   };
-  tit.addEventListener("input", () => {
+  inTit.addEventListener("input", () => {
     clearTimeout(acT);
-    const q = tit.value.trim();
+    const q = inTit.value.trim();
     if (q.length < 2) return acCerrar();
     acT = setTimeout(async () => {
       const my = ++acSeq;
       const r = typeof buscarWeb === "function" ? await buscarWeb(q) : { pelis: [] };
-      if (my !== acSeq || tit.value.trim() !== q) return;
+      if (my !== acSeq || inTit.value.trim() !== q) return;
       acRes = (r.pelis || []).slice(0, 6); acSel = -1;
       if (!acRes.length) return acCerrar();
-      acPintar(); acL.hidden = false; tit.setAttribute("aria-expanded", "true");
+      acPintar(); acL.hidden = false; inTit.setAttribute("aria-expanded", "true");
     }, 250);
   });
-  tit.addEventListener("keydown", (ev) => {
+  inTit.addEventListener("keydown", (ev) => {
     if (acL.hidden) return;
     if (ev.key === "ArrowDown" || ev.key === "ArrowUp") { ev.preventDefault(); acSel = ev.key === "ArrowDown" ? Math.min(acSel + 1, acRes.length - 1) : Math.max(acSel - 1, -1); acPintar(); }
     else if (ev.key === "Enter" && acSel >= 0) { ev.preventDefault(); acElegir(acRes[acSel]); }
     else if (ev.key === "Escape") acCerrar();
   });
-  tit.addEventListener("blur", () => setTimeout(acCerrar, 150));
+  inTit.addEventListener("blur", () => setTimeout(acCerrar, 150));
   $("#rgSave").disabled = true;
   $("#rgForm").onsubmit = async (ev) => {
     acCerrar();
@@ -757,7 +757,7 @@ function openPegar() {
     filas = parsePegado($("#pegTxt").value);
     const nuevas = filas.filter((f) => !f.dup);
     $("#pegPrev").innerHTML = filas.length ? `<table class="tbl"><thead><tr><th>Título</th><th class="r">Año</th><th class="r">Nota</th><th>Director</th><th></th></tr></thead><tbody>
-      ${filas.map((f) => `<tr><td>${esc(f.titulo)}</td><td class="r">${f.anio || ""}</td><td class="r">${f.nota != null ? scoreBadge(f.nota) : ""}</td><td class="muted">${esc(f.director || "")}</td><td>${f.dup ? `<span class="chip">Ya la tienes</span>` : `<span class="chip on">Nueva</span>`}</td></tr>`).join("")}</tbody></table>` : "";
+      ${filas.map((f) => `<tr><td>${esc(tit(f))}</td><td class="r">${f.anio || ""}</td><td class="r">${f.nota != null ? scoreBadge(f.nota) : ""}</td><td class="muted">${esc(f.director || "")}</td><td>${f.dup ? `<span class="chip">Ya la tienes</span>` : `<span class="chip on">Nueva</span>`}</td></tr>`).join("")}</tbody></table>` : "";
     $("#pegGo").disabled = !nuevas.length;
     $("#pegGo").innerHTML = `${icon("check")}Importar ${nuevas.length || ""} ${nuevas.length === 1 ? "película" : "películas"}`;
   };

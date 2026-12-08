@@ -69,7 +69,7 @@ async function cargarDonde(p, idFicha) {
 // ---------------------------------------------------------------- diseño «Cartel» (elegido por el usuario, dic-2026)
 // El cartel manda: a la izquierda, grande, con «Dónde verla» debajo; a la derecha el título, los créditos, las notas
 // (tuya o tu %, la de las webs y la final) y luego sinopsis, reparto, tráiler, taquilla y premios.
-const fdTitulo = (B) => `<h1 class="fd-t">${esc(B.titulo)}${B.fav ? ` <span class="fc-fav" title="Favorita">★</span>` : ""}</h1>${B.orig ? `<div class="fd-orig">${esc(B.orig)}</div>` : ""}`;
+const fdTitulo = (B) => `<h1 class="fd-t">${esc(tit(B))}${B.fav ? ` <span class="fc-fav" title="Favorita">★</span>` : ""}</h1>${B.orig ? `<div class="fd-orig">${esc(B.orig)}</div>` : ""}`;
 const fdResena = (B) => (B.resena ? `<blockquote class="review">${esc(B.resena)}</blockquote>` : "");
 const pintaFicha = (B) => `<article class="fd fd-${B.modo}">
     <div class="fd-top"><span class="fd-tipo">${B.modo === "rapida" ? "Ficha rápida" : "Página de la película"}</span>${B.acciones ? `<span class="fd-acts">${B.acciones}</span>` : ""}</div>

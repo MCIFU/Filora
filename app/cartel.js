@@ -1,7 +1,7 @@
 // ---------------------------------------------------------------- Cartelera y Próximos estrenos («Entradas», dic-2026)
 // Una entrada por película con la forma de siempre (cartel, perforado con muescas y horas en bloques),
 // cabecera de una línea, días como talones, filtros de cine, versión, hora y vistas, y estrenos por semanas.
-S.cart_ = Object.assign(S.cart_ || {}, { ver: "", franja: "", sinVistas: false, orden: "pct", pasadas: false });
+S.cart_ = Object.assign(S.cart_ || {}, { ver: prefs().cartVer || "", franja: prefs().cartFranja || "", sinVistas: false, orden: "pct", pasadas: false }); // versión y franja por defecto: Personalizar
 S.est_ = Object.assign(S.est_ || {}, { gen: "" });
 const aMin = (h) => { const [a, b] = h.split(":").map(Number); return (a < 5 ? a + 24 : a) * 60 + b; }; // la sesión de las 00:30 va al final del día
 const deMin = (m) => `${String(Math.floor(m / 60) % 24).padStart(2, "0")}:${String(m % 60).padStart(2, "0")}`;
@@ -113,7 +113,7 @@ function preventaTK(D) {
   return `<section class="tk-sec"><div class="tk-sec-h"><h2>Preventa</h2><span>entradas ya a la venta</span></div>
     <div class="tk-preventa">${D.preventa.map((p) => { const s = sesionesTK(p, [p.first], { cine: "", ver: "", franja: "", pasadas: true })[0];
       return `<a class="tk-pv" href="${hrefCart(p)}"><span class="tk-pv-c">${posterHTML({ titulo: p.titulo, anio: p.anio, poster: p.poster, generos: p.info.generos })}</span>
-        <span class="tk-pv-t">${esc(p.titulo)}</span><span class="tk-pv-f">${diaCorto(p.first)} ${MESES[+p.first.slice(5, 7) - 1].slice(0, 3)}${s ? ` · ${s.hora}` : ""}</span>${matchTag(p.info.m.pct, p.info.m.critica)}</a>`; }).join("")}</div></section>`;
+        <span class="tk-pv-t">${esc(tit(p))}</span><span class="tk-pv-f">${diaCorto(p.first)} ${MESES[+p.first.slice(5, 7) - 1].slice(0, 3)}${s ? ` · ${s.hora}` : ""}</span>${matchTag(p.info.m.pct, p.info.m.critica)}</a>`; }).join("")}</div></section>`;
 }
 // horas de una película, por cine (y día si es el fin de semana), siempre en el mismo orden de cines
 function horasTK(p, st) {
@@ -129,7 +129,7 @@ function entradaTK(p, st) {
   return `<article class="tke ${i.vista ? "vista" : ""}">
     <a class="tke-c" href="${hrefCart(p)}">${posterHTML({ titulo: p.titulo, anio: p.anio, poster: p.poster, generos: g })}</a>
     <div class="tke-b">
-      <div class="tke-cab"><div class="tke-tt"><a class="tke-t" href="${hrefCart(p)}">${esc(p.titulo)}</a>
+      <div class="tke-cab"><div class="tke-tt"><a class="tke-t" href="${hrefCart(p)}">${esc(tit(p))}</a>
         <div class="tke-m">${esc([p.director, p.pais, durCorta(durDe(p))].filter(Boolean).join(" · ") || "—")}</div></div>
         <div class="tke-n">${i.vista ? `<span class="tka-vista">${icon("check")}Vista · ${fmt1(i.vista.nota)}</span>` : matchTag(i.m.pct, i.m.critica)}${i.vista ? "" : webTK(p)}</div></div>
       ${i.generos.length ? `<div class="tke-g">${esc(i.generos.slice(0, 3).join(" · "))}</div>` : ""}
@@ -173,7 +173,7 @@ function datosEst() {
   for (const e of L) { const k = viernes(e.fecha); let s = semanas.find((x) => x.k === k); if (!s) semanas.push((s = { k, L: [] })); s.L.push(e); }
   semanas.sort((a, b) => a.k.localeCompare(b.k));
   for (const s of semanas) s.L.sort((a, b) => a.fecha.localeCompare(b.fecha) || (a.reestreno ? 1 : 0) - (b.reestreno ? 1 : 0) || (b.destacado ? 1 : 0) - (a.destacado ? 1 : 0) || b.m.pct - a.m.pct);
-  const esperas = all.filter((e) => e.fecha > hoy && !e.vista && (e.pend || (e.m.pct >= 70 && !e.reestreno))).sort((a, b) => a.fecha.localeCompare(b.fecha)).slice(0, 8);
+  const esperas = all.filter((e) => e.fecha > hoy && !e.vista && (e.pend || (e.m.pct >= umbralEncantar() && !e.reestreno))).sort((a, b) => a.fecha.localeCompare(b.fecha)).slice(0, 8);
   return { st, hoy, all, L, gens, semanas, esperas, filt };
 }
 const diasHasta = (f) => Math.round((new Date(f + "T12:00") - new Date(todayISO() + "T12:00")) / 864e5);
@@ -186,7 +186,7 @@ function cabeceraEst(D) {
     <div class="tk-cab-a"><div class="tk-seg" id="estMode"><button data-m="lista" class="${st.mode !== "cal" ? "on" : ""}">Lista</button><button data-m="cal" class="${st.mode === "cal" ? "on" : ""}">Calendario</button></div></div></div>
     ${D.esperas.length ? `<div class="tk-esperas"><div class="tk-esp-l">Las que esperas</div>${D.esperas.map((e) => { const n = diasHasta(e.fecha);
       return `<a class="tk-esp" ${e.fa ? `href="#/pelicula?fa=${e.fa}"` : `href="#" data-rel="${esc(e.fecha + "|" + e.titulo)}"`}><span class="tk-esp-n"><b>${n}</b><small>${n === 1 ? "día" : "días"}</small></span>
-        <span class="tk-esp-i"><b>${esc(e.titulo)}</b><small>${diaCorto(e.fecha)} ${MESES[+e.fecha.slice(5, 7) - 1].slice(0, 3)} · ${e.pend ? "en tus pendientes" : `${e.m.pct} % para ti`}</small></span></a>`; }).join("")}</div>` : ""}
+        <span class="tk-esp-i"><b>${esc(tit(e))}</b><small>${diaCorto(e.fecha)} ${MESES[+e.fecha.slice(5, 7) - 1].slice(0, 3)} · ${e.pend ? "en tus pendientes" : `${e.m.pct} % para ti`}</small></span></a>`; }).join("")}</div>` : ""}
     <div class="tk-filtros">
       <div class="tk-seg" id="estF">${[["todos", "Todos"], ["parami", "Encajan contigo"], ["destacados", "Los grandes"], ["espana", "Españolas"]].map(([k, l]) => `<button data-f="${k}" class="${st.filter === k ? "on" : ""}">${l}</button>`).join("")}</div>
       <label class="tk-orden">Género <select id="estGen"><option value="">Todos</option>${D.gens.map((g) => `<option ${st.gen === g ? "selected" : ""}>${esc(g)}</option>`).join("")}</select></label>
@@ -200,7 +200,7 @@ function estrenoTK(e) {
     <span class="tke-c">${posterHTML({ ...e, anio: e.fecha.slice(0, 4) })}</span>
     <div class="tke-b">
       <div class="tke-cab"><div class="tke-tt"><span class="tke-dia">${diaCorto(e.fecha)}${e.reestreno ? `<em>Reestreno · ${e.reestreno}</em>` : e.destacado ? `<em>Gran estreno</em>` : ""}</span>
-        <b class="tke-t">${esc(e.titulo)}</b><div class="tke-m">${esc([e.director, e.pais, durCorta(e.duracion)].filter(Boolean).join(" · ") || "—")}</div></div>
+        <b class="tke-t">${esc(tit(e))}</b><div class="tke-m">${esc([e.director, e.pais, durCorta(e.duracion)].filter(Boolean).join(" · ") || "—")}</div></div>
         <div class="tke-n">${e.vista ? `<span class="tka-vista">${icon("check")}Vista</span>` : matchTag(e.m.pct, e.m.critica)}${e.vista ? "" : webTK(e)}</div></div>
       ${e.sinopsis ? `<p class="tke-sin">${esc(e.sinopsis)}</p>` : ""}
       <div class="tke-pie"><span class="tke-g">${esc((e.generos || []).slice(0, 3).join(" · "))}</span>${avisarBtn(e)}</div>
@@ -220,7 +220,7 @@ function calendarioEst(body, D, rehacer) {
   body.innerHTML = `<div class="section-head" style="margin-top:6px"><div class="cal-nav"><button class="icon-btn" id="cPrev">${icon("left")}</button><h2 class="h2">${MESES[mm - 1]} ${yy}</h2><button class="icon-btn" id="cNext">${icon("right")}</button></div>
     <div class="legend"><span><i style="background:var(--gold)"></i>Destacado</span><span><i style="background:var(--green)"></i>Encaja contigo</span></div></div>
     <div class="cal">${["Lun", "Mar", "Mié", "Jue", "Vie", "Sáb", "Dom"].map((d) => `<div class="dow">${d}</div>`).join("")}
-    ${days.map((d) => { const k = iso(d); const es = (byDay[k] || []).sort((a, b) => b.m.pct - a.m.pct); return `<div class="day ${d.getMonth() !== mm - 1 ? "out" : ""} ${k === todayISO() ? "today" : ""}"><span class="d">${d.getDate()}</span>${es.map((e) => `<div class="pill ${e.destacado ? "hot" : e.m.pct >= 62 ? "hi" : ""}" data-rel="${esc(e.fecha + "|" + e.titulo)}" data-tip="${esc(e.titulo)} · ${e.m.pct}%">${esc(e.titulo)}</div>`).join("")}</div>`; }).join("")}</div>`;
+    ${days.map((d) => { const k = iso(d); const es = (byDay[k] || []).sort((a, b) => b.m.pct - a.m.pct); return `<div class="day ${d.getMonth() !== mm - 1 ? "out" : ""} ${k === todayISO() ? "today" : ""}"><span class="d">${d.getDate()}</span>${es.map((e) => `<div class="pill ${e.destacado ? "hot" : e.m.pct >= 62 ? "hi" : ""}" data-rel="${esc(e.fecha + "|" + e.titulo)}" data-tip="${esc(e.titulo)} · ${e.m.pct}%">${esc(tit(e))}</div>`).join("")}</div>`; }).join("")}</div>`;
   $("#cPrev").onclick = () => shift(-1);
   $("#cNext").onclick = () => shift(1);
 }

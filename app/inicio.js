@@ -61,7 +61,7 @@ async function cincoParaHoy(D) {
   const pool = await poolPlataformas().catch(() => []);
   const cines = D.enCines.slice(0, 8).map((p) => conPct({ titulo: p.titulo, anio: p.anio, poster: p.poster, generos: p.info.generos || p.generos || [], director: p.director, pais: p.pais, fa: p.fa, ids: { filmaffinity: p.fa }, faNota: p.faNota, faCrit: p.faCrit, premios: p.premios, sesion: D.sesiones(p)[0], fuente: "cine" }));
   const vistos = new Set(), L = [];
-  for (const x of [...cines, ...pool]) { const k = norm(x.titulo); if (!vistos.has(k) && x.m) { vistos.add(k); L.push(x); } }
+  for (const x of [...cines, ...pool]) { const k = norm(x.titulo); if (!vistos.has(k) && x.m && !x.m.vetada) { vistos.add(k); L.push(x); } }
   L.sort((a, b) => b.m.pct - a.m.pct);
   let cinco = barajar(L.slice(0, 15), todayISO()).slice(0, N_HOY);
   if (cinco.length < N_HOY) cinco = [...cinco, ...tresParaHoy(D.recs, N_HOY).filter((r) => !vistos.has(norm(r.titulo)))].slice(0, N_HOY); // sin catálogo (web sin API): las de siempre
@@ -79,7 +79,7 @@ function portadaHoy(L, i) {
       <a class="ia-cartel" href="${enlace}">${posterHTML(h)}</a>
       <div class="ia-texto">
         <div class="eyebrow">Tus películas para hoy${n > 1 ? ` · <b>${i + 1}</b> de ${n}` : ""}</div>
-        <h1 class="ia-t">${esc(h.titulo)}</h1>
+        <h1 class="ia-t">${esc(tit(h))}</h1>
         <div class="ia-meta">${esc([h.anio, h.director, h.pais].filter(Boolean).join(" · "))}</div>
         <div class="ia-ver">${veredictoChip(h.m)}<span class="ia-pred">Te daría un <b>${fmt1(h.m.nota)}</b></span>${dondeHoy(h)}</div>
         ${h.m.why.length ? `<ul class="ia-why">${h.m.why.slice(0, 3).map((w) => `<li>${esc(w)}</li>`).join("")}</ul>` : ""}
@@ -118,11 +118,11 @@ function tuMesHTML(pelis) {
 // ---------------------------------------------------------------- filas de carteles
 const filaInicio = (titulo, enlace, txt, items, id = "") => (items || id ? `<section class="ia-fila" ${id ? `id="${id}"` : ""}>${items ? `${sectionHead(titulo, enlace, txt)}<div class="ia-tira">${items}</div>` : ""}</section>` : "");
 const tarjetaIni = (it, sub = "", extra = "") => `<a class="ia-c" href="${it.fuente === "cine" && it.fa ? `#/pelicula?fa=${it.fa}` : fichaDe(it)}"><span class="ia-c-cartel">${posterHTML(it)}${it.m ? matchTag(it.m.pct, it.m.critica) : ""}${extra}${it.pl ? `<span class="ia-c-pl">${typeof logosDe === "function" ? logosDe(it) : ""}</span>` : ""}</span>
-  <span class="ia-c-t">${esc(it.titulo)}</span><span class="ia-c-s">${sub}</span></a>`;
+  <span class="ia-c-t">${esc(tit(it))}</span><span class="ia-c-s">${sub}</span></a>`;
 // «Ya puedes ver»: tus pendientes que ya están (cine o tus plataformas) y lo que acaba de llegar a tus plataformas
 function avisosInicioHTML() {
   const L = S.avisos ? [...S.avisos].map(([id, a]) => [S.db.pendientes.find((w) => w.id === id), a.filter((x) => x.tipo !== "estreno")]).filter(([w, a]) => w && a.length) : [];
-  const pend = L.slice(0, 10).map(([w, a]) => `<a class="ia-c" href="#/pendientes"><span class="ia-c-cartel">${posterHTML(w)}<span class="ia-tag pend">Pendiente</span></span><span class="ia-c-t">${esc(w.titulo)}</span><span class="ia-c-s">${esc(a[0].txt)}</span></a>`);
+  const pend = L.slice(0, 10).map(([w, a]) => `<a class="ia-c" href="#/pendientes"><span class="ia-c-cartel">${posterHTML(w)}<span class="ia-tag pend">Pendiente</span></span><span class="ia-c-t">${esc(tit(w))}</span><span class="ia-c-s">${esc(a[0].txt)}</span></a>`);
   const ya = new Set(L.map(([w]) => norm(w.titulo)));
   const nov = (INI.nov || []).filter((x) => !ya.has(norm(x.titulo))).slice(0, 14).map((x) => tarjetaIni(x, esc([x.anio, x.imdbNota ? `IMDb ${fmt1(x.imdbNota[0])}` : ""].filter(Boolean).join(" · ")), `<span class="ia-tag nueva">Nueva</span>`));
   const items = [...pend, ...nov];
@@ -141,7 +141,7 @@ function talDiaHTML(pelis, hoy) {
   const L = pelis.filter((p) => { const f = fechaDe(p); return f && String(f).slice(0, 4) < hoy.slice(0, 4) && cerca.has(md(f)); })
     .sort((a, b) => String(fechaDe(b)).localeCompare(String(fechaDe(a)))).slice(0, 12);
   return L.map((p) => { const anos = +hoy.slice(0, 4) - +String(fechaDe(p)).slice(0, 4);
-    return `<div class="ia-c" data-open="${p.id}"><span class="ia-c-cartel">${posterHTML(p)}${scoreBadge(p.nota)}</span><span class="ia-c-t">${esc(p.titulo)}</span><span class="ia-c-s">Hace ${anos === 1 ? "un año" : `${anos} años`} · ${fechaLarga(fechaDe(p))}</span></div>`; }).join("");
+    return `<div class="ia-c" data-open="${p.id}"><span class="ia-c-cartel">${posterHTML(p)}${scoreBadge(p.nota)}</span><span class="ia-c-t">${esc(tit(p))}</span><span class="ia-c-s">Hace ${anos === 1 ? "un año" : `${anos} años`} · ${fechaLarga(fechaDe(p))}</span></div>`; }).join("");
 }
 // «Se estrenan pronto y te interesan»: próximos 2 meses, de tus directores o con buen %, con cuenta atrás
 function prontoHTML(pr, hoy) {
@@ -152,7 +152,7 @@ function prontoHTML(pr, hoy) {
   return upcoming().filter((e) => e.fecha > hoy && e.fecha <= addDays(hoy, 60)).map((e) => ({ ...e, anio: anioDe(e), m: predict(e), tuyo: splitDir(e.director).some((d) => dirs.has(d)) }))
     .filter((e) => (e.tuyo || e.m.pct >= 60) && !vistaYa(e) && !(e.anio && e.anio < +hoy.slice(0, 4) - 1)).sort((a, b) => a.fecha.localeCompare(b.fecha)).slice(0, 14)
     .map((e) => `<a class="ia-c" href="${e.fa ? `#/pelicula?fa=${e.fa}` : "#/cartelera?t=estrenos"}"><span class="ia-c-cartel">${posterHTML(e)}${matchTag(e.m.pct, e.m.critica)}<span class="ia-tag prox"><b>${+e.fecha.slice(8)}</b>${MESES[+e.fecha.slice(5, 7) - 1].slice(0, 3)}</span></span>
-      <span class="ia-c-t">${esc(e.titulo)}</span><span class="ia-c-s">${esc(faltaPara(e.fecha))}${e.tuyo ? ` · de ${esc(splitDir(e.director)[0])}` : ""}</span></a>`).join("");
+      <span class="ia-c-t">${esc(tit(e))}</span><span class="ia-c-s">${esc(faltaPara(e.fecha))}${e.tuyo ? ` · de ${esc(splitDir(e.director)[0])}` : ""}</span></a>`).join("");
 }
 // «Sigue con…»: de cada director que te gusta, la que más te encaja de las que te faltan
 async function sigueConHTML() {
@@ -189,18 +189,18 @@ function inicioSala(v) {
     mes: () => tuMesHTML(D.pelis),
     cines: () => filaInicio(D.diaCine ? `${etiquetaDia(D.diaCine)} en tus cines` : "Tus cines", "#/cartelera", "Toda la cartelera", D.enCines.slice(0, 14).map((p) => { const s = D.sesiones(p);
       return `<a class="ia-c" href="${p.fa ? `#/pelicula?fa=${p.fa}` : "#/cartelera"}"><span class="ia-c-cartel">${posterHTML({ titulo: p.titulo, anio: p.anio, poster: p.poster, generos: p.info.generos })}${matchTag(p.info.m.pct, p.info.m.critica)}</span>
-        <span class="ia-c-t">${esc(p.titulo)}</span>${s[0] ? `<span class="ia-prox"><b>${s[0].hora}</b>${esc(s[0].cine)}</span>` : ""}<span class="ia-horas">${s.slice(1, 4).map((x) => `<i title="${esc(x.cine)}">${x.hora}</i>`).join("")}</span></a>`; }).join("")),
+        <span class="ia-c-t">${esc(tit(p))}</span>${s[0] ? `<span class="ia-prox"><b>${s[0].hora}</b>${esc(s[0].cine)}</span>` : ""}<span class="ia-horas">${s.slice(1, 4).map((x) => `<i title="${esc(x.cine)}">${x.hora}</i>`).join("")}</span></a>`; }).join("")),
     avisos: () => `<section class="ia-fila" id="avisosInicio">${avisosInicioHTML()}</section>`,
     encantar: () => `<section class="ia-fila" id="iaEncantar">${sectionHead(encantarTit(), "#/coleccion?ver=porver", "Por ver")}<div class="ia-tira"><div class="cargando"><span class="bobina"></span></div></div></section>`,
     sigue: () => `<section class="ia-fila" id="iaSigue" hidden></section>`,
     pronto: () => filaInicio("Se estrenan pronto y te interesan", "#/cartelera?t=estrenos", "Calendario", prontoHTML(D.pr, hoy)),
     ultimas: () => filaInicio("Lo último que has visto", "#/coleccion", "Toda la colección", D.ultimas.map((p) =>
-      `<div class="ia-c" data-open="${p.id}"><span class="ia-c-cartel">${posterHTML(p)}${scoreBadge(p.nota)}</span><span class="ia-c-t">${esc(p.titulo)}</span><span class="ia-c-s">${fechaDe(p) ? fechaLarga(fechaDe(p)) : ""}</span></div>`).join("")),
+      `<div class="ia-c" data-open="${p.id}"><span class="ia-c-cartel">${posterHTML(p)}${scoreBadge(p.nota)}</span><span class="ia-c-t">${esc(tit(p))}</span><span class="ia-c-s">${fechaDe(p) ? fechaLarga(fechaDe(p)) : ""}</span></div>`).join("")),
     taldia: () => filaInicio("Tal día como hoy", "#/anio", "Tu año en cine", talDiaHTML(D.pelis, hoy)),
     premios: () => `<section class="ia-fila" id="iaPremios" hidden></section>`,
     amigos: () => `<section class="ia-fila" id="iaAmigos" hidden></section>`,
     estrenos: () => filaInicio("Próximos estrenos", "#/cartelera?t=estrenos", "Calendario", upcoming().filter((e) => e.fecha > hoy && e.fecha <= addDays(hoy, 45)).map((e) => ({ ...e, m: predict(e) })).sort((a, b) => a.fecha.localeCompare(b.fecha)).slice(0, 14).map((e) =>
-      `<a class="ia-c" href="${e.fa ? `#/pelicula?fa=${e.fa}` : "#/cartelera?t=estrenos"}"><span class="ia-c-cartel">${posterHTML(e)}${matchTag(e.m.pct, e.m.critica)}</span><span class="ia-c-t">${esc(e.titulo)}</span><span class="ia-c-s">${esc(faltaPara(e.fecha))}</span></a>`).join("")),
+      `<a class="ia-c" href="${e.fa ? `#/pelicula?fa=${e.fa}` : "#/cartelera?t=estrenos"}"><span class="ia-c-cartel">${posterHTML(e)}${matchTag(e.m.pct, e.m.critica)}</span><span class="ia-c-t">${esc(tit(e))}</span><span class="ia-c-s">${esc(faltaPara(e.fecha))}</span></a>`).join("")),
   };
   const P = prefs();
   const conHoy = P.inicio2.includes("hoy") && !ro();

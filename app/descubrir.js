@@ -81,7 +81,7 @@ SUB.resumen = (v) => {
   const defiendes = [...conI].sort((a, b) => dif(b) - dif(a)).slice(0, 6);
   const contra = [...conI].sort((a, b) => dif(a) - dif(b)).slice(0, 6);
   const coincide = conI.length ? conI.filter((p) => Math.abs(dif(p)) <= 1).length / conI.length : 0;
-  const filaDif = (p) => `<tr class="click" data-open="${p.id}"><td>${esc(p.titulo)} <span class="dim">${p.anio || ""}</span></td><td class="r dim">${fmt1(notaImdb(p)[0])}</td><td class="r">${scoreBadge(p.nota)}</td><td class="r" style="color:${dif(p) >= 0 ? "var(--salida)" : "var(--telon-2)"};font-weight:700">${dif(p) >= 0 ? "+" : ""}${fmt1(dif(p))}</td></tr>`;
+  const filaDif = (p) => `<tr class="click" data-open="${p.id}"><td>${esc(tit(p))} <span class="dim">${p.anio || ""}</span></td><td class="r dim">${fmt1(notaImdb(p)[0])}</td><td class="r">${scoreBadge(p.nota)}</td><td class="r" style="color:${dif(p) >= 0 ? "var(--salida)" : "var(--telon-2)"};font-weight:700">${dif(p) >= 0 ? "+" : ""}${fmt1(dif(p))}</td></tr>`;
   const conTaq = P.filter((p) => (p.taquilla || {}).mundial > 1e6);
   const porAnio = {};
   for (const p of all) if (p.añadido && /^\d{4}/.test(p.añadido) && ["app", "web", "imdb", "letterboxd", "csv"].includes(p.origen)) porAnio[p.añadido.slice(0, 4)] = (porAnio[p.añadido.slice(0, 4)] || 0) + 1;
@@ -109,12 +109,12 @@ SUB.resumen = (v) => {
     ${pliegue("duracion", "¿Largas o cortas?", "Duración frente a tu nota · la línea es la tendencia", scatter(P, (p) => p.duracion, () => [80, 100, 120, 140, 160, 180, 200], [70, 210]))}
     ${pliegue("epoca", "¿Antiguas o modernas?", "Año de estreno frente a tu nota", scatter(P, (p) => p.anio, () => [1940, 1960, 1980, 2000, 2020], [1935, 2027]))}
     ${conTaq.length >= 15 ? pliegue("taquilla", "Taquilla", "Recaudación frente a tu nota y las más taquilleras que has visto", `${scatter(conTaq, (p) => Math.log10(p.taquilla.mundial / 1e6), () => [0, 1, 2, 3], [-0.2, 3.4], { etq: (t) => ["1 M$", "10 M$", "100 M$", "1.000 M$"][t] })}
-      <table class="tbl"><thead><tr><th>Película</th><th class="r">Año</th><th class="r">Mundial</th><th class="r">Tu nota</th></tr></thead><tbody>${taq.map((p) => `<tr class="click" data-open="${p.id}"><td>${esc(p.titulo)}</td><td class="r dim">${p.anio}</td><td class="r">${money(p.taquilla.mundial)}</td><td class="r">${scoreBadge(p.nota)}</td></tr>`).join("")}</tbody></table>`) : ""}
+      <table class="tbl"><thead><tr><th>Película</th><th class="r">Año</th><th class="r">Mundial</th><th class="r">Tu nota</th></tr></thead><tbody>${taq.map((p) => `<tr class="click" data-open="${p.id}"><td>${esc(tit(p))}</td><td class="r dim">${p.anio}</td><td class="r">${money(p.taquilla.mundial)}</td><td class="r">${scoreBadge(p.nota)}</td></tr>`).join("")}</tbody></table>`) : ""}
     ${Object.keys(porAnio).length >= 2 ? pliegue("ritmo", "Tu ritmo", "Películas añadidas cada año", hbars(Object.entries(porAnio).sort().map(([a, n]) => ({ label: a, value: n })))) : ""}
     ${ucm.length >= 3 ? pliegue("ucm", "Universo Marvel", `${ucm.length} películas · media ${fmt1(mean(ucm.map((p) => p.nota)))}`, hbars(fases.map((f) => ({ label: f.f.replace(/ · .*/, ""), value: mean(f.L.map((p) => p.nota)), color: scoreColor(mean(f.L.map((p) => p.nota))), right: fmt1(mean(f.L.map((p) => p.nota))), tip: f.f })), { max: 10 })) : ""}
     ${pliegue("curiosidades", "Curiosidades", "Récords de tu colección", `<div class="curios">
-      ${longest ? `<div data-open="${longest.id}"><span>La más larga</span><b>${durTxt(longest.duracion)}</b><em>${esc(longest.titulo)}</em></div>` : ""}
-      ${oldest ? `<div data-open="${oldest.id}"><span>La más antigua</span><b>${oldest.anio}</b><em>${esc(oldest.titulo)}</em></div>` : ""}
+      ${longest ? `<div data-open="${longest.id}"><span>La más larga</span><b>${durTxt(longest.duracion)}</b><em>${esc(tit(longest))}</em></div>` : ""}
+      ${oldest ? `<div data-open="${oldest.id}"><span>La más antigua</span><b>${oldest.anio}</b><em>${esc(tit(oldest))}</em></div>` : ""}
       <div><span>Suspensos</span><b>${P.filter((p) => p.nota < 5).length}</b><em>${Math.round((100 * P.filter((p) => p.nota < 5).length) / P.length)} % de las que has visto</em></div>
       <div><span>Mediana de tus notas</span><b>${fmt1([...P].sort((a, b) => a.nota - b.nota)[Math.floor(P.length / 2)].nota)}</b><em>la mitad está por encima</em></div>
       <div><span>Series</span><b>${S.db.series.length}</b><em>aparte de las películas</em></div></div>`)}
@@ -236,7 +236,7 @@ function topRecs(n = 999, filt = {}) {
   const pend = new Set(S.db.pendientes.map((w) => norm(w.titulo)));
   const desc = descartadas();
   return S.cat.map((c, i) => ({ ...c, _i: i }))
-    .filter((c) => !isSeen(c, seen) && !desc.has(norm(c.tituloOriginal)))
+    .filter((c) => !isSeen(c, seen) && !desc.has(norm(c.tituloOriginal)) && !vetada(c))
     .filter((c) => !filt.genre || c.generos.includes(filt.genre))
     .filter((c) => !filt.era || (filt.era === "clasicos" ? c.anio < 1990 : filt.era === "recientes" ? c.anio >= 2020 : c.anio >= 1990 && c.anio < 2020))
     .map((c) => ({ ...c, m: predict(c), pend: pend.has(norm(c.titulo)) }))
@@ -261,7 +261,7 @@ function recCard(r) {
   return `<div class="card rec">
     <div class="frame" data-cat="${r._i}">${posterHTML(r)}</div>
     <div style="min-width:0">
-      <div style="display:flex;justify-content:space-between;gap:8px;align-items:start"><div class="t">${esc(r.titulo)}</div>${matchTag(r.m.pct, r.m.critica)}</div>
+      <div style="display:flex;justify-content:space-between;gap:8px;align-items:start"><div class="t">${esc(tit(r))}</div>${matchTag(r.m.pct, r.m.critica)}</div>
       <div class="s">${r.anio} · ${esc(r.director)} · ${esc(r.pais)}</div>
       <div class="chips">${r.generos.map((g) => `<span class="chip">${g}</span>`).join("")}</div>
       <div class="why">${r.m.why.map((w) => `<span>${esc(w)}</span>`).join("")}</div>
@@ -281,7 +281,7 @@ function recMini(r, acciones = true) {
   const i = notaImdb(r);
   return `<article class="rm">
     <a class="rm-cartel" href="${fichaDe(r)}">${posterHTML(r)}<span class="rm-pct" style="--p:${r.m.pct}" title="${esc((r.m.nivel || nivelAfinidad(r.m.pct)).txt)}">${r.m.pct}%</span></a>
-    <a class="rm-t" href="${fichaDe(r)}">${esc(r.titulo)}</a>
+    <a class="rm-t" href="${fichaDe(r)}">${esc(tit(r))}</a>
     <div class="rm-nivel nivel-txt nivel-${(r.m.nivel || nivelAfinidad(r.m.pct)).cls}">${(r.m.nivel || nivelAfinidad(r.m.pct)).txt}</div>
     <div class="rm-s">${esc([r.anio, splitDir(r.director)[0]].filter(Boolean).join(" · "))}</div>
     <div class="rm-n">${scoreBadge(r.m.nota)}<span>te daría${i ? ` · IMDb ${fmt1(i[0])}` : ""}</span></div>
@@ -340,13 +340,13 @@ VIEWS.recomendaciones = (v) => {
   const draw = () => {
     const L = topRecs(60, f);
     const hoy = L.find((r) => !r.pend) || L[0];
-    const top = L.filter((r) => r !== hoy && r.m.pct >= 70).slice(0, 12);
+    const top = L.filter((r) => r !== hoy && r.m.pct >= umbralEncantar()).slice(0, 12);
     const resto = L.filter((r) => r !== hoy && !top.includes(r)).slice(0, 18);
     const cines = enCines();
     $("#recRes").innerHTML = !L.length ? `<div class="empty"><div class="h2">Sin recomendaciones con ese filtro</div></div>` : `
       ${hoy ? `<section class="rec-hoy">
         <a class="rec-hoy-cartel" href="${fichaDe(hoy)}">${posterHTML(hoy)}</a>
-        <div><div class="eyebrow">Tu película para hoy</div><a class="rec-hoy-t" href="${fichaDe(hoy)}">${esc(hoy.titulo)}</a>
+        <div><div class="eyebrow">Tu película para hoy</div><a class="rec-hoy-t" href="${fichaDe(hoy)}">${esc(tit(hoy))}</a>
           <div class="dim">${esc([hoy.anio, hoy.director, hoy.pais].filter(Boolean).join(" · "))}</div>
           <div class="rec-hoy-n">${scoreBadge(hoy.m.nota, "lg")}<div><b>${gustaraTxt(hoy.m.pct, hoy.m.critica)}</b><span>Nota que predigo que le darías</span></div></div>
           <ul class="rec-hoy-why">${hoy.m.why.map((w) => `<li>${esc(w)}</li>`).join("")}</ul>
@@ -401,7 +401,7 @@ function openCat(i) {
   const m = predict(c);
   modal(`<div class="sheet-body"><div class="detail">
     <div><div class="poster">${posterHTML(c)}</div></div>
-    <div><div class="eyebrow">Recomendación · ${m.pct}% afinidad</div><h2 style="margin-top:8px">${esc(c.titulo)}</h2>
+    <div><div class="eyebrow">Recomendación · ${m.pct}% afinidad</div><h2 style="margin-top:8px">${esc(tit(c))}</h2>
       ${c.tituloOriginal !== c.titulo ? `<div class="orig">${esc(c.tituloOriginal)}</div>` : ""}
       <div class="facts"><span>${icon("calendar")}${c.anio}</span><span>${icon("user")}${esc(c.director)}</span><span>${icon("globe")}${esc(c.pais)}</span></div>
       <div class="chips">${c.generos.map((g) => `<span class="chip">${g}</span>`).join("")}</div>
@@ -423,7 +423,7 @@ function openRel(key) {
   modal(`<div class="sheet-body"><div class="detail">
     <div><div class="poster">${posterHTML({ ...e, anio: e.fecha.slice(0, 4) })}</div></div>
     <div><div class="eyebrow">Estreno en cines · ${diaSemana(e.fecha)} ${fechaLarga(e.fecha)} ${e.fecha.slice(0, 4)}${e.provisional ? " (provisional)" : ""}</div>
-      <h2 style="margin-top:8px">${esc(e.titulo)}</h2>${e.original && norm(e.original) !== norm(e.titulo) ? `<div class="orig">${esc(e.original)}</div>` : ""}
+      <h2 style="margin-top:8px">${esc(tit(e))}</h2>${e.original && norm(e.original) !== norm(e.titulo) ? `<div class="orig">${esc(e.original)}</div>` : ""}
       <div class="facts">${e.director ? `<span>${icon("user")}${esc(e.director)}</span>` : ""}${e.pais ? `<span>${icon("globe")}${esc(e.pais)}</span>` : ""}${e.reparto ? `<span>${icon("star")}${esc(e.reparto)}</span>` : ""}</div>
       <div class="chips">${(e.generos || []).map((g) => `<span class="chip">${g}</span>`).join("")}</div>
       ${e.sinopsis ? `<p class="muted" style="margin-top:14px">${esc(e.sinopsis)}</p>` : ""}
@@ -476,7 +476,7 @@ VIEWS.pendientes = (v) => {
     return `<article class="pd3 ${String(w.id).startsWith("tmp") ? "guardando" : ""} ${w.id === S.pend_.nueva ? "nueva" : ""}" data-pend="${w.id}">
     <a class="pd3-cartel" href="${enlace(w)}" data-pq-pend="${w.id}">${posterHTML(w)}${i ? `<span class="pd3-imdb" title="Nota en IMDb">${fmt1(i[0])}</span>` : ""}${aviso}</a>
     <div class="pd3-info">
-      <a class="pd3-t" href="${enlace(w)}">${esc(w.titulo)}</a>
+      <a class="pd3-t" href="${enlace(w)}">${esc(tit(w))}</a>
       <div class="pd3-s">${esc([w.anio, motivo].filter(Boolean).join(" · "))}</div>
       ${av.length > 1 ? `<div class="avisos">${av.slice(1).map(avisoChip).join("")}</div>` : ""}
       ${ro() ? "" : `<div class="pd3-acc">${fut ? "" : `<button class="icon-btn" data-wseen="${w.id}" title="La he visto: ponerle nota" aria-label="La he visto">${icon("eye")}</button>`}<button class="icon-btn" data-wdel="${w.id}" title="Quitar de pendientes" aria-label="Quitar de pendientes">${icon("x")}</button></div>`}
@@ -505,7 +505,7 @@ VIEWS.pendientes = (v) => {
     const inp = $("#wT"), lista = $("#wAc");
     let t, res = [], seq = 0, sel = -1;
     const pintarLista = () => {
-      lista.innerHTML = res.map((r, i) => `<div class="ac-item ${i === sel ? "sel" : ""}" data-i="${i}"><div class="mini">${r.poster ? `<img src="${esc(r.poster)}" referrerpolicy="no-referrer" alt="">` : ""}</div><div><div style="font-weight:600">${esc(r.titulo)} <span class="dim">${r.anio || ""}</span></div><div class="s">${esc(r.reparto || "")}</div></div></div>`).join("")
+      lista.innerHTML = res.map((r, i) => `<div class="ac-item ${i === sel ? "sel" : ""}" data-i="${i}"><div class="mini">${r.poster ? `<img src="${esc(r.poster)}" referrerpolicy="no-referrer" alt="">` : ""}</div><div><div style="font-weight:600">${esc(tit(r))} <span class="dim">${r.anio || ""}</span></div><div class="s">${esc(r.reparto || "")}</div></div></div>`).join("")
         + `<div class="ac-empty">¿No está? Pulsa Añadir y se guarda tal cual.</div>`;
       $$(".ac-item", lista).forEach((el) => (el.onmousedown = (ev) => { ev.preventDefault(); elegir(res[+el.dataset.i]); }));
     };
@@ -595,10 +595,47 @@ VIEWS.personalizar = (v) => {
   const seg = (id, ops, actual) => `<div class="seg" id="${id}">${ops.map(([k, l]) => `<button type="button" data-v="${k}" class="${String(actual) === String(k) ? "on" : ""}">${l}</button>`).join("")}</div>`;
   const orden = [...P.inicio2.filter((k) => SECCIONES_INICIO.some(([x]) => x === k)), ...SECCIONES_INICIO.map(([k]) => k).filter((k) => !P.inicio2.includes(k))];
   const nombre = Object.fromEntries(SECCIONES_INICIO);
+  const V = { generos: [], paises: [], directores: [], ...(P.vetos || {}) };
+  const W = P.websFinal || {}, C = { ...CARTA_BASE, ...(P.carta || {}) };
+  const wc = P.pesoCritica ?? 50, pt = P.pesoTu ?? 50;
+  const txtCritica = (w) => (w <= 0 ? "Solo tus gustos" : w >= 100 ? "Solo la crítica" : w === 50 ? "Mitad y mitad" : w < 50 ? `Tus gustos ${100 - w} % · crítica ${w} %` : `Crítica ${w} % · tus gustos ${100 - w} %`);
+  const chipsVeto = (tipo, L) => L.map((x) => `<button type="button" class="pr-veto" data-quita-veto="${tipo}|${esc(x)}" title="Quitar">${esc(x)} ${icon("x")}</button>`).join("");
+  const dirs = [...new Set(S.db.peliculas.flatMap((p) => splitDir(p.director)))].sort((a, b) => a.localeCompare(b, "es"));
+  const paises = [...new Set(S.db.peliculas.flatMap((p) => String(p.pais || "").split(/,\s*/)).filter(Boolean))].sort((a, b) => a.localeCompare(b, "es"));
+  const ocultables = NAV.filter(([k]) => !NAV_FIJOS.includes(k));
   v.innerHTML = `
   <div class="page-head"><div><h1 class="h1">Personalizar</h1><p>Cómo quieres ver Filora en este dispositivo. Los cambios se aplican al momento.</p></div>
     <button class="btn btn-ghost" id="prReset">${icon("refresh")}Volver a lo de siempre</button></div>
   <div class="pr-grid">
+    <section class="pr-card"><h3>Recomendaciones</h3>
+      <div class="pr-fila"><span>Cuánto pesa la crítica en tu %</span>
+        <input type="range" id="prCrit" min="0" max="100" step="10" value="${wc}" aria-label="Peso de la crítica"><div class="pr-rango"><small>Solo tus gustos</small><b id="prCritTxt">${txtCritica(wc)}</b><small>Solo la crítica</small></div></div>
+      <div class="pr-fila"><span>«Te van a encantar» desde</span>${seg("prUmbral", [60, 65, 70, 75, 80, 85].map((n) => [n, `${n} %`]), P.encantar || 70)}</div>
+      <div class="pr-fila"><span>Nunca me recomiendes</span><p class="dim">No saldrán en Inicio, Para ti, Por ver ni «Te van a encantar»; en la ficha verás «No es para ti».</p>
+        <div class="pr-gens">${Object.keys(GEN_HUE).map((g) => `<button type="button" class="chip ${V.generos.includes(g) ? "on" : ""}" data-veto-gen="${esc(g)}">${esc(g)}</button>`).join("")}</div>
+        <div class="pr-vetos">${chipsVeto("paises", V.paises)}${chipsVeto("directores", V.directores)}</div>
+        <div class="pr-add"><input class="input" id="prVetoPais" list="prPaises" placeholder="Un país: Japón, India…"><button type="button" class="btn" data-add-veto="paises">Añadir</button></div>
+        <div class="pr-add"><input class="input" id="prVetoDir" list="prDirs" placeholder="Un director o directora"><button type="button" class="btn" data-add-veto="directores">Añadir</button></div>
+        <datalist id="prPaises">${paises.map((x) => `<option value="${esc(x)}">`).join("")}</datalist><datalist id="prDirs">${dirs.map((x) => `<option value="${esc(x)}">`).join("")}</datalist></div></section>
+    <section class="pr-card"><h3>Tus notas</h3>
+      <div class="pr-fila"><span>Escala</span>${seg("prEscala", [["10d", "0–10 con decimal"], ["10", "0–10 sin decimales"], ["5", "0–5 estrellas (con medias)"]], P.escala || "10d")}
+        <p class="dim">Solo cambia cómo las ves y las escribes: por dentro se guardan igual, así que puedes cambiar cuando quieras.</p></div>
+      <div class="pr-fila"><span>Nota final: cuánto pesa la tuya</span>
+        <input type="range" id="prTu" min="0" max="100" step="10" value="${pt}" aria-label="Peso de tu nota"><div class="pr-rango"><small>Solo las webs</small><b id="prTuTxt">Tu nota ${pt} % · webs ${100 - pt} %</b><small>Solo la tuya</small></div></div>
+      <div class="pr-fila"><span>Qué webs cuentan</span><div class="pr-webs">${WEBS_FINAL.map((k) => `<div class="pr-web"><b>${k}</b>${seg("prW-" + k, [[0, "No cuenta"], [1, "Normal"], [2, "Doble"]], W[k] ?? 1)}</div>`).join("")}</div></div></section>
+    <section class="pr-card"><h3>Carátulas</h3>
+      <div class="pr-fila"><span>Tamaño</span>${seg("prCartas", [["peq", "Pequeñas"], ["", "Normales"], ["gra", "Grandes"]], P.cartas || "")}</div>
+      <div class="pr-fila"><span>Qué llevan</span>${[["pct", "Tu % de afinidad"], ["webs", "Nota de las webs"], ["logos", "Dónde verla (plataformas)"], ["sub", "Año y director"], ["nota", "Tu nota o la nota final"]].map(([k, l]) => `<label class="pr-check"><input type="checkbox" data-carta="${k}" ${C[k] ? "checked" : ""}><span>${l}</span></label>`).join("")}</div>
+      <div class="pr-fila"><span>Nota en las carátulas</span>${seg("prNota", [["final", "Nota final"], ["tuya", "Tu nota"]], P.notaTarjeta)}</div>
+      <div class="pr-fila"><span>Títulos</span>${seg("prTitulos", [["", "En español"], ["original", "Originales"]], P.titulos || "")}</div></section>
+    <section class="pr-card"><h3>Navegación</h3>
+      <div class="pr-fila"><span>Al tocar una película</span>${seg("prFicha", [["", "Ficha rápida"], ["pagina", "Página completa"]], P.ficha || "")}</div>
+      <div class="pr-fila"><span>Abrir Filora en</span>${seg("prIni", [["", "Inicio"], ["cartelera", "Cartelera"], ["coleccion", "Colección"], ["pendientes", "Pendientes"], ["recomendaciones", "Para ti"]], P.inicioRuta || "")}</div>
+      <div class="pr-fila"><span>Secciones del menú</span><p class="dim">Desmarca las que no uses. Inicio, Ajustes y Personalizar siempre están.</p>
+        <div class="pr-menu">${ocultables.map(([k, l, ic]) => `<label class="pr-check"><input type="checkbox" data-menu="${k}" ${(P.ocultos || []).includes(k) ? "" : "checked"}><span>${icon(ic)}${esc(l)}</span></label>`).join("")}</div></div></section>
+    <section class="pr-card"><h3>Cartelera</h3>
+      <div class="pr-fila"><span>Versión por defecto</span>${seg("prVer", [["", "Todas"], ["cast", "Castellano"], ["vo", "VOSE"]], P.cartVer || "")}</div>
+      <div class="pr-fila"><span>Franja por defecto</span>${seg("prFranja", [["", "Todo el día"], ["tarde", "Tarde"], ["noche", "Noche"]], P.cartFranja || "")}</div></section>
     <section class="pr-card"><h3>Inicio</h3><p class="dim">Elige qué secciones ves y en qué orden.</p>
       <ol class="pr-secs">${orden.map((k, i) => `<li data-k="${k}"><label class="pr-check"><input type="checkbox" data-sec="${k}" ${P.inicio2.includes(k) ? "checked" : ""}><span>${esc(nombre[k])}</span></label>
         <span class="pr-mover"><button type="button" class="icon-btn" data-sube="${k}" title="Subir" aria-label="Subir" ${i === 0 ? "disabled" : ""}>${icon("chevup")}</button><button type="button" class="icon-btn" data-baja="${k}" title="Bajar" aria-label="Bajar" ${i === orden.length - 1 ? "disabled" : ""}>${icon("chevdown")}</button></span></li>`).join("")}</ol></section>
@@ -607,26 +644,44 @@ VIEWS.personalizar = (v) => {
       <div class="pr-fila"><span>Color de acento</span><div class="pr-colores">${Object.entries(ACENTOS).map(([k, c]) => `<button type="button" class="pr-color ${P.acento === k ? "on" : ""}" data-acento="${k}" style="--c:${c}" title="${k}" aria-label="Acento ${k}"></button>`).join("")}</div></div>
       <div class="pr-fila"><span>Tamaño del texto</span>${seg("prTexto", [[90, "Pequeño"], [100, "Normal"], [110, "Grande"], [120, "Muy grande"]], P.texto)}</div>
       <div class="pr-fila"><span>Espaciado</span>${seg("prDens", [["comoda", "Cómodo"], ["compacta", "Compacto"]], P.densidad)}</div></section>
-    <section class="pr-card"><h3>Colección</h3>
-      <div class="pr-fila"><span>Nota en las carátulas</span>${seg("prNota", [["final", "Nota final"], ["tuya", "Tu nota"]], P.notaTarjeta)}</div>
-      <p class="dim">La nota final es la mitad tu nota y la mitad la media de las webs (IMDb, FilmAffinity, Letterboxd, SensaCine).</p></section>
   </div>`;
-  const repinta = () => { renderChrome(); VIEWS.personalizar(v); };
+  const y = window.scrollY;
+  const repinta = () => { renderChrome(); VIEWS.personalizar(v); window.scrollTo(0, y); };
+  // lo que cambia el cálculo: se olvidan las predicciones guardadas para que todo salga con lo nuevo
+  const recalcula = (cambios) => { guardarPrefs(cambios); if (typeof PRED !== "undefined") PRED.clear(); if (typeof INI !== "undefined") INI.pool = null; };
+  const segs = { prUmbral: (x) => recalcula({ encantar: +x }), prEscala: (x) => guardarPrefs({ escala: x }), prCartas: (x) => guardarPrefs({ cartas: x }), prNota: (x) => guardarPrefs({ notaTarjeta: x }),
+    prTitulos: (x) => guardarPrefs({ titulos: x }), prFicha: (x) => guardarPrefs({ ficha: x }), prIni: (x) => guardarPrefs({ inicioRuta: x }), prVer: (x) => { guardarPrefs({ cartVer: x }); if (S.cart_) S.cart_.ver = x; },
+    prFranja: (x) => { guardarPrefs({ cartFranja: x }); if (S.cart_) S.cart_.franja = x; }, prTexto: (x) => guardarPrefs({ texto: +x }), prDens: (x) => guardarPrefs({ densidad: x }) };
+  for (const k of WEBS_FINAL) segs["prW-" + k] = (x) => guardarPrefs({ websFinal: { ...(prefs().websFinal || {}), [k]: +x } });
+  for (const [id, fn] of Object.entries(segs)) $$(`[id="${id}"] button`, v).forEach((b) => (b.onclick = () => { fn(b.dataset.v); repinta(); }));
+  const crit = $("#prCrit", v);
+  crit.oninput = () => { $("#prCritTxt", v).textContent = txtCritica(+crit.value); };
+  crit.onchange = () => recalcula({ pesoCritica: +crit.value });
+  const tu = $("#prTu", v);
+  tu.oninput = () => { $("#prTuTxt", v).textContent = `Tu nota ${tu.value} % · webs ${100 - tu.value} %`; };
+  tu.onchange = () => guardarPrefs({ pesoTu: +tu.value });
+  const vetos = () => ({ generos: [], paises: [], directores: [], ...(prefs().vetos || {}) });
+  $$("[data-veto-gen]", v).forEach((b) => (b.onclick = () => { const x = vetos(), g = b.dataset.vetoGen; x.generos = x.generos.includes(g) ? x.generos.filter((y) => y !== g) : [...x.generos, g]; recalcula({ vetos: x }); repinta(); }));
+  $$("[data-quita-veto]", v).forEach((b) => (b.onclick = () => { const [t, val] = b.dataset.quitaVeto.split("|"); const x = vetos(); x[t] = x[t].filter((y) => y !== val); recalcula({ vetos: x }); repinta(); }));
+  $$("[data-add-veto]", v).forEach((b) => {
+    const t = b.dataset.addVeto, inp = $(t === "paises" ? "#prVetoPais" : "#prVetoDir", v);
+    const add = () => { const val = inp.value.trim(); if (!val) return inp.focus(); const x = vetos(); if (!x[t].some((y) => norm(y) === norm(val))) x[t] = [...x[t], val]; recalcula({ vetos: x }); repinta(); };
+    b.onclick = add; inp.onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); add(); } };
+  });
+  $$("[data-carta]", v).forEach((c) => (c.onchange = () => guardarPrefs({ carta: { ...CARTA_BASE, ...(prefs().carta || {}), [c.dataset.carta]: c.checked } })));
+  $$("[data-menu]", v).forEach((c) => (c.onchange = () => { const L = new Set(prefs().ocultos || []); c.checked ? L.delete(c.dataset.menu) : L.add(c.dataset.menu); guardarPrefs({ ocultos: [...L] }); renderChrome(); }));
   $$("[data-sec]", v).forEach((c) => (c.onchange = () => { const L = orden.filter((k) => (k === c.dataset.sec ? c.checked : prefs().inicio2.includes(k))); guardarPrefs({ inicio2: L }); }));
-  const mover = (k, d) => { const L = [...orden], i = L.indexOf(k), j = i + d; if (j < 0 || j >= L.length) return; [L[i], L[j]] = [L[j], L[i]]; guardarPrefs({ inicio2: L.filter((x) => prefs().inicio2.includes(x)) }); VIEWS.personalizar(v); };
+  const mover = (k, d) => { const L = [...orden], i = L.indexOf(k), j = i + d; if (j < 0 || j >= L.length) return; [L[i], L[j]] = [L[j], L[i]]; guardarPrefs({ inicio2: L.filter((x) => prefs().inicio2.includes(x)) }); repinta(); };
   $$("[data-sube]", v).forEach((b) => (b.onclick = () => mover(b.dataset.sube, -1)));
   $$("[data-baja]", v).forEach((b) => (b.onclick = () => mover(b.dataset.baja, 1)));
   $$("[data-acento]", v).forEach((b) => (b.onclick = () => { guardarPrefs({ acento: b.dataset.acento }); repinta(); }));
-  $$("#prTexto button", v).forEach((b) => (b.onclick = () => { guardarPrefs({ texto: +b.dataset.v }); repinta(); }));
-  $$("#prDens button", v).forEach((b) => (b.onclick = () => { guardarPrefs({ densidad: b.dataset.v }); repinta(); }));
-  $$("#prNota button", v).forEach((b) => (b.onclick = () => { guardarPrefs({ notaTarjeta: b.dataset.v }); repinta(); }));
   $$("#prTema button", v).forEach((b) => (b.onclick = () => {
     const t = b.dataset.v;
     if (t) document.documentElement.dataset.theme = t; else delete document.documentElement.dataset.theme;
     try { t ? localStorage.setItem("filora.tema", t) : localStorage.removeItem("filora.tema"); } catch (e) { /* */ }
     repinta();
   }));
-  $("#prReset").onclick = () => { try { localStorage.removeItem("filora.prefs"); } catch (e) { /* */ } prefs.v = null; aplicarPrefs(); repinta(); toast("Personalización como al principio"); };
+  $("#prReset").onclick = () => { try { localStorage.removeItem("filora.prefs"); } catch (e) { /* */ } prefs.v = null; aplicarPrefs(); if (typeof PRED !== "undefined") PRED.clear(); repinta(); toast("Personalización como al principio"); };
 };
 
 // ---------------------------------------------------------------- Series
@@ -648,14 +703,14 @@ function openSerie(id) {
   const rated = S.db.series.filter((x) => x.nota != null).sort((a, b) => b.nota - a.nota);
   const rank = rated.findIndex((x) => x.id === s.id) + 1;
   const parecidas = S.db.series.filter((x) => x.id !== s.id && x.tipo === s.tipo && !!x.animacion === !!s.animacion && x.nota != null).sort((a, b) => b.nota - a.nota).slice(0, 8);
-  const card = (x) => `<div class="pcard" data-serie="${x.id}"><div class="frame">${posterHTML({ ...x, anio: x.anios, generos: serieGen(x) })}${scoreBadge(x.nota)}</div><div class="meta"><div class="t">${esc(x.titulo)}</div><div class="s">${esc(x.anios || "")}</div></div></div>`;
+  const card = (x) => `<div class="pcard" data-serie="${x.id}"><div class="frame">${posterHTML({ ...x, anio: x.anios, generos: serieGen(x) })}${scoreBadge(x.nota)}</div><div class="meta"><div class="t">${esc(tit(x))}</div><div class="s">${esc(x.anios || "")}</div></div></div>`;
   modal(`
     ${s.poster ? `<div class="detail-backdrop"><img src="${esc(s.poster)}" alt="" referrerpolicy="no-referrer"></div>` : ""}
     <div class="sheet-body"><div class="detail">
       <div><div class="poster">${posterHTML({ ...s, anio: s.anios, generos: serieGen(s) })}</div></div>
       <div>
         <div class="eyebrow">${esc(s.tipo || "Serie")}${s.animacion ? " · Animación" : ""}</div>
-        <h2 style="margin-top:8px">${esc(s.titulo)}</h2>
+        <h2 style="margin-top:8px">${esc(tit(s))}</h2>
         <div class="facts">${s.anios ? `<span>${icon("calendar")}${esc(s.anios)}</span>` : ""}${s.pais ? `<span>${icon("globe")}${esc(s.pais)}</span>` : ""}</div>
         <div class="myscore">${scoreBadge(s.nota, "lg")}<div><div class="lbl">Tu nota</div><div class="verdict">${veredicto(s.nota)}</div>
           ${rank ? `<div class="dim" style="font-size:12.5px">Puesto ${rank} de ${rated.length} entre tus series</div>` : ""}</div></div>

@@ -245,6 +245,7 @@ VIEWS.pelicula = async (v, qs, rapida = false) => {
 const hrefPagina = (qs) => `#/pelicula?${qs.toString()}${qs.get("imdb") && !qs.get("pagina") ? "&pagina=1" : ""}`;
 const botonPagina = (qs) => (qs ? `<a class="btn btn-sm fc-pagina" href="${hrefPagina(qs)}" data-pagina data-close>${icon("film")}Página completa</a>` : "");
 function abrirRapida(hash) {
+  if (fichaPagina()) { location.hash = /[?&]pagina=1/.test(hash) ? hash : `${hash}&pagina=1`; return; } // Personalizar: siempre la página completa
   const qs = new URLSearchParams(String(hash).split("?")[1] || "");
   qs.delete("pagina");
   modal(`<div class="sheet-body fc" id="fdRapida"></div>`, "narrow fc-sheet fd-sheet");
