@@ -181,8 +181,11 @@ VIEWS.premios = async (v, qs) => {
   const st = S.premio_;
   const ver = ["edicion", "records", "todos", "mios"].includes(qs.get("ver")) ? qs.get("ver") : "historia";
   const estante = (on) => `<div class="pv-estante">${PREMIOS_ORDEN.map(([k, n]) => `<a class="pr-est ${k === on ? "on" : ""}" href="#/premios?p=${k}" aria-label="${n}">${estatuilla(k)}<span>${n}</span></a>`).join("")}<a class="pr-est pr-est-mios ${on === "mios" ? "on" : ""}" href="#/premios?ver=mios" aria-label="Tus premios">${estatuilla("laurel")}<span>Tus premios</span></a><a class="pr-est pr-est-mas ${on === "todos" || esPremioQ(on) ? "on" : ""}" href="#/premios?ver=todos" aria-label="Todos los premios">${estatuilla("laurel")}<span>${esPremioQ(on) && S.premios[on] ? esc(S.premios[on].nombre) : "Más premios"}</span></a></div>`;
-  if (ver === "todos") { v.innerHTML = estante("todos") + directorioHTML(); directorioEventos(v); return; }
-  if (ver === "mios") { v.innerHTML = estante("mios") + `<div class="mp">${misPremiosHTML(qs)}</div>`; if (typeof mejorarFotos === "function") mejorarFotos(v); return; }
+  const prop = typeof propPremios === "function" ? propPremios(qs) : "actual";
+  const barra = typeof barraPropuestas === "function" ? barraPropuestas(prop, qs) : "";
+  if (ver === "todos") { v.innerHTML = barra + estante("todos") + directorioHTML(); directorioEventos(v); return; }
+  if (ver === "mios") { v.innerHTML = barra + estante("mios") + `<div class="mp">${misPremiosHTML(qs)}</div>`; if (typeof mejorarFotos === "function") mejorarFotos(v); return; }
+  if (prop !== "actual") return premiosPropuesta(v, qs, prop);
   let pq = qs.get("p");
   if (esPremioQ(pq) && localDeQ(pq)) pq = localDeQ(pq);
   // una categoría suelta de Wikidata (desde una persona o una película): al premio al que pertenece
@@ -197,7 +200,7 @@ VIEWS.premios = async (v, qs) => {
   if (id !== st.id) st.anios = 12;
   st.id = id;
   const enlace = (cambios) => { const p = new URLSearchParams({ p: id, ...(st.cat[id] ? { c: st.cat[id] } : {}), ...(ver !== "historia" ? { ver } : {}), ...cambios }); for (const [k, x] of [...p]) if (x === "" || x == null) p.delete(k); return `#/premios?${p}`; };
-  v.innerHTML = `${estante(id)}
+  v.innerHTML = `${barra}${estante(id)}
   <div id="prCuerpo"><div class="cargando"><span class="bobina"></span>${local ? "Abriendo el sobre…" : "Reuniendo su historia en Wikidata (la primera vez tarda un poco)…"}</div></div>`;
   let D;
   try { D = await cargarPremio(id); } catch (e) { $("#prCuerpo").innerHTML = `<div class="empty"><div class="h2">${esc(e.message || "No se pudo cargar")}</div>${local ? "" : "Wikidata no responde. Prueba en un rato."}</div>`; return; }

@@ -1115,7 +1115,7 @@ await prueba("Premios: año a año, una década cada vez, con filtro y tu ganado
     ediciones: { 2025: { Q1: [peli("Anora", "Q10", 1), peli("Cónclave", "Q11")] }, 2024: { Q1: [peli("Oppenheimer", "Q12", 1), peli("Barbie", "Q13")] },
       2012: { Q1: [peli("The Artist", "Q16", 1), peli("Lo imposible", "Q14")] }, 2009: { Q1: [peli("Slumdog Millionaire", "Q17", 1), peli("Milk", "Q18")] } } };
   await p.route("**/data/premios/oscar.json", (r) => r.fulfill({ json: D }));
-  await ir(p, "#/premios?p=oscar");
+  await ir(p, "#/premios?p=oscar&d=actual");
   await p.waitForSelector(".pv-ha2", { timeout: 8000 });
   assert.equal(await p.$(".pv-vistas"), null, "solo una vista");
   const [w, n] = await p.$$eval(".pv-ha2:first-child .pv-w-c, .pv-ha2:first-child .pv-nc-c", (x) => x.slice(0, 2).map((y) => y.getBoundingClientRect().width));
@@ -1126,7 +1126,7 @@ await prueba("Premios: año a año, una década cada vez, con filtro y tu ganado
   await p.waitForFunction(() => document.querySelector(".pv-ha2 .pv-ha-a b")?.textContent === "2012", null, { timeout: 8000 });
   await p.click('[data-pvf="faltan"]');
   await p.waitForFunction(() => document.querySelectorAll(".pv-ha2").length === 1, null, { timeout: 8000 });
-  await ir(p, "#/premios?p=oscar&a=2009");
+  await ir(p, "#/premios?p=oscar&a=2009&d=actual");
   await p.waitForFunction(() => document.querySelector(".pv-ha2.pr-ir .pv-ha-a b")?.textContent === "2009", null, { timeout: 8000 });
 });
 
@@ -1139,7 +1139,7 @@ await prueba("Premios: récords, edición de un año, directorio y cualquier otr
       2022: { Q1: [{ n: "Coda", q: "Q14", g: 1 }], Q2: [per("Ana Gana", "Q50", 0, "Cinco"), per("Carla Primera", "Q52", 1, "Seis")] } } };
   await p.route("**/data/premios/oscar.json", (r) => r.fulfill({ json: D }));
   await p.route("**/data/nacimientos.json", (r) => r.fulfill({ json: { Q50: ["1950-01-10", ""], Q52: ["2010-06-01", ""] } }));
-  await ir(p, "#/premios?p=oscar&ver=records");
+  await ir(p, "#/premios?p=oscar&ver=records&d=actual");
   await p.waitForSelector("#rkEdades .rk-cols", { timeout: 8000 });
   const listas = await p.$$eval(".rk-l", (x) => x.map((l) => [l.querySelector("h3").textContent, l.querySelector(".rk-ol li")?.textContent.replace(/\s+/g, " ")]));
   const de = (t) => (listas.find(([h]) => h === t) || [])[1] || "";
@@ -1158,7 +1158,7 @@ await prueba("Premios: récords, edición de un año, directorio y cualquier otr
   const masP = (top.find(([h]) => h === "Más premios") || [])[1] || "";
   assert.match(masP, /Dani Dirige/);
   assert.doesNotMatch(masP, /Ana Gana|Interpretación · /, "no se mezclan actrices y directores");
-  await ir(p, "#/premios?p=oscar&ver=edicion&a=2023");
+  await ir(p, "#/premios?p=oscar&ver=edicion&a=2023&d=actual");
   await p.waitForSelector(".pe-lista", { timeout: 8000 });
   assert.equal(await p.$$eval(".pe-cat", (x) => x.length), 3, "todas las categorías del año");
   assert.match(await p.textContent(".pv-cat-t"), /2023/);
@@ -1177,12 +1177,48 @@ await prueba("Premios: récords, edición de un año, directorio y cualquier otr
       b({ cat: W + "Q900", s: "s3", x: W + "Q72", xLabel: "La de 2021", tipo: "g", pub: "2021-03-01T00:00:00Z" })] } } });
     return r.fulfill({ json: { results: { bindings: [] } } });
   });
-  await ir(p, "#/premios?p=Q130871");
+  await ir(p, "#/premios?p=Q130871&d=actual");
   await p.waitForSelector(".pv-ha2", { timeout: 8000 });
   assert.match(await p.textContent(".pv-cab h1"), /Berlín/);
   assert.match(await p.textContent(".pv-ha2:first-child"), /2022[\s\S]*Alcarràs/);
   assert.deepEqual(await p.$$eval(".pv-ha2 .pv-ha-a b", (x) => x.map((y) => y.textContent)), ["2022", "2021"]);
   assert.ok(await p.$(".pr-est-mas.on"), "el laurel, sin estatuilla propia");
+});
+
+await prueba("Premios: las 4 propuestas (Gala, Almanaque, Línea del tiempo, Álbum) pintan portada, edición, historia, récords y tú", async (p, e) => {
+  const per = (n, q, g, o) => ({ n, q, h: 1, o: { t: o, q: "F" + q }, ...(g ? { g: 1 } : {}) });
+  const D = { id: "oscar", nombre: "Óscar", desde: 2022, hasta: 2024,
+    categorias: [{ id: "Q1", n: "Óscar a la mejor película", persona: false, total: 4 }, { id: "Q2", n: "Óscar a la mejor actriz", persona: true, total: 4 }],
+    ediciones: { 2024: { Q1: [{ n: "Oppenheimer", q: "Q12", g: 1 }, { n: "Barbie", q: "Q13" }], Q2: [per("Ana Gana", "Q50", 1, "Una"), per("Berta Nunca", "Q51", 0, "Dos")] },
+      2023: { Q1: [{ n: "Todo a la vez", q: "Q14", g: 1 }, { n: "Tár", q: "Q15" }], Q2: [per("Ana Gana", "Q50", 1, "Tres"), per("Berta Nunca", "Q51", 0, "Cuatro")] },
+      2012: { Q1: [{ n: "The Artist", q: "Q16", g: 1 }] } } };
+  const R = { premios: [{ id: "oscar", nombre: "Óscar", desde: 2012, hasta: 2024, ed: 3, cats: 2, cand: 9, principal: "Mejor película", persona: "Mejor actriz",
+    w: [[2012, "The Artist", "", "", "Q16"], [2023, "Todo a la vez", "", "", "Q14"], [2024, "Oppenheimer", "", "", "Q12"]],
+    topPersona: { n: "Ana Gana", q: "Q50", g: 2, c: 2 }, topPeli: { t: "Oppenheimer", q: "Q12", i: "", p: "", a: 2024, g: 7 } }] };
+  await p.route("**/data/premios/oscar.json", (r) => r.fulfill({ json: D }));
+  await p.route("**/data/premios/extra/resumen.json", (r) => r.fulfill({ json: R }));
+  await p.route("**/data/nacimientos.json", (r) => r.fulfill({ json: { Q50: ["1980-01-10", ""] } }));
+  const errores = [];
+  p.on("pageerror", (x) => errores.push(x.message));
+  const cuerpo = { a: ".ga-escenario", b: ".al-toc", c: ".lt-crono-p", d: ".ab-estante" };
+  const paginas = { a: [".ga-sobre", ".ga-pasillo", ".ga-podio", ".ga-palco"], b: [".al-matriz", ".al-entradas", ".al-programa", ".al-datos", ".al-cuaderno"], c: [".lt-calor", ".lt-gbar", ".lt-tiles", ".lt-anillo"], d: [".ab-pagina", ".ab-sobre", ".ab-cartas", ".ab-logros"] };
+  const vistas = { a: ["", "historia", "records", "tu"], b: ["", "historia", "edicion", "records", "tu"], c: ["", "edicion", "records", "tu"], d: ["", "edicion", "records", "tu"] };
+  for (const d of "abcd") {
+    await ir(p, `#/premios?d=${d}`);
+    await p.waitForSelector(cuerpo[d], { timeout: 8000 });
+    assert.ok(await p.$(`.pp-props a.on[href*="d=${d}"]`), `${d}: el selector marca la propuesta`);
+    assert.match(await p.textContent(`.pp-${d}`), /Oppenheimer/, `${d}: la portada usa el resumen`);
+    for (const [k, ver] of vistas[d].entries()) {
+      await ir(p, `#/premios?p=oscar&d=${d}${ver ? `&ver=${ver}` : ""}`);
+      await p.waitForSelector(paginas[d][k], { timeout: 8000 });
+    }
+  }
+  // la elección se recuerda y «La de ahora» sigue disponible
+  await ir(p, "#/premios?p=oscar");
+  await p.waitForSelector(".ab-pagina", { timeout: 8000 });
+  await ir(p, "#/premios?p=oscar&d=actual");
+  await p.waitForSelector(".pv-ha2", { timeout: 8000 });
+  assert.deepEqual(errores, [], "sin errores de JavaScript");
 });
 
 await prueba("Afinidad mitad y mitad y test de gustos: los pulgares cambian la mitad «para ti»", async (p, e) => {
