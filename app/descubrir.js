@@ -744,6 +744,7 @@ VIEWS.ajustes = (v) => {
   v.innerHTML = `
   <div class="page-head"><div><h1 class="h1">Ajustes</h1></div></div>
   <div class="settings">
+    <div class="card sl" id="salud" style="grid-column:1/-1"><h3>${icon("target")} Estado de Filora</h3><div id="slBox">${saludHTML(S.salud)}</div></div>
     <div class="card"><h3>${icon("download")} Tu Excel</h3><p>Cada cambio que haces aquí regenera <code>Filora.xlsx</code> en la carpeta de la app, con hojas de resumen, películas, series, UCM, pendientes y estrenos.</p>
       ${e.excel_error ? `<p style="color:var(--gold)">⚠ ${esc(e.excel_error)}</p>` : ""}
       <div class="acts"><a class="btn btn-primary" href="/api/excel">${icon("download")}Descargar Excel</a><button class="btn" id="xRegen">${icon("refresh")}Regenerar</button></div></div>
@@ -778,6 +779,7 @@ VIEWS.ajustes = (v) => {
   };
   $("#ghNow").onclick = async () => { const r = await api("sync", { method: "POST" }); await refreshDB(); toast(r.ok ? "Sincronizado" : r.sync, r.ok ? "check" : "x"); VIEWS.ajustes(v); };
   pintarCompletar();
+  pintarSalud($("#slBox"));
   $("#webSave").onclick = async () => { const w = $("#webLocal").value.trim(); await api("config", { method: "POST", body: { web: w || null } }); await refreshDB(); toast("Dirección guardada"); VIEWS.ajustes(v); };
   $("#syncNow").onclick = async () => { const r = await api("sync", { method: "POST" }); await loadAll(); toast(r.ok ? "Sincronizado con la web" : r.sync, r.ok ? "check" : "x"); VIEWS.ajustes(v); };
 };

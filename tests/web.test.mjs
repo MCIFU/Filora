@@ -94,6 +94,7 @@ async function preparar(pagina, estado) {
     if (ruta === "plataformas") return r.fulfill({ json: /sociedad/i.test(q.get("t")) ? [{ plataforma: "Netflix", tipo: "suscripcion" }] : [] });
     if (ruta === "notas") return r.fulfill({ json: q.get("fa") === "400700" ? { fa: { v: 5.3, n: 40000 }, lb: { v: 2.9, n: 90000 } } : {} });
     if (ruta === "demanda") return r.fulfill({ json: { ok: true } });
+    if (ruta === "salud") { if (m === "POST") estado.saludPost = (estado.saludPost || 0) + 1; return r.fulfill({ json: estado.salud || { comprobado: "2026-12-08T10:00:00", fuentes: [], problemas: 0, avisos: 0 } }); }
     if (ruta === "db") return estado.lento ? setTimeout(() => r.fulfill({ json: estado.db }), 3000) : r.fulfill({ json: estado.db });
     if (ruta === "peliculas" && m === "POST") { const b = JSON.parse(r.request().postData()); estado.post = b; const p = { ...b, id: "p9", "añadido": new Date().toISOString() }; estado.db.peliculas.push(p); return r.fulfill({ json: p }); }
     if (ruta === "sync" && m === "POST") { const b = JSON.parse(r.request().postData()); for (const col of ["peliculas", "series", "pendientes"]) for (const it of b[col] || []) { const i = estado.db[col].findIndex((x) => x.id === it.id); if (i >= 0) estado.db[col][i] = it; else estado.db[col].push(it); } estado.syncs = (estado.syncs || 0) + 1; return r.fulfill({ json: estado.db }); }
@@ -899,6 +900,33 @@ await prueba("Listas A «Estantería»: portada, una lista con puestos y filtros
   await p.click(".lsa-c:first-child [data-lspend]");
   await p.waitForTimeout(400);
   assert.equal(e.db.pendientes.length, antes + 1, "una sola vez");
+});
+
+await prueba("Estado de Filora: aviso al abrir si una web lleva días sin funcionar, panel en Ajustes y comprobar ahora", async (p, e) => {
+  const hace = (h) => new Date(Date.now() - h * 3600000).toISOString().slice(0, 19);
+  e.salud = { comprobado: hace(1), version: "abc1234 2026-12-08", problemas: 1, avisos: 1, informe: "Estado de Filora\n[FALLA] FilmAffinity: …", fuentes: [
+    { id: "filmaffinity", nombre: "FilmAffinity", uso: "Nota de FilmAffinity y nota de las webs", estado: "fallo", detalle: "La ficha responde pero no se puede leer la nota: la web ha cambiado su página", seguidos: 3, desde: hace(50), hist: [["2026-12-06T10:00", "ok"], ["2026-12-07T10:00", "fallo"], ["2026-12-08T10:00", "fallo"]], pasivo: { ok: 0, vacio: 7, error: 0 } },
+    { id: "wikidata", nombre: "Wikidata", uso: "Fichas, reparto, premios", estado: "aviso", detalle: "Responde, pero nos frena", error: "429 · demasiadas peticiones: la web nos frena un rato", seguidos: 1, desde: hace(1), hist: [] },
+    { id: "imdb", nombre: "IMDb · buscador", uso: "Buscador", estado: "ok", detalle: "Encuentra «Parasite» con cartel", hist: [["2026-12-08T10:00", "ok"]] },
+    { id: "github", nombre: "Sincronización con GitHub", uso: "Tu colección en el móvil", estado: "off", detalle: "Sin configurar" }] };
+  await modoPC(p, e); // solo en el PC: la web publicada no tiene /api/salud
+  await p.goto(`${BASE}/#/inicio`);
+  await p.waitForFunction(() => /FilmAffinity no funciona desde hace 2 días/.test(document.querySelector("#toast:not([hidden])")?.textContent || ""), null, { timeout: 10000 });
+  assert.ok(await p.$('a[href="#/ajustes"].sl-marca'), "punto en el menú mientras siga roto");
+  await p.click("#toast");
+  await p.waitForSelector("#salud .sl-lista", { timeout: 8000 });
+  const t = await p.textContent("#salud");
+  assert.match(t, /Hay 1 cosa que no funciona y 1 con aviso/);
+  assert.match(t, /No funciona · desde hace 2 días/);
+  assert.match(t, /Hoy: 0 lecturas buenas · 7 fallidas/);
+  assert.match(t, /ha cambiado su página y Filora ya no sabe leerla/, "qué hacer");
+  assert.match(t, /se arregla solo en unas horas/, "429: esperar");
+  assert.equal(await p.$$eval("#salud > div > .sl-lista > .sl-f", (x) => x.length), 2, "a la vista solo lo que falla");
+  assert.equal(await p.$eval(".sl-resto", (d) => d.open), false, "lo que funciona, plegado");
+  e.salud = { ...e.salud, problemas: 0, avisos: 0, fuentes: e.salud.fuentes.map((f) => ({ ...f, estado: f.estado === "off" ? "off" : "ok", seguidos: 0, desde: null, error: null })) };
+  await p.click("#slYa");
+  await p.waitForFunction(() => /Todo funciona/.test(document.querySelector("#salud .sl-frase")?.textContent || ""), null, { timeout: 8000 });
+  assert.equal(e.saludPost, 1, "«Comprobar ahora» pide al PC una comprobación nueva");
 });
 
 await prueba("Colección: filtro por año concreto y por año en que la viste", async (p) => {

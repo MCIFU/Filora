@@ -16,6 +16,7 @@ import urllib.parse
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
+import salud
 import taquilla
 
 UA = "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/140 Safari/537.36"
@@ -141,15 +142,20 @@ def notas_externas(fa=None, lb=None, ac=None):
         "sc": ac and (f"https://www.sensacine.com/peliculas/pelicula-{ac}/", leer_sc),
     }.items() if v}
 
-    def una(par):
-        url, leer = par
+    FUENTE = {"fa": "filmaffinity", "lb": "letterboxd", "sc": "sensacine"}
+
+    def una(kv):
+        k, (url, leer) = kv
         try:
-            return leer(_get(url, timeout=10))
-        except Exception:
+            r = leer(_get(url, timeout=10))
+        except Exception as e:
+            salud.anotar(FUENTE[k], "error", e)  # el panel «Estado de Filora» avisa si hoy no sale ninguna
             return None
+        salud.anotar(FUENTE[k], "ok" if r else "vacio", None if r else "la página no trae la nota (¿ha cambiado?)")
+        return r
 
     with ThreadPoolExecutor(max_workers=3) as ex:
-        res = dict(zip(tareas, ex.map(una, tareas.values())))
+        res = dict(zip(tareas, ex.map(una, tareas.items())))
     return {k: v for k, v in res.items() if v}
 
 
@@ -238,7 +244,15 @@ def ids_notas(titulo=None, anio=None, imdb=None, tiene=None):
 def taquilla_imdb(imdb):
     if not re.fullmatch(r"tt\d+", str(imdb or "")):
         return {}
-    return cacheado(f"taq|{imdb}", 24 * 7, lambda: {k: v for k, v in (taquilla.consultar(imdb) or {}).items() if v})
+    def pedir():
+        try:
+            r = taquilla.consultar(imdb)
+        except Exception as e:
+            salud.anotar("boxofficemojo", "error", e)
+            raise
+        salud.anotar("boxofficemojo", "ok")  # sin ficha (None) también es una respuesta válida
+        return {k: v for k, v in (r or {}).items() if v}
+    return cacheado(f"taq|{imdb}", 24 * 7, pedir)
 
 
 def taquilla_detalle(imdb):
@@ -314,10 +328,15 @@ def _jw(query, variables=None):
     req = urllib.request.Request("https://apis.justwatch.com/graphql", method="POST",
                                  data=json.dumps({"query": query, "variables": variables or {}}).encode(),
                                  headers={"Content-Type": "application/json", "User-Agent": "Mozilla/5.0"})
-    with urllib.request.urlopen(req, timeout=20) as r:
-        d = json.loads(r.read().decode("utf-8"))
-    if d.get("errors"):
-        raise RuntimeError(d["errors"][0].get("message"))
+    try:
+        with urllib.request.urlopen(req, timeout=20) as r:
+            d = json.loads(r.read().decode("utf-8"))
+        if d.get("errors"):
+            raise RuntimeError(d["errors"][0].get("message"))
+    except Exception as e:
+        salud.anotar("justwatch", "error", e)
+        raise
+    salud.anotar("justwatch", "ok")
     return d["data"]
 
 

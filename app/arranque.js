@@ -139,6 +139,7 @@ function leerCopia() {
 }
 addEventListener("visibilitychange", () => { if (document.visibilityState === "hidden") guardarCopia(); });
 (async function init() {
+  setTimeout(avisoSalud, 4000); // Estado de Filora: aviso si alguna web lleva días sin funcionar (solo en el PC)
   const copia = leerCopia();
   if (copia) {
     S.db = copia.db; S.est = copia.est; S.cat = copia.cat; S.cartTodo = copia.cart || { cines: [] }; S.prof = null;

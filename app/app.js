@@ -665,6 +665,7 @@ function renderChrome() {
   const counts = { coleccion: S.db.peliculas.length, pendientes: S.db.pendientes.length, series: S.db.series.length };
   $("#nav").innerHTML = navItems().map(([k, l, ic]) => `<a href="#/${k}" class="${r === k ? "on" : ""}">${icon(ic)}<span>${l}</span>${counts[k] != null ? `<span class="count">${counts[k]}</span>` : ""}</a>`).join("")
     + `<a href="#" data-more class="nav-more">Más</a>`;
+  if (S.salud && typeof marcarSalud === "function") marcarSalud((S.salud.fuentes || []).filter((f) => f.estado === "fallo" && (f.seguidos || 0) >= 2).length);
   const TAB = ro() ? { inicio: "Inicio", cartelera: "Cartelera", coleccion: "Colección", estrenos: "Estrenos" }
     : { inicio: "Inicio", anadir: "Añadir", cartelera: "Cartelera", coleccion: "Colección" };
   const enTab = Object.keys(TAB).includes(r);

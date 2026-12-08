@@ -11,6 +11,7 @@ import mimetypes
 import os
 import re
 import shutil
+import subprocess
 import sys
 import threading
 import time
@@ -34,6 +35,7 @@ import notasweb  # noqa: E402
 import icaa  # noqa: E402
 import github_sync  # noqa: E402
 import wiki  # noqa: E402
+import salud  # noqa: E402
 from rutas import BACKUPS, CFG_PATH, DATA, DB_PATH, asegurar_db  # noqa: E402
 
 APP = ROOT / "app"
@@ -560,6 +562,10 @@ class Handler(BaseHTTPRequestHandler):
             if parts[1:] == ["actualizar"]:
                 return self.send_json({**(read_json(ACT_PATH, {}) or {}), "ahora": STATE.get("actualizando"), "paso": STATE.get("actualizando_paso"),
                                        "toca": nivel_que_toca(), "tarea": STATE.get("tarea")})
+            if parts[1:] == ["salud"]:  # Estado de Filora: cada web de la que depende y desde cuándo falla
+                r = salud.resumen(SALUD_PATH)
+                v = version()
+                return self.send_json({**r, "version": v, "informe": salud.informe(r, v)})
             if parts[1:] == ["estrenos"]:
                 return self.send_json(read_json(EST_PATH, {"estrenos": [], "cines": []}))
             if parts[1:] == ["cartelera"]:
@@ -640,6 +646,12 @@ class Handler(BaseHTTPRequestHandler):
         try:
             if parts[:1] != ["api"]:
                 return self.send_json({"error": "no encontrado"}, 404)
+            if parts[1:] == ["salud"]:  # «Comprobar ahora» (tarda 10-40 s: todas a la vez)
+                solo = self.body().get("solo")
+                comprobar_salud(solo if isinstance(solo, list) else None)
+                r = salud.resumen(SALUD_PATH)
+                v = version()
+                return self.send_json({**r, "version": v, "informe": salud.informe(r, v)})
             if parts[1:] == ["config"]:
                 cfg = read_json(CFG_PATH, {}) or {}
                 cfg.update({k: v for k, v in self.body().items() if v is not None})
@@ -819,6 +831,36 @@ def taquilla_al_dia(viejas=None, limite=200):
 #   semanal · + taquilla de lo reciente, notas de IMDb y datos/carteles que falten (media hora)
 #   mensual · + notas web y taquilla de TODA la colección y limpieza de copias     (una o dos horas)
 ACT_PATH = CFG_PATH.parent / "actualizaciones.json"
+SALUD_PATH = CFG_PATH.parent / "salud.json"
+
+
+def comprobar_salud(solo=None):
+    """Estado de Filora (tools/salud.py): prueba cada web con una película de referencia y guarda el resultado."""
+    cfg = read_json(CFG_PATH, {}) or {}
+    try:
+        salud.relanzar_robot(ROOT, cfg, SALUD_PATH)
+    except Exception:
+        pass
+    return salud.comprobar(ROOT, cfg, read_json(ACT_PATH, {}) or {}, STATE, cfg.get("web") or WEB, SALUD_PATH, solo)
+
+
+def version():
+    try:
+        r = subprocess.run(["git", "log", "-1", "--format=%h %cs"], cwd=ROOT, capture_output=True, text=True, timeout=5)
+        return r.stdout.strip()
+    except Exception:
+        return ""
+
+
+def salud_al_arrancar():
+    """Al arrancar: si la última comprobación tiene más de 12 horas, se repite por detrás."""
+    time.sleep(90)
+    h = salud._horas(salud.leer(SALUD_PATH).get("comprobado"))
+    if h is None or h > 12:
+        try:
+            comprobar_salud()
+        except Exception as e:
+            print(f"  Estado de Filora: {e}")
 CADA = {"diaria": 1, "semanal": 7, "mensual": 30}
 
 
@@ -1011,7 +1053,7 @@ def actualizar(nivel="auto"):
                       ("datos y carteles que faltan", lambda: datos_que_faltan(400 if nivel == "mensual" else 60))]
         if nivel == "mensual":
             pasos += [("limpieza de copias", lambda: wmcache.limpiar(60))]
-        hechos = []
+        hechos, fallidos = [], []
         for nombre, fn in pasos:
             STATE["actualizando_paso"] = nombre
             try:
@@ -1019,6 +1061,7 @@ def actualizar(nivel="auto"):
                 hechos.append(nombre)
             except Exception as e:
                 print(f"  Actualización ({nombre}): {e}")
+                fallidos.append([nombre, str(e)[:160]])
         hechas = read_json(ACT_PATH, {}) or {}
         hechas[nivel] = datetime.now().isoformat(timespec="seconds")
         if nivel == "mensual":
@@ -1026,7 +1069,13 @@ def actualizar(nivel="auto"):
         elif nivel == "semanal":
             hechas["diaria"] = hechas[nivel]
         hechas["ultima"] = {"nivel": nivel, "fin": hechas[nivel], "pasos": hechos}
+        hechas["fallidos"] = fallidos
         ACT_PATH.write_text(json.dumps(hechas, ensure_ascii=False, indent=1), encoding="utf-8")
+        STATE["actualizando_paso"] = "comprobar las webs"
+        try:
+            comprobar_salud()
+        except Exception as e:
+            print(f"  Estado de Filora: {e}")
         try:
             sincronizar_todo()
         except Exception:
@@ -1135,6 +1184,7 @@ def main():
     threading.Thread(target=hilo_excel, daemon=True).start()
     threading.Thread(target=programar_tarea, daemon=True).start()
     threading.Thread(target=primera_actualizacion, daemon=True).start()
+    threading.Thread(target=salud_al_arrancar, daemon=True).start()
     srv = Servidor(("127.0.0.1", PORT), Handler)
     url = f"http://localhost:{PORT}"
     print(f"\n  Filora en marcha → {url}\n  (Cierra esta ventana para apagarla)\n")

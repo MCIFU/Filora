@@ -3598,3 +3598,33 @@ td .pz-gana { position: static; display: inline-grid; width: 20px; height: 20px;
 :is(.lsa-ord, .lsa-c).arr { opacity: .4; }
 :is(.lsa-ord, .lsa-c).arr-sobre { outline: 2px dashed var(--bombilla); outline-offset: 4px; }
 @media (hover: none) { .lsa-ord .lsa-bt { opacity: 1; } }
+
+/* Estado de Filora (dic-2026; app/salud.js) */
+.sl-frase { font-size: 17px; margin: 0 0 12px; display: flex; flex-wrap: wrap; gap: 4px 12px; align-items: baseline; }
+.sl-frase.bien { color: var(--salida); } .sl-frase.av { color: var(--bombilla); } .sl-frase.mal { color: var(--telon); }
+.sl-frase .dim { font-size: 13px; color: var(--papel-3); }
+.sl-lista { list-style: none; margin: 18px 0 0; padding: 0; border-top: 1px solid var(--linea, rgba(239,234,255,.14)); }
+.sl-f { display: grid; grid-template-columns: 14px minmax(160px, 260px) minmax(0, 1fr) auto; gap: 6px 16px; align-items: start; padding: 12px 0; border-bottom: 1px solid var(--linea, rgba(239,234,255,.14)); }
+.sl-luz { width: 12px; height: 12px; border-radius: 50%; margin-top: 4px; background: var(--papel-3); }
+.sl-f.sl-ok .sl-luz { background: var(--salida); }
+.sl-f.sl-aviso .sl-luz { background: var(--bombilla); }
+.sl-f.sl-fallo .sl-luz { background: var(--telon); box-shadow: 0 0 0 4px rgba(255,107,74,.18); }
+.sl-f.sl-off .sl-luz, .sl-f.sl-nuevo .sl-luz { background: none; border: 2px solid var(--papel-3); }
+.sl-n { display: grid; gap: 2px; min-width: 0; } .sl-n b { font-size: 15px; } .sl-n small { color: var(--papel-3); font-size: 12.5px; line-height: 1.35; }
+.sl-d { display: grid; gap: 3px; min-width: 0; font-size: 14px; overflow-wrap: anywhere; }
+.sl-d .sl-est { font: 700 12px/1.2 var(--creditos, inherit); text-transform: uppercase; letter-spacing: .06em; color: var(--papel-3); }
+.sl-fallo .sl-est { color: var(--telon); } .sl-aviso .sl-est { color: var(--bombilla); } .sl-ok .sl-est { color: var(--salida); }
+.sl-d i { color: var(--papel-3); font-style: normal; } .sl-d small { color: var(--papel-3); font-size: 12.5px; }
+.sl-d em { font-style: normal; border-left: 3px solid var(--telon); padding-left: 9px; margin-top: 3px; }
+.sl-aviso .sl-d em { border-color: var(--bombilla); }
+.sl-hist { display: flex; gap: 2px; align-items: flex-end; height: 22px; margin-top: 2px; }
+.sl-hist i { width: 5px; height: 100%; background: var(--papel-3); opacity: .35; }
+.sl-hist i.sl-ok { background: var(--salida); opacity: .85; } .sl-hist i.sl-aviso { background: var(--bombilla); opacity: 1; height: 70%; } .sl-hist i.sl-fallo { background: var(--telon); opacity: 1; height: 45%; }
+.sl-resto { margin-top: 14px; } .sl-resto summary { cursor: pointer; color: var(--papel-3); font-size: 14px; padding: 6px 0; }
+.sl-resto .sl-lista { margin-top: 8px; }
+.settings .sl-pie { font-size: 12.5px; margin-top: 12px; max-width: 80ch; }
+a.sl-marca { position: relative; } a.sl-marca::before { content: ""; position: absolute; top: 6px; right: 4px; width: 8px; height: 8px; border-radius: 50%; background: var(--telon); }
+@media (max-width: 760px) {
+  .sl-f { grid-template-columns: 14px minmax(0, 1fr); }
+  .sl-d, .sl-hist { grid-column: 2; }
+}

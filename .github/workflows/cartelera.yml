@@ -2,7 +2,7 @@ name: Actualizar cartelera y estrenos
 
 on:
   schedule:
-    - cron: "0 5-20/3 * * *"   # cada 3 horas de 07:00 a 22:00 (hora de España en verano)
+    - cron: "17 5-20/3 * * *"  # cada 3 horas de 07:17 a 22:17 (hora de España en verano); en el minuto 0 GitHub se salta muchas
   workflow_dispatch:            # a mano, o desde la web cuando alguien elige un cine nuevo
     inputs:
       cines:
