@@ -257,7 +257,25 @@
 "Aventura",
 "Fantasía"
 ],
-"poster": "https://pics.filmaffinity.com/the_odyssey-225588139-mmed.jpg"
+"poster": "https://pics.filmaffinity.com/the_odyssey-225588139-mmed.jpg",
+"duracion": 172,
+"nota": [
+7.5,
+33377
+],
+"crit": [
+5,
+2,
+0
+],
+"premios": [
+"2026: Premios Globos de Oro: 9 nominaciones",
+"2026: Asociación de Críticos Norteamericanos (NBR): Mejor fotografía. 2 nominaciones",
+"2026: Asociación de Críticos de Los Ángeles (LAFCA): Nominada a Mejor interpretación de reparto.",
+"2026: Critics Choice Awards: 19 nominaciones",
+"2026: American Film Institute (AFI): Nominada a Top 10 - Mejores películas del año (por orden alfabético)."
+],
+"nota_t": "2026-12-09"
 },
 "835259": {
 "director": "John Lasseter",
@@ -2050,14 +2068,15 @@
 "poster": "https://pics.filmaffinity.com/gourou-619843359-mmed.jpg",
 "nota": [
 6.0,
-52
+58
 ],
 "crit": [
 0,
 1,
 0
 ],
-"nota_t": "2026-12-01"
+"nota_t": "2026-12-09",
+"duracion": 126
 },
 "970668": {
 "director": "Andy Serkis",
@@ -2167,9 +2186,10 @@
 "crit": [
 1,
 1,
-1
+3
 ],
-"nota_t": "2026-12-01"
+"nota_t": "2026-12-09",
+"duracion": 95
 },
 "385436": {
 "director": "Meritxell Colell",
@@ -2358,14 +2378,15 @@
 "poster": "https://pics.filmaffinity.com/the_holiday-810135804-mmed.jpg",
 "nota": [
 6.0,
-38205
+38309
 ],
 "crit": [
 2,
 2,
 3
 ],
-"nota_t": "2026-12-01"
+"nota_t": "2026-12-09",
+"duracion": 138
 },
 "192554": {
 "director": "John G. Avildsen",
@@ -2791,7 +2812,8 @@
 "Romance"
 ],
 "poster": "https://pics.filmaffinity.com/dos_dos-493842841-mmed.jpg",
-"nota_t": "2026-12-01"
+"nota_t": "2026-12-09",
+"duracion": 85
 },
 "979095": {
 "director": "Andrey Zvyagintsev",
