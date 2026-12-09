@@ -91,7 +91,7 @@ function paramsPorVer(extra = {}) {
 // pendientes, tus cines y los próximos estrenos, en el mismo formato
 function fuentesPropias() {
   const e = S.exp, out = [], hoy = todayISO();
-  if (e.pend) for (const w of S.db.pendientes || []) if (!String(w.id).startsWith("tmp")) out.push({ ...w, pend: w.id, pl: ((w.plataformas || {}).l || []).map((x) => ({ k: kPlat(x.plataforma), t: x.tipo, pr: x.precio })).filter((x) => x.k), fuente: "pend" });
+  if (e.pend) for (const w of S.db.pendientes || []) if (!w.serie && !String(w.id).startsWith("tmp")) out.push({ ...w, pend: w.id, pl: ((w.plataformas || {}).l || []).map((x) => ({ k: kPlat(x.plataforma), t: x.tipo, pr: x.precio })).filter((x) => x.k), fuente: "pend" });
   if (e.cines && typeof carteleraIdx === "function" && S.cart) for (const c of carteleraIdx().values()) out.push({ titulo: c.titulo, tituloOriginal: c.original, anio: c.anio, poster: c.poster, generos: c.generos || [], director: c.director, pais: c.pais, fa: c.fa, ids: { filmaffinity: c.fa }, faNota: c.faNota, faCrit: c.faCrit, premios: c.premios, enCines: c.cines.map((x) => x.nombre), fuente: "cine" });
   if (e.prox) for (const x of (S.est && S.est.estrenos) || []) if (x.fecha > hoy) out.push({ titulo: x.titulo, tituloOriginal: x.original, anio: +x.fecha.slice(0, 4), poster: x.poster, generos: x.generos || [], director: x.director, pais: x.pais, fa: x.fa, ids: { filmaffinity: x.fa }, faNota: x.faNota, estreno: x.fecha, duracion: x.duracion, fuente: "prox" });
   return out;

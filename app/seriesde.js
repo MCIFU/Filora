@@ -69,12 +69,28 @@ async function prepararSeries(L, listo, vivo = () => true) {
 }
 
 // la carátula: tu nota (o nota final) si la has visto; si no, la de IMDb
+// ¿Ya está en tus pendientes? (por id de IMDb o por título y año)
+function serieEnPendientes(x) {
+  const imdb = (x.ids || {}).imdb || x.i;
+  return (S.db.pendientes || []).some((w) => w.serie && ((imdb && (w.ids || {}).imdb === imdb) || (norm(w.titulo) === norm(x.titulo || x.t) && (!w.anio || !x.anio || Math.abs(w.anio - x.anio) <= 1))));
+}
+const SD_IDX = new Map(); // Q → serie de la pestaña, para el botón «A pendientes»
+document.addEventListener("click", async (e) => {
+  const b = e.target.closest("[data-sdpend]");
+  if (!b) return;
+  e.preventDefault(); e.stopPropagation();
+  const x = SD_IDX.get(b.dataset.sdpend);
+  if (!x || b.classList.contains("on")) return;
+  b.classList.add("on");
+  await addPending({ titulo: x.t, anio: x.desde, anios: aniosSerie(x), tipo: x.mini ? "Miniserie" : "Serie", serie: true, poster: x.poster || null,
+    ids: { ...(x.i ? { imdb: x.i } : {}), wikidata: x.q } }, x._de ? `Desde la página de ${x._de}` : "Desde sus series");
+});
 function serieCartaP(x, tipo) {
   const href = `#/pelicula?q=${x.q}${x.mia ? `&serie=${x.mia.id}` : ""}`;
   const fin = x.mia && x.mia.nota != null ? (prefs().notaTarjeta !== "tuya" && notasWebDe(x.mia).length ? notaFinal(x.mia) : x.mia.nota) : null;
   const badge = fin != null ? scoreBadge(fin) : x.imdb ? `<span class="sd-imdb" data-tip="IMDb · ${esc(votos(x.imdb[1]))}">${fmt1(x.imdb[0])}</span>` : "";
   const sub = [aniosSerie(x), x.mini ? "Miniserie" : x.temps ? plural(x.temps, "temporada", "temporadas") : "", tipo === "persona" || x.roles.length > 1 || x.roles[0] !== "Emisión" ? x.roles.join(" · ") : ""].filter(Boolean).join(" · ");
-  return `<a class="pcard sd-carta${x.mia ? " sd-mia" : ""}" href="${href}"><div class="frame">${posterHTML({ titulo: x.t, anio: x.desde, poster: x.poster })}${badge}${x.mia ? `<span class="sd-vista" title="La has visto">${icon("check")}</span>` : ""}</div>
+  return `<a class="pcard sd-carta${x.mia ? " sd-mia" : ""}" href="${href}"><div class="frame">${posterHTML({ titulo: x.t, anio: x.desde, poster: x.poster })}${badge}${x.mia ? `<span class="sd-vista" title="La has visto">${icon("check")}</span>` : ro() ? "" : `<button class="icon-btn sd-pend ${serieEnPendientes({ t: x.t, anio: x.desde, i: x.i }) ? "on" : ""}" data-sdpend="${x.q}" title="A pendientes" aria-label="Guardar en pendientes">${icon("bookmark")}</button>`}</div>
     <div class="meta"><div class="t">${esc(x.t)}</div><div class="s">${esc(sub)}</div></div></a>`;
 }
 
@@ -82,6 +98,7 @@ function serieCartaP(x, tipo) {
 function seriesPanelHTML(L, st, tipo, nombre) {
   if (!L) return `<div class="pz-cargando">Cargando sus series…</div>`;
   if (!L.length) return `<div class="empty"><div class="h2">Sin series</div>Wikidata no tiene series de ${esc(nombre || "esta ficha")}.</div>`;
+  for (const x of L) SD_IDX.set(x.q, Object.assign(x, { _de: nombre || "" }));
   const roles = [...new Set(L.flatMap((x) => x.roles))];
   const sd = (st.sd = st.sd || { rol: "", ver: "", orden: tipo === "persona" ? "anio" : "fama" });
   if (sd.rol && !roles.includes(sd.rol)) sd.rol = "";

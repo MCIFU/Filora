@@ -58,7 +58,9 @@ document.addEventListener("click", async (e) => {
   }
   if (d.relwant) { const x = S.est.estrenos.find((y) => y.fecha + "|" + y.titulo === d.relwant); await addPending({ ...x, anio: +x.fecha.slice(0, 4), estreno: x.fecha }, `Estreno en cines el ${fechaLarga(x.fecha)}`); if ($("#modal").hidden) { render._keep = true; render(); } else closeModal(); return; }
   if (d.relseen) { const x = S.est.estrenos.find((y) => y.fecha + "|" + y.titulo === d.relseen); return openForm(null, { titulo: x.titulo, tituloOriginal: x.original || null, anio: +x.fecha.slice(0, 4), director: x.director || "", pais: x.pais || "", generos: x.generos || [], saga: x.saga || "", poster: x.poster || null, lugar: (S.est.cines || [])[0]?.nombre || "" }); }
-  if (d.wseen) { const w = S.db.pendientes.find((x) => x.id === d.wseen); return openForm(null, { titulo: w.titulo, tituloOriginal: w.tituloOriginal || null, anio: w.anio || "", _pendiente: w.id }); }
+  if (d.wseen) { const w = S.db.pendientes.find((x) => x.id === d.wseen);
+    if (w.serie) return openSerieForm(null, { titulo: w.titulo, anios: w.anios || (w.anio ? String(w.anio) : ""), tipo: w.tipo || "Serie", pais: w.pais || "", poster: w.poster || null, ids: w.ids || {}, _pendiente: w.id });
+    return openForm(null, { titulo: w.titulo, tituloOriginal: w.tituloOriginal || null, anio: w.anio || "", _pendiente: w.id }); }
   if (d.wdel && String(d.wdel).startsWith("tmp")) return; // aún guardándose
   if (d.wdel) { const w = S.db.pendientes.find((x) => x.id === d.wdel); S.db.pendientes = S.db.pendientes.filter((x) => x.id !== d.wdel); render._keep = true; render();
     toast(`«${w ? w.titulo : "Película"}» quitada de pendientes`, "x"); enFondo(api(`pendientes/${d.wdel}`, { method: "DELETE" }), "No se pudo quitar"); return; }

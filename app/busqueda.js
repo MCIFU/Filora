@@ -507,6 +507,9 @@ VIEWS.buscar = (v, qs) => {
   };
   const BQS = new Map();
   v.onclick = (e) => {
+    const p = e.target.closest("[data-bqspend]");
+    if (p) { e.preventDefault(); e.stopPropagation(); const x = BQS.get(p.dataset.bqspend); if (!x || p.classList.contains("on")) return;
+      p.classList.add("on"); addPending({ titulo: x.titulo, anios: x.anios, tipo: x.tipo, serie: true, poster: x.poster, ids: { imdb: x.imdb } }, "Desde el buscador"); return; }
     const b = e.target.closest("[data-bqserie]");
     if (!b) return;
     e.preventDefault(); e.stopPropagation();
@@ -527,7 +530,7 @@ VIEWS.buscar = (v, qs) => {
       webS.forEach((x) => BQS.set(x.imdb, x));
       const series = webS.length ? `<div class="posters">${webS.map((x) => `<div class="pcard bq-serie"><a class="frame" href="#/pelicula?imdb=${x.imdb}" title="Ver su ficha">${posterHTML({ titulo: x.titulo, poster: x.poster, anio: x.anios })}<span class="pronto">${esc(x.tipo)}</span></a>
         <div class="meta"><div class="t">${esc(x.titulo)}</div><div class="s">${esc([x.anios, x.reparto].filter(Boolean).join(" · "))}</div>
-        <button class="btn btn-sm bq-add" data-bqserie="${esc(x.imdb)}">${icon("plus")}La he visto</button></div></div>`).join("")}</div>` : "";
+        <div class="bq-acc"><button class="btn btn-sm bq-add" data-bqserie="${esc(x.imdb)}">${icon("plus")}La he visto</button>${ro() ? "" : `<button class="icon-btn bq-pend ${serieEnPendientes({ titulo: x.titulo, anio: parseInt(x.anios, 10), ids: { imdb: x.imdb } }) ? "on" : ""}" data-bqspend="${esc(x.imdb)}" title="A pendientes" aria-label="Guardar en pendientes">${icon("bookmark")}</button>`}</div></div></div>`).join("")}</div>` : "";
       resto = seccion("Personas", pers) + seccion("Películas", pelis) + seccion("Series", series);
       if (!resto && !M.length && !MS.length) resto = `<div class="empty">No encuentro nada con «${esc(q)}».</div>`;
     }

@@ -133,5 +133,28 @@ class Episodios(unittest.TestCase):
         self.assertTrue(server.episodios_serie("tt0903747")["preparando"])
 
 
+class SeriesPendientes(unittest.TestCase):
+    """Dónde ver cada pendiente: una serie se pide a JustWatch como serie (SHOW), una película como película."""
+    def setUp(self):
+        self.antes = (webs.plataformas, server.time.sleep)
+        self.pedidas = []
+        webs.plataformas = lambda t, a=None, serie=False: self.pedidas.append((t, a, serie)) or [{"plataforma": "Movistar Plus+" if serie else "Netflix", "tipo": "suscripcion"}]
+        server.time.sleep = lambda s: None
+        server.save_db({"peliculas": [], "series": [], "pendientes": [
+            {"id": "w1", "titulo": "Dune", "anio": 2021},
+            {"id": "w2", "titulo": "Breaking Bad", "anio": 2008, "anios": "2008–2013", "serie": True, "tipo": "Serie"}]})
+
+    def tearDown(self):
+        webs.plataformas, server.time.sleep = self.antes
+
+    def test_serie_como_serie(self):
+        server.plataformas_pendientes(1)
+        self.assertIn(("Breaking Bad", 2008, True), self.pedidas)
+        self.assertIn(("Dune", 2021, False), self.pedidas)
+        w = {x["id"]: x for x in server.load_db()["pendientes"]}
+        self.assertEqual(w["w2"]["plataformas"]["l"][0]["plataforma"], "Movistar Plus+")
+        self.assertEqual(w["w1"]["plataformas"]["l"][0]["plataforma"], "Netflix")
+
+
 if __name__ == "__main__":
     unittest.main()

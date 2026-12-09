@@ -992,9 +992,10 @@ def plataformas_pendientes(dias=1):
         if t and (date.today() - date.fromisoformat(t[:10])).days < dias:
             continue
         try:
-            l = webs.plataformas(w.get("titulo"), w.get("anio"))
+            serie = bool(w.get("serie"))  # las series pendientes se buscan como serie (SHOW) en JustWatch
+            l = webs.plataformas(w.get("titulo"), w.get("anio"), serie)
             if not l and w.get("tituloOriginal") and w["tituloOriginal"] != w.get("titulo"):
-                l = webs.plataformas(w["tituloOriginal"], w.get("anio"))
+                l = webs.plataformas(w["tituloOriginal"], w.get("anio"), serie)
         except Exception:
             time.sleep(3)
             continue

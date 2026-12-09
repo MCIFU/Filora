@@ -364,7 +364,7 @@ function profile() {
 const repartoNombres = (it) => (Array.isArray(it.reparto) ? it.reparto.map((x) => (typeof x === "string" ? x : x && x.n)) : String(it.reparto || "").split(/\s*,\s*/)).filter(Boolean);
 // tus pendientes dicen lo que tienes ganas de ver: títulos, directores y géneros que se repiten
 function perfilPendientes() {
-  const L = (S.db.pendientes || []).filter((w) => !String(w.id || "").startsWith("tmp"));
+  const L = (S.db.pendientes || []).filter((w) => !w.serie && !String(w.id || "").startsWith("tmp"));
   const titulos = new Set(), dirs = new Map(), gens = new Map();
   for (const w of L) {
     titulos.add(norm(w.titulo)); if (w.ids && w.ids.imdb) titulos.add(w.ids.imdb);

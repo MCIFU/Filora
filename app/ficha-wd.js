@@ -207,7 +207,7 @@ VIEWS.pelicula = async (v, qs, rapida = false) => {
       ${futura ? "" : `<div class="fd-cifra" id="fdWebs"></div>${mia ? `<div class="fd-cifra" id="fdFinal"></div>` : miaS && miaS.nota != null ? ((fin) => `<div class="fd-cifra" id="fdFinal" ${fin != null ? `data-tip="${esc(desgloseFinal(miaS))}"` : ""}>${fin != null ? cifraFinal(fin) : ""}</div>`)(notasWebDe(miaS).length ? notaFinal(miaS) : null) : ""}`}`,
     notas: (futura ? "" : B_NOTAS) + bloqueAmigos({ ...peli, ids: { ...(peli.ids || {}), wikidata: q } }),
     vista: "", puesto: miaS ? puestoSerie(miaS) : "",
-    acciones: esSerie ? (rapida ? botonPagina(qs) : "") + botonCompartir({ ...peli, ids: { ...(peli.ids || {}), wikidata: q } }) + (miaS ? `<button class="btn btn-primary btn-sm" data-sedit="${miaS.id}">${icon("edit")}Tu serie · editar tu nota</button>` : ro() ? "" : `<button class="btn btn-primary btn-sm" id="peVista">${icon("plus")}La he visto</button>`)
+    acciones: esSerie ? (rapida ? botonPagina(qs) : "") + botonCompartir({ ...peli, ids: { ...(peli.ids || {}), wikidata: q } }) + (miaS ? `<button class="btn btn-primary btn-sm" data-sedit="${miaS.id}">${icon("edit")}Tu serie · editar tu nota</button>` : ro() ? "" : `<button class="btn btn-primary btn-sm" id="peVista">${icon("plus")}La he visto</button>${serieEnPendientes({ titulo, anio: desde || anio, ids }) ? `<button class="btn btn-sm" disabled>${icon("check")}En tus pendientes</button>` : `<button class="btn btn-sm" id="pePend">${icon("bookmark")}A pendientes</button>`}`)
       : (rapida ? botonPagina(qs) : "") + botonAListas(peli) + botonCompartir({ ...peli, ids: { ...(peli.ids || {}), wikidata: q } }) + (mia ? `<button class="btn btn-primary btn-sm" data-open="${mia.id}">${icon("check")}La has visto · abrir tu ficha</button>`
       : ro() ? "" : futura ? `<button class="btn btn-primary btn-sm" id="pePend">${icon("bookmark")}Guardar en pendientes</button>` : `<button class="btn btn-primary btn-sm" id="peVista">${icon("plus")}La he visto</button><button class="btn btn-sm" id="pePend">${icon("bookmark")}A pendientes</button>`),
     resena: miaS && miaS.resena ? miaS.resena : "",
@@ -256,7 +256,8 @@ VIEWS.pelicula = async (v, qs, rapida = false) => {
   });
   const vista = $("#peVista", v), pend = $("#pePend", v);
   if (vista) vista.onclick = () => (esSerie ? openSerieForm(null, { titulo, anios, tipo: peli.tipo, pais: peli.pais, poster: peli.poster, ids: { imdb: ids.imdb, wikidata: q } }) : openForm(null, { ...peli, poster: peli.poster }));
-  if (pend) pend.onclick = async () => { pend.disabled = true; await addPending({ ...peli, fecha: futura && fechas[0] > todayISO() ? fechas[0] : null }, futura ? "Próximamente" : "Desde su ficha"); pend.innerHTML = `${icon("check")}En tus pendientes`; };
+  if (pend && esSerie) pend.onclick = async () => { pend.disabled = true; await addPending({ ...peli, ids: { ...(ids.imdb ? { imdb: ids.imdb } : {}), wikidata: q } }, "Desde su ficha"); pend.innerHTML = `${icon("check")}En tus pendientes`; };
+  else if (pend) pend.onclick = async () => { pend.disabled = true; await addPending({ ...peli, fecha: futura && fechas[0] > todayISO() ? fechas[0] : null }, futura ? "Próximamente" : "Desde su ficha"); pend.innerHTML = `${icon("check")}En tus pendientes`; };
 };
 
 // ---------------------------------------------------------------- ficha rápida de CUALQUIER película (dic-2026, petición del usuario)

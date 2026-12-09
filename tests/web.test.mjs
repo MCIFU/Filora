@@ -96,7 +96,8 @@ async function preparar(pagina, estado) {
       { t: "Prisoners", o: "Prisoners", a: 2013, d: 153, g: ["trl", "crm"], c: ["US"], dir: ["Denis Villeneuve"], tt: "tt1392214", i: [8.2, 800000], pl: [{ k: "nfx", t: "suscripcion" }], p: POSTER },
       { t: "Comedia ligera", o: "Light Comedy", a: 2021, d: 95, g: ["cmy"], c: ["ES"], dir: ["Alguien"], tt: "tt9999001", i: [5.1, 2000], pl: [{ k: "prv", t: "suscripcion" }], p: POSTER }] } }); }
     if (ruta === "novedades") return r.fulfill({ json: [{ t: "Recién llegada", a: 2025, d: 110, g: ["drm"], tt: "tt9999002", i: [7.0, 9000], pl: [{ k: "nfx", t: "suscripcion" }], p: POSTER, nueva: "2026-12-01" }] });
-    if (ruta === "plataformas") return r.fulfill({ json: /sociedad/i.test(q.get("t")) ? [{ plataforma: "Netflix", tipo: "suscripcion" }] : [] });
+    if (ruta === "plataformas") return r.fulfill({ json: /sociedad/i.test(q.get("t")) ? [{ plataforma: "Netflix", tipo: "suscripcion" }]
+      : q.get("serie") && /breaking bad/i.test(q.get("t")) ? [{ plataforma: "Movistar Plus+", tipo: "suscripcion" }] : [] }); // una serie solo se encuentra si se pide como serie
     if (ruta === "episodios") { estado.episodios = Object.fromEntries(q); const ep = (e, v, t) => ({ e, v, n: 20000 + e, tt: `tt9${e}`, ...(t ? { t } : {}) });
       return r.fulfill({ json: { tm: "tv:1396", temporadas: [{ n: 1, eps: [ep(1, 9.0, "Piloto"), ep(2, 8.6), ep(3, 8.7)] }, { n: 2, eps: [ep(1, 9.3), ep(2, 9.9, "Ozymandias"), ep(3, 9.1), ep(4, 8.2)] }] } }); }
     if (ruta === "notas" && q.get("serie")) { estado.notasSerie = Object.fromEntries(q); return r.fulfill({ json: { fa: { v: 8.8, n: 108455 }, sc: { usuarios: 4.7 }, mc: { v: 87, n: 98 }, tm: { v: 8.9, n: 15000 } } }); }
@@ -455,6 +456,12 @@ await prueba("Página de persona «Ficha»: datos, filmografía, series, colabor
   assert.match(await p.textContent(".sd-rej"), /Breaking Bad\s*2008–2013 · 5 temporadas · Creación · Reparto/);
   assert.match(await p.textContent(".sd-rej"), /La miniserie\s*2020– · Miniserie · Reparto/);
   assert.ok(await p.$('.sd-mia[href="#/pelicula?q=Q60&serie=s1"]'), "la tuya, con tu serie");
+  // la que no has visto, a pendientes (sin abrir su ficha)
+  assert.ok(!(await p.$('.sd-mia [data-sdpend]')), "las vistas no llevan el botón");
+  await p.click('[data-sdpend="Q64"]');
+  await p.waitForFunction(() => S.db.pendientes.some((w) => w.serie && w.titulo === "La miniserie" && w.ids.wikidata === "Q64" && !String(w.id).startsWith("tmp")), null, { timeout: 5000 });
+  assert.ok(await p.$('[data-sdpend="Q64"].on'));
+  assert.ok(await p.$("#modal[hidden]"), "no abre la ficha");
   await p.click('[data-sd="rol:Creación"]');
   assert.equal(await p.$$eval(".sd-rej .sd-carta", (L) => L.length), 1);
   await p.click('[data-sd="ver:faltan"]');
@@ -591,6 +598,50 @@ await prueba("Pendientes: añadir con el buscador y quitar, al momento", async (
   assert.equal(await p.$$eval(".pd3", (x) => x.length), antes - 1);
   await p.waitForTimeout(500);
   assert.ok(!e.db.pendientes.some((w) => /Breaking Dawn/.test(w.titulo)), "quitada en el servidor");
+});
+
+await prueba("Pendientes: series aparte, con dónde verlas, desde el buscador y «La he visto»", async (p, e) => {
+  await ir(p, "#/pendientes?t=series");
+  await p.waitForSelector(".pd-tipo a.on", { timeout: 8000 });
+  assert.match(await p.textContent(".pd-tipo a.on"), /Series\s*0/);
+  assert.match(await p.textContent(".pd-tipo"), /Películas\s*2/);
+  assert.match(await p.textContent(".empty"), /No tienes series pendientes/);
+  assert.match(await p.getAttribute("#wT", "placeholder"), /serie/);
+  // el buscador del formulario propone series (no películas)
+  await p.fill("#wT", "breaking");
+  await p.waitForSelector("#wAc .ac-item", { timeout: 8000 });
+  assert.match(await p.textContent("#wAc"), /Breaking Bad\s*2008–2013/);
+  await p.click("#wAc .ac-item");
+  await p.waitForFunction(() => !document.querySelector(".pd3.guardando") && /Breaking Bad/.test(document.querySelector(".pd3-grid")?.textContent || ""), null, { timeout: 5000 });
+  const w = e.db.pendientes.find((x) => x.titulo === "Breaking Bad");
+  assert.ok(w && w.serie && w.ids.imdb === "tt0903747" && w.anios === "2008–2013" && w.anio === 2008, "guardada como serie");
+  assert.match(await p.textContent(".pd3-s"), /2008–2013/);
+  // dónde verla: JustWatch preguntado como serie
+  await p.evaluate(() => calcularAvisos());
+  await p.waitForSelector(`[data-pq-pend="${w.id}"] .aviso-plataforma`, { timeout: 8000 });
+  assert.match(await p.textContent(`[data-pq-pend="${w.id}"]`), /Movistar Plus\+/);
+  // en Películas no sale
+  await p.click('.pd-tipo a[href="#/pendientes?t=pelis"]');
+  await p.waitForFunction(() => /Películas/.test(document.querySelector(".pd-tipo a.on")?.textContent || ""), null, { timeout: 5000 });
+  assert.equal(await p.$$eval(".pd3", (x) => x.length), 2);
+  assert.doesNotMatch(await p.textContent(".pd3-grid"), /Breaking Bad/);
+  // desde el buscador general, otra serie a pendientes
+  await ir(p, "#/buscar?q=breaking");
+  await p.waitForSelector('[data-bqspend="tt3032476"]', { timeout: 8000 });
+  await p.click('[data-bqspend="tt3032476"]');
+  await p.waitForFunction(() => S.db.pendientes.some((x) => x.titulo === "Better Call Saul" && x.serie && !String(x.id).startsWith("tmp")), null, { timeout: 5000 });
+  assert.ok(await p.$('[data-bqspend="tt0903747"].on'), "Breaking Bad ya marcada como pendiente");
+  // la he visto: abre el formulario de series y la quita de pendientes
+  await ir(p, "#/pendientes?t=series");
+  await p.waitForSelector(`[data-wseen="${w.id}"]`, { timeout: 8000 });
+  await p.click(`[data-wseen="${w.id}"]`);
+  await p.waitForSelector("#ssave", { timeout: 5000 });
+  assert.equal(await p.inputValue('#modal [name="titulo"]'), "Breaking Bad");
+  assert.equal(await p.inputValue('#modal [name="anios"]'), "2008–2013");
+  await p.click("#ssave");
+  await p.waitForFunction(() => S.db.series.some((x) => x.titulo === "Breaking Bad"), null, { timeout: 8000 });
+  assert.ok(!e.db.pendientes.some((x) => x.id === w.id), "quitada de pendientes");
+  assert.equal(e.db.series.find((x) => x.titulo === "Breaking Bad").ids.imdb, "tt0903747");
 });
 
 await prueba("Publicada en otro dominio: usa la API de Vercel", async (p, e) => {

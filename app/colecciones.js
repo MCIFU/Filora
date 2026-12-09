@@ -284,13 +284,14 @@ async function calcularAvisos() {
   const out = new Map(), add = (id, a) => out.set(id, [...(out.get(id) || []), a]);
   const hoy = todayISO();
   for (const w of W) {
+    if (w.serie) continue; // las series no van al cine: solo plataformas
     const cines = ((S.cart && S.cart.cines) || []).filter((c) => (c.peliculas || []).some((p) => mismaPeli(w, p.titulo, p.original, p.anio)));
     if (cines.length) add(w.id, { tipo: "cine", txt: `En cartelera en ${cines.map((c) => c.nombre).slice(0, 2).join(" y ")}` });
     const e = ((S.est && S.est.estrenos) || []).find((x) => x.fecha >= hoy && mismaPeli(w, x.titulo, x.original, +x.fecha.slice(0, 4)));
     if (e) add(w.id, { tipo: "estreno", txt: `Se estrena el ${new Date(e.fecha + "T12:00").toLocaleDateString("es-ES", { day: "numeric", month: "long" })}` });
   }
   S.avisos = out; pintarAvisos();
-  const cola = W.slice(0, 60); // en el PC también: la actualización diaria guarda dónde ver cada pendiente
+  const cola = W.slice(0, 60); // en el PC también (series incluidas: plataformasPeli pide a JustWatch la serie): la actualización diaria guarda dónde ver cada pendiente
   for (let i = 0; i < cola.length; i += 4) {
     await Promise.all(cola.slice(i, i + 4).map(async (w) => {
       try {

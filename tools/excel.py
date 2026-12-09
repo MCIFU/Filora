@@ -192,9 +192,10 @@ def export(db=None, estrenos=None, path=XLSX_PATH):
 
     # ------------------------------------------------------------ Pendientes
     ws4 = wb.create_sheet("Pendientes")
-    pcols = [("Título", "titulo", 44, None), ("Año", "anio", 7, "0"), ("Motivo", "motivo", 40, None),
+    pcols = [("Título", "titulo", 44, None), ("Tipo", "tipo", 11, None), ("Año", "anio", 7, "0"), ("Motivo", "motivo", 40, None),
              ("Añadido", "añadido", 18, None)]
-    prow = [[w["titulo"], w.get("anio"), w.get("motivo"), (w.get("añadido") or "")[:10]] for w in db.get("pendientes", [])]
+    prow = [[w["titulo"], (w.get("tipo") or "Serie") if w.get("serie") else "Película", w.get("anio"), w.get("motivo"), (w.get("añadido") or "")[:10]]
+            for w in db.get("pendientes", [])]
     add_table(ws4, "Pendientes", pcols, prow)
 
     # ------------------------------------------------------------ Estrenos

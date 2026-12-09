@@ -3889,3 +3889,14 @@ html.sin-mayus .vp-t, html.sin-mayus .vp-top b { text-transform: none; }
 .sd-vista { position: absolute; left: 8px; top: 8px; width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; background: var(--salida); color: #0e2a1a; }
 .sd-vista svg { width: 15px; height: 15px; }
 .sd-mas { margin-top: 16px; }
+
+/* Series en pendientes (dic-2026): pestañas Películas | Series y botón «A pendientes» en las carátulas de series */
+.pd-tipo { grid-template-columns: repeat(2, minmax(0, 200px)); margin: -4px 0 18px; }
+.sd-carta .frame { position: relative; }
+.sd-pend { position: absolute; left: 8px; bottom: 8px; width: 32px; height: 32px; border-radius: 50%; background: rgba(12, 10, 30, .78); color: #efeaff; opacity: .85; }
+.sd-pend:hover { opacity: 1; background: rgba(12, 10, 30, .92); }
+.sd-pend.on { background: var(--telon); color: #fff; opacity: 1; }
+.sd-pend svg { width: 16px; height: 16px; }
+.bq-acc { display: flex; gap: 6px; align-items: center; margin-top: 8px; }
+.bq-acc .bq-add { margin-top: 0; }
+.bq-pend.on { background: var(--telon); color: #fff; border-color: var(--telon); }
