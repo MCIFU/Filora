@@ -152,5 +152,73 @@ class FilmAffinityLimita(unittest.TestCase):
         self.assertTrue(notasweb._vale({**e, "inc": False}, ahora), "completa: dura una semana")
 
 
+class MetacriticBusca(unittest.TestCase):
+    """Metacritic sin nota: direcciones con «---», títulos distintos en EE. UU. (buscador), fichas sin
+    Metascore todavía y Metacritic que no responde (no se da la búsqueda por hecha)."""
+    def setUp(self):
+        import urllib.error
+        self.antes = (webs._get, webs.time.sleep, webs.sugerencias_imdb)
+        webs.time.sleep = lambda s: None
+        webs._cache.clear()
+        self.paginas, self.caido, self.urls = {}, False, []
+
+        def falso(url, timeout=10, intentos=2, cabeceras=None):
+            self.urls.append(url)
+            if self.caido:
+                raise urllib.error.URLError("sin conexión")
+            for k, v in self.paginas.items():
+                if k in url:
+                    return v
+            raise urllib.error.HTTPError(url, 404, "Not Found", {}, None)
+        webs._get = falso
+
+    def tearDown(self):
+        webs._get, webs.time.sleep, webs.sugerencias_imdb = self.antes
+        webs._cache.clear()
+
+    def ficha(self, anio, nota=None):
+        r = f',"aggregateRating":{{"ratingValue":{nota},"reviewCount":20}}' if nota else ""
+        return f'<script type="application/ld+json">{{"@type":"Movie","datePublished":"{anio}-05-25"{r}}}</script>'
+
+    def test_guiones_triples(self):
+        webs.sugerencias_imdb = lambda q: [{"id": "tt0076759", "l": "Star Wars: Episode IV - A New Hope", "y": 1977}]
+        self.paginas["/movie/star-wars-episode-iv---a-new-hope/"] = self.ficha(1977, 90)
+        self.assertEqual(webs.mc_buscar("tt0076759"), "movie/star-wars-episode-iv---a-new-hope")
+        self.assertEqual(webs._slug_mc("Star Wars: Episode IV - A New Hope", True), "star-wars-episode-iv---a-new-hope")
+
+    def test_buscador_si_el_titulo_no_coincide(self):
+        webs.sugerencias_imdb = lambda q: [{"id": "tt1160419", "l": "Dune", "y": 2021}]
+        self.paginas["/movie/dune/"] = self.ficha(1984, 41)  # la de Lynch: otro año
+        item = '<div class="search-item" data-testid="search-item"><a href="/movie/{s}/"><p>{t}</p> <span>movie</span> <span>{f}</span></a></div>'
+        self.paginas["/search/Dune/"] = "<html>" + "".join(item.format(s=s, t=t, f=f) for s, t, f in (
+            ("dune", "Dune", "Dec 14, 1984"), ("dune-part-one", "Dune: Part One", "Oct 22, 2021"), ("dune-part-two", "Dune: Part Two", "Mar 1, 2024"))) + "</html>"
+        self.assertEqual(webs.mc_resultados("Dune")[1], ("dune-part-one", "Dune: Part One", "2021"))
+        self.assertEqual(webs.mc_buscar("tt1160419"), "movie/dune-part-one")
+
+    def test_no_la_tiene(self):
+        webs.sugerencias_imdb = lambda q: [{"id": "tt1", "l": "Segundo premio", "y": 2024}]
+        self.paginas["/search/"] = "<html>sin resultados</html>"
+        self.assertIsNone(webs.mc_buscar("tt1"))
+
+    def test_no_responde_no_cuenta_como_buscada(self):
+        webs.sugerencias_imdb = lambda q: [{"id": "tt1", "l": "Parasite", "y": 2019}]
+        self.caido = True
+        with self.assertRaises(webs.McNoResponde):
+            webs.mc_buscar("tt1")
+        r = webs.ids_notas(None, 2019, "tt1", {"letterboxd": True, "tmdb": True, "allocine": True, "filmaffinity": True})
+        self.assertTrue(r.get("_reintentar"))
+        self.assertNotIn("metacritic", r)
+        self.assertFalse([k for k in webs._cache if k.startswith("ids|")], "no se guarda: mañana se busca otra vez")
+
+    def test_ficha_sin_metascore(self):
+        self.paginas["/movie/peli-nueva/"] = self.ficha(2026)
+        n = webs.notas(mc="movie/peli-nueva")
+        self.assertNotIn("mc", n)
+        self.assertTrue(n.get("mcTbd"), "tiene ficha pero aún sin Metascore")
+        import notasweb
+        self.assertFalse(notasweb._incompleta({**n, "ids": {"mc": "movie/peli-nueva"}}), "no es un hueco: no se repite cada 6 horas")
+        self.assertTrue(notasweb._incompleta({"ids": {"mc": "movie/peli-nueva"}}), "si no respondió, sí")
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)

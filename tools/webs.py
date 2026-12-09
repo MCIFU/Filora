@@ -8,6 +8,7 @@
 server.py las sirve en /api/imdb, /api/poster, /api/notas, /api/taquilla y /api/plataformas,
 con una caché en memoria para no repetir consultas.
 """
+import html
 import json
 import re
 import threading
@@ -223,10 +224,12 @@ def notas_externas(fa=None, lb=None, ac=None, mc=None, tm=None):
     def una(kv):
         k, (url, leer) = kv
         try:
-            r = leer(_get_fa(url) if k == "fa" else _get(url, timeout=10))
+            r = leer(_get_fa(url) if k == "fa" else _get_mc(url) if k == "mc" else _get(url, timeout=10))
         except Exception as e:
             salud.anotar(FUENTE[k], "error", e)  # el panel «Estado de Filora» avisa si hoy no sale ninguna
             return None
+        if k == "mc" and not r:  # la ficha existe pero aún no tiene Metascore (menos de 4 críticas): no es un fallo
+            return "TBD"
         salud.anotar(FUENTE[k], "ok" if r else "vacio", None if r else "la página no trae la nota (¿ha cambiado?)")
         return r
 
@@ -236,6 +239,9 @@ def notas_externas(fa=None, lb=None, ac=None, mc=None, tm=None):
         t = fut_tm.result() if fut_tm else None
     if t and t.get("v") is not None:
         res["tm"] = {"v": t["v"], "n": t["n"]}
+    tbd = res.get("mc") == "TBD"
+    if tbd:
+        res.pop("mc")
     # la sinopsis en español va aparte: la de FilmAffinity y, si no, la de TMDb
     f = res.get("fa") or {}
     sin = f.pop("sinopsis", None) or (t or {}).get("sinopsis")
@@ -244,6 +250,8 @@ def notas_externas(fa=None, lb=None, ac=None, mc=None, tm=None):
     out = {k: v for k, v in res.items() if v}
     if sin:
         out["sinopsis"] = sin
+    if tbd:
+        out["mcTbd"] = True  # con ficha en Metacritic pero sin Metascore todavía
     return out
 
 
@@ -251,7 +259,7 @@ def notas(fa=None, lb=None, ac=None, mc=None, tm=None):
     mc, tm = _ok_mc(mc), _ok_tm(tm)
     clave = f"notas|{fa}|{lb}|{ac}|{mc}|{tm}"
     out = cacheado(clave, 24, lambda: notas_externas(fa, lb, ac, mc, tm))
-    if len([k for k in out if k != "sinopsis"]) < len([x for x in (fa, lb, ac, mc, tm if hay_tmdb() else None) if x]):  # incompleta: se reintenta pronto
+    if len([k for k in out if k not in ("sinopsis", "mcTbd")]) + bool(out.get("mcTbd")) < len([x for x in (fa, lb, ac, mc, tm if hay_tmdb() else None) if x]):  # incompleta: se reintenta pronto
         _cache[clave] = (time.time() - 24 * 3600 + 300, out)
     return out
 
@@ -339,16 +347,90 @@ def tm_por_imdb(imdb):
     return r and r.get("id")
 
 
-def _slug_mc(t):
+def _slug_mc(t, guiones=False):
+    """Dirección de Metacritic a partir del título. Metacritic a veces deja « - » como «---»
+    («star-wars-episode-iv---a-new-hope») y otras lo junta («mission-impossible-dead-reckoning-part-one»)."""
     import unicodedata
     t = unicodedata.normalize("NFKD", str(t)).encode("ascii", "ignore").decode().lower()
     t = re.sub(r"['’.]", "", t.replace("&", "and"))
+    if guiones:
+        t = re.sub(r"[^a-z0-9 -]+", "", t)
+        return re.sub(r" ", "-", re.sub(r" +", " ", t).strip()).strip("-")[:120]
     return re.sub(r"[^a-z0-9]+", "-", t).strip("-")[:120]
+
+
+_MC_CERROJO = threading.Semaphore(3)
+
+
+def _get_mc(url):
+    """Una ficha de Metacritic, como mucho 3 a la vez; si responde 429 o falla, espera y lo intenta otra vez."""
+    with _MC_CERROJO:
+        for i in range(3):
+            try:
+                return _get(url, timeout=12, intentos=1)
+            except urllib.error.HTTPError as e:
+                if e.code in (404, 410) or i == 2:
+                    raise
+                time.sleep(4 * (i + 1) if e.code == 429 else 1.5)
+            except Exception:
+                if i == 2:
+                    raise
+                time.sleep(1.5)
+
+
+class McNoResponde(Exception):
+    """Metacritic no respondió (no es que no tenga la película): no hay que dar la búsqueda por hecha."""
+
+
+def _mc_pagina(cand):
+    """La ficha de Metacritic o None si no existe (404). Un fallo de red o un 429 lanza McNoResponde."""
+    for i in range(2):
+        try:
+            return _get(f"https://www.metacritic.com/movie/{cand}/", timeout=12, intentos=1)
+        except urllib.error.HTTPError as e:
+            if e.code in (404, 410):
+                return None
+            if i:
+                raise McNoResponde(str(e))
+            time.sleep(3 if e.code == 429 else 1.2)
+        except Exception as e:
+            if i:
+                raise McNoResponde(str(e))
+            time.sleep(1.2)
+
+
+def _mc_anio(h):
+    _, x = _ld_rating(h)
+    if x is not None:
+        return str(x.get("datePublished") or "")[:4]
+    m = re.search(r'"datePublished":"(\d{4})', h)  # sin Metascore todavía
+    return m.group(1) if m else ""
+
+
+def _anio_vale(fecha, anio):
+    return not anio or not str(fecha).isdigit() or abs(int(fecha) - int(anio)) <= 1
+
+
+def mc_resultados(q):
+    """Buscador de Metacritic (películas): [(slug, título, año)] en el orden en que los da."""
+    h = _get("https://www.metacritic.com/search/" + urllib.parse.quote(str(q)[:100].replace("/", " ")) + "/?category=2", timeout=12, intentos=2)
+    out = []
+    for b in h.split('data-testid="search-item"')[1:15]:
+        m = re.search(r'href="/movie/([a-z0-9-]{1,120})/"', b[:3000])
+        if not m:
+            continue
+        txt = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", b[:20000]))).strip()
+        y = re.search(r"\b[A-Z][a-z]{2} \d{1,2}, ((?:19|20)\d\d)\b", txt) or re.search(r"\b((?:19|20)\d\d)\b", txt)
+        tit = re.split(r"\s+movie\s+", txt.lstrip("> "), maxsplit=1)[0].strip()
+        out.append((m.group(1), tit, y.group(1) if y else ""))
+    return out
 
 
 def mc_buscar(imdb=None, titulo=None, anio=None):
     """Metacritic: su dirección es el título en inglés («movie/parasite»; si se repite, «-año»).
-    El título en inglés sale del buscador de IMDb; se comprueba que el año de la ficha coincida."""
+    El título en inglés sale del buscador de IMDb; se prueban las dos formas de escribir la dirección
+    y, si no está, su buscador (Dune de 2021 es «Dune: Part One»). Se comprueba el año.
+    None = Metacritic no la tiene; McNoResponde = no se pudo saber (se vuelve a intentar otro día)."""
     nombres = []
     if re.fullmatch(r"tt\d+", str(imdb or "")):
         d = cacheado(f"imdb|{imdb}", 24, lambda: sugerencias_imdb(imdb))
@@ -357,25 +439,39 @@ def mc_buscar(imdb=None, titulo=None, anio=None):
             nombres.append(x.get("l"))
             anio = anio or x.get("y")
     nombres.append(titulo)
-    vistos = set()
+    nombres = [n for n in nombres if n]
+    vistos, fallo = set(), None
     for n in nombres:
-        s = _slug_mc(n or "")
-        if not s or s in vistos:
-            continue
-        vistos.add(s)
-        for cand in [s] + ([f"{s}-{anio}"] if anio else []):
-            try:
-                h = _get(f"https://www.metacritic.com/movie/{cand}/", timeout=12, intentos=1)
-            except Exception:
+        for s in (_slug_mc(n), _slug_mc(n, True)):
+            if not s:
                 continue
-            _, x = _ld_rating(h)
-            if x is None:  # sin Metascore todavía: sirve si el año coincide
-                m = re.search(r'"datePublished":"(\d{4})', h)
-                fecha = m.group(1) if m else ""
-            else:
-                fecha = str(x.get("datePublished") or "")[:4]
-            if not anio or not fecha.isdigit() or abs(int(fecha) - int(anio)) <= 1:
-                return f"movie/{cand}"
+            for cand in [s] + ([f"{s}-{anio}"] if anio else []):
+                if cand in vistos:
+                    continue
+                vistos.add(cand)
+                try:
+                    h = _mc_pagina(cand)
+                except McNoResponde as e:
+                    fallo = e
+                    continue
+                if h and _anio_vale(_mc_anio(h), anio):
+                    return f"movie/{cand}"
+    # el buscador: mismo título (o que lo contenga) y año ±1
+    def norm(t):
+        return _slug_mc(t).replace("-", "")
+    for n in nombres:
+        try:
+            res = mc_resultados(n)
+        except Exception as e:
+            fallo = e
+            continue
+        buenos = [r for r in res if r[2] and _anio_vale(r[2], anio)] if anio else res[:1]
+        k = norm(n)
+        for slug, tit, _ in sorted(buenos, key=lambda r: (norm(r[1]) != k, not (k and (k in norm(r[1]) or norm(r[1]) in k)))):
+            if k and (k in norm(tit) or norm(tit) in k):
+                return f"movie/{slug}"
+    if fallo:
+        raise McNoResponde(str(fallo))
     return None
 
 
@@ -428,13 +524,20 @@ def ids_notas(titulo=None, anio=None, imdb=None, tiene=None):
         if not tiene.get("tmdb"):
             out["tmdb"] = tm_por_imdb(imdb)
         if not tiene.get("metacritic") and (imdb or titulo):
-            out["metacritic"] = mc_buscar(imdb, titulo, anio)
+            try:
+                out["metacritic"] = mc_buscar(imdb, titulo, anio)
+            except McNoResponde:
+                out["_reintentar"] = True  # Metacritic no respondió: no se da por buscada
         if titulo and not tiene.get("allocine"):
             out["allocine"] = sc_buscar(titulo, anio)
         if titulo and not tiene.get("filmaffinity"):
             out["filmaffinity"] = fa_buscar(titulo, anio)
         return {k: v for k, v in out.items() if v}
-    return cacheado(f"ids|{titulo}|{anio}|{imdb}|{sorted(k for k, v in tiene.items() if v)}", 24 * 7, buscar)
+    clave = f"ids|{titulo}|{anio}|{imdb}|{sorted(k for k, v in tiene.items() if v)}"
+    out = cacheado(clave, 24 * 7, buscar)
+    if out.get("_reintentar"):
+        _cache.pop(clave, None)
+    return out
 
 
 # ---------------------------------------------------------------- taquilla

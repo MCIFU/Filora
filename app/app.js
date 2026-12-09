@@ -809,6 +809,7 @@ function nDePeli(p) {
   if (fa) n.fa = fa;
   for (const k of ["lb", "mc", "tm"]) if (par(w[k])) n[k] = par(w[k]);
   if (w.sc) n.sc = w.sc;
+  if (w.mcTbd && !n.mc) n.mcTbd = true; // ficha en Metacritic sin Metascore todavía
   return n;
 }
 function notasWebDe(p) { return websDeN(nDePeli(p)); }

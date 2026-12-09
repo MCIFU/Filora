@@ -120,6 +120,9 @@ function notasYa(p) {
   // para explicar un FilmAffinity sin nota: ¿se conoce su ficha?, ¿se ha estrenado ya?
   const ids = { ...((m && m.ids) || {}), ...(p.ids || {}) }, faId = p.fa || ids.filmaffinity || L.map((x) => (x.ids || {}).fa).filter(Boolean).pop();
   if (faId) n.faId = String(faId);
+  const mcId = ids.metacritic || L.map((x) => (x.ids || {}).mc || (x.ids || {}).metacritic).filter(Boolean).pop(); // ¿tiene ficha en Metacritic?
+  if (mcId) n.mcId = String(mcId);
+  if (!n.mc && L.length && L[L.length - 1].mcTbd) n.mcTbd = true; // su ficha existe pero aún no tiene Metascore
   const hoy = todayISO();
   if (p.futura || (p.fecha && String(p.fecha).slice(0, 10) > hoy) || (p.estreno && String(p.estreno).slice(0, 10) > hoy) || anio > new Date().getFullYear()) n.futura = true;
   if (ult && ult.sinTmdb) n.sinTmdb = true;
@@ -134,6 +137,7 @@ function notasViejas(n) {
   const edad = (Date.now() - n.t) / 864e5;
   if (n.sinTmdb && !n.tm && S.db && S.db.estado && S.db.estado.tmdb) return true; // se guardaron antes de poner la clave de TMDb
   if (n.faId && !n.fa && !n.futura && edad > 0.25) return true; // FilmAffinity no respondió (limita peticiones): otra vez a las 6 horas
+  if (n.mcId && !n.mc && !n.mcTbd && !n.futura && edad > 0.25) return true; // Metacritic igual (o aún sin Metascore): otra vez a las 6 horas
   if (edad > ((n.anio || 0) >= new Date().getFullYear() - 1 ? 7 : 30)) return true;
   return !WEBS6.some((w) => w !== "imdb" && n[w]) && edad > 1;
 }
@@ -144,6 +148,7 @@ function guardarNotas(p, nuevo) {
   const n = { ...notasYa(p), ...limpio, t: Date.now() };
   delete n.sinTmdb; if (nuevo && nuevo.sinTmdb) n.sinTmdb = true;
   if (nuevo && nuevo.sinopsis) n.sinopsis = nuevo.sinopsis;
+  delete n.mcTbd; if (nuevo && nuevo.mcTbd && !n.mc) n.mcTbd = true;
   if (nuevo && nuevo.ids && typeof nuevo.ids === "object") n.ids = { ...(n.ids || {}), ...nuevo.ids }; // p. ej. su ficha de FilmAffinity
   const m = miaDe(p);
   for (const k of new Set([...clavesNotas(p), ...(m ? clavesNotas(m) : [])])) { NOTAS_MEM.set(k, n); cacheGuardar("nw3." + k, n); }
@@ -152,6 +157,7 @@ function guardarNotas(p, nuevo) {
     const w = { ...(m.notasWeb || {}) };
     for (const c of ["fa", "lb", "mc", "tm"]) if (limpio[c]) w[c] = [limpio[c].v, limpio[c].n];
     if (limpio.sc) w.sc = limpio.sc;
+    if (n.mcTbd) w.mcTbd = true; else if (limpio.mc) delete w.mcTbd;
     const imdbNota = limpio.imdb ? [limpio.imdb.v, limpio.imdb.n] : m.imdbNota;
     const cambia = JSON.stringify({ ...w, t: 0 }) !== JSON.stringify({ ...(m.notasWeb || {}), t: 0 }) || JSON.stringify(imdbNota || null) !== JSON.stringify(m.imdbNota || null);
     w.t = todayISO();
@@ -193,7 +199,8 @@ async function notasDe1(p) {
     ids.imdb ? notaIMDb(ids.imdb).catch(() => null) : null,
     [...q].length ? fetch(`${WEB_FILORA()}/api/notas?${q}`).then((r) => (r.ok ? r.json() : {})).catch(() => ({})) : {},
   ]);
-  return { ...otras, ...(imdb ? { imdb } : {}) };
+  const conIds = Object.fromEntries([["fa", ids.filmaffinity || p.fa], ["lb", ids.letterboxd], ["ac", ids.allocine], ["mc", ids.metacritic], ["tm", ids.tmdb || otras.tmId], ["tt", ids.imdb]].filter(([, v]) => v).map(([k, v]) => [k, String(v)]));
+  return { ...otras, ...(imdb ? { imdb } : {}), ...(Object.keys(conIds).length ? { ids: conIds } : {}) }; // con sus fichas: así se sabe por qué falta una nota
 }
 // lo guardado si está al día; si no, lo renueva (para quien necesita esperar, como la página)
 async function notasAlDia(p) {
@@ -214,6 +221,7 @@ function tipNota(web, n) {
   }
   if (web === "Metacritic" && n.mc) return `Metacritic: ${n.mc.v} sobre 100 = ${s10(n.mc.v / 10)}${n.mc.n ? ` · ${n.mc.n} críticas` : ""}`;
   if (web === "TMDb") return tmVale(n.tm) ? `TMDb: ${s10(n.tm.v)} · ${votos(n.tm.n)}` : n.sinTmdb ? "TMDb: falta la clave gratuita de TMDb (Ajustes › TMDb)" : n.tm && n.tm.v != null ? `TMDb: ${s10(n.tm.v)}, con solo ${votos(n.tm.n)} (no cuenta hasta 20)` : "TMDb: sin nota de esta película (si no sale en ninguna, falta la clave gratuita en Ajustes) · clic para buscarla";
+  if (web === "Metacritic") return n.futura ? "Metacritic: aún sin Metascore (no se ha estrenado)" : n.mcTbd ? "Metacritic: aún sin Metascore (lo da con al menos 4 críticas de EE. UU.) · clic para verla en Metacritic" : n.mcId ? "Metacritic: no respondió; se vuelve a pedir en unas horas · clic para verla en Metacritic" : "Metacritic no tiene esta película (pasa con mucho cine español y europeo que no se estrena en EE. UU.) · clic para buscarla";
   if (web === "FilmAffinity") return n.futura ? "FilmAffinity: aún sin nota (no se ha estrenado)" : n.faId ? "FilmAffinity: sin nota todavía (pocos votos, o no respondió y se vuelve a pedir en unas horas) · clic para ver su ficha" : "FilmAffinity: no hemos encontrado su ficha · clic para buscarla";
   return `${web}: sin nota de esta película · clic para buscarla`;
 }

@@ -35,7 +35,15 @@ def _vale(e, ahora):
 def _incompleta(n):
     """¿Alguna web de la que se conoce la ficha se quedó sin nota? (solo las que no son de «sin estrenar»)"""
     i = n.get("ids") or {}
-    return any(i.get(c) and not n.get(w) for c, w in (("fa", "fa"), ("lb", "lb"), ("ac", "sc"), ("mc", "mc")))
+    return any(i.get(c) and not n.get(w) and not (w == "mc" and n.get("mcTbd")) for c, w in (("fa", "fa"), ("lb", "lb"), ("ac", "sc"), ("mc", "mc")))
+
+
+def _mc(tt, titulo=None, anio=None):
+    """(ficha de Metacritic o None, ¿falló?): si Metacritic no respondió, la copia dura 6 horas, no 7 días."""
+    try:
+        return webs.mc_buscar(tt, titulo, anio), False
+    except Exception:
+        return None, True
 
 
 def _cache():
@@ -93,20 +101,21 @@ def notas_de(tts):
                 i["lb"] = webs.lb_por_imdb(tt)
             if not i.get("tm"):
                 i["tm"] = webs.tm_por_imdb(tt)
+            mcf = False
             if not i.get("mc"):
-                i["mc"] = webs.mc_buscar(tt)
+                i["mc"], mcf = _mc(tt)
             n = webs.notas(i.get("fa"), i.get("lb"), i.get("ac"), i.get("mc"), i.get("tm")) if any(i.values()) else {}
             r = imdb_notas.nota(tt)
             if r:
                 n = {**n, "imdb": {"v": r[0], "n": r[1]}}
-            return tt, {**n, "ids": {k: v for k, v in i.items() if v}}
+            return tt, {**n, "ids": {k: v for k, v in i.items() if v}, **({"_mcf": True} if mcf else {})}
 
         with ThreadPoolExecutor(max_workers=4) as ex:
             nuevas = dict(ex.map(una, faltan))
         with _cerrojo:
             C = _cache()
             for tt, n in nuevas.items():
-                C[tt] = {"t": ahora, "n": n, "v": VERSION, "k": webs.hay_tmdb(), "inc": _incompleta(n)}
+                C[tt] = {"t": ahora, "n": n, "v": VERSION, "k": webs.hay_tmdb(), "inc": n.pop("_mcf", False) or _incompleta(n)}
             if len(C) > 20000:  # que no crezca sin fin
                 for k in sorted(C, key=lambda k: C[k]["t"])[:5000]:
                     C.pop(k, None)
@@ -165,8 +174,9 @@ def notas_fa(pelis):
                 i["ac"] = webs.sc_buscar(p["t"], y)
             if not i.get("tm") and i.get("tt"):
                 i["tm"] = webs.tm_por_imdb(i["tt"])
+            mcf = False
             if not i.get("mc") and i.get("tt"):
-                i["mc"] = webs.mc_buscar(i["tt"], p.get("o"), y)
+                i["mc"], mcf = _mc(i["tt"], p.get("o"), y)
             n = webs.notas(fa, i.get("lb"), i.get("ac"), i.get("mc"), i.get("tm"))
             r = imdb_notas.nota(i["tt"]) if i.get("tt") else None
             if r:
@@ -174,14 +184,14 @@ def notas_fa(pelis):
             if set(n) - {"sinopsis"} == {"sc"} and n["sc"].get("prensa") is None:
                 n = {}  # solo «usuarios» de SensaCine y nada más: son ganas de verla (sin estrenar), no una nota
             ids = {"imdb": i.get("tt"), "fa": fa, "lb": i.get("lb"), "ac": i.get("ac"), "mc": i.get("mc"), "tm": i.get("tm")}
-            return f"fa:{fa}", {**n, "ids": {k: v for k, v in ids.items() if v}}
+            return f"fa:{fa}", {**n, "ids": {k: v for k, v in ids.items() if v}, **({"_mcf": True} if mcf else {})}
 
         with ThreadPoolExecutor(max_workers=4) as ex:
             nuevas = dict(ex.map(una, faltan))
         with _cerrojo:
             C = _cache()
             for k, n in nuevas.items():
-                C[k] = {"t": ahora, "n": n, "v": VERSION, "k": webs.hay_tmdb(), "inc": _incompleta(n)}
+                C[k] = {"t": ahora, "n": n, "v": VERSION, "k": webs.hay_tmdb(), "inc": n.pop("_mcf", False) or _incompleta(n)}
             _guardar()
         hechas.update(nuevas)
     return hechas

@@ -320,6 +320,7 @@ def enrich_background(kind, item_id):
                 i = (it or {}).get("ids") or {}
                 if it and not all(i.get(k) for k in WEBS_IDS):
                     extra = webs.ids_notas(it.get("tituloOriginal") or it.get("titulo"), it.get("anio"), i.get("imdb"), {k: bool(i.get(k)) for k in WEBS_IDS})
+                    extra = {k: v for k, v in extra.items() if k in WEBS_IDS}
                     if extra:
                         with LOCK:
                             db = load_db()
@@ -564,7 +565,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_json(r if q1("sin") else notasweb.sin_sinopsis(r))  # sin=1: con sinopsis (la ficha)
             if parts[1:] == ["idsnotas"]:  # ids de FilmAffinity, Letterboxd y SensaCine que le falten a una película
                 tiene = {k: True for k in (q1("tiene") or "").split(",") if k}
-                return self.send_json(webs.ids_notas(q1("t"), q1("y"), q1("imdb"), tiene))
+                return self.send_json({k: v for k, v in webs.ids_notas(q1("t"), q1("y"), q1("imdb"), tiene).items() if k in WEBS_IDS})
             if parts[1:] == ["plataformas"]:
                 try:
                     return self.send_json(webs.plataformas(q1("t"), q1("y")))
@@ -782,7 +783,8 @@ def _necesita_notas_web(p, viejas=60):
         return True
     dias = (date.today() - date.fromisoformat(w.get("t", "2000-01-01"))).days
     falta = any(i.get(k) and not w.get("sc" if c == "ac" else c) for k, c in CORTO_IDS.items()
-                if k != "tmdb" or (webs.hay_tmdb() and not w.get("tmSin")))  # TMDb sin votos: no cuenta como hueco
+                if (k != "tmdb" or (webs.hay_tmdb() and not w.get("tmSin")))  # TMDb sin votos: no cuenta como hueco
+                and (k != "metacritic" or not w.get("mcTbd")))  # Metacritic sin Metascore todavía: tampoco
     reciente = (p.get("anio") or 0) >= date.today().year - 1  # las de este año y el pasado aún reciben votos: cada semana
     return dias > (7 if reciente else viejas) or (falta and dias > 3)
 
@@ -956,17 +958,24 @@ def completar_ids_notas(limite=60):
         ids = {**(p.get("ids") or {}), **nuevos.get(p["id"], {})}
         if all(ids.get(k) for k in WEBS_IDS) or hechas >= limite:
             continue
-        t = p.get("intentoIds2")  # «2»: desde que hay Metacritic y TMDb se busca una vez más
-        if t and (hoy - date.fromisoformat(t[:10])).days < 30:
+        reciente = lambda t: t and (hoy - date.fromisoformat(t[:10])).days < 30
+        bloq = reciente(p.get("intentoIds2"))  # «2»: desde que hay Metacritic y TMDb se busca una vez más
+        # Metacritic va aparte (intentoMc): su búsqueda mejoró en dic-2026 y lo que no se encontró se busca otra vez
+        if bloq and (ids.get("metacritic") or reciente(p.get("intentoMc"))):
             continue
+        tiene = {k: bool(ids.get(k)) or (bloq and k != "metacritic") for k in WEBS_IDS}
         try:
-            extra = webs.ids_notas(p.get("tituloOriginal") or p.get("titulo"), p.get("anio"), ids.get("imdb"), {k: bool(ids.get(k)) for k in WEBS_IDS})
-            if not extra.get("filmaffinity") and not ids.get("filmaffinity") and p.get("tituloOriginal") and p.get("titulo") != p.get("tituloOriginal"):
+            extra = webs.ids_notas(p.get("tituloOriginal") or p.get("titulo"), p.get("anio"), ids.get("imdb"), tiene)
+            if not bloq and not extra.get("filmaffinity") and not ids.get("filmaffinity") and p.get("tituloOriginal") and p.get("titulo") != p.get("tituloOriginal"):
                 extra = {**webs.ids_notas(p.get("titulo"), p.get("anio"), None, {"letterboxd": True, "allocine": True, "metacritic": True, "tmdb": True}), **extra}
         except Exception:
-            extra = {}
-        nuevos.setdefault(p["id"], {}).update(extra)
-        nuevos[p["id"]]["_intento"] = hoy.isoformat()
+            extra = {"_reintentar": True}
+        reintentar = extra.get("_reintentar")
+        nuevos.setdefault(p["id"], {}).update({k: v for k, v in extra.items() if k in WEBS_IDS})
+        if not bloq:
+            nuevos[p["id"]]["_intento"] = hoy.isoformat()
+        if not tiene["metacritic"] and not reintentar:  # si Metacritic no respondió, se vuelve a buscar mañana
+            nuevos[p["id"]]["_intentoMc"] = hoy.isoformat()
         hechas += 1
         time.sleep(2)
     if not nuevos:
@@ -978,7 +987,7 @@ def completar_ids_notas(limite=60):
             n = nuevos.get(it["id"])
             if not n:
                 continue
-            intento = n.pop("_intento", None)
+            intento, intento_mc = n.pop("_intento", None), n.pop("_intentoMc", None)
             ids = it.setdefault("ids", {})
             añade = {k: str(v) for k, v in n.items() if v and not ids.get(k)}
             if añade:
@@ -986,6 +995,8 @@ def completar_ids_notas(limite=60):
                 cambiadas.append(it["id"])
             if intento:
                 it["intentoIds2"] = intento
+            if intento_mc:
+                it["intentoMc"] = intento_mc
             it["mod"] = ahora()
         save_db(db)
     if cambiadas:  # con los ids nuevos, sus notas ya
@@ -1171,6 +1182,8 @@ def completar_notas_web(solo=None, espera=20, viejas=60, forzar=False):
             w["sc"] = n["sc"]
         if n.get("sinopsis") and not p.get("sinopsis"):
             w["_sinopsis"] = n["sinopsis"]
+        if n.get("mcTbd") and not w.get("mc"):
+            w["mcTbd"] = True  # tiene ficha en Metacritic pero aún sin Metascore: no es un hueco que reintentar a los 3 días
         hechas[pid] = w
         if len(hechas) >= 20:
             guardar()
