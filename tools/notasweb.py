@@ -25,8 +25,17 @@ _mem = None
 
 
 def _vale(e, ahora):
-    """Lo guardado sirve si es de esta versión, de menos de una semana y, si ahora hay clave de TMDb, se pidió con ella."""
-    return e.get("v") == VERSION and ahora - e["t"] < DIAS * 86400 and (e.get("k") or not webs.hay_tmdb())
+    """Lo guardado sirve si es de esta versión, de menos de una semana (6 horas si alguna web con ficha no
+    respondió: FilmAffinity limita peticiones y no hay que quedarse una semana sin su nota) y, si ahora hay
+    clave de TMDb, se pidió con ella."""
+    dura = 0.25 if e.get("inc") else DIAS
+    return e.get("v") == VERSION and ahora - e["t"] < dura * 86400 and (e.get("k") or not webs.hay_tmdb())
+
+
+def _incompleta(n):
+    """¿Alguna web de la que se conoce la ficha se quedó sin nota? (solo las que no son de «sin estrenar»)"""
+    i = n.get("ids") or {}
+    return any(i.get(c) and not n.get(w) for c, w in (("fa", "fa"), ("lb", "lb"), ("ac", "sc"), ("mc", "mc")))
 
 
 def _cache():
@@ -97,7 +106,7 @@ def notas_de(tts):
         with _cerrojo:
             C = _cache()
             for tt, n in nuevas.items():
-                C[tt] = {"t": ahora, "n": n, "v": VERSION, "k": webs.hay_tmdb()}
+                C[tt] = {"t": ahora, "n": n, "v": VERSION, "k": webs.hay_tmdb(), "inc": _incompleta(n)}
             if len(C) > 20000:  # que no crezca sin fin
                 for k in sorted(C, key=lambda k: C[k]["t"])[:5000]:
                     C.pop(k, None)
@@ -172,7 +181,7 @@ def notas_fa(pelis):
         with _cerrojo:
             C = _cache()
             for k, n in nuevas.items():
-                C[k] = {"t": ahora, "n": n, "v": VERSION, "k": webs.hay_tmdb()}
+                C[k] = {"t": ahora, "n": n, "v": VERSION, "k": webs.hay_tmdb(), "inc": _incompleta(n)}
             _guardar()
         hechas.update(nuevas)
     return hechas

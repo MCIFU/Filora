@@ -10,9 +10,11 @@ con una caché en memoria para no repetir consultas.
 """
 import json
 import re
+import threading
 import time
 import unicodedata
 import urllib.parse
+import urllib.error
 import urllib.request
 from concurrent.futures import ThreadPoolExecutor
 
@@ -32,6 +34,33 @@ def _get(url, timeout=10, intentos=2, cabeceras=None):
             if i + 1 >= intentos:
                 raise
             time.sleep(1.2)
+
+
+_FA_CERROJO = threading.Semaphore(2)  # FilmAffinity responde 429 si le llegan muchas a la vez
+_FA_ULTIMA = [0.0]
+_FA_PASO = threading.Lock()
+
+
+def _get_fa(url):
+    """Una página de FilmAffinity, como mucho 2 a la vez y 0,6 s entre peticiones; si responde 429
+    (demasiadas), espera y lo intenta otra vez en lugar de dejar la película sin nota."""
+    with _FA_CERROJO:
+        for i in range(3):
+            with _FA_PASO:
+                espera = _FA_ULTIMA[0] + 0.6 - time.time()
+                if espera > 0:
+                    time.sleep(espera)
+                _FA_ULTIMA[0] = time.time()
+            try:
+                return _get(url, timeout=12, intentos=1)
+            except urllib.error.HTTPError as e:
+                if e.code != 429 or i == 2:
+                    raise
+                time.sleep(4 * (i + 1))
+            except Exception:
+                if i == 2:
+                    raise
+                time.sleep(1.5)
 
 
 def _num(s):
@@ -194,7 +223,7 @@ def notas_externas(fa=None, lb=None, ac=None, mc=None, tm=None):
     def una(kv):
         k, (url, leer) = kv
         try:
-            r = leer(_get(url, timeout=10))
+            r = leer(_get_fa(url) if k == "fa" else _get(url, timeout=10))
         except Exception as e:
             salud.anotar(FUENTE[k], "error", e)  # el panel «Estado de Filora» avisa si hoy no sale ninguna
             return None

@@ -117,5 +117,40 @@ class SeisWebs(unittest.TestCase):
         self.assertEqual(webs._slug_mc("Juror #2"), "juror-2")
 
 
+class FilmAffinityLimita(unittest.TestCase):
+    def setUp(self):
+        self.antes = (webs._get, webs.time.sleep)
+        webs.time.sleep = lambda s: None
+        webs._cache.clear()
+
+    def tearDown(self):
+        webs._get, webs.time.sleep = self.antes
+
+    def test_429_se_reintenta(self):
+        import urllib.error
+        llamadas = []
+
+        def falso(url, timeout=10, intentos=2, cabeceras=None):
+            llamadas.append(url)
+            if len(llamadas) == 1:
+                raise urllib.error.HTTPError(url, 429, "Too Many Requests", {}, None)
+            return FA
+        webs._get = falso
+        n = webs.notas_externas(fa="384284")
+        self.assertEqual(n["fa"]["v"], 7.9, "tras el 429 espera y la lee")
+        self.assertEqual(len(llamadas), 2)
+
+    def test_copia_incompleta_dura_poco(self):
+        import notasweb
+        import time
+        inc = {"fa": None, "ids": {"fa": "384284"}, "lb": {"v": 4.5, "n": 10}}
+        self.assertTrue(notasweb._incompleta(inc))
+        self.assertFalse(notasweb._incompleta({"fa": {"v": 7.9}, "ids": {"fa": "384284"}}))
+        ahora = time.time()
+        e = {"v": notasweb.VERSION, "t": ahora - 7 * 3600, "k": True, "inc": True}
+        self.assertFalse(notasweb._vale(e, ahora), "sin FilmAffinity: se vuelve a pedir a las 6 horas")
+        self.assertTrue(notasweb._vale({**e, "inc": False}, ahora), "completa: dura una semana")
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)
