@@ -34,6 +34,7 @@ import companias  # noqa: E402
 import webs  # noqa: E402
 import notasweb  # noqa: E402
 import icaa  # noqa: E402
+import imdb_episodios  # noqa: E402
 import github_sync  # noqa: E402
 import wiki  # noqa: E402
 import salud  # noqa: E402
@@ -600,6 +601,11 @@ class Handler(BaseHTTPRequestHandler):
                 if fa and not q1("fa"):
                     n = {**n, "faId": fa}
                 return self.send_json({**n, **({} if webs.hay_tmdb() else {"sinTmdb": True})})  # sin clave: TMDb no se reintenta
+            if parts[1:] == ["episodios"]:  # series: nota de IMDb de cada episodio (gráfico de episodios)
+                try:
+                    return self.send_json(episodios_serie(q1("tt"), q1("tm")))
+                except Exception as e:
+                    return self.send_json({"error": str(e)[:200]})
             if parts[1:] == ["taquilla"]:  # &detalle=1: todo para la pestaña «Taquilla» de la página de la película
                 return self.send_json(webs.taquilla_detalle(q1("imdb")) if q1("detalle") else webs.taquilla_imdb(q1("imdb")))
             if parts[1:] == ["explorar"]:  # catálogo de las plataformas (Colección · Por ver)
@@ -1154,6 +1160,7 @@ def actualizar(nivel="auto"):
                  ("compañías del directorio", lambda: companias.preparar(companias.del_directorio(), 80 if nivel == "mensual" else 15))]
         if nivel in ("semanal", "mensual"):
             pasos += [("notas de IMDb", completar_notas_imdb),
+                      ("episodios de IMDb", lambda: imdb_episodios.asegurar(fondo=False)),
                       ("taquilla", lambda: taquilla_al_dia(viejas=365 if nivel == "mensual" else None, limite=800 if nivel == "mensual" else 200)),
                       ("datos y carteles que faltan", lambda: datos_que_faltan(400 if nivel == "mensual" else 60))]
         if nivel == "mensual":
@@ -1320,6 +1327,50 @@ def completar_tmdb(espera=0, limite=3000):
     guardar()
     STATE["tmdb_hechas"] = total
     return total
+
+
+def _titulos_tmdb(tm, temporadas):
+    """{(temporada, episodio): (título en español, fecha)} de la API de TMDb (una petición por temporada)."""
+    from concurrent.futures import ThreadPoolExecutor
+    tid = str(tm)[3:] if str(tm).startswith("tv:") else str(tm)
+    if not tid.isdigit():
+        return {}
+
+    def temporada(n):
+        try:
+            d = webs.cacheado(f"tmdbtemp|{tid}|{n}", 72, lambda: webs._api_tmdb(f"/tv/{tid}/season/{n}", language="es-ES") or {})
+        except Exception:
+            return []
+        return [((n, x.get("episode_number")), ((x.get("name") or "").strip(), x.get("air_date") or "")) for x in d.get("episodes") or []]
+    with ThreadPoolExecutor(6) as ex:
+        return dict(par for L in ex.map(temporada, temporadas[:60]) for par in L)
+
+
+def episodios_serie(tt, tm=None):
+    """Nota de IMDb de cada episodio (índice semanal de tools/imdb_episodios.py) con su título y fecha en español
+    (TMDb, si hay clave): {temporadas: [{n, eps: [{e, v, n, tt, t, f}]}]}; mientras se prepara el índice, {preparando}."""
+    imdb_episodios.asegurar()
+    L = imdb_episodios.de_serie(tt)
+    if L is None:
+        return {"preparando": True, "error": imdb_episodios.ESTADO.get("error")}
+    temps = sorted({x[0] for x in L})
+    tits = {}
+    if L and webs.hay_tmdb():
+        try:
+            tm = tm or webs.tm_por_imdb(tt, True)
+            if tm:
+                tits = _titulos_tmdb(tm, temps)
+        except Exception:
+            tits = {}
+    out = []
+    for n in temps:
+        eps = []
+        for s, e, v, votos, ide in L:
+            if s == n:
+                t, fch = tits.get((s, e), ("", ""))
+                eps.append({"e": e, "v": v, "n": votos, "tt": ide, **({"t": t} if t and not re.fullmatch(r"(Episodio|Episode) \d+", t) else {}), **({"f": fch} if fch else {})})
+        out.append({"n": n, "eps": eps})
+    return {"temporadas": out, **({"tm": str(tm)} if tm else {})}
 
 
 SERIES_IDS = {"filmaffinity": ("P480", ""), "metacritic": ("P1712", ""), "tmdb": ("P4983", "tv:"), "allocine": ("P1267", "s")}

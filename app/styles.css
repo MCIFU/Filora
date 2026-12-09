@@ -3847,3 +3847,35 @@ html.sin-mayus .vp-t, html.sin-mayus .vp-top b { text-transform: none; }
 @media (max-width: 560px) { .pgn-webs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
 .bq-serie .frame { display: block; }
 .bq-serie .bq-add { margin-top: 8px; }
+
+/* ---------------------------------------------------------------- episodios de una serie (app/episodios.js) */
+.ep-res .ep-linea { font-size: 14px; color: var(--papel-2); margin-bottom: 12px; } .ep-res .ep-linea b { color: var(--papel); }
+.ep-barras { display: grid; grid-template-columns: repeat(var(--n), minmax(18px, 1fr)); gap: 4px; align-items: end; height: 118px; max-width: 560px; overflow-x: auto; }
+.ep-barra { display: grid; grid-template-rows: auto 1fr auto; height: 100%; text-align: center; min-width: 18px; }
+.ep-barra b { font: 700 11.5px var(--creditos); color: var(--papel-2); }
+.ep-barra i { display: block; align-self: end; border-radius: 2px 2px 0 0; min-height: 6px; }
+.ep-barra span { font: 600 11.5px var(--creditos); color: var(--papel-3); padding-top: 3px; }
+.ep-dest { margin-top: 12px; } .ep-dest a { display: inline-flex; align-items: center; gap: 10px; color: var(--papel); text-decoration: none; }
+.ep-k { font: 600 12.5px var(--creditos); letter-spacing: .1em; text-transform: uppercase; color: var(--papel-3); }
+.ep-pie { display: flex; flex-wrap: wrap; align-items: center; gap: 6px 18px; margin-top: 8px; } .ep-pie .pgc-ir { margin: 0; }
+.ep-sg { display: inline-flex; align-items: center; gap: 8px; color: var(--papel-2); font-size: 14px; text-decoration: none; } .ep-sg:hover { color: var(--papel); }
+.ep-sg .logo { width: 24px; height: 24px; font-size: 10px; }
+.ep-pg section { margin-top: 8px; } .ep-cifras { margin-bottom: 10px; }
+.ep-rej-w { overflow-x: auto; max-width: 100%; padding-bottom: 6px; }
+.ep-rej { border-collapse: separate; border-spacing: 3px; font: 700 13px var(--creditos); }
+.ep-rej th { color: var(--papel-3); font-weight: 600; padding: 0 4px; text-align: center; white-space: nowrap; } .ep-rej tbody th, .ep-rej tfoot th { text-align: right; }
+.ep-rej td { padding: 0; } .ep-rej a { text-decoration: none; display: block; }
+.ep-c { display: block; min-width: 42px; padding: 7px 4px; text-align: center; color: #161229; border-radius: 3px; }
+.ep-rej a:hover .ep-c { outline: 2px solid var(--papel); outline-offset: 1px; }
+.ep-m { font-weight: 800; box-shadow: inset 0 0 0 2px rgba(0, 0, 0, .25); }
+.ep-rej tfoot td, .ep-rej tfoot th { padding-top: 6px; }
+.ep-graf { width: 100%; height: 240px; display: block; }
+.ep-eje { stroke: var(--linea); stroke-dasharray: 3 4; } .ep-txt { fill: var(--papel-3); font: 600 12px var(--creditos); }
+.ep-fondo { fill: transparent; } .ep-tramo.par .ep-fondo { fill: var(--butaca); opacity: .45; }
+.ep-media { stroke-width: 3; opacity: .7; } .ep-linea-g { fill: none; stroke: var(--papel-3); stroke-width: 1.2; opacity: .6; }
+.ep-graf circle { stroke: var(--sala); stroke-width: 1; cursor: pointer; } .ep-graf circle:hover { r: 6; }
+.ep-top { list-style: none; counter-reset: ep; padding: 0; margin: 0; display: grid; gap: 6px; max-width: 760px; }
+.ep-top li { counter-increment: ep; } .ep-top a { display: grid; grid-template-columns: 30px auto 1fr auto; align-items: center; gap: 12px; color: var(--papel); text-decoration: none; padding: 6px 0; border-bottom: 1px solid var(--linea); }
+.ep-top a::before { content: counter(ep); font: 800 20px var(--display); color: var(--papel-3); text-align: right; }
+.ep-top small { color: var(--papel-3); font-size: 12.5px; }
+.ep-fuente { font-size: 13px; margin-top: 24px; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }

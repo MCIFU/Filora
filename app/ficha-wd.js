@@ -215,7 +215,7 @@ VIEWS.pelicula = async (v, qs, rapida = false) => {
     trama: `<section id="peTrama" hidden></section>`,
     reparto: ((h) => (h ? `<section><div class="sub">Reparto</div><div class="fx-reparto">${h}</div></section>` : ""))(R.map((r) => persona(r.q, esc(r.ps || (r.pq ? etiqueta(refs[r.pq]) : "")))).join("")), // sin nombres (Wikidata no responde), sin título vacío
     trailer: `<section>${trailerHTML(peli, valores(e, "P1651")[0])}</section>`,
-    taquilla: esSerie ? "" : `<section id="peTaquilla"></section>`,
+    taquilla: esSerie ? `<section id="peEpisodios"></section>` : `<section id="peTaquilla"></section>`,
     ficha: esSerie ? fdDl([fdCredito("Creación", gente(creadores)), fdCredito("Cadena", gente(cadenas)), fdCredito("Emisión", anios),
       fdCredito("Temporadas", (valores(e, "P2437")[0] || {}).amount ? String(+valores(e, "P2437")[0].amount) : ""), fdCredito("Episodios", (valores(e, "P1113")[0] || {}).amount ? String(+valores(e, "P1113")[0].amount) : ""),
       fdCredito("Por episodio", peli.duracion ? `${peli.duracion} min` : ""), fdCredito("Dirección", gente(dirs.slice(0, 4))), fdCredito("País", esc(pais.slice(0, 4).join(", "))), fdCredito("Idioma", esc(idiomas.slice(0, 3).join(", "))), fdCredito("Género", esc(peli.generos.join(" · ")))])
@@ -229,6 +229,7 @@ VIEWS.pelicula = async (v, qs, rapida = false) => {
   if (rapida) { v.innerHTML = pintaFicha(B); tintarFichas(v); }
   else paginaCompleta(v, { B, e, q, peli, ids, mia, futura, vivo, tab: qs.get("tab") });
   cargarDonde({ ...peli, futura });
+  if (esSerie) cargarEpisodios($("#peEpisodios", v), peli, { q, rapida, vivo, alContar: (n) => { const c = $("#pgN-episodios", v); if (c) c.textContent = fmtInt(n); } }); // episodios.js
   if (ids.imdb && !esSerie) fetch(`${API_WEB}/api/taquilla?imdb=${ids.imdb}`).then((r) => r.json()).then((r) => {
     const { presupuesto, ...t } = r || {}; const box = $("#peTaquilla", v);
     if (box && (t.mundial || presupuesto)) box.innerHTML = taquillaHTML({ ids, taquilla: t, presupuesto });

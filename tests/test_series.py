@@ -74,5 +74,64 @@ class Series(unittest.TestCase):
             server.imdb_notas.asegurar_datos = antes
 
 
+class Episodios(unittest.TestCase):
+    """tools/imdb_episodios.py cruza los datos oficiales de IMDb (episodios × notas) y server.episodios_serie
+    les pone título en español con la API de TMDb."""
+    def setUp(self):
+        import gzip
+        import imdb_episodios
+        self.E = imdb_episodios
+        self.antes = (self.E.OUT, webs.hay_tmdb, webs.tm_por_imdb, webs._api_tmdb, self.E.asegurar)
+        self.E.OUT = Path(TMP.name) / "episodios"
+        gz = lambda t: gzip.compress(t.encode())
+        epis = "tconst\tparentTconst\tseasonNumber\tepisodeNumber\n" + "\n".join([
+            "tt0959621\ttt0903747\t1\t1", "tt1054724\ttt0903747\t1\t2", "tt2301451\ttt0903747\t5\t14",
+            "tt0000009\ttt0903747\t0\t1",       # especial: fuera
+            "tt0000010\ttt0903747\t\\N\t\\N",  # sin temporada: fuera
+            "tt0000011\ttt0903747\t2\t1",       # sin nota: fuera
+            "tt0000012\ttt0000047\t1\t1"]) + "\n"
+        notas = "tconst\taverageRating\tnumVotes\n" + "\n".join([
+            "tt0959621\t9.0\t88440", "tt1054724\t8.6\t65728", "tt2301451\t10.0\t260000", "tt0000009\t7.0\t500",
+            "tt0000010\t7.0\t500", "tt0000012\t6.0\t30", "tt0111161\t9.3\t3000000"]) + "\n"
+        self.assertEqual(self.E.construir(gz(epis), gz(notas)), 5)
+        self.E.asegurar = lambda fondo=True: None
+        webs.hay_tmdb = lambda: True
+        webs.tm_por_imdb = lambda imdb, serie=False: "tv:1396"
+        self.temporadas = []
+
+        def api(ruta, **params):
+            self.temporadas.append(ruta)
+            n = int(ruta.rsplit("/", 1)[-1])
+            return {"episodes": [{"episode_number": 1, "name": "Piloto", "air_date": "2008-01-20"}, {"episode_number": 2, "name": "Episodio 2"}]} if n == 1 else \
+                {"episodes": [{"episode_number": 14, "name": "Ozymandias", "air_date": "2013-09-15"}]}
+        webs._api_tmdb = api
+
+    def tearDown(self):
+        self.E.OUT, webs.hay_tmdb, webs.tm_por_imdb, webs._api_tmdb, self.E.asegurar = self.antes
+        self.E._trozos.clear()
+
+    def test_indice(self):
+        L = self.E.de_serie("tt0903747")
+        self.assertEqual([x[:2] for x in L], [[1, 1], [1, 2], [5, 14]], "sin especiales ni episodios sin temporada o sin nota")
+        self.assertEqual(L[2], [5, 14, 10.0, 260000, "tt2301451"])
+        self.assertEqual(self.E.de_serie("tt0000047"), [[1, 1, 6.0, 30, "tt0000012"]])
+        self.assertEqual(self.E.de_serie("tt7777777"), [])
+
+    def test_endpoint_con_titulos(self):
+        d = server.episodios_serie("tt0903747")
+        self.assertEqual(d["tm"], "tv:1396")
+        self.assertEqual([t["n"] for t in d["temporadas"]], [1, 5])
+        e11, e12 = d["temporadas"][0]["eps"]
+        self.assertEqual((e11["t"], e11["f"], e11["v"], e11["n"]), ("Piloto", "2008-01-20", 9.0, 88440))
+        self.assertNotIn("t", e12, "«Episodio 2» no es un título")
+        self.assertEqual(d["temporadas"][1]["eps"][0]["t"], "Ozymandias")
+        self.assertEqual(sorted(self.temporadas), ["/tv/1396/season/1", "/tv/1396/season/5"])
+
+    def test_sin_indice_todavia(self):
+        self.E.OUT = Path(TMP.name) / "no-existe"
+        self.E._trozos.clear()
+        self.assertTrue(server.episodios_serie("tt0903747")["preparando"])
+
+
 if __name__ == "__main__":
     unittest.main()

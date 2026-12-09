@@ -97,6 +97,8 @@ async function preparar(pagina, estado) {
       { t: "Comedia ligera", o: "Light Comedy", a: 2021, d: 95, g: ["cmy"], c: ["ES"], dir: ["Alguien"], tt: "tt9999001", i: [5.1, 2000], pl: [{ k: "prv", t: "suscripcion" }], p: POSTER }] } }); }
     if (ruta === "novedades") return r.fulfill({ json: [{ t: "Recién llegada", a: 2025, d: 110, g: ["drm"], tt: "tt9999002", i: [7.0, 9000], pl: [{ k: "nfx", t: "suscripcion" }], p: POSTER, nueva: "2026-12-01" }] });
     if (ruta === "plataformas") return r.fulfill({ json: /sociedad/i.test(q.get("t")) ? [{ plataforma: "Netflix", tipo: "suscripcion" }] : [] });
+    if (ruta === "episodios") { estado.episodios = Object.fromEntries(q); const ep = (e, v, t) => ({ e, v, n: 20000 + e, tt: `tt9${e}`, ...(t ? { t } : {}) });
+      return r.fulfill({ json: { tm: "tv:1396", temporadas: [{ n: 1, eps: [ep(1, 9.0, "Piloto"), ep(2, 8.6), ep(3, 8.7)] }, { n: 2, eps: [ep(1, 9.3), ep(2, 9.9, "Ozymandias"), ep(3, 9.1), ep(4, 8.2)] }] } }); }
     if (ruta === "notas" && q.get("serie")) { estado.notasSerie = Object.fromEntries(q); return r.fulfill({ json: { fa: { v: 8.8, n: 108455 }, sc: { usuarios: 4.7 }, mc: { v: 87, n: 98 }, tm: { v: 8.9, n: 15000 } } }); }
     if (ruta.startsWith("series/") && m === "PUT") { const id = ruta.split("/")[1], x = estado.db.series.find((y) => y.id === id); Object.assign(x, JSON.parse(r.request().postData())); estado.putSerie = x; return r.fulfill({ json: x }); }
     if (ruta === "notas") return r.fulfill({ json: q.get("fa") === "400700" ? { fa: { v: 5.3, n: 40000 }, lb: { v: 2.9, n: 90000 } } : {} });
@@ -289,6 +291,20 @@ await prueba("Series: tu serie abre su ficha completa con las notas de las webs"
   const tabs = await p.$$eval(".pgc-tabs button", (L) => L.map((x) => x.dataset.pgt));
   assert.ok(!tabs.includes("taquilla") && tabs.includes("notas"), tabs.join());
   assert.match(await p.textContent(".fd-tipo"), /Página de la serie/);
+  // episodios (nota de IMDb de cada uno, como SeriesGraph): resumen en el Resumen y pestaña propia
+  await p.waitForSelector(".pgc-res .ep-res .ep-barra", { timeout: 8000 });
+  const res = await p.textContent(".pgc-res .ep-res");
+  assert.match(res, /2 temporadas · 7 episodios/); assert.match(res, /Mejor episodio.*T2·E2 «Ozymandias»/);
+  assert.equal(await p.getAttribute(".ep-res .ep-sg", "href"), "https://seriesgraph.com/show/1396");
+  assert.equal(e.episodios.tt, "tt0903747"); assert.equal(e.episodios.tm, "tv:1396");
+  assert.ok(tabs.includes("episodios"), "pestaña Episodios");
+  await p.click('[data-pgt="episodios"]');
+  await p.waitForSelector(".ep-rej", { timeout: 8000 });
+  assert.equal(await p.$$eval(".ep-rej tbody .ep-c", (L) => L.length), 7, "una casilla por episodio");
+  assert.equal(await p.$$eval(".ep-rej tbody tr", (L) => L.length), 4, "tantas filas como episodios tiene la temporada más larga");
+  assert.match(await p.textContent(".ep-cifras"), /Mejor temporadaT2/); assert.match(await p.textContent(".ep-cifras"), /Peor episodio8,2/);
+  assert.equal(await p.$$eval(".ep-graf circle", (L) => L.length), 7);
+  assert.match(await p.textContent(".ep-top li:first-child"), /Ozymandias/);
   assert.deepEqual(e.errores, []);
 });
 

@@ -5,7 +5,7 @@
    VIEWS.pelicula (ficha-wd.js) monta los bloques B y llama a paginaCompleta; cada pestaña se carga
    la primera vez que se abre (la taquilla y los premios se piden antes, en segundo plano, para sus cifras).
    ============================================================ */
-const PG_TABS = [["resumen", "Resumen"], ["reparto", "Reparto y equipo"], ["taquilla", "Taquilla"], ["premios", "Premios"], ["notas", "Notas y crítica"], ["datos", "Datos"]];
+const PG_TABS = [["resumen", "Resumen"], ["episodios", "Episodios"], ["reparto", "Reparto y equipo"], ["taquilla", "Taquilla"], ["premios", "Premios"], ["notas", "Notas y crítica"], ["datos", "Datos"]];
 const EQUIPO_WD = [["P57", "Dirección"], ["P58", "Guion"], ["P162", "Producción"], ["P1431", "Producción ejecutiva"], ["P86", "Música"], ["P344", "Fotografía"],
   ["P1040", "Montaje"], ["P2554", "Diseño de producción"], ["P3174", "Dirección artística"], ["P2515", "Vestuario"], ["P4805", "Maquillaje"]];
 // propiedades de la pestaña «Datos» (se piden sus nombres al cargar la página)
@@ -19,7 +19,7 @@ function paginaCompleta(v, C) {
   const { e } = C;
   // el título con el que la tienes (en España) antes que el de Wikidata, que a veces es el original («Inception» → «Origen»)
   const B = (C.B = C.mia && C.mia.titulo && norm(C.mia.titulo) !== norm(C.B.titulo) ? { ...C.B, titulo: C.mia.titulo, orig: C.B.orig || C.B.titulo } : C.B);
-  const tabs = PG_TABS.filter(([k]) => !((C.futura || C.peli.serie) && k === "taquilla")); // las series no tienen taquilla
+  const tabs = PG_TABS.filter(([k]) => !((C.futura || C.peli.serie) && k === "taquilla") && !(k === "episodios" && (!C.peli.serie || C.futura))); // las series no tienen taquilla; los episodios, solo series
   const st = (C.st = { tab: tabs.some(([k]) => k === C.tab) ? C.tab : "resumen", hechas: new Set() });
   C.nRep = claimsDe(e, "P161").length || claimsDe(e, "P725").length;
   C.nEquipo = EQUIPO_WD.reduce((t, [p]) => t + idsDe(e, p).length, 0);
@@ -74,7 +74,7 @@ function cargarPanel(C, k, v) {
   if (C.st.hechas.has(k)) return;
   C.st.hechas.add(k);
   const box = v.querySelector(`[data-panel="${k}"]`);
-  const f = { reparto: repartoPg, taquilla: taquillaPg, premios: premiosPg, notas: notasPg, datos: datosPg }[k];
+  const f = { episodios: episodiosPg, reparto: repartoPg, taquilla: taquillaPg, premios: premiosPg, notas: notasPg, datos: datosPg }[k];
   if (box && f) f(C, box).catch((er) => { console.warn(er); if (C.vivo()) box.innerHTML = `<p class="dim">No se ha podido cargar ahora mismo.</p>`; });
 }
 
