@@ -258,7 +258,8 @@ await prueba("Buscador: también series (las tuyas y las de IMDb, que se apuntan
 });
 
 await prueba("Series: tu serie abre su ficha completa con las notas de las webs", async (p, e) => {
-  e.db.series = [{ id: "s1", titulo: "Breaking Bad", anios: "2008–2013", tipo: "Serie", nota: 9.5, resena: "La mejor." }];
+  e.db.series = [{ id: "s1", titulo: "Breaking Bad", anios: "2008–2013", tipo: "Serie", nota: 9.5, resena: "La mejor." },
+    { id: "s2", titulo: "Lost", anios: "2004–2010", tipo: "Serie", nota: 7, notasWeb: { t: "2026-12-01", fa: [7.4, 90000], tm: [7.9, 4000] } }];
   await ir(p, "#/coleccion?t=series");
   await p.waitForSelector('[data-serie="s1"]', { timeout: 5000 });
   await p.$eval('[data-serie="s1"]', (b) => b.click());
@@ -271,6 +272,17 @@ await prueba("Series: tu serie abre su ficha completa con las notas de las webs"
   assert.equal(e.notasSerie.ac, "s3517"); assert.equal(e.notasSerie.tm, "tv:1396"); assert.equal(e.notasSerie.mc, "tv/breaking-bad");
   assert.equal(e.putSerie && e.putSerie.ids.imdb, "tt0903747", "guarda su id de IMDb para la próxima vez");
   assert.equal(await p.$("#fdRapida #pePred"), null, "sin predicción de película");
+  // nota final (mitad tuya, mitad webs), guardada en tu serie como en las películas
+  await p.waitForFunction(() => /Nota final/.test(document.querySelector("#fdRapida #fdFinal")?.textContent || ""), null, { timeout: 8000 });
+  await p.waitForFunction(() => S.db.series[0].notasWeb && S.db.series[0].notasWeb.fa, null, { timeout: 8000 });
+  assert.equal(e.putSerie.notasWeb.fa[0], 8.8, "las notas de las webs se guardan en tu serie");
+  assert.equal(e.putSerie.notasWeb.mc[0], 87);
+  const fin = await p.evaluate(() => notaFinal(S.db.series[0]));
+  assert.ok(fin > 8.9 && fin < 9.5, String(fin));
+  assert.match(await p.textContent("#fdRapida"), /Tu serie favorita de las 2/);
+  assert.match(await p.textContent("#fdRapida"), /Otras series que te gustaron/);
+  assert.match(await p.evaluate(() => serieCard(S.db.series[1])), /Nota final/, "las carátulas llevan la nota final");
+  assert.equal(await p.evaluate(() => (S.collS.sort = "nota", seriesFiltradas().map((x) => x.id).join())), "s1,s2");
   // la página completa: sin pestaña de taquilla
   await ir(p, "#/pelicula?q=Q60");
   await p.waitForSelector(".pgc-tabs", { timeout: 8000 });

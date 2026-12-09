@@ -81,7 +81,7 @@ def rellenar(db):
     """Pone o actualiza imdbNota con los datos oficiales de IMDb de esta semana. Devuelve cuántas han cambiado."""
     asegurar_datos()
     n = 0
-    for p in db.get("peliculas", []):  # también pone al día las que ya la tenían (nota y votos cambian)
+    for p in db.get("peliculas", []) + db.get("series", []):  # también pone al día las que ya la tenían (nota y votos cambian); y tus series
         r = nota((p.get("ids") or {}).get("imdb"))
         if r and p.get("imdbNota") != r:
             p["imdbNota"] = r

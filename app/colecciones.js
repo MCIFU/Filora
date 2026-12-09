@@ -75,13 +75,26 @@ const tipoSerie = (s) => (s.animacion ? "Animación" : s.tipo || "Serie");
 function seriesFiltradas() {
   const c = S.collS, q = norm(c.q);
   const L = S.db.series.filter((s) => (!q || [s.titulo, s.tituloOriginal, s.pais].some((x) => x && norm(x).includes(q)))
-    && (!c.tipos.length || c.tipos.includes(tipoSerie(s))) && (!c.country || s.pais === c.country) && (!c.min || (s.nota != null && s.nota >= c.min)));
-  const by = { nota: (a, b) => (b.nota ?? -1) - (a.nota ?? -1), peor: (a, b) => (a.nota ?? 99) - (b.nota ?? 99), titulo: (a, b) => a.titulo.localeCompare(b.titulo, "es"),
+    && (!c.tipos.length || c.tipos.includes(tipoSerie(s))) && (!c.country || s.pais === c.country) && (!c.min || (s.nota != null && notaFinal(s) >= c.min)));
+  // como las películas: por nota final (tuya + webs); a igualdad, tu nota
+  const by = { nota: (a, b) => (notaFinal(b) ?? -1) - (notaFinal(a) ?? -1) || (b.nota ?? -1) - (a.nota ?? -1), peor: (a, b) => (notaFinal(a) ?? 99) - (notaFinal(b) ?? 99), titulo: (a, b) => a.titulo.localeCompare(b.titulo, "es"),
     nuevo: (a, b) => String(b.anios || "").localeCompare(String(a.anios || "")), viejo: (a, b) => String(a.anios || "").localeCompare(String(b.anios || "")) };
   return L.sort(by[c.sort] || by.nota);
 }
-const serieCard = (s) => `<div class="pcard" data-serie="${s.id}"><div class="frame">${posterHTML({ ...s, anio: s.anios, generos: serieGen(s) })}${scoreBadge(s.nota)}</div>
+// carátula de una serie tuya: nota final (tuya + webs) o la tuya, según Personalizar, como las películas
+function serieCard(s) {
+  const fin = prefs().notaTarjeta !== "tuya" && s.nota != null && notasWebDe(s).length;
+  return `<div class="pcard" data-serie="${s.id}"><div class="frame" ${fin ? `data-tip="Nota final · ${esc(desgloseFinal(s))}"` : ""}>${posterHTML({ ...s, anio: s.anios, generos: serieGen(s) })}${scoreBadge(fin ? notaFinal(s) : s.nota)}</div>
   <div class="meta"><div class="t">${esc(tit(s))}</div><div class="s">${esc([s.anios, tipoSerie(s)].filter(Boolean).join(" · "))}</div></div></div>`;
+}
+// «La 2.ª serie que más te ha gustado de las 41 que has visto» (por tu nota, como en las películas)
+function puestoSerie(s) {
+  if (!s || s.nota == null) return "";
+  const L = (S.db.series || []).filter((x) => x.nota != null).sort((a, b) => b.nota - a.nota);
+  const r = L.findIndex((x) => x.id === s.id) + 1;
+  if (!r || L.length < 2) return "";
+  return `<div class="fd-puesto">${r === 1 ? `<b>Tu serie favorita</b> de las ${L.length} que has visto` : `<b>La ${r}.ª serie</b> que más te ha gustado de las ${L.length} que has visto`}</div>`;
+}
 VIEWS.coleccion = (v, qs) => {
   const series = qs.get("t") === "series";
   const c = series ? S.collS : S.coll;

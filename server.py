@@ -15,6 +15,7 @@ import subprocess
 import sys
 import threading
 import time
+import unicodedata
 import urllib.error
 import urllib.parse
 import urllib.request
@@ -870,6 +871,10 @@ def poner_al_dia():
         completar_tmdb()  # con clave de TMDb: su nota para las que no la tengan (solo su API; nada si ya están)
     except Exception as e:
         print("  TMDb:", e)
+    try:
+        completar_series(30)  # tus series: id de IMDb, fichas en las webs y sus notas (para la nota final)
+    except Exception as e:
+        print("  Series:", e)
     taquilla_al_dia()
     with LOCK:
         pelis = [dict(p) for p in load_db()["peliculas"]]
@@ -1144,6 +1149,7 @@ def actualizar(nivel="auto"):
                  ("datos de España (ICAA)", lambda: completar_icaa(400 if nivel == "mensual" else 40)),
                  ("nota de TMDb", lambda: completar_tmdb(espera=0)),
                  ("notas de las webs", lambda: completar_notas_web(espera=0, viejas=30)),
+                 ("tus series y sus notas", lambda: completar_series(200 if nivel == "mensual" else 40)),
                  ("notas de pendientes, cartelera y estrenos", precargar_notas),
                  ("compañías del directorio", lambda: companias.preparar(companias.del_directorio(), 80 if nivel == "mensual" else 15))]
         if nivel in ("semanal", "mensual"):
@@ -1314,6 +1320,108 @@ def completar_tmdb(espera=0, limite=3000):
     guardar()
     STATE["tmdb_hechas"] = total
     return total
+
+
+SERIES_IDS = {"filmaffinity": ("P480", ""), "metacritic": ("P1712", ""), "tmdb": ("P4983", "tv:"), "allocine": ("P1267", "s")}
+
+
+def _norm_t(t):
+    t = unicodedata.normalize("NFKD", str(t or "")).encode("ascii", "ignore").decode().lower()
+    return re.sub(r"[^a-z0-9]+", "", t)
+
+
+def _anio_serie(s):
+    m = re.match(r"\s*(\d{4})", str(s.get("anios") or s.get("anio") or ""))
+    return int(m.group(1)) if m else None
+
+
+def _serie_imdb(s):
+    """Id de IMDb de una serie tuya por el buscador de IMDb: mismo título (o el original) y año de inicio ±1."""
+    titulos = [t for t in (s.get("tituloOriginal"), s.get("titulo")) if t]
+    anio = _anio_serie(s)
+    for t in titulos:
+        for x in (webs.buscar_imdb(t, True) or {}).get("series") or []:
+            a = re.match(r"(\d{4})", x.get("anios") or "")
+            if _norm_t(x.get("titulo")) in {_norm_t(y) for y in titulos} and (not anio or not a or abs(int(a.group(1)) - anio) <= 1):
+                return x
+    return None
+
+
+def completar_series(limite=40, viejas=30):
+    """Tus series, como las películas: id de IMDb (buscador de IMDb), sus fichas en FilmAffinity, Metacritic,
+    TMDb y SensaCine (Wikidata por su id de IMDb y, si no, las webs) y sus notas (notasWeb e imdbNota) para la
+    nota final. Lo que no se encuentra se apunta en intentoSerie y no se vuelve a buscar en 30 días."""
+    hoy = date.today()
+    reciente = lambda t, d: bool(t) and (hoy - date.fromisoformat(str(t)[:10])).days < d
+    with LOCK:
+        series = [dict(s) for s in load_db().get("series", [])]
+    todo = [s for s in series if not reciente(s.get("intentoSerie"), 30) and (
+        not (s.get("ids") or {}).get("imdb") or not reciente((s.get("notasWeb") or {}).get("t"), viejas))]
+    todo.sort(key=lambda s: (s.get("nota") is None, -(s.get("nota") or 0)))  # primero las que tienen tu nota
+    cambios = {}
+    for s in todo[:limite]:
+        ids, c = dict(s.get("ids") or {}), {}
+        try:
+            if not ids.get("imdb"):
+                x = _serie_imdb(s)
+                if not x:
+                    cambios[s["id"]] = {"intentoSerie": hoy.isoformat()}
+                    continue
+                ids["imdb"] = x["imdb"]
+                if x.get("poster") and not s.get("poster"):
+                    c["poster"] = x["poster"]
+            faltan = [k for k in SERIES_IDS if not ids.get(k)]
+            if faltan:  # Wikidata por su id de IMDb
+                q = "SELECT %s WHERE { ?f wdt:P345 \"%s\" . %s } LIMIT 1" % (" ".join("?" + k for k in faltan), ids["imdb"],
+                                                                           " ".join(f"OPTIONAL {{ ?f wdt:{SERIES_IDS[k][0]} ?{k} }}" for k in faltan))
+                try:
+                    code, data, _ = wmcache.leer("https://query.wikidata.org/sparql?format=json&query=" + urllib.parse.quote(q))
+                    filas = json.loads(data.decode("utf-8"))["results"]["bindings"] if code == 200 else []
+                except Exception:
+                    filas = []
+                for k in faltan:
+                    if filas and k in filas[0]:
+                        ids[k] = SERIES_IDS[k][1] + filas[0][k]["value"]
+            anio, t = _anio_serie(s), s.get("tituloOriginal") or s.get("titulo")
+            if not ids.get("tmdb") and webs.hay_tmdb():
+                ids["tmdb"] = webs.tm_por_imdb(ids["imdb"], True) or None
+            if not ids.get("metacritic"):
+                try:
+                    ids["metacritic"] = webs.mc_buscar(ids["imdb"], t, anio, "tv") or None
+                except Exception:
+                    pass  # Metacritic no respondió: otra vez será
+            if not ids.get("filmaffinity"):
+                ids["filmaffinity"] = webs.fa_buscar(s.get("titulo") or t, anio) or None
+            ids = {k: v for k, v in ids.items() if v}
+            n = webs.notas(ids.get("filmaffinity"), None, ids.get("allocine"), ids.get("metacritic"), ids.get("tmdb"))
+            w = {"t": hoy.isoformat()}
+            for k in ("fa", "mc", "tm"):
+                if (n.get(k) or {}).get("v") is not None:
+                    w[k] = [n[k]["v"], n[k].get("n")]
+            if n.get("sc"):
+                w["sc"] = n["sc"]
+            if n.get("mcTbd") and not w.get("mc"):
+                w["mcTbd"] = True
+            c.update({"ids": ids, "notasWeb": {**(s.get("notasWeb") or {}), **w}})
+            r = imdb_notas.nota(ids["imdb"])
+            if r:
+                c["imdbNota"] = r
+            if n.get("sinopsis") and not s.get("sinopsis"):
+                c["sinopsis"] = n["sinopsis"]
+        except Exception as e:
+            print("  Serie", s.get("titulo"), e)
+            continue
+        cambios[s["id"]] = c
+        time.sleep(1.5)
+    if cambios:
+        with LOCK:
+            db = load_db()
+            for s in db.get("series", []):
+                if s["id"] in cambios:
+                    s.update(cambios[s["id"]])
+                    s["mod"] = ahora()
+            save_db(db)
+    return len(cambios)
 
 
 def precargar_notas():

@@ -86,13 +86,22 @@ function clavesNotas(p) {
   if (i.imdb) L.push(i.imdb);
   if (fa) L.push("fa:" + fa);
   if (i.wikidata) L.push("q:" + i.wikidata);
-  if (!L.length && p.titulo) L.push("t:" + norm(p.titulo) + (p.anio || ""));
+  if (!L.length && p.titulo) L.push((p.serie ? "ts:" : "t:") + norm(p.titulo) + (p.anio || parseInt(p.anios, 10) || ""));
   return L;
 }
 function miaDe(p) {
   if (!S.db || !p) return null;
   const i = p.ids || {};
+  if (p.serie) return miaSerieDe(p);
   return S.db.peliculas.find((x) => (p.id && x.id === p.id) || (i.imdb && (x.ids || {}).imdb === i.imdb) || (i.wikidata && (x.ids || {}).wikidata === i.wikidata)) || null;
+}
+// tu serie (por su id en tu colección, su id de IMDb o título y año): la ficha de una serie guarda en ella las notas de las webs
+function miaSerieDe(p) {
+  if (!S.db || !p) return null;
+  const i = p.ids || {}, L = S.db.series || [], desde = parseInt(p.anios || p.anio, 10);
+  return (p.serieId && L.find((x) => x.id === p.serieId)) || (p.id && L.find((x) => x.id === p.id))
+    || (i.imdb && L.find((x) => (x.ids || {}).imdb === i.imdb))
+    || (p.titulo && L.find((x) => norm(x.titulo) === norm(p.titulo) && (!desde || !parseInt(x.anios, 10) || Math.abs(parseInt(x.anios, 10) - desde) <= 1))) || null;
 }
 const NOTAS_MEM = new Map();
 function notasGuardadas(k) {
@@ -161,11 +170,13 @@ function guardarNotas(p, nuevo) {
     const imdbNota = limpio.imdb ? [limpio.imdb.v, limpio.imdb.n] : m.imdbNota;
     const cambia = JSON.stringify({ ...w, t: 0 }) !== JSON.stringify({ ...(m.notasWeb || {}), t: 0 }) || JSON.stringify(imdbNota || null) !== JSON.stringify(m.imdbNota || null);
     w.t = todayISO();
-    const i = S.db.peliculas.findIndex((x) => x.id === m.id);
-    if (i >= 0) S.db.peliculas[i] = { ...S.db.peliculas[i], notasWeb: w, ...(imdbNota ? { imdbNota } : {}) };
+    const col = (S.db.series || []).includes(m) ? "series" : "peliculas"; // tus series también guardan sus notas
+    const i = S.db[col].findIndex((x) => x.id === m.id);
+    if (i >= 0) S.db[col][i] = { ...S.db[col][i], notasWeb: w, ...(imdbNota ? { imdbNota } : {}) };
     if (cambia) {
-      S.prof = null; guardarNotas.repintar = true; // al cerrar la ficha se repinta la lista con la nota nueva
-      api(`peliculas/${m.id}`, { method: "PUT", body: { notasWeb: w, ...(imdbNota ? { imdbNota } : {}) } }).catch(() => {});
+      if (col === "peliculas") S.prof = null;
+      guardarNotas.repintar = true; // al cerrar la ficha se repinta la lista con la nota nueva
+      api(`${col}/${m.id}`, { method: "PUT", body: { notasWeb: w, ...(imdbNota ? { imdbNota } : {}) } }).catch(() => {});
     }
   }
   return n;

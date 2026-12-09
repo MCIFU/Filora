@@ -184,7 +184,7 @@ VIEWS.pelicula = async (v, qs, rapida = false) => {
   const desde = esSerie ? anioDeT("P580") || anio : null, hasta = esSerie ? anioDeT("P582") : null;
   const anios = esSerie && desde ? (hasta && hasta !== desde ? `${desde}–${hasta}` : hasta ? String(desde) : `${desde}–`) : "";
   const miaS = esSerie ? (S.db.series || []).find((x) => x.id === qs.get("serie")) || (S.db.series || []).find((x) => (ids.imdb && (x.ids || {}).imdb === ids.imdb) || (norm(x.titulo) === norm(titulo) && (!desde || !parseInt(x.anios, 10) || Math.abs(parseInt(x.anios, 10) - desde) <= 1))) : null;
-  if (esSerie) Object.assign(peli, { serie: true, anio: desde || anio, tipo: idsDe(e, "P31").includes("Q1259759") ? "Miniserie" : "Serie", anios });
+  if (esSerie) Object.assign(peli, { serie: true, anio: desde || anio, tipo: idsDe(e, "P31").includes("Q1259759") ? "Miniserie" : "Serie", anios, ...(miaS ? { serieId: miaS.id } : {}) });
   if (miaS && ids.imdb && !(miaS.ids || {}).imdb && !ro()) api(`series/${miaS.id}`, { method: "PUT", body: { ids: { ...(miaS.ids || {}), imdb: ids.imdb } } }).catch(() => {}); // la próxima vez, directa
   const mia = esSerie ? null : indiceColeccion()(ids.imdb, titulo);
   const futura = sinEstrenar && !mia && !miaS && !(esSerie && desde && desde <= new Date().getFullYear()); // si la has visto, ya se ha estrenado (aunque Wikidata no tenga su fecha)
@@ -204,9 +204,9 @@ VIEWS.pelicula = async (v, qs, rapida = false) => {
     estado: futura ? "Próximamente" : "",
     cuenta: futura ? `<div class="px-cuenta"><b>${fechas[0] && fechas[0] > todayISO() ? `${fechaLarga(fechas[0])} ${fechas[0].slice(0, 4)}` : anio ? `En ${anio}` : "Sin fecha"}</b><span>${fechas[0] && fechas[0] > todayISO() ? `${fEs ? "Estreno en cines en España" : "Estreno"} · ${faltaPara(fechas[0])}` : "Fecha de estreno aún sin confirmar"}</span></div>` : "",
     cifras: `${mia || miaS ? `<div class="fd-cifra fd-tu">${scoreBadge((mia || miaS).nota, "lg")}<span><small>Tu nota</small><b>${veredicto((mia || miaS).nota)}</b></span></div>` : esSerie ? "" : `<div class="fd-cifra pe-pred" id="pePred"></div>`}
-      ${futura ? "" : `<div class="fd-cifra" id="fdWebs"></div>${mia ? `<div class="fd-cifra" id="fdFinal"></div>` : ""}`}`,
+      ${futura ? "" : `<div class="fd-cifra" id="fdWebs"></div>${mia ? `<div class="fd-cifra" id="fdFinal"></div>` : miaS && miaS.nota != null ? ((fin) => `<div class="fd-cifra" id="fdFinal" ${fin != null ? `data-tip="${esc(desgloseFinal(miaS))}"` : ""}>${fin != null ? cifraFinal(fin) : ""}</div>`)(notasWebDe(miaS).length ? notaFinal(miaS) : null) : ""}`}`,
     notas: (futura ? "" : B_NOTAS) + bloqueAmigos({ ...peli, ids: { ...(peli.ids || {}), wikidata: q } }),
-    vista: "",
+    vista: "", puesto: miaS ? puestoSerie(miaS) : "",
     acciones: esSerie ? (rapida ? botonPagina(qs) : "") + botonCompartir({ ...peli, ids: { ...(peli.ids || {}), wikidata: q } }) + (miaS ? `<button class="btn btn-primary btn-sm" data-sedit="${miaS.id}">${icon("edit")}Tu serie · editar tu nota</button>` : ro() ? "" : `<button class="btn btn-primary btn-sm" id="peVista">${icon("plus")}La he visto</button>`)
       : (rapida ? botonPagina(qs) : "") + botonAListas(peli) + botonCompartir({ ...peli, ids: { ...(peli.ids || {}), wikidata: q } }) + (mia ? `<button class="btn btn-primary btn-sm" data-open="${mia.id}">${icon("check")}La has visto · abrir tu ficha</button>`
       : ro() ? "" : futura ? `<button class="btn btn-primary btn-sm" id="pePend">${icon("bookmark")}Guardar en pendientes</button>` : `<button class="btn btn-primary btn-sm" id="peVista">${icon("plus")}La he visto</button><button class="btn btn-sm" id="pePend">${icon("bookmark")}A pendientes</button>`),
@@ -222,7 +222,9 @@ VIEWS.pelicula = async (v, qs, rapida = false) => {
       : fdDl([fdCredito("Dirección", gente(dirs)), fdCredito("Guion", gente(guion)), fdCredito("Música", gente(musica)),
       fdCredito("Duración", peli.duracion ? `${Math.floor(peli.duracion / 60)} h ${String(peli.duracion % 60).padStart(2, "0")} min` : ""),
       fdCredito("Estreno", anio || ""), fdCredito("País", esc(pais.slice(0, 4).join(", "))), fdCredito("Idioma", esc(idiomas.slice(0, 3).join(", "))), fdCredito("Género", esc(peli.generos.join(" · ")))]),
-    enlaces: linksHTML(peli, !futura), similares: "",
+    enlaces: linksHTML(peli, !futura),
+    similares: ((L) => (L.length ? `<div class="sub">Otras ${miaS && /mini/i.test(miaS.tipo || "") ? "miniseries" : "series"} que te gustaron</div><div class="strip">${L.map(serieCard).join("")}</div>` : ""))(
+      miaS ? (S.db.series || []).filter((x) => x.id !== miaS.id && (x.tipo || "") === (miaS.tipo || "") && !!x.animacion === !!miaS.animacion && x.nota != null).sort((a, b) => (notaFinal(b) ?? b.nota) - (notaFinal(a) ?? a.nota)).slice(0, 8) : []),
   };
   if (rapida) { v.innerHTML = pintaFicha(B); tintarFichas(v); }
   else paginaCompleta(v, { B, e, q, peli, ids, mia, futura, vivo, tab: qs.get("tab") });

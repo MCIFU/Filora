@@ -817,7 +817,7 @@ function openSerieSencilla(id) {
   const rated = S.db.series.filter((x) => x.nota != null).sort((a, b) => b.nota - a.nota);
   const rank = rated.findIndex((x) => x.id === s.id) + 1;
   const parecidas = S.db.series.filter((x) => x.id !== s.id && x.tipo === s.tipo && !!x.animacion === !!s.animacion && x.nota != null).sort((a, b) => b.nota - a.nota).slice(0, 8);
-  const card = (x) => `<div class="pcard" data-serie="${x.id}"><div class="frame">${posterHTML({ ...x, anio: x.anios, generos: serieGen(x) })}${scoreBadge(x.nota)}</div><div class="meta"><div class="t">${esc(tit(x))}</div><div class="s">${esc(x.anios || "")}</div></div></div>`;
+  const card = serieCard, fin = notasWebDe(s).length ? notaFinal(s) : null;
   modal(`
     ${s.poster ? `<div class="detail-backdrop"><img src="${esc(s.poster)}" alt="" referrerpolicy="no-referrer"></div>` : ""}
     <div class="sheet-body"><div class="detail">
@@ -827,7 +827,8 @@ function openSerieSencilla(id) {
         <h2 style="margin-top:8px">${esc(tit(s))}</h2>
         <div class="facts">${s.anios ? `<span>${icon("calendar")}${esc(s.anios)}</span>` : ""}${s.pais ? `<span>${icon("globe")}${esc(s.pais)}</span>` : ""}</div>
         <div class="myscore">${scoreBadge(s.nota, "lg")}<div><div class="lbl">Tu nota</div><div class="verdict">${veredicto(s.nota)}</div>
-          ${rank ? `<div class="dim" style="font-size:12.5px">Puesto ${rank} de ${rated.length} entre tus series</div>` : ""}</div></div>
+          ${rank ? `<div class="dim" style="font-size:12.5px">Puesto ${rank} de ${rated.length} entre tus series</div>` : ""}</div>
+          ${fin != null ? `<span data-tip="${esc(desgloseFinal(s))}" style="display:flex;gap:10px;align-items:center;margin-left:18px">${scoreBadge(fin, "lg")}<div><div class="lbl">Nota final</div><div class="verdict">tuya + webs</div></div></span>` : ""}</div>
         ${s.resena ? `<blockquote class="review">${esc(s.resena)}</blockquote>` : ""}
         <div class="sub">Ver en</div>
         <div class="links">${seriesLinks(s).map((l) => `<a class="ext" href="${esc(l.u)}" target="_blank" rel="noopener">${logoWeb(l.l, l.c)}${l.n}</a>`).join("")}</div>

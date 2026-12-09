@@ -4,7 +4,7 @@
   "type": "module",
   "scripts": {
     "start": "python server.py --no-browser",
-    "test": "node tests/api.test.mjs && node tests/cuentas.test.mjs && node tests/social.test.mjs && python3 tests/test_github_sync.py && python3 tests/test_cartelera.py && python3 tests/test_rapido.py && python3 tests/test_icaa.py && python3 tests/test_companias.py && python3 tests/test_salud.py && python3 tests/test_notas6.py && python3 tests/test_tmdb_coleccion.py",
+    "test": "node tests/api.test.mjs && node tests/cuentas.test.mjs && node tests/social.test.mjs && python3 tests/test_github_sync.py && python3 tests/test_cartelera.py && python3 tests/test_rapido.py && python3 tests/test_icaa.py && python3 tests/test_companias.py && python3 tests/test_salud.py && python3 tests/test_notas6.py && python3 tests/test_tmdb_coleccion.py && python3 tests/test_series.py",
     "test:web": "node tests/web.test.mjs"
   },
   "dependencies": {
