@@ -533,7 +533,10 @@ class Handler(BaseHTTPRequestHandler):
                 except Exception:
                     return self.send_json({})
             if parts[1:] == ["notas"]:
-                n = webs.notas(q1("fa"), q1("lb"), q1("ac"), q1("mc"), q1("tm"))
+                tm = q1("tm") or (webs.tm_por_imdb(q1("imdb")) if q1("imdb") and webs.hay_tmdb() else None)
+                n = webs.notas(q1("fa"), q1("lb"), q1("ac"), q1("mc"), tm)
+                if tm and not q1("tm"):
+                    n = {**n, "tmId": tm}
                 return self.send_json({**n, **({} if webs.hay_tmdb() else {"sinTmdb": True})})  # sin clave: TMDb no se reintenta
             if parts[1:] == ["taquilla"]:  # &detalle=1: todo para la pestaña «Taquilla» de la página de la película
                 return self.send_json(webs.taquilla_detalle(q1("imdb")) if q1("detalle") else webs.taquilla_imdb(q1("imdb")))
@@ -662,8 +665,11 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_json({**r, "version": v, "informe": salud.informe(r, v)})
             if parts[1:] == ["config"]:
                 cfg = read_json(CFG_PATH, {}) or {}
-                cfg.update({k: v for k, v in self.body().items() if v is not None})
+                cuerpo = self.body()
+                cfg.update({k: v for k, v in cuerpo.items() if v is not None})
                 CFG_PATH.write_text(json.dumps(cfg, ensure_ascii=False, indent=1), encoding="utf-8")
+                if cuerpo.get("tmdbKey"):  # clave nueva de TMDb: su nota para toda la colección (solo su API, rápido)
+                    threading.Thread(target=completar_tmdb, kwargs={"espera": 3}, daemon=True).start()
                 return self.send_json({"ok": True})
             if parts[1:] == ["sync"]:
                 lote = self.body().get("peliculas")
@@ -775,7 +781,8 @@ def _necesita_notas_web(p, viejas=60):
     if not w:
         return True
     dias = (date.today() - date.fromisoformat(w.get("t", "2000-01-01"))).days
-    falta = any(i.get(k) and not w.get("sc" if c == "ac" else c) for k, c in CORTO_IDS.items() if k != "tmdb" or webs.hay_tmdb())
+    falta = any(i.get(k) and not w.get("sc" if c == "ac" else c) for k, c in CORTO_IDS.items()
+                if k != "tmdb" or (webs.hay_tmdb() and not w.get("tmSin")))  # TMDb sin votos: no cuenta como hueco
     reciente = (p.get("anio") or 0) >= date.today().year - 1  # las de este año y el pasado aún reciben votos: cada semana
     return dias > (7 if reciente else viejas) or (falta and dias > 3)
 
@@ -788,6 +795,10 @@ def poner_al_dia():
         wmcache.limpiar(60)
     except Exception:
         pass
+    try:
+        completar_tmdb()  # con clave de TMDb: su nota para las que no la tengan (solo su API; nada si ya están)
+    except Exception as e:
+        print("  TMDb:", e)
     taquilla_al_dia()
     with LOCK:
         pelis = [dict(p) for p in load_db()["peliculas"]]
@@ -1051,6 +1062,7 @@ def actualizar(nivel="auto"):
         pasos = [("fichas de FilmAffinity, Letterboxd y SensaCine", lambda: completar_ids_notas(400 if nivel == "mensual" else 60)),
                  ("dónde ver tus pendientes", lambda: plataformas_pendientes(1)),
                  ("datos de España (ICAA)", lambda: completar_icaa(400 if nivel == "mensual" else 40)),
+                 ("nota de TMDb", lambda: completar_tmdb(espera=0)),
                  ("notas de las webs", lambda: completar_notas_web(espera=0, viejas=30)),
                  ("notas de pendientes, cartelera y estrenos", precargar_notas),
                  ("compañías del directorio", lambda: companias.preparar(companias.del_directorio(), 80 if nivel == "mensual" else 15))]
@@ -1164,6 +1176,62 @@ def completar_notas_web(solo=None, espera=20, viejas=60, forzar=False):
             guardar()
         time.sleep(1.5)
     guardar()
+
+
+def completar_tmdb(espera=0, limite=3000):
+    """Solo TMDb (su API oficial, rápida; no lee ninguna web): el id y la nota de cada película que no la
+    tenga. Se lanza al guardar la clave y en cada actualización. Lo que TMDb no tiene (o sin votos) se
+    apunta en notasWeb.tmSin y no se vuelve a preguntar en 60 días."""
+    time.sleep(espera)
+    if not webs.hay_tmdb():
+        return 0
+    hoy = date.today()
+    with LOCK:
+        pelis = [dict(p) for p in load_db()["peliculas"]]
+    hechas, total = {}, 0
+
+    def guardar():
+        if not hechas:
+            return
+        with LOCK:
+            db = load_db()
+            for p in db["peliculas"]:
+                if p["id"] in hechas:
+                    tm, d = hechas[p["id"]]
+                    if tm:
+                        p["ids"] = {**(p.get("ids") or {}), "tmdb": str(tm)}
+                    w = dict(p.get("notasWeb") or {"t": hoy.isoformat()})
+                    if d and d.get("v") is not None:
+                        w["tm"] = [d["v"], d.get("n")]
+                        w.pop("tmSin", None)
+                    else:
+                        w["tmSin"] = hoy.isoformat()
+                    p["notasWeb"] = w
+                    p["mod"] = ahora()
+            save_db(db)
+        hechas.clear()
+
+    for p in pelis:
+        i, w = p.get("ids") or {}, p.get("notasWeb") or {}
+        if w.get("tm") or not (i.get("tmdb") or i.get("imdb")):
+            continue
+        if w.get("tmSin") and (hoy - date.fromisoformat(w["tmSin"][:10])).days < 60:
+            continue
+        if total >= limite:
+            break
+        try:
+            tm = i.get("tmdb") or webs.tm_por_imdb(i["imdb"])
+            d = webs.tmdb_peli(tm) if tm else None
+        except Exception:
+            continue
+        hechas[p["id"]] = (tm, d)
+        total += 1
+        if len(hechas) >= 50:
+            guardar()
+        time.sleep(0.15)
+    guardar()
+    STATE["tmdb_hechas"] = total
+    return total
 
 
 def precargar_notas():

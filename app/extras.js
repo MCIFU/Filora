@@ -127,6 +127,7 @@ function notasYa(p) {
 function notasViejas(n) {
   if (!n || !n.t) return true;
   const edad = (Date.now() - n.t) / 864e5;
+  if (n.sinTmdb && !n.tm && S.db && S.db.estado && S.db.estado.tmdb) return true; // se guardaron antes de poner la clave de TMDb
   if (edad > ((n.anio || 0) >= new Date().getFullYear() - 1 ? 7 : 30)) return true;
   return !WEBS6.some((w) => w !== "imdb" && n[w]) && edad > 1;
 }
@@ -180,7 +181,7 @@ async function notasDe1(p) {
     } catch (e) { /* sigue con la consulta normal */ }
   }
   const ids = await idsQueFaltan(p);
-  const q = new URLSearchParams(Object.entries({ fa: ids.filmaffinity || p.fa, lb: ids.letterboxd, ac: ids.allocine, mc: ids.metacritic, tm: ids.tmdb }).filter(([, v]) => v));
+  const q = new URLSearchParams(Object.entries({ fa: ids.filmaffinity || p.fa, lb: ids.letterboxd, ac: ids.allocine, mc: ids.metacritic, tm: ids.tmdb, imdb: ids.tmdb ? null : ids.imdb }).filter(([, v]) => v)); // sin id de TMDb, el PC lo busca por el de IMDb
   const [imdb, otras] = await Promise.all([
     ids.imdb ? notaIMDb(ids.imdb).catch(() => null) : null,
     [...q].length ? fetch(`${WEB_FILORA()}/api/notas?${q}`).then((r) => (r.ok ? r.json() : {})).catch(() => ({})) : {},
