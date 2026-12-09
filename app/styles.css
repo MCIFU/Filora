@@ -3879,3 +3879,13 @@ html.sin-mayus .vp-t, html.sin-mayus .vp-top b { text-transform: none; }
 .ep-top a::before { content: counter(ep); font: 800 20px var(--display); color: var(--papel-3); text-align: right; }
 .ep-top small { color: var(--papel-3); font-size: 12.5px; }
 .ep-fuente { font-size: 13px; margin-top: 24px; display: flex; flex-wrap: wrap; gap: 8px 16px; align-items: center; }
+
+/* ---------------------------------------------------------------- series de una persona o compañía (app/seriesde.js) */
+.sd-linea { color: var(--papel-2); margin: 4px 0 14px; } .sd-linea b { color: var(--papel); }
+.sd-filtros { display: flex; flex-wrap: wrap; gap: 10px 22px; margin-bottom: 18px; } .sd-g { display: flex; flex-wrap: wrap; gap: 6px; }
+.sd-g .chip small { opacity: .65; margin-left: 2px; }
+.sd-carta { text-decoration: none; color: inherit; }
+.sd-imdb { position: absolute; top: 8px; right: 8px; font: 700 13px var(--creditos); padding: 3px 7px; border-radius: 3px; background: rgba(12, 10, 30, .82); color: #f5c518; }
+.sd-vista { position: absolute; left: 8px; top: 8px; width: 26px; height: 26px; display: grid; place-items: center; border-radius: 50%; background: var(--salida); color: #0e2a1a; }
+.sd-vista svg { width: 15px; height: 15px; }
+.sd-mas { margin-top: 16px; }

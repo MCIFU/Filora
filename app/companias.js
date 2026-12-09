@@ -475,8 +475,9 @@ const CP = {
 
 function cpFicha(M, st) {
   const I = M.I;
-  const T = [["pelis", "Películas", M.F && fmtInt(M.F.total)], ["dirs", "Directores", M.dirs && M.dirs.length ? M.dirs.length : ""], ["premios", "Premios", M.PR && M.PR.length ? `${M.PR.filter((x) => x.g).length} / ${M.PR.length}` : ""],
+  const T = [["pelis", "Películas", M.F && fmtInt(M.F.total)], ...(M.S && M.S.length ? [["series", "Series", fmtInt(M.S.length)]] : []), ["dirs", "Directores", M.dirs && M.dirs.length ? M.dirs.length : ""], ["premios", "Premios", M.PR && M.PR.length ? `${M.PR.filter((x) => x.g).length} / ${M.PR.length}` : ""],
     ...(M.es.length ? [["espana", "En España", M.es.length]] : []), ["sobre", "Su historia"]];
+  if (!st.tab && M.F && !M.F.total && M.S && M.S.length) st.tab = "series"; // una cadena sin películas: sus series
   if (!T.some(([k]) => k === st.tab)) st.tab = "pelis";
   const fund = anioWD(I.fundada), cierre = anioWD(I.cierre), hoy = new Date().getFullYear();
   const dl = [fund && ["Fundada", `${fund}${!cierre ? ` <span class="dim">· hace ${hoy - fund} años</span>` : ""}`], cierre && ["Cerró", String(cierre)],
@@ -487,6 +488,7 @@ function cpFicha(M, st) {
   const cuerpo = {
     pelis: () => (M.L ? `${M.conocida.length ? `<h3 class="pz-h3">Conocida por</h3><div class="pz-tira">${M.conocida.slice(0, 6).map((x) => CP.carta(M, x)).join("")}</div>` : ""}
       ${CP.tu(M)}<h3 class="pz-h3">Sus películas</h3>${CP.pelis(M, st)}` : `<div class="pz-cargando">Cargando sus películas…</div>`),
+    series: () => seriesPanelHTML(M.S, st, "compania", I.nombre), // seriesde.js
     dirs: () => CP.directores(M), premios: () => CP.premios(M), espana: () => CP.espana(M), sobre: () => CP.sobre(M),
   }[st.tab]();
   const ini = esc(I.nombre.split(/\s+/).filter(Boolean).slice(0, 2).map((w) => w[0]).join(""));
@@ -522,14 +524,14 @@ VIEWS.compania = async (v, qs) => {
   if (S.compania_.q !== q) S.compania_ = { q, tab: qs.get("t") || "", rol: "", ver: "", orden: "fama", dec: null, tope: 60 };
   const st = S.compania_;
   // todo a la vez: ficha, películas (las más conocidas llegan antes) y premios
-  const M = { I: null, q, st, F: null, L: null, PR: null, bio: undefined, es: [], oficio: "" };
+  const M = { I: null, q, st, F: null, L: null, PR: null, S: null, bio: undefined, es: [], oficio: "" };
   const mia = indiceColeccion();
   const prep = (F) => F.L.map((x) => ({ ...x, roles: [...x.roles], dirs: x.dirs || [], m: mia(x.i, x.t) }));
   let completa = false;
   const datosP = datosCompania(q);
   const filmoP = filmografiaCompania(q, (top) => { if (completa || !aqui()) return; M.F = top; M.L = prep(top); calcular(); notasYCarteles(); programar(); });
-  const premP = premiosCompania(q);
-  filmoP.catch(() => {}); premP.catch(() => {}); datosP.catch(() => {});
+  const premP = premiosCompania(q), seriesP = seriesDe(q, "compania");
+  filmoP.catch(() => {}); premP.catch(() => {}); datosP.catch(() => {}); seriesP.catch(() => {});
   // mientras llega la ficha: el nombre y el logotipo del directorio, si es de las conocidas
   const delDir = COMP_GRUPOS.flatMap((g) => g[3]).find((x) => x[0] === q), dir = (cacheLeer("compdir1", 365) || {})[q] || {};
   const provisional = (n) => ({ q, nombre: n, desc: "", alias: [], tipo: [], fundada: dir.fund ? `+${dir.fund}-01-01` : null, cierre: null, fundadores: [], sede: [], pais: [], matriz: [], duenos: [], filiales: [],
@@ -541,7 +543,7 @@ VIEWS.compania = async (v, qs) => {
   const pintar = () => {
     if (!aqui()) return;
     if (!M.I) { v.innerHTML = `<div class="cargando"><span class="bobina"></span>Cargando la compañía…</div>`; return; }
-    M.oficio = !M.F ? (M.I.tipo[0] || "Compañía") : M.F.prod && M.F.dist ? (M.F.dist > M.F.prod * 3 ? "Distribuidora y productora" : "Productora y distribuidora") : M.F.dist ? "Distribuidora" : M.F.prod ? "Productora" : M.I.tipo[0] || "Compañía";
+    M.oficio = M.F && !M.F.total && M.S && M.S.length ? (M.S.some((x) => x.roles.includes("Emisión")) ? "Cadena y plataforma de series" : "Productora de series") : !M.F ? (M.I.tipo[0] || "Compañía") : M.F.prod && M.F.dist ? (M.F.dist > M.F.prod * 3 ? "Distribuidora y productora" : "Productora y distribuidora") : M.F.dist ? "Distribuidora" : M.F.prod ? "Productora" : M.I.tipo[0] || "Compañía";
     v.innerHTML = cpFicha(M, st);
     rellenar();
     mejorarFotos(v);
@@ -604,10 +606,11 @@ VIEWS.compania = async (v, qs) => {
   }
   // clics (uno para toda la página)
   v.onclick = (e) => {
-    const b = e.target.closest("[data-cptab],[data-cpst],[data-cpdec],[data-cpmas]");
+    const b = e.target.closest("[data-cptab],[data-cpst],[data-cpdec],[data-cpmas],[data-sd]");
     if (!b) return;
     e.preventDefault(); e.stopPropagation();
     const d = b.dataset;
+    if (d.sd) { if (clicSeries(b, st)) pintar(); return; }
     if (d.cptab) { st.tab = d.cptab; pintar(); const n = $(".pz-tabs", v); if (n && scrollY > n.getBoundingClientRect().top + scrollY - 70) scrollTo({ top: n.getBoundingClientRect().top + scrollY - 70 }); return; }
     if (d.cpst) { st[d.cpst] = d.v; st.tope = 60; pintar(); return; }
     if (d.cpdec) { st.dec = st.dec === +d.cpdec ? null : +d.cpdec; st.tope = 60; pintar(); return; }
@@ -626,6 +629,8 @@ VIEWS.compania = async (v, qs) => {
     resumenCompania(I).then((r) => { M.bio = r; if (st.tab === "sobre") programar(); }).catch(() => { M.bio = null; programar(); });
   }).catch(() => { if (aqui() && !M.I) v.innerHTML = `<div class="empty"><div class="h2">No se ha podido cargar</div>Wikidata no responde ahora mismo. Prueba dentro de un rato.</div>`; });
   premP.then((r) => { M.PR = r; calcular(); programar(); }).catch(() => { M.PR = []; programar(); });
+  // sus series (cadena o plataforma, producción, distribución): pestaña aparte, solo si tiene
+  seriesP.then((L) => { M.S = L; programar(); prepararSeries(L, programar, aqui); }).catch(() => { M.S = []; programar(); });
   // todas sus películas
   try { M.F = await filmoP; } catch (e) { M.F = M.F || { total: 0, prod: 0, dist: 0, L: [] }; }
   completa = true;

@@ -376,7 +376,8 @@ const pzTabs = (st, T) => `<nav class="pz-tabs" id="pzTabs" role="tablist">${T.m
 // Columna con sus datos (foto, nacimiento, cifras, géneros, premios y enlaces) y, a la derecha, pestañas.
 function pzFicha(M, st) {
   const P = M.P;
-  const T = [["pelis", "Películas", M.L && M.L.length], ["premios", "Premios", M.PR && M.PR.nominaciones], ["colab", "Colaboradores", M.X && M.X.colab.length], ["bio", "Biografía"]];
+  const T = [["pelis", "Películas", M.L && M.L.length], ...(M.S && M.S.length ? [["series", "Series", M.S.length]] : []), ["premios", "Premios", M.PR && M.PR.nominaciones], ["colab", "Colaboradores", M.X && M.X.colab.length], ["bio", "Biografía"]];
+  if (!st.tab && M.L && !M.L.length && M.S && M.S.length) st.tab = "series"; // solo ha hecho series
   if (!T.some(([k]) => k === st.tab)) st.tab = "pelis";
   const dl = [P.nace && ["Nacimiento", `${esc(P.nace.f)}${P.nace.l ? `<br><span class="dim">${esc(P.nace.l)}</span>` : ""}`], P.muere ? ["Fallecimiento", `${esc(P.muere.f)}${P.edad != null ? `<br><span class="dim">a los ${P.edad} años</span>` : ""}`] : P.edad != null && ["Edad", `${P.edad} años`],
     P.paises.length && ["Nacionalidad", esc(P.paises.join(" y "))]].filter(Boolean);
@@ -386,6 +387,7 @@ function pzFicha(M, st) {
       ${PZ.tu(M)}
       <h3 class="pz-h3">Filmografía</h3>${PZ.filmo(M, st)}` : `<div class="pz-cargando">Cargando sus películas…</div>`),
     premios: () => PZ.premios(M, st),
+    series: () => seriesPanelHTML(M.S, st, "persona", P.nombre), // seriesde.js
     colab: () => PZ.colab(M, 18),
     bio: () => PZ.bio(M),
   }[st.tab]();
@@ -410,15 +412,15 @@ VIEWS.persona = async (v, qs) => {
   if (!q) { v.innerHTML = `<div class="empty"><div class="h2">No encuentro a ${esc(qs.get("n") || "esta persona")}</div>Puede que Wikidata no la tenga registrada.</div>`; return; }
   const yo = location.hash, aqui = () => location.hash === yo;
   // en cuanto se sabe quién es, todo a la vez: sus datos, su filmografía y sus premios
-  const filmoP = filmografiaRapida(q), premP = premiosPersona(q);
-  filmoP.catch(() => {}); premP.catch(() => {});
+  const filmoP = filmografiaRapida(q), premP = premiosPersona(q), seriesP = seriesDe(q, "persona");
+  filmoP.catch(() => {}); premP.catch(() => {}); seriesP.catch(() => {});
   let P;
   try { P = await datosPersona(q); } catch (e) { /* */ }
   if (!aqui()) return;
   if (!P) { v.innerHTML = `<div class="empty"><div class="h2">No se ha podido cargar</div>Comprueba tu conexión.</div>`; return; }
   if (S.persona_.q !== q) S.persona_ = { q, tab: qs.get("t") || "", rol: null, orden: "anio", pfam: "" };
   const st = S.persona_;
-  const M = { P, q, L: null, PR: null, X: null, bio: undefined };
+  const M = { P, q, L: null, PR: null, X: null, S: null, bio: undefined };
   const cart = cacheLeer("pcart." + q, 7) || {}; // carteles ya buscados: salen al momento
   const rellenar = () => v.querySelectorAll("[data-fq]").forEach((ph) => { const u = cart[ph.dataset.fq]; if (!u) return;
     if (!ph.classList.contains("ph")) { ph.style.backgroundImage = `url("${u}")`; return; } // fondos de la cabecera
@@ -496,10 +498,11 @@ VIEWS.persona = async (v, qs) => {
   // ---- clics (uno para toda la página: #view es siempre el mismo elemento)
   const irA = (id) => { const el = document.getElementById(id); if (el) window.scrollTo({ top: el.getBoundingClientRect().top + scrollY - 120, behavior: "smooth" }); };
   v.onclick = async (e) => {
-    const b = e.target.closest("[data-pzt],[data-psrol],[data-psvista],[data-pfam],[data-pg],[data-pzpfam],[data-pzmas],[data-pzpend]");
+    const b = e.target.closest("[data-pzt],[data-psrol],[data-psvista],[data-pfam],[data-pg],[data-pzpfam],[data-pzmas],[data-pzpend],[data-sd]");
     if (!b) return;
     e.preventDefault(); e.stopPropagation();
     const d = b.dataset;
+    if (d.sd) { if (clicSeries(b, st)) pintar(); return; }
     if (d.pzt) { st.tab = d.pzt; pintar(); return; }
     if ("psrol" in d) { st.rol = d.psrol; pintar(); return; }
     if (d.psvista) { try { localStorage.setItem("filora.persona.vista", d.psvista); } catch (x) { /* */ } pintar(); return; }
@@ -518,6 +521,8 @@ VIEWS.persona = async (v, qs) => {
   if (P.fotoTarde) P.fotoTarde.then((u) => { if (!u || !aqui()) return; P.foto = (w) => fotoGrande(u, w); const img = new Image(); img.onload = programar; img.src = fotoGrande(u, 500); });
   biografiaPersona(P).then((bio) => { M.bio = bio || null; programar(); }).catch(() => { M.bio = false; programar(); });
   premP.then((r) => { M.PR = r; calcular(); programar(); }).catch(() => { M.PR = { lista: [], ganados: 0, nominaciones: 0 }; programar(); });
+  // sus series (pestaña aparte; solo si tiene)
+  seriesP.then((L) => { M.S = L; programar(); prepararSeries(L, programar, aqui); }).catch(() => { M.S = []; programar(); });
 
   // ---- filmografía
   try { M.L = (await filmoP).map((x) => ({ ...x, roles: new Set(x.roles) })); } catch (e) { M.L = []; }

@@ -372,7 +372,8 @@ await prueba("Página de la película: En España (ICAA) con lo guardado en tu c
   assert.match(await p.textContent("#pgEmp"), /En España\s*Warner Bros Entertainment España\s*· 6\.123\.456 espectadores/);
 });
 
-await prueba("Página de persona «Ficha»: datos, filmografía, colaboradores, biografía y tú", async (p, e) => {
+await prueba("Página de persona «Ficha»: datos, filmografía, series, colaboradores, biografía y tú", async (p, e) => {
+  e.db.series = [{ id: "s1", titulo: "Breaking Bad", anios: "2008–2013", tipo: "Serie", nota: 9.5, ids: { imdb: "tt0903747" } }];
   const ent = (q) => ({ value: "http://www.wikidata.org/entity/" + q });
   await p.route("https://query.wikidata.org/**", (r) => {
     const q = new URL(r.request().url()).searchParams.get("query") || "";
@@ -381,6 +382,10 @@ await prueba("Página de persona «Ficha»: datos, filmografía, colaboradores, 
       ["Q904", "Premio Saturn a la mejor película de fantasía", "n", "Q1"], ["Q905", "Premio del Sindicato de Directores de Estados Unidos al mejor director", "n", "Q20"]]
       .map(([c, n, t, o]) => ({ premio: ent(c), premioLabel: { value: n }, tipo: { value: t }, fecha: { value: "2013-01-01T00:00:00Z" }, obra: ent(o), obraLabel: { value: o === "Q20" ? "Lo imposible" : "Crepúsculo" } }));
     if (/pq:P1686/.test(q)) return r.fulfill({ json: { results: { bindings: PR } } });
+    // sus series (seriesde.js): en dos, como creador y en el reparto
+    if (/\?f \?prop wd:Q2 \. \?f wdt:P31 \?t/.test(q)) return r.fulfill({ json: { results: { bindings: [["Q60", "Creación", 90], ["Q60", "Reparto", 90], ["Q64", "Reparto", 20]].map(([f, rol, sl]) => ({ f: ent(f), rol: { value: rol }, sl: { value: String(sl) } })) } } });
+    if (/AS \?desde/.test(q)) return r.fulfill({ json: { results: { bindings: [{ f: ent("Q60"), tes: { value: "Breaking Bad" }, desde: { value: "2008" }, hasta: { value: "2013" }, imdb: { value: "tt0903747" }, temps: { value: "5" } },
+      { f: ent("Q64"), tes: { value: "La miniserie" }, desde: { value: "2020" }, esMini: { value: "1" } }] } } });
     const B = /\?f \?prop wd:Q2 \}/.test(q) ? [["Q1", "Dirección"], ["Q40", "Dirección"], ["Q20", "Reparto"], ["Q20", "Producción"], ["Q50", "Reparto"]].map(([f, rol]) => ({ f: ent(f), rol: { value: rol } }))
       : /SAMPLE\(\?ok\)/.test(q) ? [["Q1", 2012, "tt1673434", 60], ["Q40", 2002, "tt0120804", 50], ["Q20", 2012, "tt1649419", 40], ["Q50", new Date().getFullYear() + 2, "tt9999901", 5]].map(([f, a, i, n]) => ({ f: ent(f), anio: { value: String(a) }, imdb: { value: i }, n: { value: String(n) }, peli: { value: "1" } }))
       : /VALUES \(\?prop \?rol\)/.test(q) ? [{ p: ent("Q3"), rol: { value: "rep" }, n: { value: "2" }, nes: { value: "Kristen Stewart" }, nm: { value: "nm0829576" }, fs: { value: "Q1 Q40" } }]
@@ -392,7 +397,8 @@ await prueba("Página de persona «Ficha»: datos, filmografía, colaboradores, 
   assert.match(await p.textContent(".pz-nombre"), /Bill Condon/);
   assert.ok(await p.$(".pz-foto img"), "foto (de IMDb si Wikidata no tiene)");
   assert.ok(!(await p.$("[data-pzd]")), "ya no hay selector de diseños");
-  assert.deepEqual(await p.$$eval("[data-pzt]", (b) => b.map((x) => x.dataset.pzt)), ["pelis", "premios", "colab", "bio"]);
+  await p.waitForSelector('[data-pzt="series"]', { timeout: 8000 });
+  assert.deepEqual(await p.$$eval("[data-pzt]", (b) => b.map((x) => x.dataset.pzt)), ["pelis", "series", "premios", "colab", "bio"], "sus series, aparte de las películas");
   // Películas: filmografía (con la que has visto marcada), tú, géneros y cifras
   await p.waitForFunction(() => document.querySelectorAll(".pz-filmo tbody tr:not(.pz-dec)").length === 4, null, { timeout: 8000 });
   assert.equal((await p.$$(".pz-filmo tr.vista")).length, 1, "Lo imposible: ya la has visto");
@@ -442,6 +448,17 @@ await prueba("Página de persona «Ficha»: datos, filmografía, colaboradores, 
   await p.waitForFunction(() => /Kristen Stewart[\s\S]*2 películas/.test(document.querySelector(".pz-panel")?.textContent || ""), null, { timeout: 8000 });
   await p.click('[data-pzt="bio"]');
   await p.waitForSelector(".pz-panel .pz-bio, .pz-panel .dim", { timeout: 8000 });
+  // sus series: la tuya marcada con tu nota, papeles y filtros; tocarla abre su ficha rápida
+  await p.click('[data-pzt="series"]');
+  await p.waitForSelector(".sd-rej .sd-carta", { timeout: 8000 });
+  assert.match(await p.textContent(".sd-linea"), /2 series · has visto 1 · tu media 9,5/);
+  assert.match(await p.textContent(".sd-rej"), /Breaking Bad\s*2008–2013 · 5 temporadas · Creación · Reparto/);
+  assert.match(await p.textContent(".sd-rej"), /La miniserie\s*2020– · Miniserie · Reparto/);
+  assert.ok(await p.$('.sd-mia[href="#/pelicula?q=Q60&serie=s1"]'), "la tuya, con tu serie");
+  await p.click('[data-sd="rol:Creación"]');
+  assert.equal(await p.$$eval(".sd-rej .sd-carta", (L) => L.length), 1);
+  await p.click('[data-sd="ver:faltan"]');
+  assert.match(await p.textContent(".pz-panel"), /Ninguna con estos filtros/);
 });
 
 await prueba("Película sin estrenar (FilmAffinity): página con cuenta atrás y guardar en pendientes", async (p, e) => {
@@ -661,6 +678,8 @@ await prueba("Compañías: directorio con tus compañías y página de una produ
       : /\?v wdt:P749 wd:Q700/.test(q) ? [{ v: ent("Q63"), a: v("Apaches Distribución") }]
       : /VALUES \?p \{ wdt:P571/.test(q) ? [{ p: ent("P571"), v: v("2002-01-01T00:00:00Z") }, { p: ent("P17"), v: ent("Q5"), a: v("España") }, { p: ent("P159"), v: ent("Q61"), a: v("Madrid") }, { p: ent("P749"), v: ent("Q62"), a: v("Mediaset España") }]
       : /schema:description/.test(q) ? [{ a: v("Apaches Entertainment"), d1: v("productora de cine española"), w1: v("Apaches Entertainment") }]
+      : /wdt:P449 "Emisión"/.test(q) ? [{ f: ent("Q60"), rol: v("Producción"), sl: v(90) }] // sus series (seriesde.js)
+      : /AS \?desde/.test(q) ? [{ f: ent("Q60"), tes: v("Breaking Bad"), desde: v(2008), hasta: v(2013), imdb: v("tt0903747"), temps: v(5) }]
       : /wikibase:sitelinks/.test(q) ? [["Q20", 60], ["Q21", 50], ["Q22", 40]].map(([f, sl]) => ({ f: ent(f), rol: v("p"), sl: v(sl) }))
       : /GROUP_CONCAT\(DISTINCT \?dd/.test(q) ? [["Q20", "Lo imposible", 2012, "tt1649419"], ["Q21", "El orfanato", 2007, "tt0464141"], ["Q22", "Un monstruo viene a verme", 2016, "tt3416532"]]
         .map(([f, t, a, i]) => ({ f: ent(f), tes: v(t), anio: v(a), imdb: v(i), dirs: v("Q60=J. A. Bayona") }))
@@ -697,6 +716,11 @@ await prueba("Compañías: directorio con tus compañías y página de una produ
   await p.click('[data-cptab="sobre"]');
   await p.waitForSelector(".cp-fam", { timeout: 8000 });
   assert.match(await p.textContent(".cp-fam"), /Apaches Distribución/);
+  // también sus series, en su pestaña
+  await p.click('[data-cptab="series"]');
+  await p.waitForSelector(".sd-rej .sd-carta", { timeout: 8000 });
+  assert.match(await p.textContent(".sd-rej"), /Breaking Bad\s*2008–2013 · 5 temporadas · Producción/);
+  assert.match(await p.textContent(".sd-linea"), /^1 serie/);
 });
 
 await prueba("Compañías: las 60 más conocidas salen antes y el resto llega después", async (p) => {
