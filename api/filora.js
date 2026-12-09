@@ -228,7 +228,7 @@ async function manejar(req) {
     }
     // ---- dónde verla en España (JustWatch; caché 1 día)
     if (req.method === "GET" && partes[0] === "plataformas") {
-      const r = await plataformas(url.searchParams.get("t"), url.searchParams.get("y")).catch(() => null);
+      const r = await plataformas(url.searchParams.get("t"), url.searchParams.get("y"), !!url.searchParams.get("serie")).catch(() => null);
       return new Response(JSON.stringify(r || []), { headers: { "Content-Type": "application/json; charset=utf-8", "Cache-Control": r ? "public, s-maxage=86400" : "no-store" } });
     }
     // ---- catálogo de las plataformas y novedades (Colección · Por ver; caché 6 horas)

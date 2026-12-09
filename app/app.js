@@ -149,10 +149,10 @@ function extLinks(p) {
   return [
     { n: "FilmAffinity", c: "#1d4d8c", l: "FA", u: ids.filmaffinity ? `https://www.filmaffinity.com/es/film${ids.filmaffinity}.html` : `https://www.filmaffinity.com/es/search.php?stext=${q}` },
     { n: "IMDb", c: "#c9a200", l: "IMDb", u: ids.imdb ? `https://www.imdb.com/es-es/title/${ids.imdb}/` : `https://www.imdb.com/es-es/find/?q=${qy}` },
-    { n: "SensaCine", c: "#e30613", l: "SC", u: ids.allocine ? `https://www.sensacine.com/peliculas/pelicula-${ids.allocine}/` : `https://www.sensacine.com/buscar/?q=${q}` },
+    { n: "SensaCine", c: "#e30613", l: "SC", u: ids.allocine ? (/^s/.test(ids.allocine) ? `https://www.sensacine.com/series/serie-${ids.allocine.slice(1)}/` : `https://www.sensacine.com/peliculas/pelicula-${ids.allocine}/`) : `https://www.sensacine.com/buscar/?q=${q}` },
     { n: "Letterboxd", c: "#202830", l: "LB", u: ids.letterboxd ? `https://letterboxd.com/film/${ids.letterboxd}/` : `https://letterboxd.com/search/films/${qo}/` },
-    { n: "Metacritic", c: "#001b36", l: "MC", u: ids.metacritic ? `https://www.metacritic.com/${ids.metacritic}/` : `https://www.metacritic.com/search/${qo}/?category=2` },
-    { n: "TMDb", c: "#0d253f", l: "TMDb", u: ids.tmdb ? `https://www.themoviedb.org/movie/${ids.tmdb}?language=es-ES` : `https://www.themoviedb.org/search/movie?query=${qo}&language=es-ES` },
+    { n: "Metacritic", c: "#001b36", l: "MC", u: ids.metacritic ? `https://www.metacritic.com/${ids.metacritic}/` : `https://www.metacritic.com/search/${qo}/?category=${p.serie ? 1 : 2}` },
+    { n: "TMDb", c: "#0d253f", l: "TMDb", u: ids.tmdb ? (/^tv:/.test(ids.tmdb) ? `https://www.themoviedb.org/tv/${ids.tmdb.slice(3)}?language=es-ES` : `https://www.themoviedb.org/movie/${ids.tmdb}?language=es-ES`) : `https://www.themoviedb.org/search/${p.serie ? "tv" : "movie"}?query=${qo}&language=es-ES` },
     { n: "JustWatch", c: "#e7b32a", l: "JW", u: `https://www.justwatch.com/es/buscar?q=${q}` },
   ];
 }

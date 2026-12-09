@@ -19,7 +19,7 @@ function paginaCompleta(v, C) {
   const { e } = C;
   // el título con el que la tienes (en España) antes que el de Wikidata, que a veces es el original («Inception» → «Origen»)
   const B = (C.B = C.mia && C.mia.titulo && norm(C.mia.titulo) !== norm(C.B.titulo) ? { ...C.B, titulo: C.mia.titulo, orig: C.B.orig || C.B.titulo } : C.B);
-  const tabs = PG_TABS.filter(([k]) => !(C.futura && k === "taquilla"));
+  const tabs = PG_TABS.filter(([k]) => !((C.futura || C.peli.serie) && k === "taquilla")); // las series no tienen taquilla
   const st = (C.st = { tab: tabs.some(([k]) => k === C.tab) ? C.tab : "resumen", hechas: new Set() });
   C.nRep = claimsDe(e, "P161").length || claimsDe(e, "P725").length;
   C.nEquipo = EQUIPO_WD.reduce((t, [p]) => t + idsDe(e, p).length, 0);
@@ -29,7 +29,7 @@ function paginaCompleta(v, C) {
       <article class="fd fd-pagina pgc-hero-in">
         <div class="fd-cartel-img pgc-cartel">${B.poster}</div>
         <div class="pgc-cab">
-          <div class="fd-top"><span class="fd-tipo">Página de la película</span>${B.acciones ? `<span class="fd-acts">${B.acciones}</span>` : ""}</div>
+          <div class="fd-top"><span class="fd-tipo">${B.serie ? "Página de la serie" : "Página de la película"}</span>${B.acciones ? `<span class="fd-acts">${B.acciones}</span>` : ""}</div>
           ${B.estado ? `<div class="fd-estado">${B.estado}</div>` : ""}${fdTitulo(B)}${B.etiquetas || ""}
           ${B.ficha}${B.cuenta}
           <div class="fd-cifras">${B.cifras}</div>${B.puesto || ""}
@@ -58,7 +58,7 @@ function paginaCompleta(v, C) {
     abrir(t.dataset.pgt || t.dataset.ir, true);
   };
   // datos que dan cifras a las pestañas, en segundo plano
-  if (C.ids.imdb && !C.futura) C.taqP = fetch(`${API_WEB}/api/taquilla?imdb=${C.ids.imdb}&detalle=1`).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
+  if (C.ids.imdb && !C.futura && !C.peli.serie) C.taqP = fetch(`${API_WEB}/api/taquilla?imdb=${C.ids.imdb}&detalle=1`).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
   C.premP = premiosDetalle(C.q).catch(() => []);
   C.premP.then((L) => { const n = $("#pgN-premios", v); if (n && L.length) { const g = L.filter((x) => x.g).length; n.textContent = g ? `${g} / ${L.length}` : String(L.length); } });
   if (C.taqP) C.taqP.then((t) => { const n = $("#pgN-taquilla", v); if (n && t && t.mundial) n.textContent = money(t.mundial); });
@@ -91,7 +91,7 @@ function resumenPg(C) {
     </div>
     <aside class="pgc-lado">
       ${B.donde}
-      <div>${B.taquilla}${C.futura || !C.ids.imdb ? "" : `<button class="pgc-ir" data-ir="taquilla">Toda la taquilla: países, semanas y estrenos</button>`}</div>
+      <div>${B.taquilla}${C.futura || !C.ids.imdb || C.peli.serie ? "" : `<button class="pgc-ir" data-ir="taquilla">Toda la taquilla: países, semanas y estrenos</button>`}</div>
       <div>${B.extras}<button class="pgc-ir" data-ir="premios">Todos los premios y candidaturas</button></div>
       <div id="pgEmp"></div>
       <footer class="fdc-pie"><div class="sub">También en</div>${B.enlaces}</footer>
@@ -417,15 +417,15 @@ async function notasPg(C, box) {
   const m = mediaWebs(n);
   // dónde queda frente a lo que has visto
   const tuyas = S.db.peliculas.filter((p) => !C.mia || p.id !== C.mia.id).map((p) => mediaWebs(nDePeli(p))).filter(Boolean).map((x) => x.x);
-  const pctl = m && tuyas.length >= 10 ? Math.round((100 * tuyas.filter((x) => x < m.v).length) / tuyas.length) : null;
+  const pctl = m && tuyas.length >= 10 && !C.peli.serie ? Math.round((100 * tuyas.filter((x) => x < m.v).length) / tuyas.length) : null;
   let pred = null;
-  if (!C.mia && S.db.peliculas.length) { const p2 = { ...C.peli }; if (n.imdb) p2.imdbNota = [n.imdb.v, n.imdb.n]; pred = predict(p2); }
+  if (!C.mia && !C.peli.serie && S.db.peliculas.length) { const p2 = { ...C.peli }; if (n.imdb) p2.imdbNota = [n.imdb.v, n.imdb.n]; pred = predict(p2); }
   const sc = n.sc || {};
   box.innerHTML = `<div class="pgn">
-    <section><div class="sub">Las seis webs</div><div class="pgn-webs">
+    <section><div class="sub">${C.peli.serie ? "Las webs" : "Las seis webs"}</div><div class="pgn-webs">
       ${web("FilmAffinity", n.fa ? fmt1(n.fa.v) : null, 10, n.fa && n.fa.n)}
       ${web("IMDb", n.imdb ? fmt1(n.imdb.v) : null, 10, n.imdb && n.imdb.n)}
-      ${web("Letterboxd", n.lb ? fmt2(n.lb.v) : null, 5, n.lb && n.lb.n)}
+      ${C.peli.serie ? "" : web("Letterboxd", n.lb ? fmt2(n.lb.v) : null, 5, n.lb && n.lb.n)}
       ${web("SensaCine", sc.prensa != null || sc.usuarios != null ? fmt1(sc.prensa ?? sc.usuarios) : null, 5, null, sc.prensa != null ? `<small>Prensa${sc.usuarios != null ? ` · usuarios ${fmt1(sc.usuarios)}` : ""}</small>` : sc.usuarios != null ? "<small>Usuarios</small>" : "")}
       ${web("Metacritic", n.mc && n.mc.v != null ? String(n.mc.v) : null, 100, null, n.mc && n.mc.n ? `<small>${n.mc.n} críticas de EE. UU.</small>` : "")}
       ${web("TMDb", tmVale(n.tm) ? fmt1(n.tm.v) : null, 10, tmVale(n.tm) && n.tm.n, !tmVale(n.tm) && n.sinTmdb ? "<small>Falta la clave gratuita (Ajustes)</small>" : "")}

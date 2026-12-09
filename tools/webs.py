@@ -210,24 +210,24 @@ def leer_mc(h):
     return {"v": int(round(float(r["ratingValue"]))), "n": int(n) if n else None}
 
 
-def _ok_mc(mc):
-    return mc if mc and re.fullmatch(r"movie/[a-z0-9-]{1,120}", str(mc)) else None
+def _ok_mc(mc):  # «movie/slug» o, para series, «tv/slug»
+    return mc if mc and re.fullmatch(r"(movie|tv)/[a-z0-9-]{1,120}", str(mc)) else None
 
 
-def _ok_tm(tm):
-    return str(tm) if tm and re.fullmatch(r"\d{1,9}", str(tm)) else None
+def _ok_tm(tm):  # id de TMDb; las series van con «tv:» delante («tv:1396»)
+    return str(tm) if tm and re.fullmatch(r"(tv:)?\d{1,9}", str(tm)) else None
 
 
 def notas_externas(fa=None, lb=None, ac=None, mc=None, tm=None):
     """{fa:{v,n}, lb:{v,n}, sc:{prensa,usuarios}, mc:{v 0-100,n}, tm:{v,n}} con lo que responda; las webs que fallan se omiten."""
     fa = fa if fa and re.fullmatch(r"\d{3,7}", str(fa)) else None
     lb = lb if lb and re.fullmatch(r"[a-z0-9-]{1,120}", str(lb)) else None
-    ac = ac if ac and re.fullmatch(r"\d{2,10}", str(ac)) else None
+    ac = ac if ac and re.fullmatch(r"s?\d{2,10}", str(ac)) else None  # «s3517»: serie de SensaCine
     mc, tm = _ok_mc(mc), _ok_tm(tm)
     tareas = {k: v for k, v in {
         "fa": fa and (f"https://www.filmaffinity.com/es/film{fa}.html", leer_fa),
         "lb": lb and (f"https://letterboxd.com/film/{lb}/", leer_lb),
-        "sc": ac and (f"https://www.sensacine.com/peliculas/pelicula-{ac}/", leer_sc),
+        "sc": ac and ((f"https://www.sensacine.com/series/serie-{ac[1:]}/" if str(ac).startswith("s") else f"https://www.sensacine.com/peliculas/pelicula-{ac}/"), leer_sc),
         "mc": mc and (f"https://www.metacritic.com/{mc}/", leer_mc),
     }.items() if v}
 
@@ -325,7 +325,7 @@ def _api_tmdb(ruta, **params):
     return json.loads(_get(url, timeout=10, intentos=2, cabeceras=cab))
 
 
-def tmdb_peli(tm=None, imdb=None):
+def tmdb_peli(tm=None, imdb=None, serie=False):
     """{id, v, n, sinopsis} de TMDb: nota de sus usuarios (0-10), votos y sinopsis en español de España."""
     tm, imdb = _ok_tm(tm), imdb if re.fullmatch(r"tt\d+", str(imdb or "")) else None
     if not (tm or imdb) or not hay_tmdb():
@@ -334,9 +334,12 @@ def tmdb_peli(tm=None, imdb=None):
     def pedir():
         try:
             if tm:
-                d = _api_tmdb(f"/movie/{tm}", language="es-ES")
+                d = _api_tmdb(f"/tv/{tm[3:]}" if tm.startswith("tv:") else f"/movie/{tm}", language="es-ES")
             else:
-                d = ((_api_tmdb(f"/find/{imdb}", external_source="imdb_id", language="es-ES") or {}).get("movie_results") or [None])[0]
+                f = _api_tmdb(f"/find/{imdb}", external_source="imdb_id", language="es-ES") or {}
+                d = ((f.get("tv_results") if serie else f.get("movie_results")) or [None])[0]
+                if d and serie:
+                    d = {**d, "id": f"tv:{d['id']}"}
         except Exception as e:
             salud.anotar("tmdb", "error", e)
             raise
@@ -348,14 +351,14 @@ def tmdb_peli(tm=None, imdb=None):
         return {"id": str(d["id"]), "v": round(float(d.get("vote_average") or 0), 2) if n else None, "n": n or None,
                 "sinopsis": (d.get("overview") or "").strip() or None}
     try:
-        return cacheado(f"tmdb|{tm}|{imdb}", 24, pedir) or None
+        return cacheado(f"tmdb|{tm}|{imdb}|{serie}", 24, pedir) or None
     except Exception:
         return None
 
 
-def tm_por_imdb(imdb):
-    """Id de TMDb de una película por su id de IMDb (API /find)."""
-    r = tmdb_peli(imdb=imdb)
+def tm_por_imdb(imdb, serie=False):
+    """Id de TMDb de una película (o de una serie: «tv:1396») por su id de IMDb (API /find)."""
+    r = tmdb_peli(imdb=imdb, serie=serie)
     return r and r.get("id")
 
 
@@ -394,11 +397,11 @@ class McNoResponde(Exception):
     """Metacritic no respondió (no es que no tenga la película): no hay que dar la búsqueda por hecha."""
 
 
-def _mc_pagina(cand):
+def _mc_pagina(cand, tipo="movie"):
     """La ficha de Metacritic o None si no existe (404). Un fallo de red o un 429 lanza McNoResponde."""
     for i in range(2):
         try:
-            return _get(f"https://www.metacritic.com/movie/{cand}/", timeout=12, intentos=1)
+            return _get(f"https://www.metacritic.com/{tipo}/{cand}/", timeout=12, intentos=1)
         except urllib.error.HTTPError as e:
             if e.code in (404, 410):
                 return None
@@ -423,22 +426,22 @@ def _anio_vale(fecha, anio):
     return not anio or not str(fecha).isdigit() or abs(int(fecha) - int(anio)) <= 1
 
 
-def mc_resultados(q):
-    """Buscador de Metacritic (películas): [(slug, título, año)] en el orden en que los da."""
-    h = _get("https://www.metacritic.com/search/" + urllib.parse.quote(str(q)[:100].replace("/", " ")) + "/?category=2", timeout=12, intentos=2)
+def mc_resultados(q, tipo="movie"):
+    """Buscador de Metacritic (películas, o series con tipo="tv"): [(slug, título, año)] en el orden en que los da."""
+    h = _get("https://www.metacritic.com/search/" + urllib.parse.quote(str(q)[:100].replace("/", " ")) + f"/?category={1 if tipo == 'tv' else 2}", timeout=12, intentos=2)
     out = []
     for b in h.split('data-testid="search-item"')[1:15]:
-        m = re.search(r'href="/movie/([a-z0-9-]{1,120})/"', b[:3000])
+        m = re.search(r'href="/%s/([a-z0-9-]{1,120})/"' % tipo, b[:3000])
         if not m:
             continue
         txt = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", b[:20000]))).strip()
         y = re.search(r"\b[A-Z][a-z]{2} \d{1,2}, ((?:19|20)\d\d)\b", txt) or re.search(r"\b((?:19|20)\d\d)\b", txt)
-        tit = re.split(r"\s+movie\s+", txt.lstrip("> "), maxsplit=1)[0].strip()
+        tit = re.split(r"\s+(?:movie|tv show|tv)\s+", txt.lstrip("> "), maxsplit=1)[0].strip()
         out.append((m.group(1), tit, y.group(1) if y else ""))
     return out
 
 
-def mc_buscar(imdb=None, titulo=None, anio=None):
+def mc_buscar(imdb=None, titulo=None, anio=None, tipo="movie"):
     """Metacritic: su dirección es el título en inglés («movie/parasite»; si se repite, «-año»).
     El título en inglés sale del buscador de IMDb; se prueban las dos formas de escribir la dirección
     y, si no está, su buscador (Dune de 2021 es «Dune: Part One»). Se comprueba el año.
@@ -462,18 +465,18 @@ def mc_buscar(imdb=None, titulo=None, anio=None):
                     continue
                 vistos.add(cand)
                 try:
-                    h = _mc_pagina(cand)
+                    h = _mc_pagina(cand, tipo)
                 except McNoResponde as e:
                     fallo = e
                     continue
                 if h and _anio_vale(_mc_anio(h), anio):
-                    return f"movie/{cand}"
+                    return f"{tipo}/{cand}"
     # el buscador: mismo título (o que lo contenga) y año ±1
     def norm(t):
         return _slug_mc(t).replace("-", "")
     for n in nombres:
         try:
-            res = mc_resultados(n)
+            res = mc_resultados(n, tipo)
         except Exception as e:
             fallo = e
             continue
@@ -481,7 +484,7 @@ def mc_buscar(imdb=None, titulo=None, anio=None):
         k = norm(n)
         for slug, tit, _ in sorted(buenos, key=lambda r: (norm(r[1]) != k, not (k and (k in norm(r[1]) or norm(r[1]) in k)))):
             if k and (k in norm(tit) or norm(tit) in k):
-                return f"movie/{slug}"
+                return f"{tipo}/{slug}"
     if fallo:
         raise McNoResponde(str(fallo))
     return None
@@ -610,21 +613,21 @@ def elegir_ofertas(edges, titulo=None, anio=None):
     return sorted(vistas.values(), key=lambda x: (ORDEN.index(x["tipo"]), x.get("precio") or 0))
 
 
-def plataformas(titulo, anio=None):
+def plataformas(titulo, anio=None, serie=False):
     if not titulo:
         return []
     anio = int(anio) if str(anio or "").isdigit() else None
 
     def pedir():
-        query = ('query($q:String!){popularTitles(country:ES,first:5,filter:{searchQuery:$q,objectTypes:[MOVIE]}){edges{node{... on MovieOrShow{'
-                 'content(country:ES,language:"es"){title originalReleaseYear fullPath} offers(country:ES,platform:WEB){monetizationType retailPriceValue standardWebURL package{clearName icon}}}}}}}')
+        query = ('query($q:String!){popularTitles(country:ES,first:5,filter:{searchQuery:$q,objectTypes:[%s]}){edges{node{... on MovieOrShow{'
+                 'content(country:ES,language:"es"){title originalReleaseYear fullPath} offers(country:ES,platform:WEB){monetizationType retailPriceValue standardWebURL package{clearName icon}}}}}}}') % ("SHOW" if serie else "MOVIE")
         req = urllib.request.Request("https://apis.justwatch.com/graphql", method="POST",
                                      data=json.dumps({"query": query, "variables": {"q": str(titulo)[:100]}}).encode(),
                                      headers={"Content-Type": "application/json", "User-Agent": "Mozilla/5.0"})
         with urllib.request.urlopen(req, timeout=10) as r:
             d = json.loads(r.read().decode("utf-8"))
         return elegir_ofertas((((d.get("data") or {}).get("popularTitles")) or {}).get("edges"), titulo, anio)
-    return cacheado(f"plat|{titulo}|{anio}", 24, pedir)
+    return cacheado(f"plat|{titulo}|{anio}|{serie}", 24, pedir)
 
 
 # ---------------------------------------------------------------- catálogo de las plataformas (Colección · Por ver)

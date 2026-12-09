@@ -54,6 +54,9 @@ const WD = {
     claims: { ...cl({ P31: ["Q11424"], P1651: ["abc123XYZ"] }), P161: [{ rank: "normal", mainsnak: { datavalue: { value: it("Q30") } }, qualifiers: { P453: [{ datavalue: { value: it("Q31") } }] } }] } },
   Q40: { labels: L("Resident Evil"), claims: cl({ P31: ["Q11424"], P57: ["Q41"], P161: ["Q42"], P136: ["Q6"], P345: ["tt0120804"], P577: [{ time: "+2002-03-15T00:00:00Z" }], P2047: [{ amount: "+100" }] }) },
   Q50: { labels: L("El regreso"), claims: cl({ P31: ["Q11424"], P577: [{ time: `+${new Date().getFullYear() + 2}-05-01T00:00:00Z` }] }) },
+  Q60: { labels: L("Breaking Bad"), claims: cl({ P31: ["Q5398426"], P345: ["tt0903747"], P480: ["489970"], P1712: ["tv/breaking-bad"], P4983: ["1396"], P1267: ["3517"], P170: ["Q61"], P449: ["Q62"], P161: ["Q63"],
+    P580: [{ time: "+2008-01-20T00:00:00Z" }], P582: [{ time: "+2013-09-29T00:00:00Z" }], P2437: [{ amount: "+5" }], P1113: [{ amount: "+62" }], P2047: [{ amount: "+47" }] }) },
+  Q61: { labels: L("Vince Gilligan") }, Q62: { labels: L("AMC") }, Q63: { labels: L("Bryan Cranston") },
   Q710: { labels: L("Summit Entertainment") }, Q711: { labels: L("Lionsgate") },
   Q41: { labels: L("Paul W. S. Anderson") }, Q42: { labels: L("Milla Jovovich") },
   Q30: { labels: L("Naomi Watts") }, Q31: { labels: L("María Bennett") },
@@ -66,7 +69,7 @@ async function preparar(pagina, estado) {
   await pagina.route("https://www.wikidata.org/**", (r) => {
     const a = new URL(r.request().url()).searchParams;
     if (a.get("action") === "wbgetentities") return r.fulfill({ json: { entities: Object.fromEntries(a.get("ids").split("|").map((i) => [i, { id: i, labels: {}, claims: {}, ...(WD[i] || {}) }])) } });
-    if (a.get("list") === "search") return r.fulfill({ json: { query: { search: /tt1673434/.test(a.get("srsearch")) ? [{ title: "Q1" }] : /tt0120804/.test(a.get("srsearch")) ? [{ title: "Q40" }] : /nm1291105|nm0174374/.test(a.get("srsearch")) ? [{ title: "Q2" }] : [] } } });
+    if (a.get("list") === "search") return r.fulfill({ json: { query: { search: /tt1673434/.test(a.get("srsearch")) ? [{ title: "Q1" }] : /tt0120804/.test(a.get("srsearch")) ? [{ title: "Q40" }] : /nm1291105|nm0174374/.test(a.get("srsearch")) ? [{ title: "Q2" }] : /tt0903747/.test(a.get("srsearch")) ? [{ title: "Q60" }] : [] } } });
     if (a.get("action") === "wbsearchentities") return r.fulfill({ json: { search: [] } });
     return r.fulfill({ json: {} });
   });
@@ -94,6 +97,8 @@ async function preparar(pagina, estado) {
       { t: "Comedia ligera", o: "Light Comedy", a: 2021, d: 95, g: ["cmy"], c: ["ES"], dir: ["Alguien"], tt: "tt9999001", i: [5.1, 2000], pl: [{ k: "prv", t: "suscripcion" }], p: POSTER }] } }); }
     if (ruta === "novedades") return r.fulfill({ json: [{ t: "Recién llegada", a: 2025, d: 110, g: ["drm"], tt: "tt9999002", i: [7.0, 9000], pl: [{ k: "nfx", t: "suscripcion" }], p: POSTER, nueva: "2026-12-01" }] });
     if (ruta === "plataformas") return r.fulfill({ json: /sociedad/i.test(q.get("t")) ? [{ plataforma: "Netflix", tipo: "suscripcion" }] : [] });
+    if (ruta === "notas" && q.get("serie")) { estado.notasSerie = Object.fromEntries(q); return r.fulfill({ json: { fa: { v: 8.8, n: 108455 }, sc: { usuarios: 4.7 }, mc: { v: 87, n: 98 }, tm: { v: 8.9, n: 15000 } } }); }
+    if (ruta.startsWith("series/") && m === "PUT") { const id = ruta.split("/")[1], x = estado.db.series.find((y) => y.id === id); Object.assign(x, JSON.parse(r.request().postData())); estado.putSerie = x; return r.fulfill({ json: x }); }
     if (ruta === "notas") return r.fulfill({ json: q.get("fa") === "400700" ? { fa: { v: 5.3, n: 40000 }, lb: { v: 2.9, n: 90000 } } : {} });
     if (ruta === "demanda") return r.fulfill({ json: { ok: true } });
     if (ruta === "salud") { if (m === "POST") estado.saludPost = (estado.saludPost || 0) + 1; return r.fulfill({ json: estado.salud || { comprobado: "2026-12-08T10:00:00", fuentes: [], problemas: 0, avisos: 0 } }); }
@@ -250,6 +255,29 @@ await prueba("Buscador: también series (las tuyas y las de IMDb, que se apuntan
   assert.equal(e.serie.titulo, "Better Call Saul");
   assert.equal(e.serie.ids.imdb, "tt3032476");
   assert.equal(e.serie.anios, "2015–2022");
+});
+
+await prueba("Series: tu serie abre su ficha completa con las notas de las webs", async (p, e) => {
+  e.db.series = [{ id: "s1", titulo: "Breaking Bad", anios: "2008–2013", tipo: "Serie", nota: 9.5, resena: "La mejor." }];
+  await ir(p, "#/coleccion?t=series");
+  await p.waitForSelector('[data-serie="s1"]', { timeout: 5000 });
+  await p.$eval('[data-serie="s1"]', (b) => b.click());
+  await p.waitForSelector("#fdRapida .fd-creditos", { timeout: 8000 });
+  const t = await p.textContent("#fdRapida");
+  assert.match(t, /Vince Gilligan/); assert.match(t, /AMC/); assert.match(t, /Temporadas\s*5/); assert.match(t, /Episodios\s*62/); assert.match(t, /Tu nota/); assert.match(t, /La mejor\./);
+  await p.waitForFunction(() => /8,8/.test(document.querySelector("#fdRapida #fNotas")?.textContent || ""), null, { timeout: 8000 });
+  const notas = await p.textContent("#fdRapida #fNotas");
+  assert.match(notas, /87/, "Metacritic"); assert.doesNotMatch(notas, /Letterboxd/, "Letterboxd no tiene series");
+  assert.equal(e.notasSerie.ac, "s3517"); assert.equal(e.notasSerie.tm, "tv:1396"); assert.equal(e.notasSerie.mc, "tv/breaking-bad");
+  assert.equal(e.putSerie && e.putSerie.ids.imdb, "tt0903747", "guarda su id de IMDb para la próxima vez");
+  assert.equal(await p.$("#fdRapida #pePred"), null, "sin predicción de película");
+  // la página completa: sin pestaña de taquilla
+  await ir(p, "#/pelicula?q=Q60");
+  await p.waitForSelector(".pgc-tabs", { timeout: 8000 });
+  const tabs = await p.$$eval(".pgc-tabs button", (L) => L.map((x) => x.dataset.pgt));
+  assert.ok(!tabs.includes("taquilla") && tabs.includes("notas"), tabs.join());
+  assert.match(await p.textContent(".fd-tipo"), /Página de la serie/);
+  assert.deepEqual(e.errores, []);
 });
 
 await prueba("Países escritos siempre igual («Estados unidos» = «Estados Unidos»)", async (p, e) => {
@@ -1408,7 +1436,6 @@ await prueba("Amigos: solicitudes, te recomiendan, lo último que han visto y ac
   await p.waitForSelector("#scGente .sc-fila", { timeout: 8000 });
   assert.match(await p.textContent("#scGente"), /berta/);
   await p.click("[data-scacepta=luis]");
-  await p.waitForFunction(() => true);
   await new Promise((ok) => setTimeout(ok, 400));
   assert.deepEqual(e.social[0], ["POST", "solicitud/luis", { aceptar: true, seguirTambien: true }]);
 });

@@ -184,6 +184,12 @@ function notasDe(p) {
 async function notasDe1(p) {
   // en el PC, primero la copia que deja preparada la actualización diaria (pendientes, cartelera, estrenos…)
   const i0 = p.ids || {}, fa0 = p.fa || i0.filmaffinity;
+  if (p.serie) { // series: las fichas de Wikidata (TMDb «tv:», Metacritic «tv/», SensaCine «s…»); el PC busca las que falten
+    const q = new URLSearchParams(Object.entries({ fa: fa0, ac: i0.allocine, mc: i0.metacritic, tm: i0.tmdb, imdb: i0.imdb, serie: 1, t: p.tituloOriginal || p.titulo, y: p.anio }).filter(([, v]) => v));
+    const [imdb, otras] = await Promise.all([i0.imdb ? notaIMDb(i0.imdb).catch(() => null) : null, fetch(`${WEB_FILORA()}/api/notas?${q}`).then((r) => (r.ok ? r.json() : {})).catch(() => ({}))]);
+    const conIds = Object.fromEntries([["fa", fa0 || otras.faId], ["ac", i0.allocine], ["mc", i0.metacritic || otras.mcId], ["tm", i0.tmdb || otras.tmId], ["tt", i0.imdb]].filter(([, v]) => v).map(([k, v]) => [k, String(v)]));
+    return { ...otras, ...(imdb ? { imdb } : {}), ids: conIds };
+  }
   if (!STATIC && (i0.imdb || fa0)) {
     try {
       const k = i0.imdb || "fa:" + fa0;

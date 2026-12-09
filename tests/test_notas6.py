@@ -220,5 +220,53 @@ class MetacriticBusca(unittest.TestCase):
         self.assertTrue(notasweb._incompleta({"ids": {"mc": "movie/peli-nueva"}}), "si no respondió, sí")
 
 
+class Series(unittest.TestCase):
+    """Series: SensaCine «s…» (/series/serie-…), Metacritic «tv/…», TMDb «tv:…» (/tv/…), JustWatch SHOW."""
+    def setUp(self):
+        self.antes = (webs._get, webs._get_fa, os.environ.get("TMDB_KEY"))
+        webs._cache.clear()
+        self.urls = []
+
+        def falso(url, timeout=10, intentos=2, cabeceras=None):
+            self.urls.append(url)
+            if "sensacine.com/series/serie-3517/" in url:
+                return '<div>Usuarios 4,7</div>'
+            if "metacritic.com/tv/breaking-bad/" in url:
+                return '<script type="application/ld+json">{"aggregateRating":{"ratingValue":87,"reviewCount":98}}</script>'
+            if "api.themoviedb.org/3/tv/1396" in url:
+                return json.dumps({"id": 1396, "vote_average": 8.9, "vote_count": 15000, "overview": "Un profesor de química."})
+            if "api.themoviedb.org/3/find/tt0903747" in url:
+                return json.dumps({"movie_results": [], "tv_results": [{"id": 1396, "vote_average": 8.9, "vote_count": 15000}]})
+            raise OSError("404")
+        webs._get = falso
+        webs._get_fa = lambda url: FA
+        os.environ["TMDB_KEY"] = "a" * 32
+
+    def tearDown(self):
+        webs._get, webs._get_fa = self.antes[0], self.antes[1]
+        if self.antes[2] is None:
+            os.environ.pop("TMDB_KEY", None)
+        else:
+            os.environ["TMDB_KEY"] = self.antes[2]
+        webs._cache.clear()
+
+    def test_ids(self):
+        self.assertEqual(webs._ok_tm("tv:1396"), "tv:1396")
+        self.assertEqual(webs._ok_mc("tv/breaking-bad"), "tv/breaking-bad")
+        self.assertIsNone(webs._ok_mc("game/zelda"))
+
+    def test_notas_de_una_serie(self):
+        n = webs.notas_externas(fa="489970", ac="s3517", mc="tv/breaking-bad", tm="tv:1396")
+        self.assertEqual(n["sc"]["usuarios"], 4.7)
+        self.assertEqual(n["mc"], {"v": 87, "n": 98})
+        self.assertEqual(n["tm"]["v"], 8.9)
+        self.assertEqual(n["fa"]["v"], 7.9)
+        self.assertFalse([u for u in self.urls if "/peliculas/" in u or "/movie/" in u], "nada de direcciones de películas")
+
+    def test_tmdb_de_serie_por_imdb(self):
+        self.assertEqual(webs.tm_por_imdb("tt0903747", True), "tv:1396")
+        self.assertIsNone(webs.tm_por_imdb("tt0903747"), "como película no existe")
+
+
 if __name__ == "__main__":
     unittest.main(verbosity=1)

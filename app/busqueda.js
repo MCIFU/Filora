@@ -525,7 +525,7 @@ VIEWS.buscar = (v, qs) => {
         return m ? pcard(m) : `<a class="pcard" href="#/pelicula?imdb=${r.imdb}"><div class="frame">${posterHTML(r)}${r.anio && r.anio > new Date().getFullYear() ? `<span class="pronto">Próximamente</span>` : ""}</div><div class="meta"><div class="t">${esc(tit(r))}</div><div class="s">${esc([r.anio, r.reparto].filter(Boolean).join(" · "))}</div></div></a>`; }).join("")}</div>` : "";
       const webS = (web.series || []).filter((x) => !tengoS.has(x.imdb) && !tengoS.has(claveS(x.titulo, x.anios)));
       webS.forEach((x) => BQS.set(x.imdb, x));
-      const series = webS.length ? `<div class="posters">${webS.map((x) => `<div class="pcard bq-serie"><a class="frame" href="https://www.imdb.com/title/${x.imdb}/" target="_blank" rel="noopener" title="Ver en IMDb">${posterHTML({ titulo: x.titulo, poster: x.poster, anio: x.anios })}<span class="pronto">${esc(x.tipo)}</span></a>
+      const series = webS.length ? `<div class="posters">${webS.map((x) => `<div class="pcard bq-serie"><a class="frame" href="#/pelicula?imdb=${x.imdb}" title="Ver su ficha">${posterHTML({ titulo: x.titulo, poster: x.poster, anio: x.anios })}<span class="pronto">${esc(x.tipo)}</span></a>
         <div class="meta"><div class="t">${esc(x.titulo)}</div><div class="s">${esc([x.anios, x.reparto].filter(Boolean).join(" · "))}</div>
         <button class="btn btn-sm bq-add" data-bqserie="${esc(x.imdb)}">${icon("plus")}La he visto</button></div></div>`).join("")}</div>` : "";
       resto = seccion("Personas", pers) + seccion("Películas", pelis) + seccion("Series", series);

@@ -581,10 +581,23 @@ class Handler(BaseHTTPRequestHandler):
                 except Exception:
                     return self.send_json({})
             if parts[1:] == ["notas"]:
-                tm = q1("tm") or (webs.tm_por_imdb(q1("imdb")) if q1("imdb") and webs.hay_tmdb() else None)
-                n = webs.notas(q1("fa"), q1("lb"), q1("ac"), q1("mc"), tm)
+                serie = bool(q1("serie"))  # series: TMDb «tv:», Metacritic «tv/», SensaCine «s…»
+                tm = q1("tm") or (webs.tm_por_imdb(q1("imdb"), serie) if q1("imdb") and webs.hay_tmdb() else None)
+                mc, fa = q1("mc"), q1("fa")
+                if serie and not mc and (q1("imdb") or q1("t")):  # la ficha de Metacritic de la serie, si Wikidata no la tiene
+                    try:
+                        mc = webs.mc_buscar(q1("imdb"), q1("t"), q1("y"), "tv")
+                    except Exception:
+                        mc = None
+                if serie and not fa and q1("t"):  # FilmAffinity tiene las series como películas
+                    fa = webs.fa_buscar(q1("t"), q1("y"))
+                n = webs.notas(fa, q1("lb"), q1("ac"), mc, tm)
                 if tm and not q1("tm"):
                     n = {**n, "tmId": tm}
+                if mc and not q1("mc"):
+                    n = {**n, "mcId": mc}
+                if fa and not q1("fa"):
+                    n = {**n, "faId": fa}
                 return self.send_json({**n, **({} if webs.hay_tmdb() else {"sinTmdb": True})})  # sin clave: TMDb no se reintenta
             if parts[1:] == ["taquilla"]:  # &detalle=1: todo para la pestaña «Taquilla» de la página de la película
                 return self.send_json(webs.taquilla_detalle(q1("imdb")) if q1("detalle") else webs.taquilla_imdb(q1("imdb")))
@@ -615,7 +628,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_json({k: v for k, v in webs.ids_notas(q1("t"), q1("y"), q1("imdb"), tiene).items() if k in WEBS_IDS})
             if parts[1:] == ["plataformas"]:
                 try:
-                    return self.send_json(webs.plataformas(q1("t"), q1("y")))
+                    return self.send_json(webs.plataformas(q1("t"), q1("y"), bool(q1("serie"))))
                 except Exception:
                     return self.send_json([])
             if parts[1:] == ["actualizar"]:

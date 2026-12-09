@@ -11,11 +11,11 @@ const euros = (x) => `${x.toLocaleString("es-ES", { minimumFractionDigits: 2, ma
 async function plataformasPeli(p) {
   const g = p.plataformas; // los pendientes la guardan (actualización diaria del PC)
   if (g && Array.isArray(g.l) && reciente(g.t, 2)) return g.l;
-  const k = "plat2." + (((p.ids || {}).imdb) || norm(p.titulo) + (p.anio || ""));
+  const k = "plat2." + (p.serie ? "s:" : "") + (((p.ids || {}).imdb) || norm(p.titulo) + (p.anio || ""));
   const hit = cacheLeer(k, 1);
   if (hit) return hit;
   const pedir = async (t) => {
-    const r = await fetch(`${API_WEB}/api/plataformas?t=${encodeURIComponent(t)}${p.anio ? `&y=${p.anio}` : ""}`, { signal: AbortSignal.timeout(9000) });
+    const r = await fetch(`${API_WEB}/api/plataformas?t=${encodeURIComponent(t)}${p.anio ? `&y=${p.anio}` : ""}${p.serie ? "&serie=1" : ""}`, { signal: AbortSignal.timeout(9000) });
     if (!r.ok) throw new Error("JustWatch no responde");
     return r.json();
   };
@@ -72,7 +72,7 @@ async function cargarDonde(p, idFicha) {
 const fdTitulo = (B) => `<h1 class="fd-t">${esc(tit(B))}${B.fav ? ` <span class="fc-fav" title="Favorita">★</span>` : ""}</h1>${B.orig ? `<div class="fd-orig">${esc(B.orig)}</div>` : ""}`;
 const fdResena = (B) => (B.resena ? `<blockquote class="review">${esc(B.resena)}</blockquote>` : "");
 const pintaFicha = (B) => `<article class="fd fd-${B.modo}">
-    <div class="fd-top"><span class="fd-tipo">${B.modo === "rapida" ? "Ficha rápida" : "Página de la película"}</span>${B.acciones ? `<span class="fd-acts">${B.acciones}</span>` : ""}</div>
+    <div class="fd-top"><span class="fd-tipo">${B.modo === "rapida" ? "Ficha rápida" : B.serie ? "Página de la serie" : "Página de la película"}</span>${B.acciones ? `<span class="fd-acts">${B.acciones}</span>` : ""}</div>
     <div class="fdc-grid">
       <aside class="fdc-izq"><div class="fd-cartel-img">${B.poster}</div>${B.donde}${B.trailer}</aside>
       <div class="fdc-der">
@@ -121,7 +121,7 @@ function notasCompactasHTML(p, n) {
   return [
     t("FilmAffinity", n.fa ? fmt1(n.fa.v) : null, 10, n.fa && votos(n.fa.n)),
     t("IMDb", n.imdb ? fmt1(n.imdb.v) : null, 10, n.imdb && votos(n.imdb.n)),
-    t("Letterboxd", n.lb ? n.lb.v.toLocaleString("es-ES", { minimumFractionDigits: 1, maximumFractionDigits: 2 }) : null, 5, n.lb && votos(n.lb.n)),
+    p.serie ? "" : t("Letterboxd", n.lb ? n.lb.v.toLocaleString("es-ES", { minimumFractionDigits: 1, maximumFractionDigits: 2 }) : null, 5, n.lb && votos(n.lb.n)), // Letterboxd no tiene series
     t("SensaCine", n.sc && (n.sc.prensa ?? n.sc.usuarios) != null ? fmt1(n.sc.prensa ?? n.sc.usuarios) : null, 5, n.sc && (n.sc.prensa != null ? "prensa" : "usuarios")),
     t("Metacritic", n.mc && n.mc.v != null ? String(n.mc.v) : null, 100, n.mc && n.mc.n ? `${n.mc.n} críticas` : n.mc ? "crítica" : null),
     t("TMDb", tmVale(n.tm) ? fmt1(n.tm.v) : null, 10, tmVale(n.tm) && votos(n.tm.n)),

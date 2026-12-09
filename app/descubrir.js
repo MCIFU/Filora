@@ -795,7 +795,23 @@ function seriesLinks(s) {
     { n: "JustWatch", c: "#e7b32a", l: "JW", u: `https://www.justwatch.com/es/buscar?q=${q}` },
   ];
 }
-function openSerie(id) {
+// tus series abren su ficha completa (notas de las webs, sinopsis, reparto, dónde verla…) como las películas;
+// si aún no se sabe su id de IMDb se busca por título y año, y si no aparece, la ficha sencilla de siempre
+async function openSerie(id) {
+  const s = S.db.series.find((x) => x.id === id);
+  if (!s) return;
+  let tt = (s.ids || {}).imdb;
+  if (!tt && typeof buscarWeb === "function") {
+    const y = parseInt(s.anios, 10);
+    try { const r = await buscarWeb(s.tituloOriginal || s.titulo);
+      const x = (r.series || []).find((z) => norm(z.titulo) === norm(s.tituloOriginal || s.titulo) && (!y || !parseInt(z.anios, 10) || Math.abs(parseInt(z.anios, 10) - y) <= 1)) || (r.series || []).find((z) => !y || Math.abs(parseInt(z.anios, 10) - y) <= 1);
+      if (x) tt = x.imdb;
+    } catch (e) { /* sin conexión */ }
+  }
+  if (tt && typeof abrirRapida === "function") return abrirRapida(`#/pelicula?imdb=${tt}&serie=${encodeURIComponent(s.id)}`);
+  return openSerieSencilla(id);
+}
+function openSerieSencilla(id) {
   const s = S.db.series.find((x) => x.id === id);
   if (!s) return;
   const rated = S.db.series.filter((x) => x.nota != null).sort((a, b) => b.nota - a.nota);
