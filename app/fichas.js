@@ -97,25 +97,32 @@ const predCifra = (m) => `${matchTag(m.pct, m.critica)}<span><small class="nivel
 // cifras: la nota de las webs (media sobre 10 de FilmAffinity, IMDb, Letterboxd, SensaCine, Metacritic y TMDb) y la nota final
 const cifraWebs = (v, n) => (v == null ? "" : `${scoreBadge(v)}<span><small>Nota de las webs</small><b>de ${n} webs</b></span>`);
 const cifraFinal = (v) => (v == null ? "" : `${scoreBadge(v)}<span><small>Nota final</small><b>tuya + webs</b></span>`);
+// la nota de las webs y la final, con la MISMA fórmula que las carátulas (mediaWebs y notaFinal de app.js)
 function pintaNotaWebs(p, n) {
   const m = mediaWebs(n || {});
   const w = document.getElementById("fdWebs");
-  if (!m || !w || (p.id && !fichaAbierta(p.id) && document.getElementById("modal") && !document.getElementById("modal").hidden)) return;
-  w.innerHTML = cifraWebs(m.v, m.n);
-  const f = document.getElementById("fdFinal"), mia = p.nota != null ? p.nota : null;
-  if (f && mia != null) f.innerHTML = cifraFinal(Math.round((0.5 * mia + 0.5 * m.v) * 10) / 10);
+  if (!w || (p.id && !fichaAbierta(p.id) && document.getElementById("modal") && !document.getElementById("modal").hidden)) return;
+  w.innerHTML = m ? cifraWebs(m.v, m.n) : "";
+  w.dataset.tip = m ? `Media sobre 10 de ${websDeN(n).map(([k, v]) => `${k} ${fmt1(v)}`).join(" · ")}` : "";
+  const f = document.getElementById("fdFinal"), mia = typeof miaDe === "function" ? miaDe(p) : null;
+  if (f && mia && mia.nota != null) {
+    const fin = notaFinal(mia);
+    f.innerHTML = cifraFinal(fin);
+    f.dataset.tip = desgloseFinal(mia);
+  }
 }
-// las 6 webs de referencia, siempre: logotipo, nota y votos (sin nota todavía, el enlace a su búsqueda)
+// las 6 webs de referencia, siempre: logotipo, nota y votos (sin nota todavía, el enlace a su búsqueda); al pasar el
+// ratón, la nota también sobre 10
 function notasCompactasHTML(p, n) {
   const L = Object.fromEntries(extLinks(p).map((l) => [l.n, l]));
-  const t = (web, nota, escala, pie) => { const l = L[web]; return nota == null
-    ? `<a class="nw nw-sin" href="${esc(l.u)}" target="_blank" rel="noopener" title="Buscar en ${web}">${logoWeb(l.l, l.c)}<b>—</b><span>${web}</span></a>`
-    : `<a class="nw" href="${esc(l.u)}" target="_blank" rel="noopener" title="${web}">${logoWeb(l.l, l.c)}<b>${nota}</b><small>/${escala}</small>${pie ? `<span>${String(pie).replace(" votos", "")}</span>` : ""}</a>`; };
+  const t = (web, nota, escala, pie) => { const l = L[web]; const tip = esc(tipNota(web, n)); return nota == null
+    ? `<a class="nw nw-sin" href="${esc(l.u)}" target="_blank" rel="noopener" data-tip="${tip}">${logoWeb(l.l, l.c)}<b>—</b><span>${web === "TMDb" && n.sinTmdb ? "sin clave" : web}</span></a>`
+    : `<a class="nw" href="${esc(l.u)}" target="_blank" rel="noopener" data-tip="${tip}">${logoWeb(l.l, l.c)}<b>${nota}</b><small>/${escala}</small>${pie ? `<span>${String(pie).replace(" votos", "")}</span>` : ""}</a>`; };
   return [
     t("FilmAffinity", n.fa ? fmt1(n.fa.v) : null, 10, n.fa && votos(n.fa.n)),
     t("IMDb", n.imdb ? fmt1(n.imdb.v) : null, 10, n.imdb && votos(n.imdb.n)),
     t("Letterboxd", n.lb ? n.lb.v.toLocaleString("es-ES", { minimumFractionDigits: 1, maximumFractionDigits: 2 }) : null, 5, n.lb && votos(n.lb.n)),
-    t("SensaCine", n.sc ? fmt1(n.sc.prensa ?? n.sc.usuarios) : null, 5, n.sc && (n.sc.prensa != null ? "prensa" : "usuarios")),
+    t("SensaCine", n.sc && (n.sc.prensa ?? n.sc.usuarios) != null ? fmt1(n.sc.prensa ?? n.sc.usuarios) : null, 5, n.sc && (n.sc.prensa != null ? "prensa" : "usuarios")),
     t("Metacritic", n.mc && n.mc.v != null ? String(n.mc.v) : null, 100, n.mc && n.mc.n ? `${n.mc.n} críticas` : n.mc ? "crítica" : null),
     t("TMDb", tmVale(n.tm) ? fmt1(n.tm.v) : null, 10, tmVale(n.tm) && votos(n.tm.n)),
   ].join("");

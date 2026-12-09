@@ -187,28 +187,28 @@ function noMeInteresa(it) {
 // ---------------------------------------------------------------- la nota de las webs en cada carátula
 // Media sobre 10 de FilmAffinity, IMDb, Letterboxd, SensaCine, Metacritic y TMDb (como en la ficha). Al principio, la de IMDb que trae el
 // catálogo; las carátulas que se ven piden las demás al PC por lotes (/api/notasweb; se guardan una semana).
-const NW = new Map();
-function leerNW(tt) { if (!NW.has(tt)) { const c = typeof cacheLeer === "function" ? cacheLeer("nw2." + tt, 7) : null; if (c) NW.set(tt, c); } return NW.get(tt); }
+// Lo guardado está en el almacén común (extras.js notasYa/guardarNotas): la carátula y la ficha leen lo mismo.
+const leerNW = (k) => notasGuardadas(k); // (persona y listas)
 // Clave: el id de IMDb o, en la cartelera y los estrenos (que solo traen el de FilmAffinity), «fa:<id>».
 const META_NW = new Map();
 function notaWebsHTML(it) {
-  const tt = (it.ids || {}).imdb, k = tt || (it.fa ? "fa:" + it.fa : ""), n = k ? leerNW(k) : null;
+  const tt = (it.ids || {}).imdb, k = tt || (it.fa ? "fa:" + it.fa : "");
   if (k.startsWith("fa:") && !META_NW.has(k) && it.titulo) META_NW.set(k, { fa: String(it.fa), t: it.titulo, o: it.original || "", y: it.anio || null });
-  const base = n || (it.faNota && it.faNota[0] ? { fa: { v: it.faNota[0], n: it.faNota[1] } } : null);
-  const m = base ? mediaWebs(base) : it.imdbNota ? { v: it.imdbNota[0], n: 1 } : null;
-  if (!m) return `<span class="ex-web vacia" data-nwtt="${esc(k)}"></span>`;
-  const webs = base ? ["FilmAffinity", "IMDb", "Letterboxd", "SensaCine", "Metacritic", "TMDb"].filter((w, i) => { const x = base[["fa", "imdb", "lb", "sc", "mc", "tm"][i]]; return i === 5 ? tmVale(x) : x; }) : ["IMDb"];
-  return `<span class="ex-web ${m.n < 2 ? "prov" : ""}" data-nwtt="${esc(k)}" style="--c:${colorNota(m.v)}" title="Nota de las webs: ${fmt1(m.v)} (media de ${webs.join(", ")})">${fmt1(m.v)}</span>`;
+  const n = notasYa(it), m = mediaWebs(n);
+  const viejo = k && notasViejas(n) ? "1" : "";
+  if (!m) return `<span class="ex-web vacia" data-nwtt="${esc(k)}" data-nwv="${viejo}"></span>`;
+  const webs = websDeN(n).map(([w, v]) => `${w} ${fmt1(v)}`);
+  return `<span class="ex-web ${m.n < 2 ? "prov" : ""}" data-nwtt="${esc(k)}" data-nwv="${viejo}" style="--c:${colorNota(m.v)}" data-tip="Nota de las webs: ${fmt1(m.v)} · ${esc(webs.join(" · "))}">${fmt1(m.v)}</span>`;
 }
 const colorNota = (v) => (v >= 7.5 ? "var(--salida)" : v >= 6.5 ? "#9be3b9" : v >= 5.5 ? "var(--bombilla)" : "var(--telon-2)");
 let OBS_NW = null, COLA_NW = new Set(), T_NW = null, PEDIDO_NW = new Set(); // PEDIDO_NW: ya preguntadas en esta visita (aunque no tuvieran nota)
 function pedirNotasWeb(raiz) {
   if (STATIC) return; // en la web solo la de IMDb (las demás las pide el PC)
   OBS_NW = OBS_NW || new IntersectionObserver((E) => {
-    for (const en of E) if (en.isIntersecting) { OBS_NW.unobserve(en.target); const tt = en.target.dataset.nwtt; if (tt && !leerNW(tt) && !PEDIDO_NW.has(tt)) COLA_NW.add(tt); }
+    for (const en of E) if (en.isIntersecting) { OBS_NW.unobserve(en.target); const tt = en.target.dataset.nwtt; if (tt && en.target.dataset.nwv && !PEDIDO_NW.has(tt)) COLA_NW.add(tt); }
     clearTimeout(T_NW); T_NW = setTimeout(vaciarNW, 350);
   }, { rootMargin: "300px" });
-  raiz.querySelectorAll("[data-nwtt]").forEach((el) => { if (el.dataset.nwtt && !leerNW(el.dataset.nwtt) && !PEDIDO_NW.has(el.dataset.nwtt)) OBS_NW.observe(el); });
+  raiz.querySelectorAll("[data-nwtt]").forEach((el) => { if (el.dataset.nwtt && el.dataset.nwv && !PEDIDO_NW.has(el.dataset.nwtt)) OBS_NW.observe(el); }); // solo las que faltan o están viejas
 }
 let NW_EN_CURSO = false;
 async function vaciarNW() {
@@ -221,11 +221,10 @@ async function vaciarNW() {
     const pedir = (q) => fetch(`${API}/api/notasweb?${q}`, { signal: AbortSignal.timeout(90000) }).then((r) => (r.ok ? r.json() : {})).catch(() => ({}));
     const [a, b] = await Promise.all([tts.length ? pedir(`tt=${tts.join(",")}`) : {}, fas.length ? pedir(`fa=${encodeURIComponent(JSON.stringify(fas))}`) : {}]);
     for (const [k, n] of Object.entries({ ...a, ...b })) {
-      if (!n || !Object.keys(n).some((x) => x !== "ids")) continue;
-      NW.set(k, n);
-      if (typeof cacheGuardar === "function") cacheGuardar("nw2." + k, n);
-      const it = k.startsWith("fa:") ? { fa: k.slice(3) } : { ids: { imdb: k } };
-      for (const el of document.querySelectorAll(`[data-nwtt="${k}"]`)) el.outerHTML = notaWebsHTML(it);
+      if (!n) continue;
+      const i = n.ids || {}, it = k.startsWith("fa:") ? { fa: k.slice(3), ids: i.imdb ? { imdb: i.imdb } : {} } : { ids: { imdb: k, ...(i.fa ? { filmaffinity: i.fa } : {}) } };
+      guardarNotas(it, n);
+      for (const el of document.querySelectorAll(`[data-nwtt="${k}"]`)) el.outerHTML = notaWebsHTML(k.startsWith("fa:") ? { fa: k.slice(3) } : { ids: { imdb: k } });
     }
   } catch (e) { /* se queda la de IMDb */ }
   NW_EN_CURSO = false;

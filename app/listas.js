@@ -175,7 +175,7 @@ function filtrarLista(L) {
   let P = pelisDe(L).map(conEstado).map((p, i) => Object.assign(p, { _i: i }));
   if (st.f === "vistas") P = P.filter((p) => p.mia);
   if (st.f === "faltan") P = P.filter((p) => !p.mia);
-  const web = (p) => { const k = (p.ids || {}).imdb || (p.fa ? "fa:" + p.fa : ""), n = k && typeof leerNW === "function" ? leerNW(k) : null, m = n ? mediaWebs(n) : null; return m ? m.v : p.imdbNota ? p.imdbNota[0] : 0; };
+  const web = (p) => { const m = mediaWebs(notasYa(p)); return m ? m.v : 0; };
   const o = st.orden;
   if (o === "parati") P.sort((a, b) => (b.mia ? -1 : b.m ? b.m.pct : 0) - (a.mia ? -1 : a.m ? a.m.pct : 0));
   else if (o === "webs") P.sort((a, b) => web(b) - web(a));

@@ -404,11 +404,11 @@ async function premiosPg(C, box) {
 // ---------------------------------------------------------------- Notas y crítica
 async function notasPg(C, box) {
   const peli = { ...C.peli, nota: C.mia ? C.mia.nota : null };
-  const n = (C.futura ? {} : await notasDe(peli).catch(() => ({}))) || {};
+  const n = (C.futura ? {} : await notasAlDia(peli).catch(() => notasYa(peli))) || {};
   if (!C.vivo()) return;
   const L = Object.fromEntries(extLinks(peli).map((l) => [l.n, l]));
   const web = (nombre, nota, escala, votosN, extra = "") => { const l = L[nombre];
-    return `<a class="pgn-web ${nota == null ? "sin" : ""}" href="${esc(l.u)}" target="_blank" rel="noopener">${logoWeb(l.l, l.c)}<span class="pgn-n">${nombre}</span>
+    return `<a class="pgn-web ${nota == null ? "sin" : ""}" href="${esc(l.u)}" target="_blank" rel="noopener" data-tip="${esc(tipNota(nombre, n))}">${logoWeb(l.l, l.c)}<span class="pgn-n">${nombre}</span>
       ${nota == null ? `<b>—</b><small>Sin nota todavía</small>` : `<b>${nota}<small>/${escala}</small></b>${votosN ? `<small>${votos(votosN)}</small>` : ""}${extra}`}</a>`; };
   // crítica profesional de FilmAffinity (las de cartelera y estrenos la traen)
   const fa = String(C.ids.filmaffinity || "");
@@ -416,7 +416,7 @@ async function notasPg(C, box) {
   const crit = ce && Array.isArray(ce.faCrit) ? ce.faCrit : null;
   const m = mediaWebs(n);
   // dónde queda frente a lo que has visto
-  const tuyas = S.db.peliculas.filter((p) => !C.mia || p.id !== C.mia.id).map((p) => notasWebDe(p)).filter((w) => w.length).map((w) => mean(w.map((x) => x[1])));
+  const tuyas = S.db.peliculas.filter((p) => !C.mia || p.id !== C.mia.id).map((p) => mediaWebs(nDePeli(p))).filter(Boolean).map((x) => x.x);
   const pctl = m && tuyas.length >= 10 ? Math.round((100 * tuyas.filter((x) => x < m.v).length) / tuyas.length) : null;
   let pred = null;
   if (!C.mia && S.db.peliculas.length) { const p2 = { ...C.peli }; if (n.imdb) p2.imdbNota = [n.imdb.v, n.imdb.n]; pred = predict(p2); }
@@ -428,13 +428,13 @@ async function notasPg(C, box) {
       ${web("Letterboxd", n.lb ? fmt2(n.lb.v) : null, 5, n.lb && n.lb.n)}
       ${web("SensaCine", sc.prensa != null || sc.usuarios != null ? fmt1(sc.prensa ?? sc.usuarios) : null, 5, null, sc.prensa != null ? `<small>Prensa${sc.usuarios != null ? ` · usuarios ${fmt1(sc.usuarios)}` : ""}</small>` : sc.usuarios != null ? "<small>Usuarios</small>" : "")}
       ${web("Metacritic", n.mc && n.mc.v != null ? String(n.mc.v) : null, 100, null, n.mc && n.mc.n ? `<small>${n.mc.n} críticas de EE. UU.</small>` : "")}
-      ${web("TMDb", tmVale(n.tm) ? fmt1(n.tm.v) : null, 10, tmVale(n.tm) && n.tm.n)}
+      ${web("TMDb", tmVale(n.tm) ? fmt1(n.tm.v) : null, 10, tmVale(n.tm) && n.tm.n, !tmVale(n.tm) && n.sinTmdb ? "<small>Falta la clave gratuita (Ajustes)</small>" : "")}
     </div></section>
     <div class="pgn-dos">
       <section class="pgn-media"><div class="sub">Nota de las webs</div>${m ? `<div class="pgn-big">${scoreBadge(m.v, "lg")}<p>Media sobre 10 de ${plural(m.n, "web", "webs")} (Letterboxd y SensaCine puntúan sobre 5 y Metacritic sobre 100: se pasan a 10).${pctl != null ? ` <b>Mejor valorada que el ${pctl} % de las películas que has visto.</b>` : ""}</p></div>` : `<p class="dim">${C.futura ? "Aún no se ha estrenado." : "Ninguna web tiene nota todavía."}</p>`}
         ${crit && crit.some(Boolean) ? `<div class="pgn-crit"><div class="sub">Crítica profesional en FilmAffinity</div><div class="pgn-critbar">${[["pos", crit[0], "positivas"], ["neu", crit[1], "neutras"], ["neg", crit[2], "negativas"]].map(([c, v]) => (v ? `<i class="${c}" style="flex:${v}"></i>` : "")).join("")}</div><small>${crit[0] || 0} positivas · ${crit[1] || 0} neutras · ${crit[2] || 0} negativas</small></div>` : ""}
       </section>
-      <section class="pgn-tu">${C.mia ? `<div class="sub">Tú y las webs</div><div class="pgn-big">${scoreBadge(C.mia.nota, "lg")}<p>Le pusiste un <b>${fmt1(C.mia.nota)}</b>${m ? `: ${Math.abs(C.mia.nota - m.v) < 0.3 ? "casi lo mismo que las webs" : `${fmt1(Math.abs(C.mia.nota - m.v))} ${C.mia.nota > m.v ? "más" : "menos"} que las webs`}. Nota final ${fmt1(Math.round((0.5 * C.mia.nota + 0.5 * m.v) * 10) / 10)} (mitad tuya, mitad de las webs).` : "."}</p></div>${C.mia.resena ? `<blockquote class="review">${esc(C.mia.resena)}</blockquote>` : ""}`
+      <section class="pgn-tu">${C.mia ? `<div class="sub">Tú y las webs</div><div class="pgn-big">${scoreBadge(C.mia.nota, "lg")}<p>Le pusiste un <b>${fmt1(C.mia.nota)}</b>${m ? `: ${Math.abs(C.mia.nota - m.v) < 0.3 ? "casi lo mismo que las webs" : `${fmt1(Math.abs(C.mia.nota - m.v))} ${C.mia.nota > m.v ? "más" : "menos"} que las webs`}. Nota final <span data-tip="${esc(desgloseFinal(miaDe(C.mia) || C.mia))}">${fmt1(notaFinal(miaDe(C.mia) || C.mia))}</span> (${(typeof prefs === "function" && prefs().pesoTu != null ? prefs().pesoTu : 50)} % tuya, el resto de las webs).` : "."}</p></div>${C.mia.resena ? `<blockquote class="review">${esc(C.mia.resena)}</blockquote>` : ""}`
         : pred ? `<div class="sub">¿Te gustará?</div><div class="pgn-big">${matchTag(pred.pct, pred.critica)}<p><b class="nivel-txt nivel-${pred.nivel.cls}">${pred.nivel.txt}</b><br>Para ti ${Math.round(pred.pctTu)} %${pred.pctCritica != null ? ` · crítica y premios ${Math.round(pred.pctCritica)} %` : ""}. Calculo que le pondrías un <b>${fmt1(Math.round(pred.nota * 10) / 10)}</b>.</p></div>
           ${pred.why.length ? `<ul class="pgn-why">${pred.why.map((w) => `<li>${esc(w)}</li>`).join("")}</ul>` : ""}<a class="dim pgn-como" href="#/recomendaciones">Cómo se calcula, en «Para ti»</a>` : ""}</section>
     </div>

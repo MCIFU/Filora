@@ -45,7 +45,9 @@ function sinopsisCorta(t, max = 380) {
 }
 async function sinopsisES(p, esw) {
   if (p.sinopsis) return { texto: p.sinopsis };
-  const n = typeof notasDe === "function" && !p.futura ? await notasDe(p).catch(() => null) : null;
+  const ya = typeof notasYa === "function" ? notasYa(p) : null;
+  if (ya && ya.sinopsis) return { texto: ya.sinopsis };
+  const n = typeof notasDe === "function" && !p.futura && (!ya || notasViejas(ya)) ? await notasDe(p).catch(() => null) : null; // si están al día y no la trajeron, no se vuelve a preguntar
   if (n && n.sinopsis) return { texto: n.sinopsis };
   const tr = esw ? await tramaWiki(esw, null) : null; // solo la Wikipedia en español
   if (tr) return { texto: tr.texto.split(/\n+/).map((x) => x.trim()).filter(Boolean)[0] || "", wiki: tr };
@@ -175,12 +177,12 @@ async function completarAntes(body) {
     if (r.poster) { b.poster = r.poster; if (r.imdb && !b.ids.imdb) b.ids.imdb = r.imdb; }
   }
   // notas de las webs ya consultadas (p. ej. al ver su ficha antes de añadirla): la nota final sale completa al momento
-  if (!b.notasWeb && typeof cacheLeer === "function") {
-    const n = cacheLeer("notas." + (b.ids.imdb || b.ids.wikidata || norm(b.titulo)), 30);
-    if (n) {
-      b.notasWeb = { ...(n.fa ? { fa: [n.fa.v, n.fa.n] } : {}), ...(n.lb ? { lb: [n.lb.v, n.lb.n] } : {}), ...(n.sc ? { sc: n.sc } : {}), t: todayISO() };
-      if (n.imdb && !b.imdbNota) b.imdbNota = [n.imdb.v, n.imdb.n];
-    }
+  if (!b.notasWeb && typeof notasYa === "function") {
+    const n = notasYa(b), w = {};
+    for (const c of ["fa", "lb", "mc", "tm"]) if (n[c]) w[c] = [n[c].v, n[c].n];
+    if (n.sc) w.sc = n.sc;
+    if (Object.keys(w).length) b.notasWeb = { ...w, t: todayISO() };
+    if (n.imdb && !b.imdbNota) b.imdbNota = [n.imdb.v, n.imdb.n];
   }
   if (b.ids.imdb && !(b.taquilla || {}).consultado) {
     try {

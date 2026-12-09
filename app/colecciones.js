@@ -204,7 +204,7 @@ function openFilm(id) {
   const pagina = (p.ids || {}).wikidata ? `#/pelicula?q=${p.ids.wikidata}` : (p.ids || {}).imdb ? `#/pelicula?imdb=${p.ids.imdb}&pagina=1` : `#/buscar?q=${encodeURIComponent(p.titulo)}`;
   const orig = p.tituloOriginal && norm(p.tituloOriginal) !== norm(p.titulo) ? p.tituloOriginal : p.tituloEn && norm(p.tituloEn) !== norm(p.titulo) ? p.tituloEn : "";
   const durT = p.duracion ? `${Math.floor(p.duracion / 60)} h ${String(p.duracion % 60).padStart(2, "0")} min` : "";
-  const webs = notasWebDe(p), mw = webs.length ? Math.round(mean(webs.map((x) => x[1])) * 10) / 10 : null;
+  const mwN = mediaWebs(notasYa(p)), mw = mwN ? mwN.v : null, webs = { length: mwN ? mwN.n : 0 }; // misma fórmula que las carátulas
   const B = {
     modo: "rapida", titulo: p.titulo, orig, fav: !!p.favorita, poster: posterHTML(p), posterUrl: p.poster || "",
     etiquetas: esTaquillazo(p) ? `<div class="fd-etiq"><span class="fd-tag-taq">Taquillazo</span></div>` : "",
@@ -232,8 +232,8 @@ function openFilm(id) {
   };
   modal(`<div class="sheet-body fc">${pintaFicha(B)}</div>`, "narrow fc-sheet fd-sheet");
   tintarFichas($("#modal"));
+  $("#modal").dataset.film = p.id; // antes de pintar las notas: si no, la ficha aún no cuenta como abierta
   if (typeof cargarExtras === "function") cargarExtras(p);
-  $("#modal").dataset.film = p.id;
   cargarDonde(p, p.id);
   cargarTrama(p);
   completarFicha(p).then((n) => { if (n) { cargarReparto(n); cargarTaquilla(n); } else { cargarReparto(p); cargarTaquilla(p); } });
@@ -632,7 +632,11 @@ function modal(html, cls = "") {
   m.onclick = (e) => { if (e.target === m) closeModal(); };
 }
 const fichaAbierta = (id) => { const m = $("#modal"); return !!m && !m.hidden && m.dataset.film === id; };
-function closeModal() { const m = $("#modal"); m.hidden = true; m.innerHTML = ""; delete m.dataset.film; document.body.style.overflow = ""; }
+function closeModal() {
+  const m = $("#modal"); m.hidden = true; m.innerHTML = ""; delete m.dataset.film; document.body.style.overflow = "";
+  // la ficha trajo notas nuevas de las webs: la lista de detrás se repinta con la nota final al día
+  if (typeof guardarNotas === "function" && guardarNotas.repintar) { guardarNotas.repintar = false; datosCambiados(); }
+}
 
 // ---------------------------------------------------------------- Formulario película
 function lugarOptions(sel) {

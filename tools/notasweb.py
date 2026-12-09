@@ -24,6 +24,11 @@ _cerrojo = threading.Lock()
 _mem = None
 
 
+def _vale(e, ahora):
+    """Lo guardado sirve si es de esta versión, de menos de una semana y, si ahora hay clave de TMDb, se pidió con ella."""
+    return e.get("v") == VERSION and ahora - e["t"] < DIAS * 86400 and (e.get("k") or not webs.hay_tmdb())
+
+
 def _cache():
     global _mem
     if _mem is None:
@@ -65,7 +70,7 @@ def notas_de(tts):
     ahora = time.time()
     with _cerrojo:
         C = _cache()
-        hechas = {t: C[t]["n"] for t in tts if t in C and C[t].get("v") == VERSION and ahora - C[t]["t"] < DIAS * 86400}
+        hechas = {t: C[t]["n"] for t in tts if t in C and _vale(C[t], ahora)}
     faltan = [t for t in tts if t not in hechas]
     if faltan:
         try:
@@ -82,7 +87,6 @@ def notas_de(tts):
             if not i.get("mc"):
                 i["mc"] = webs.mc_buscar(tt)
             n = webs.notas(i.get("fa"), i.get("lb"), i.get("ac"), i.get("mc"), i.get("tm")) if any(i.values()) else {}
-            n = {k: v for k, v in n.items() if k != "sinopsis"}  # las carátulas no la necesitan
             r = imdb_notas.nota(tt)
             if r:
                 n = {**n, "imdb": {"v": r[0], "n": r[1]}}
@@ -93,7 +97,7 @@ def notas_de(tts):
         with _cerrojo:
             C = _cache()
             for tt, n in nuevas.items():
-                C[tt] = {"t": ahora, "n": n, "v": VERSION}
+                C[tt] = {"t": ahora, "n": n, "v": VERSION, "k": webs.hay_tmdb()}
             if len(C) > 20000:  # que no crezca sin fin
                 for k in sorted(C, key=lambda k: C[k]["t"])[:5000]:
                     C.pop(k, None)
@@ -128,7 +132,7 @@ def notas_fa(pelis):
     with _cerrojo:
         C = _cache()
         hechas = {f"fa:{p['fa']}": C[f"fa:{p['fa']}"]["n"] for p in pelis
-                  if f"fa:{p['fa']}" in C and C[f"fa:{p['fa']}"].get("v") == VERSION and ahora - C[f"fa:{p['fa']}"]["t"] < DIAS * 86400}
+                  if f"fa:{p['fa']}" in C and _vale(C[f"fa:{p['fa']}"], ahora)}
     faltan = [p for p in pelis if f"fa:{p['fa']}" not in hechas]
     if faltan:
         try:
@@ -158,8 +162,7 @@ def notas_fa(pelis):
             r = imdb_notas.nota(i["tt"]) if i.get("tt") else None
             if r:
                 n = {**n, "imdb": {"v": r[0], "n": r[1]}}
-            n = {k: v for k, v in n.items() if k != "sinopsis"}  # las carátulas no la necesitan
-            if set(n) == {"sc"} and n["sc"].get("prensa") is None:
+            if set(n) - {"sinopsis"} == {"sc"} and n["sc"].get("prensa") is None:
                 n = {}  # solo «usuarios» de SensaCine y nada más: son ganas de verla (sin estrenar), no una nota
             ids = {"imdb": i.get("tt"), "fa": fa, "lb": i.get("lb"), "ac": i.get("ac"), "mc": i.get("mc"), "tm": i.get("tm")}
             return f"fa:{fa}", {**n, "ids": {k: v for k, v in ids.items() if v}}
@@ -169,7 +172,27 @@ def notas_fa(pelis):
         with _cerrojo:
             C = _cache()
             for k, n in nuevas.items():
-                C[k] = {"t": ahora, "n": n, "v": VERSION}
+                C[k] = {"t": ahora, "n": n, "v": VERSION, "k": webs.hay_tmdb()}
             _guardar()
         hechas.update(nuevas)
+    return hechas
+
+
+def sin_sinopsis(r):
+    """Las carátulas no necesitan la sinopsis (la copia sí la guarda para la ficha)."""
+    return {k: {c: v for c, v in n.items() if c != "sinopsis"} for k, n in r.items()}
+
+
+def precargar(tts=(), fas=(), pausa=1.0):
+    """Deja en la copia las notas de muchas películas (pendientes, cartelera, estrenos) para que
+    la ficha y las carátulas las tengan al momento. Lo ya guardado y al día no se vuelve a pedir."""
+    hechas = 0
+    tts = [t for t in dict.fromkeys(tts) if t]
+    for i in range(0, len(tts), 24):
+        hechas += len(notas_de(tts[i:i + 24]))
+        time.sleep(pausa)
+    fas = list({str(p.get("fa")): p for p in fas if p.get("fa")}.values())
+    for i in range(0, len(fas), 24):
+        hechas += len(notas_fa(fas[i:i + 24]))
+        time.sleep(pausa)
     return hechas

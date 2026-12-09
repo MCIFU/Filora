@@ -533,7 +533,8 @@ class Handler(BaseHTTPRequestHandler):
                 except Exception:
                     return self.send_json({})
             if parts[1:] == ["notas"]:
-                return self.send_json(webs.notas(q1("fa"), q1("lb"), q1("ac"), q1("mc"), q1("tm")))
+                n = webs.notas(q1("fa"), q1("lb"), q1("ac"), q1("mc"), q1("tm"))
+                return self.send_json({**n, **({} if webs.hay_tmdb() else {"sinTmdb": True})})  # sin clave: TMDb no se reintenta
             if parts[1:] == ["taquilla"]:  # &detalle=1: todo para la pestaña «Taquilla» de la página de la película
                 return self.send_json(webs.taquilla_detalle(q1("imdb")) if q1("detalle") else webs.taquilla_imdb(q1("imdb")))
             if parts[1:] == ["explorar"]:  # catálogo de las plataformas (Colección · Por ver)
@@ -552,8 +553,12 @@ class Handler(BaseHTTPRequestHandler):
                         pelis = json.loads(q1("fa"))
                     except Exception:
                         pelis = []
-                    return self.send_json(notasweb.notas_fa(pelis if isinstance(pelis, list) else []))
-                return self.send_json(notasweb.notas_de((q1("tt") or "").split(",")))
+                    r = notasweb.notas_fa(pelis if isinstance(pelis, list) else [])
+                else:
+                    r = notasweb.notas_de((q1("tt") or "").split(","))
+                if not webs.hay_tmdb():
+                    r = {k: {**n, "sinTmdb": True} for k, n in r.items()}
+                return self.send_json(r if q1("sin") else notasweb.sin_sinopsis(r))  # sin=1: con sinopsis (la ficha)
             if parts[1:] == ["idsnotas"]:  # ids de FilmAffinity, Letterboxd y SensaCine que le falten a una película
                 tiene = {k: True for k in (q1("tiene") or "").split(",") if k}
                 return self.send_json(webs.ids_notas(q1("t"), q1("y"), q1("imdb"), tiene))
@@ -1046,7 +1051,8 @@ def actualizar(nivel="auto"):
         pasos = [("fichas de FilmAffinity, Letterboxd y SensaCine", lambda: completar_ids_notas(400 if nivel == "mensual" else 60)),
                  ("dónde ver tus pendientes", lambda: plataformas_pendientes(1)),
                  ("datos de España (ICAA)", lambda: completar_icaa(400 if nivel == "mensual" else 40)),
-                 ("notas de las webs", lambda: completar_notas_web(espera=0, viejas=30 if nivel == "mensual" else 60)),
+                 ("notas de las webs", lambda: completar_notas_web(espera=0, viejas=30)),
+                 ("notas de pendientes, cartelera y estrenos", precargar_notas),
                  ("compañías del directorio", lambda: companias.preparar(companias.del_directorio(), 80 if nivel == "mensual" else 15))]
         if nivel in ("semanal", "mensual"):
             pasos += [("notas de IMDb", completar_notas_imdb),
@@ -1158,6 +1164,25 @@ def completar_notas_web(solo=None, espera=20, viejas=60, forzar=False):
             guardar()
         time.sleep(1.5)
     guardar()
+
+
+def precargar_notas():
+    """Notas de las 6 webs de tus pendientes, la cartelera de tus cines y los próximos estrenos,
+    guardadas en data/cache/notasweb.json: al abrir su ficha o verlas en una lista ya están."""
+    with LOCK:
+        pend = [dict(w) for w in load_db().get("pendientes", [])]
+    tts = [(w.get("ids") or {}).get("imdb") for w in pend]
+    fas = [{"fa": (w.get("ids") or {}).get("filmaffinity") or w.get("fa"), "t": w.get("titulo"), "o": w.get("tituloOriginal"), "y": w.get("anio")}
+           for w in pend if not (w.get("ids") or {}).get("imdb")]
+    cart = read_json(DATA / "cartelera.json", {}) or {}
+    for c in cart.get("cines", []):
+        for p in c.get("peliculas", []):
+            fas.append({"fa": p.get("fa"), "t": p.get("titulo"), "o": p.get("original"), "y": p.get("anio")})
+    hoy = date.today().isoformat()
+    for e in (read_json(EST_PATH, {}) or {}).get("estrenos", []):
+        if (e.get("fecha") or "") <= hoy:  # sin estrenar no hay notas
+            fas.append({"fa": e.get("fa"), "t": e.get("titulo"), "o": e.get("original"), "y": int(e["fecha"][:4]) if e.get("fecha") else None})
+    return notasweb.precargar(tts, [f for f in fas if f.get("fa")])
 
 
 def completar_notas_imdb():

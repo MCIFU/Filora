@@ -74,50 +74,145 @@ async function idsQueFaltan(p) {
     .then((n) => { const i = S.db.peliculas.findIndex((x) => x.id === p.id); if (i >= 0 && n) S.db.peliculas[i] = { ...S.db.peliculas[i], ...n }; }).catch(() => {});
   return ids;
 }
-// la ficha pide las notas (cargarExtras) y la sinopsis (cargarSinopsis) a la vez: una sola consulta
+// ---------------------------------------------------------------- la nota de cada web, guardada (dic-2026)
+// Antes la carátula, la ficha rápida y la página pedían las notas cada una por su lado y daban cifras distintas
+// (una carátula con 7 y la ficha con 7,3). Ahora hay UN almacén: lo que sabe tu colección (p.notasWeb, que pone al
+// día el PC) más una copia en este navegador (nw3.<clave>, 60 días) para las que no tienes. La ficha pinta al
+// momento lo guardado y, solo si está viejo o incompleto, lo renueva por detrás; lo nuevo se guarda en los dos sitios.
+const WEBS6 = ["fa", "imdb", "lb", "sc", "mc", "tm"];
+// una película puede llegar por su id de IMDb, de FilmAffinity («fa:») o de Wikidata («q:»): se guarda con todas
+function clavesNotas(p) {
+  const i = p.ids || {}, fa = p.fa || i.filmaffinity, L = [];
+  if (i.imdb) L.push(i.imdb);
+  if (fa) L.push("fa:" + fa);
+  if (i.wikidata) L.push("q:" + i.wikidata);
+  if (!L.length && p.titulo) L.push("t:" + norm(p.titulo) + (p.anio || ""));
+  return L;
+}
+function miaDe(p) {
+  if (!S.db || !p) return null;
+  const i = p.ids || {};
+  return S.db.peliculas.find((x) => (p.id && x.id === p.id) || (i.imdb && (x.ids || {}).imdb === i.imdb) || (i.wikidata && (x.ids || {}).wikidata === i.wikidata)) || null;
+}
+const NOTAS_MEM = new Map();
+function notasGuardadas(k) {
+  if (!k) return null;
+  if (!NOTAS_MEM.has(k)) {
+    const c = cacheLeer("nw3." + k, 60) || cacheLeer("nw2." + k, 7); // nw2: copias de antes (sin fecha: se renuevan)
+    NOTAS_MEM.set(k, c || null);
+  }
+  return NOTAS_MEM.get(k);
+}
+// todo lo que se sabe ahora mismo de una película, sin esperar a nada (lo más reciente de cada web gana)
+function notasYa(p) {
+  const m = miaDe(p), L = [];
+  if (m) L.push(nDePeli(m));
+  for (const k of new Set([...(m ? clavesNotas(m) : []), ...clavesNotas(p)])) { const c = notasGuardadas(k); if (c) L.push(c); }
+  const n = {};
+  if (p.faNota && p.faNota[0] && p.faNota[1] >= 30) n.fa = { v: p.faNota[0], n: p.faNota[1] }; // cartelera y estrenos
+  if (p.imdbNota && p.imdbNota[0]) n.imdb = { v: p.imdbNota[0], n: p.imdbNota[1] }; // catálogo
+  L.sort((a, b) => (a.t || 0) - (b.t || 0));
+  for (const x of L) for (const w of WEBS6) if (x[w]) n[w] = x[w];
+  const ult = L[L.length - 1];
+  n.t = ult ? ult.t || 0 : 0;
+  const anio = (m && m.anio) || p.anio || (p.fecha ? +String(p.fecha).slice(0, 4) : 0);
+  if (anio) n.anio = anio;
+  if (ult && ult.sinTmdb) n.sinTmdb = true;
+  const sin = L.map((x) => x.sinopsis).filter(Boolean).pop();
+  if (sin) n.sinopsis = sin;
+  return n;
+}
+// ¿hay que renovarlas? Las de este año y el pasado cada semana (aún reciben votos), las demás cada mes
+// (como la actualización del PC); si no hay ninguna web aparte de IMDb, al día siguiente.
+function notasViejas(n) {
+  if (!n || !n.t) return true;
+  const edad = (Date.now() - n.t) / 864e5;
+  if (edad > ((n.anio || 0) >= new Date().getFullYear() - 1 ? 7 : 30)) return true;
+  return !WEBS6.some((w) => w !== "imdb" && n[w]) && edad > 1;
+}
+function guardarNotas(p, nuevo) {
+  const limpio = {};
+  for (const w of WEBS6) { const x = nuevo && nuevo[w]; if (x && (w === "sc" ? x.prensa != null || x.usuarios != null : x.v != null)) limpio[w] = w === "sc" ? x : { v: x.v, n: x.n }; }
+  if (!Object.keys(limpio).length && !(nuevo && nuevo.sinTmdb)) return notasYa(p); // no respondió nada: se reintentará
+  const n = { ...notasYa(p), ...limpio, t: Date.now() };
+  delete n.sinTmdb; if (nuevo && nuevo.sinTmdb) n.sinTmdb = true;
+  if (nuevo && nuevo.sinopsis) n.sinopsis = nuevo.sinopsis;
+  const m = miaDe(p);
+  for (const k of new Set([...clavesNotas(p), ...(m ? clavesNotas(m) : [])])) { NOTAS_MEM.set(k, n); cacheGuardar("nw3." + k, n); }
+  // en tu colección, para que la carátula y la nota final digan lo mismo que la ficha
+  if (m && !ro() && !String(m.id).startsWith("tmp") && Object.keys(limpio).length) {
+    const w = { ...(m.notasWeb || {}) };
+    for (const c of ["fa", "lb", "mc", "tm"]) if (limpio[c]) w[c] = [limpio[c].v, limpio[c].n];
+    if (limpio.sc) w.sc = limpio.sc;
+    const imdbNota = limpio.imdb ? [limpio.imdb.v, limpio.imdb.n] : m.imdbNota;
+    const cambia = JSON.stringify({ ...w, t: 0 }) !== JSON.stringify({ ...(m.notasWeb || {}), t: 0 }) || JSON.stringify(imdbNota || null) !== JSON.stringify(m.imdbNota || null);
+    w.t = todayISO();
+    const i = S.db.peliculas.findIndex((x) => x.id === m.id);
+    if (i >= 0) S.db.peliculas[i] = { ...S.db.peliculas[i], notasWeb: w, ...(imdbNota ? { imdbNota } : {}) };
+    if (cambia) {
+      S.prof = null; guardarNotas.repintar = true; // al cerrar la ficha se repinta la lista con la nota nueva
+      api(`peliculas/${m.id}`, { method: "PUT", body: { notasWeb: w, ...(imdbNota ? { imdbNota } : {}) } }).catch(() => {});
+    }
+  }
+  return n;
+}
+// la consulta a las webs (una a la vez por película aunque la pidan la ficha, la sinopsis y la carátula)
 const NOTAS_EN_CURSO = new Map();
 function notasDe(p) {
-  const clave = "notas3." + ((p.ids || {}).imdb || (p.ids || {}).wikidata || norm(p.titulo));
+  const clave = clavesNotas(p)[0] || "x";
   if (!NOTAS_EN_CURSO.has(clave)) {
-    const pr = notasDe1(p, clave);
+    const pr = notasDe1(p).then((x) => guardarNotas(p, x || {}));
     NOTAS_EN_CURSO.set(clave, pr);
-    pr.finally(() => setTimeout(() => NOTAS_EN_CURSO.delete(clave), 1000)).catch(() => {});
+    pr.finally(() => setTimeout(() => NOTAS_EN_CURSO.delete(clave), 1500)).catch(() => {});
   }
   return NOTAS_EN_CURSO.get(clave);
 }
-async function notasDe1(p, clave) {
-  const hit = cacheLeer(clave, 5);
-  if (hit) return hit; // completa: 5 días; si falta alguna web, unas horas
+async function notasDe1(p) {
+  // en el PC, primero la copia que deja preparada la actualización diaria (pendientes, cartelera, estrenos…)
+  const i0 = p.ids || {}, fa0 = p.fa || i0.filmaffinity;
+  if (!STATIC && (i0.imdb || fa0)) {
+    try {
+      const k = i0.imdb || "fa:" + fa0;
+      const u = i0.imdb ? `/api/notasweb?sin=1&tt=${i0.imdb}` : `/api/notasweb?sin=1&fa=${encodeURIComponent(JSON.stringify([{ fa: String(fa0), t: p.titulo, o: p.tituloOriginal || p.original || "", y: p.anio || null }]))}`;
+      const r = await fetch(u, { signal: AbortSignal.timeout(25000) }).then((x) => (x.ok ? x.json() : {}));
+      const n = r && r[k];
+      if (n && WEBS6.filter((w) => w !== "imdb" && n[w]).length >= 2) return n;
+    } catch (e) { /* sigue con la consulta normal */ }
+  }
   const ids = await idsQueFaltan(p);
-  const q = new URLSearchParams(Object.entries({ fa: ids.filmaffinity, lb: ids.letterboxd, ac: ids.allocine, mc: ids.metacritic, tm: ids.tmdb }).filter(([, v]) => v));
+  const q = new URLSearchParams(Object.entries({ fa: ids.filmaffinity || p.fa, lb: ids.letterboxd, ac: ids.allocine, mc: ids.metacritic, tm: ids.tmdb }).filter(([, v]) => v));
   const [imdb, otras] = await Promise.all([
-    notaIMDb(ids.imdb).catch(() => null),
+    ids.imdb ? notaIMDb(ids.imdb).catch(() => null) : null,
     [...q].length ? fetch(`${WEB_FILORA()}/api/notas?${q}`).then((r) => (r.ok ? r.json() : {})).catch(() => ({})) : {},
   ]);
-  const out = { ...otras, ...(imdb ? { imdb } : {}) };
-  const falta = !(out.fa && out.lb && out.sc && out.imdb) || (ids.metacritic && !out.mc);
-  if (Object.keys(out).length) cacheGuardar(clave, out, falta ? 4.8 * 864e5 : 0); // incompleta: se reintenta en unas horas
-  return out;
+  return { ...otras, ...(imdb ? { imdb } : {}) };
+}
+// lo guardado si está al día; si no, lo renueva (para quien necesita esperar, como la página)
+async function notasAlDia(p) {
+  const n = notasYa(p);
+  if (!notasViejas(n)) return n;
+  try { return await notasDe(p); } catch (e) { return n; }
 }
 const votos = (n) => (n == null ? "" : n >= 1e6 ? `${fmt1(n / 1e6)} M votos` : n >= 1e3 ? `${fmtInt(n / 1e3)} mil votos` : `${fmtInt(n)} votos`);
-// media de las webs sobre 10 (como la nota final, pero sin tu nota): IMDb, FilmAffinity, Letterboxd×2, SensaCine×2,
-// Metacritic÷10 y TMDb (con al menos 20 votos)
-const tmVale = (t) => t && t.v != null && (t.n || 0) >= 20;
-function mediaWebs(n) {
-  const v = [];
-  if (n.imdb) v.push(n.imdb.v);
-  if (n.fa && n.fa.v != null) v.push(n.fa.v);
-  if (n.lb) v.push(n.lb.v * 2);
-  if (n.sc) { const x = [n.sc.prensa, n.sc.usuarios].filter((y) => y != null); if (x.length) v.push(mean(x) * 2); }
-  if (n.mc && n.mc.v != null) v.push(n.mc.v / 10);
-  if (tmVale(n.tm)) v.push(n.tm.v);
-  return v.length ? { v: Math.round(mean(v) * 10) / 10, n: v.length } : null;
+// al pasar el ratón: cada nota también sobre 10 (Letterboxd y SensaCine puntúan sobre 5, Metacritic sobre 100)
+function tipNota(web, n) {
+  const s10 = (v) => `${fmt1(v)} sobre 10`;
+  if (web === "FilmAffinity" && n.fa) return `FilmAffinity: ${s10(n.fa.v)}${n.fa.n ? ` · ${votos(n.fa.n)}` : ""}`;
+  if (web === "IMDb" && n.imdb) return `IMDb: ${s10(n.imdb.v)}${n.imdb.n ? ` · ${votos(n.imdb.n)}` : ""}`;
+  if (web === "Letterboxd" && n.lb) return `Letterboxd: ${fmt2(n.lb.v)} sobre 5 = ${s10(n.lb.v * 2)}${n.lb.n ? ` · ${votos(n.lb.n)}` : ""}`;
+  if (web === "SensaCine" && n.sc) {
+    const pr = n.sc.prensa, us = n.sc.usuarios, L = [pr, us].filter((x) => x != null);
+    return `SensaCine: ${pr != null ? `prensa ${fmt1(pr)}/5 = ${fmt1(pr * 2)}` : ""}${pr != null && us != null ? " · " : ""}${us != null ? `usuarios ${fmt1(us)}/5 = ${fmt1(us * 2)}` : ""}${L.length > 1 ? ` · cuenta ${s10(mean(L) * 2)}` : " sobre 10"}`;
+  }
+  if (web === "Metacritic" && n.mc) return `Metacritic: ${n.mc.v} sobre 100 = ${s10(n.mc.v / 10)}${n.mc.n ? ` · ${n.mc.n} críticas` : ""}`;
+  if (web === "TMDb") return tmVale(n.tm) ? `TMDb: ${s10(n.tm.v)} · ${votos(n.tm.n)}` : n.sinTmdb ? "TMDb: falta la clave gratuita de TMDb (Ajustes › TMDb)" : n.tm && n.tm.v != null ? `TMDb: ${s10(n.tm.v)}, con solo ${votos(n.tm.n)} (no cuenta hasta 20)` : "TMDb: sin nota de esta película (si no sale en ninguna, falta la clave gratuita en Ajustes) · clic para buscarla";
+  return `${web}: sin nota de esta película · clic para buscarla`;
 }
 function notasHTML(p, n) {
   const L = Object.fromEntries(extLinks(p).map((l) => [l.n, l]));
   const t = (web, nota, escala, pie) => {
     const l = L[web];
-    return `<a class="nota-ext" href="${esc(l.u)}" target="_blank" rel="noopener">${logoWeb(l.l, l.c)}
+    return `<a class="nota-ext" href="${esc(l.u)}" target="_blank" rel="noopener" data-tip="${esc(tipNota(web, n))}">${logoWeb(l.l, l.c)}
       <span class="nv"><b>${nota}</b>${escala ? `<small>/${escala}</small>` : ""}</span><span class="np">${pie}</span></a>`;
   };
   const tiles = [];
@@ -270,26 +365,30 @@ function premiosHTML(lista) {
     <span class="pi">${estatuilla(g.f)}</span><span class="pr2-t"><b>${g.nombre}</b><small>${g.g ? `${g.g} ${g.g === 1 ? "ganado" : "ganados"} · ` : ""}${g.n} ${g.n === 1 ? "nominación" : "nominaciones"}</small></span></div>`).join("")}</div>`;
 }
 
-// Rellena la ficha abierta cuando llegan las notas y los premios.
+// Rellena la ficha abierta: las notas de las webs salen AL MOMENTO de lo guardado (notasYa) y solo si están viejas o
+// incompletas se renuevan por detrás; los premios se pintan en cuanto llegan.
 async function cargarExtras(p) {
   const box = document.getElementById("fExtras"), nb = document.getElementById("fNotas");
   if (!box && !nb) return;
-  // las notas de las webs (compactas, bajo tus cifras) y los premios se pintan cada uno en cuanto llegan
-  let n = null, pr = null, listos = 0;
+  let n = p.futura ? null : notasYa(p), pr = null, listos = 0, hecho = false;
+  const hay = (x) => x && WEBS6.some((w) => x[w]);
   const vivo = (el) => el && document.body.contains(el) && !(p.id && typeof fichaAbierta === "function" && !fichaAbierta(p.id));
+  const renovar = !p.futura && notasViejas(n);
   const pinta = () => {
     if (vivo(nb)) {
-      const h = n ? notasCompactasHTML(p, n) : listos < 2 && !p.futura ? nb.innerHTML : "";
+      // las 6 webs (con «—» las que no tienen nota) en cuanto haya algo o la consulta haya terminado
+      const h = n && (hay(n) || !renovar || hecho) ? notasCompactasHTML(p, n) : renovar ? nb.innerHTML : "";
       nb.innerHTML = h; nb.hidden = !h;
-      if (n && typeof pintaNotaWebs === "function") pintaNotaWebs(p, n);
+      if (hay(n) && typeof pintaNotaWebs === "function") pintaNotaWebs(p, n);
     }
     if (vivo(box)) {
-      const h = (nb ? "" : n ? notasHTML(p, n) : "") + premiosHTML(pr);
+      const h = (nb ? "" : hay(n) ? notasHTML(p, n) : "") + premiosHTML(pr);
       box.innerHTML = h; box.classList.toggle("vacio", !h);
     }
   };
+  pinta();
   await Promise.all([
-    (p.futura ? Promise.resolve({}) : notasDe(p).catch(() => ({}))).then((x) => { n = x || {}; listos++; pinta(); }), // sin estrenar: sin notas
+    renovar ? notasDe(p).catch(() => n).then((x) => { n = x || n; hecho = true; listos++; pinta(); }) : Promise.resolve(listos++),
     premiosDe(p).catch(() => null).then((x) => { pr = x; listos++; pinta(); }),
   ]);
 }

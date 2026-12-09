@@ -786,24 +786,42 @@ function render() {
 // ---------------------------------------------------------------- nota final
 // Mitad tu nota y mitad la media de las webs, todas sobre 10 (Letterboxd y SensaCine, que van
 // sobre 5, se multiplican por 2; de SensaCine, la media de prensa y usuarios).
-function notasWebDe(p) {
-  const out = [], w = p.notasWeb || {}, i = notaImdb(p);
-  if (i) out.push(["IMDb", i[0]]);
-  if (w.fa) out.push(["FilmAffinity", w.fa[0]]);
-  if (w.lb) out.push(["Letterboxd", w.lb[0] * 2]);
-  if (w.sc) { const v = [w.sc.prensa, w.sc.usuarios].filter((x) => x != null); if (v.length) out.push(["SensaCine", mean(v) * 2]); }
-  if (w.mc && w.mc[0] != null) out.push(["Metacritic", w.mc[0] / 10]);
-  if (w.tm && w.tm[0] != null && (w.tm[1] || 0) >= 20) out.push(["TMDb", w.tm[0]]);
+// UNA sola fórmula para la nota de las webs (dic-2026): la carátula, la ficha rápida, la página y la nota final salen de
+// aquí. Formato «n» (el de /api/notas y /api/notasweb): {imdb:{v,n}, fa:{v,n}, lb:{v,n}, sc:{prensa,usuarios}, mc:{v,n}, tm:{v,n}}.
+const tmVale = (t) => t && t.v != null && (t.n || 0) >= 20; // TMDb cuenta con al menos 20 votos
+function websDeN(n) {
+  const out = [];
+  if (!n) return out;
+  if (n.imdb && n.imdb.v != null) out.push(["IMDb", n.imdb.v]);
+  if (n.fa && n.fa.v != null) out.push(["FilmAffinity", n.fa.v]);
+  if (n.lb && n.lb.v != null) out.push(["Letterboxd", n.lb.v * 2]);
+  if (n.sc) { const v = [n.sc.prensa, n.sc.usuarios].filter((x) => x != null); if (v.length) out.push(["SensaCine", mean(v) * 2]); }
+  if (n.mc && n.mc.v != null) out.push(["Metacritic", n.mc.v / 10]);
+  if (tmVale(n.tm)) out.push(["TMDb", n.tm.v]);
   return out;
 }
+// las notas guardadas en tu colección (p.notasWeb + IMDb), en formato «n»
+function nDePeli(p) {
+  const w = p.notasWeb || {}, i = notaImdb(p), par = (x) => (x && x[0] != null ? { v: x[0], n: x[1] } : null);
+  const n = { t: w.t ? Date.parse(w.t + (w.t.length === 10 ? "T00:00" : "")) || 0 : 0 };
+  if (i) n.imdb = { v: i[0], n: i[1] };
+  const fa = par(w.fa) || (p.faNota && p.faNota[1] >= 30 ? par(p.faNota) : null);
+  if (fa) n.fa = fa;
+  for (const k of ["lb", "mc", "tm"]) if (par(w[k])) n[k] = par(w[k]);
+  if (w.sc) n.sc = w.sc;
+  return n;
+}
+function notasWebDe(p) { return websDeN(nDePeli(p)); }
 // Personalizar: cuánto pesa tu nota (pesoTu, %) y cuánto cada web (websFinal: 0 = no cuenta, 1 normal, 2 doble)
 const WEBS_FINAL = ["IMDb", "FilmAffinity", "Letterboxd", "SensaCine", "Metacritic", "TMDb"];
-function mediaFinalWebs(p) {
+// media de las webs sobre 10 con los pesos de Personalizar: {v (redondeada), x (exacta), n (webs que cuentan)}
+function mediaWebs(n) {
   const W = (typeof prefs === "function" && prefs().websFinal) || {};
-  let s = 0, n = 0;
-  for (const [k, v] of notasWebDe(p)) { const w = W[k] ?? 1; s += w * v; n += w; }
-  return n ? s / n : null;
+  let s = 0, k = 0, c = 0;
+  for (const [web, v] of websDeN(n)) { const w = W[web] ?? 1; if (!w) continue; s += w * v; k += w; c++; }
+  return k ? { v: Math.round((s / k) * 10) / 10, x: s / k, n: c } : null;
 }
+function mediaFinalWebs(p) { const m = mediaWebs(nDePeli(p)); return m ? m.x : null; }
 function notaFinal(p) {
   if (p.nota == null) return null;
   const m = mediaFinalWebs(p), t = ((typeof prefs === "function" && prefs().pesoTu) ?? 50) / 100;

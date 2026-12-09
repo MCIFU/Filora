@@ -278,12 +278,7 @@ const PZ = {
   premioDe: (M, x) => { const r = M.porPeli && M.porPeli.get(x.q); return r ? `<span class="pz-gana ${r.g ? "" : "cand"}" title="${esc(r.txt)}">${estatuilla(r.f)}</span>` : ""; },
   // nota de las webs (media sobre 10 de FilmAffinity, IMDb, Letterboxd y SensaCine): la de la caché nw.<tt>, la guardada en
   // tu colección si la viste o, mientras llegan las demás, la de IMDb (en el PC se piden al verse, como en «Por ver»)
-  webs: (x) => {
-    if (x.m && !(x.i && leerNW(x.i))) { const w = notasWebDe(x.m);
-      if (w.length >= 2) { const v = Math.round(mean(w.map((y) => y[1])) * 10) / 10;
-        return `<span class="ex-web" style="--c:${colorNota(v)}" title="Nota de las webs: ${fmt1(v)} (media de ${w.map((y) => y[0]).join(", ")})">${fmt1(v)}</span>`; } }
-    return notaWebsHTML({ ids: { imdb: x.i || "" }, imdbNota: x.imdb });
-  },
+  webs: (x) => notaWebsHTML({ ids: { imdb: x.i || "" }, imdbNota: x.imdb, ...(x.m ? { id: x.m.id } : {}) }),
   carta: (M, x, cls = "") => `<div class="pz-pc ${x.m ? "vista" : ""} ${cls}" ${abrirX(x)}><span class="pz-pc-c">${cartelP(x)}${PZ.insignia(x)}${PZ.premioDe(M, x)}</span>
     <b>${esc(x.t)}</b><small class="pz-pc-a">${x.anio || ""}${PZ.webs(x)}</small>${PZ.sub(M, x) ? `<small class="pz-pj">${PZ.sub(M, x)}</small>` : ""}</div>`,
   conocido: (M, n = 6) => (M.L ? `<div class="pz-tira">${M.conocido.filter((x) => !(M.proximas || []).includes(x)).slice(0, n).map((x) => PZ.carta(M, x)).join("")}</div>` : `<div class="pz-cargando">Cargando sus películas…</div>`),
@@ -370,10 +365,8 @@ const PZ = {
 };
 // la nota de las webs de una película suya como número (para ordenar y para «Tú»)
 function webV(x) {
-  const n = x.i && typeof leerNW === "function" && leerNW(x.i), m = n && mediaWebs(n);
-  if (m) return m.v;
-  const w = x.m ? notasWebDe(x.m) : [];
-  return w.length ? mean(w.map((y) => y[1])) : x.imdb ? x.imdb[0] : 0;
+  const m = mediaWebs(notasYa({ ids: { imdb: x.i || "" }, imdbNota: x.imdb, ...(x.m ? { id: x.m.id } : {}) }));
+  return m ? m.v : 0;
 }
 const PZ_ORDEN = { anio: ["Año", (a, b) => (b.anio || 0) - (a.anio || 0)], fama: ["Más conocidas", (a, b) => b.sl - a.sl], webs: ["Nota de las webs", (a, b) => webV(b) - webV(a)],
   tu: ["Para ti", (a, b) => ((b.m ? (b.m.nota ?? 0) * 10 : b.pct ?? -1)) - ((a.m ? (a.m.nota ?? 0) * 10 : a.pct ?? -1))] };

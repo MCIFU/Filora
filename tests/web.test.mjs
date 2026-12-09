@@ -198,7 +198,7 @@ await prueba("Seis webs: Metacritic y TMDb con su logo, en la nota de las webs y
   assert.ok(sin.length <= 460 && /\.$/.test(sin.trim()), `sinopsis corta y en frases completas (${sin.length})`);
   assert.doesNotMatch(sin, /Y una frase más/, "la ficha rápida recorta");
   const m = await p.evaluate(() => mediaWebs({ fa: { v: 6.8 }, lb: { v: 3.6 }, sc: { prensa: 3.8, usuarios: 4.1 }, mc: { v: 73 }, tm: { v: 7.4, n: 5000 } }));
-  assert.deepEqual(m, { v: 7.3, n: 5 }, "Metacritic sobre 100 y TMDb cuentan en la media");
+  assert.deepEqual({ v: m.v, n: m.n }, { v: 7.3, n: 5 }, "Metacritic sobre 100 y TMDb cuentan en la media");
   assert.equal(await p.evaluate(() => mediaWebs({ tm: { v: 9.9, n: 3 } })), null, "TMDb con menos de 20 votos no cuenta");
   assert.equal(await p.evaluate(() => WEBS_FINAL.length), 6, "las 6 en la nota final de Personalizar");
 });
@@ -986,8 +986,8 @@ await prueba("Estrenos (PC): la nota de las webs, no solo la de FilmAffinity", a
   await p.goto(`${BASE}/#/cartelera?t=estrenos`);
   await p.waitForSelector(".tke .tk-web", { state: "attached", timeout: 8000 });
   await p.waitForFunction(() => /7,2/.test(document.querySelector(".tke .tk-web")?.textContent || ""), null, { timeout: 8000 });
-  assert.equal(JSON.parse(pedidos[0])[0].fa, "777", "pide las notas por el id de FilmAffinity");
-  assert.match(await p.getAttribute(".tke .tk-web .ex-web", "title"), /FilmAffinity, IMDb, Letterboxd/);
+  assert.equal(JSON.parse(pedidos.find(Boolean))[0].fa, "777", "pide las notas por el id de FilmAffinity");
+  assert.match(await p.getAttribute(".tke .tk-web .ex-web", "data-tip"), /IMDb 7,6 · FilmAffinity 6,8 · Letterboxd 7,2/);
 });
 
 await prueba("Personalizar: secciones de Inicio, acento, tamaño de texto y nota de las carátulas", async (p) => {
