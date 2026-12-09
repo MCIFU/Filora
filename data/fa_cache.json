@@ -2751,7 +2751,8 @@
 "Comedia"
 ],
 "poster": "https://pics.filmaffinity.com/momonsters_pelicula_de_navidad-827447329-mmed.jpg",
-"nota_t": "2026-12-01"
+"nota_t": "2026-12-09",
+"duracion": 70
 },
 "790843": {
 "director": "Nobuharu Kamanaka",
@@ -3707,5 +3708,66 @@
 "2026: Festival de Sitges: Nominada a Mejor película."
 ],
 "nota_t": "2026-12-04"
+},
+"727857": {
+"director": "Sharon Maguire",
+"pais": "Reino Unido",
+"sinopsis": "Bridget Jones es una treintañera soltera y llena de complejos, cuya vida sentimental es un desastre. Tiene sólo dos ambiciones: adelgazar y encontrar el amor verdadero. El día de Año Nuevo toma dos decisiones: perder peso y escribir un diario. Pero muy pronto…",
+"original": "Bridget Jones's Diary",
+"duracion": 100,
+"generos": [
+"Romance",
+"Comedia"
+],
+"poster": "https://pics.filmaffinity.com/bridget_jones_s_diary-433337590-mmed.jpg",
+"nota": [
+6.3,
+98198
+],
+"crit": [
+5,
+1,
+1
+],
+"premios": [
+"2001: Nominada al Oscar: Mejor actriz (Renée Zellweger)",
+"2001: Globos de Oro: Nominada Mejor film comedia - musical y actriz (Zellweger)",
+"2001: 4 nominaciones Premios BAFTA, inc.mejor film británico y actriz (Zellweger)",
+"2001: Premios del Cine Europeo: Premio del público mejor actor (Firth)",
+"2001: Nominada al Goya: Mejor película europea",
+"2001: Critics' Choice Awards: Nominada a mejor actriz (Zellweger)"
+],
+"nota_t": "2026-12-09"
+},
+"689118": {
+"director": "Robert Zemeckis",
+"pais": "Estados Unidos",
+"sinopsis": "En una nevada noche de Navidad, un niño emprende un extraordinario viaje en tren hacia el Polo Norte. A partir de ese momento empieza una aventura que le servirá para conocerse a sí mismo y que le enseñará que la magia puede estar siempre presente en la vida…",
+"original": "The Polar Expressaka",
+"duracion": 97,
+"generos": [
+"Animación",
+"Aventura",
+"Fantasía"
+],
+"poster": "https://pics.filmaffinity.com/the_polar_express-375183738-mmed.jpg",
+"nota": [
+5.8,
+19773
+],
+"crit": [
+3,
+2,
+2
+],
+"premios": [
+"2004: 3 nominaciones al Oscar: Mejor canción original, sonido, efectos de sonido",
+"2004: Globos de Oro: Nominada Mejor canción original",
+"2004: BAFTA: Mejor película infantil",
+"2004: 2 nominaciones Critics' Choice Awards: Mejor largometraje de animación, canción",
+"2004: Premios Annie: Nominada a Mejores efectos animados.",
+"2004: Saturn Awards: 2 nominaciones"
+],
+"nota_t": "2026-12-09"
 }
 }
