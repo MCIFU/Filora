@@ -488,8 +488,8 @@ async function qPorImdb(id) {
 const inicialesDe = (n) => esc(String(n || "").split(/\s+/).map((w) => w[0]).slice(0, 2).join(""));
 VIEWS.buscar = (v, qs) => {
   const q0 = qs.get("q") || "";
-  v.innerHTML = `<div class="page-head"><div><h1 class="h1">Buscar</h1><p>Películas, directores, actores y actrices. También busca en tu colección.</p></div></div>
-    <label class="search bq-caja">${icon("search")}<input class="input" id="bq" placeholder="Crepúsculo, Bayona, Penélope Cruz…" value="${esc(q0)}" autocomplete="off" enterkeyhint="search"></label>
+  v.innerHTML = `<div class="page-head"><div><h1 class="h1">Buscar</h1><p>Películas, series, directores, actores y actrices. También busca en tu colección.</p></div></div>
+    <label class="search bq-caja">${icon("search")}<input class="input" id="bq" placeholder="Crepúsculo, Breaking Bad, Bayona, Penélope Cruz…" value="${esc(q0)}" autocomplete="off" enterkeyhint="search"></label>
     <div id="bqRes"></div>`;
   const inp = $("#bq"), out = $("#bqRes");
   let t, seq = 0;
@@ -500,18 +500,39 @@ VIEWS.buscar = (v, qs) => {
     return S.db.peliculas.filter((p) => { const txt = [p.titulo, p.tituloOriginal, p.tituloEn, p.director, p.pais, ...(p.reparto || []).map((x) => x.n)].filter(Boolean).join(" ");
       const w = palabras(txt); return nq.every((x) => w.has(x) || [...w].some((y) => y.startsWith(x))); }).slice(0, 24);
   };
+  const misSeries = (q) => {
+    const nq = [...palabras(q)];
+    if (!nq.length) return [];
+    return (S.db.series || []).filter((x) => { const w = palabras([x.titulo, x.tituloOriginal, x.pais].filter(Boolean).join(" ")); return nq.every((y) => w.has(y) || [...w].some((z) => z.startsWith(y))); }).slice(0, 24);
+  };
+  const BQS = new Map();
+  v.onclick = (e) => {
+    const b = e.target.closest("[data-bqserie]");
+    if (!b) return;
+    e.preventDefault(); e.stopPropagation();
+    const x = BQS.get(b.dataset.bqserie);
+    if (x) openSerieForm(null, { titulo: x.titulo, anios: x.anios, tipo: x.tipo, poster: x.poster, ids: { imdb: x.imdb } });
+  };
   const pintar = (q, M, web) => {
+    const MS = misSeries(q), claveS = (t, a) => norm(t) + "|" + parseInt(a, 10);
+    const tengoS = new Map((S.db.series || []).map((x) => [x.ids && x.ids.imdb ? x.ids.imdb : claveS(x.titulo, x.anios), x]));
     const tengo = new Map(S.db.peliculas.filter((p) => p.ids && p.ids.imdb).map((p) => [p.ids.imdb, p]));
     const htmlMias = M.length ? `<div class="posters">${M.map((p) => pcard(p)).join("")}</div>` : "";
-    let resto = `<div class="bq-cargando"><span class="bobina"></span>Buscando películas y personas…</div>`;
+    let resto = `<div class="bq-cargando"><span class="bobina"></span>Buscando películas, series y personas…</div>`;
     if (web) {
       const pers = web.personas.length ? `<div class="bq-pers">${web.personas.map((x) => `<a class="pe-pers" href="#/persona?imdb=${x.imdb}&n=${encodeURIComponent(x.nombre)}"><span class="pe-foto">${x.foto ? `<img src="${esc(x.foto)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<b>${inicialesDe(x.nombre)}</b>`}</span><span class="pe-n">${esc(x.nombre)}</span><span class="pe-r">${esc(x.desc)}</span></a>`).join("")}</div>` : "";
       const pelis = web.pelis.length ? `<div class="posters">${web.pelis.map((r) => { const m = tengo.get(r.imdb);
         return m ? pcard(m) : `<a class="pcard" href="#/pelicula?imdb=${r.imdb}"><div class="frame">${posterHTML(r)}${r.anio && r.anio > new Date().getFullYear() ? `<span class="pronto">Próximamente</span>` : ""}</div><div class="meta"><div class="t">${esc(tit(r))}</div><div class="s">${esc([r.anio, r.reparto].filter(Boolean).join(" · "))}</div></div></a>`; }).join("")}</div>` : "";
-      resto = seccion("Personas", pers) + seccion("Películas", pelis);
-      if (!resto && !M.length) resto = `<div class="empty">No encuentro nada con «${esc(q)}».</div>`;
+      const webS = (web.series || []).filter((x) => !tengoS.has(x.imdb) && !tengoS.has(claveS(x.titulo, x.anios)));
+      webS.forEach((x) => BQS.set(x.imdb, x));
+      const series = webS.length ? `<div class="posters">${webS.map((x) => `<div class="pcard bq-serie"><a class="frame" href="https://www.imdb.com/title/${x.imdb}/" target="_blank" rel="noopener" title="Ver en IMDb">${posterHTML({ titulo: x.titulo, poster: x.poster, anio: x.anios })}<span class="pronto">${esc(x.tipo)}</span></a>
+        <div class="meta"><div class="t">${esc(x.titulo)}</div><div class="s">${esc([x.anios, x.reparto].filter(Boolean).join(" · "))}</div>
+        <button class="btn btn-sm bq-add" data-bqserie="${esc(x.imdb)}">${icon("plus")}La he visto</button></div></div>`).join("")}</div>` : "";
+      resto = seccion("Personas", pers) + seccion("Películas", pelis) + seccion("Series", series);
+      if (!resto && !M.length && !MS.length) resto = `<div class="empty">No encuentro nada con «${esc(q)}».</div>`;
     }
-    out.innerHTML = seccion(`En tu colección · ${M.length}`, htmlMias) + resto;
+    const htmlMisSeries = MS.length ? `<div class="posters">${MS.map((x) => serieCard(x)).join("")}</div>` : "";
+    out.innerHTML = seccion(`En tu colección · ${M.length}`, htmlMias) + seccion(`Tus series · ${MS.length}`, htmlMisSeries) + resto;
   };
   const buscar = async () => {
     const q = inp.value.trim();
@@ -602,7 +623,7 @@ VIEWS.anadir = (v) => {
   const F = (k) => $(`#rg_${k}`);
   const leer = () => ({
     titulo: F("titulo").value.trim(), duracion: parseInt(F("duracion").value, 10) || null, anio: parseInt(F("anio").value, 10) || null,
-    director: F("director").value.trim() || null, pais: F("pais").value.trim() || null,
+    director: F("director").value.trim() || null, pais: paisBonito(F("pais").value.trim()) || null,
     nota: F("nota").value.trim() ? leerNota(F("nota").value) : null,
     fecha: F("fecha").value || todayISO(), lugar: F("lugar").value.trim() || null, resena: F("resena").value.trim(),
   });
@@ -746,7 +767,7 @@ async function completarSerie(sr) {
     if (["series", "coleccion"].includes(route().name)) { render._keep = true; render(); }
   } catch (e) { /* sin conexión: se queda sin carátula */ }
 }
-async function refrescarSilencioso() { try { S.db = await api("db"); S.prof = null; } catch (e) { /* */ } }
+async function refrescarSilencioso() { try { S.db = normalizarPaises(await api("db")); S.prof = null; } catch (e) { /* */ } }
 
 // Pegar varias filas copiadas de un Excel (Año · Duración · Nota · Título · Director · País)
 function parsePegado(txt) {

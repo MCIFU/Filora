@@ -742,7 +742,7 @@ function openForm(p = null, preset = {}) {
     const data = {
       titulo, tituloOriginal: val("tituloOriginal").value.trim() || null,
       anio: +val("anio").value || null, duracion: +val("duracion").value || null,
-      director: val("director").value.trim(), pais: val("pais").value.trim(),
+      director: val("director").value.trim(), pais: paisBonito(val("pais").value.trim()),
       generos: $$("#fgen .chip.on", sheet).map((b) => b.dataset.g),
       nota: Math.round(+range.value * 10) / 10,
       fechaVisto: val("fechaVisto").value || null, lugar: val("lugar").value || null,

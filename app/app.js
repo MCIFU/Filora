@@ -212,6 +212,29 @@ function cambiarLocal(col, id, cambios) {
 function enFondo(promesa, error = "No se ha podido guardar") {
   return promesa.catch(async (e) => { toast(`${error}: ${e.message}`, "x"); await refreshDB().catch(() => {}); render._keep = true; render(); });
 }
+// Países escritos siempre igual: «Estados unidos», «EE. UU.», «USA» o «United States» son «Estados Unidos»
+// (si no, Filora los cuenta como países distintos). Igual en server.py pais_bonito.
+const PAIS_ALIAS = { eeuu: "Estados Unidos", "ee uu": "Estados Unidos", usa: "Estados Unidos", "united states": "Estados Unidos", "united states of america": "Estados Unidos", "estados unidos de america": "Estados Unidos", "estados unidos de norteamerica": "Estados Unidos",
+  uk: "Reino Unido", "united kingdom": "Reino Unido", spain: "España", espana: "España", france: "Francia", germany: "Alemania", italy: "Italia", japan: "Japón", japon: "Japón", "south korea": "Corea del Sur", canada: "Canadá", mexico: "México", "new zealand": "Nueva Zelanda", "paises bajos": "Países Bajos", "republica checa": "República Checa" };
+const PAIS_MENORES = new Set(["de", "del", "la", "las", "los", "el", "y", "e"]);
+function paisBonito(s) {
+  if (Array.isArray(s)) return s.map(paisBonito);
+  if (typeof s !== "string" || !s.trim()) return s;
+  return s.split(/\s*([,/;])\s*/).map((x, i) => {
+    if (i % 2) return x === "," || x === ";" ? ", " : " / ";
+    const t = x.trim().replace(/\s+/g, " "), k = t.normalize("NFD").replace(/[\u0300-\u036f.]/g, "").toLowerCase().trim();
+    if (PAIS_ALIAS[k]) return PAIS_ALIAS[k];
+    return t.split(" ").map((w, j) => {
+      if (j && PAIS_MENORES.has(w.toLowerCase())) return w.toLowerCase();
+      if (w.length > 3 && w === w.toUpperCase()) w = w.toLowerCase(); // «ESTADOS UNIDOS»
+      return w.charAt(0).toUpperCase() + w.slice(1);
+    }).join(" ");
+  }).join("");
+}
+function normalizarPaises(db) {
+  for (const col of ["peliculas", "pendientes", "series"]) for (const x of (db && db[col]) || []) if (x && x.pais) x.pais = paisBonito(x.pais);
+  return db;
+}
 async function api(path, opts = {}) {
   const method = opts.method || "GET";
   if (STATIC && (method !== "GET" || path === "db") && !opts._enCola) return enCola(() => api(path, { ...opts, _enCola: true }));
@@ -256,7 +279,7 @@ async function api(path, opts = {}) {
 }
 async function loadAll() {
   const [db, est, cat, cart] = await Promise.all([api("db"), api("estrenos"), api("catalogo"), api("cartelera").catch(() => ({ cines: [] }))]);
-  S.db = db; S.est = est; S.cat = cat; S.cartTodo = cart; S.prof = null;
+  S.db = normalizarPaises(db); S.est = est; S.cat = cat; S.cartTodo = cart; S.prof = null;
   prefsDeCuenta();
   filtrarCartelera(); avisarDemanda(); cargarDirectores();
   if (!ro()) setTimeout(() => calcularAvisos().catch(() => {}), 2500);
@@ -287,7 +310,7 @@ async function comprobarCambios() {
         const prov = (S.db[col] || []).filter((x) => String(x.id).startsWith("tmp"));
         if (prov.length) db[col] = [...(db[col] || []), ...prov];
       }
-      S.db = db; if (prefsDeCuenta()) render._keep = true; filtrarCartelera(); renderChrome(); datosCambiados();
+      S.db = normalizarPaises(db); if (prefsDeCuenta()) render._keep = true; filtrarCartelera(); renderChrome(); datosCambiados();
     } else S.db.estado = db.estado;
   } catch (e) { /* sin conexión: ya se mirará luego */ } finally { comprobarCambios.ocupado = false; }
 }
@@ -296,7 +319,7 @@ addEventListener("focus", () => setTimeout(comprobarCambios, 300));
 document.addEventListener("visibilitychange", () => { if (!document.hidden) setTimeout(comprobarCambios, 300); });
 setInterval(comprobarCambios, STATIC ? 120e3 : 15e3);
 
-async function refreshDB() { S.db = await api("db"); S.prof = null; S.cartIdx = null; filtrarCartelera(); renderChrome(); if (typeof completarNotasImdb === "function") setTimeout(completarNotasImdb, 1500); }
+async function refreshDB() { S.db = normalizarPaises(await api("db")); S.prof = null; S.cartIdx = null; filtrarCartelera(); renderChrome(); if (typeof completarNotasImdb === "function") setTimeout(completarNotasImdb, 1500); }
 
 function toast(msg, ic = "check", enlace = null) {
   const t = $("#toast");

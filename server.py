@@ -85,7 +85,54 @@ def write_db(db):
     regenerate_excel(db)
 
 
+PAIS_ALIAS = {"eeuu": "Estados Unidos", "ee uu": "Estados Unidos", "usa": "Estados Unidos", "united states": "Estados Unidos",
+              "united states of america": "Estados Unidos", "estados unidos de america": "Estados Unidos",
+              "estados unidos de norteamerica": "Estados Unidos", "uk": "Reino Unido", "united kingdom": "Reino Unido",
+              "spain": "España", "espana": "España", "france": "Francia", "germany": "Alemania", "italy": "Italia",
+              "japan": "Japón", "japon": "Japón", "south korea": "Corea del Sur", "canada": "Canadá", "mexico": "México",
+              "new zealand": "Nueva Zelanda", "paises bajos": "Países Bajos", "republica checa": "República Checa"}
+PAIS_MENORES = {"de", "del", "la", "las", "los", "el", "y", "e"}
+
+
+def pais_bonito(s):
+    """Países escritos siempre igual («Estados unidos», «EE. UU.», «USA» → «Estados Unidos»); igual que app.js paisBonito."""
+    import unicodedata
+    if isinstance(s, list):
+        return [pais_bonito(x) for x in s]
+    if not isinstance(s, str) or not s.strip():
+        return s
+    out = []
+    for i, x in enumerate(re.split(r"\s*([,/;])\s*", s)):
+        if i % 2:
+            out.append(", " if x in ",;" else " / ")
+            continue
+        t = re.sub(r"\s+", " ", x.strip())
+        k = "".join(c for c in unicodedata.normalize("NFD", t) if unicodedata.category(c) != "Mn").replace(".", "").lower().strip()
+        if k in PAIS_ALIAS:
+            out.append(PAIS_ALIAS[k])
+            continue
+        ws = []
+        for j, w in enumerate(t.split(" ")):
+            if j and w.lower() in PAIS_MENORES:
+                ws.append(w.lower())
+                continue
+            if len(w) > 3 and w == w.upper():
+                w = w.lower()
+            ws.append(w[:1].upper() + w[1:])
+        out.append(" ".join(ws))
+    return "".join(out)
+
+
+def normalizar_paises(db):
+    for col in ("peliculas", "pendientes", "series"):
+        for x in db.get(col) or []:
+            if isinstance(x, dict) and x.get("pais"):
+                x["pais"] = pais_bonito(x["pais"])
+    return db
+
+
 def save_db(db):
+    normalizar_paises(db)
     db["actualizado"] = ahora()
     write_db(db)
     SYNC_EVENT.set()  # avisa al hilo de sincronización
@@ -793,6 +840,15 @@ def poner_al_dia():
     """Al arrancar: taquilla de las películas recientes (aún en cines o recién salidas) cada semana,
     y cartel, ids y datos de las que no se reconocieron todavía (como «Completar mi colección»)."""
     time.sleep(45)
+    try:  # países escritos de otra forma («Estados unidos»): se corrigen en la colección y el Excel
+        with LOCK:
+            db = load_db()
+            antes = json.dumps([[x.get("pais") for x in db.get(c) or [] if isinstance(x, dict)] for c in ("peliculas", "pendientes", "series")], ensure_ascii=False)
+            normalizar_paises(db)
+            if json.dumps([[x.get("pais") for x in db.get(c) or [] if isinstance(x, dict)] for c in ("peliculas", "pendientes", "series")], ensure_ascii=False) != antes:
+                save_db(db)
+    except Exception:
+        pass
     try:
         wmcache.limpiar(60)
     except Exception:

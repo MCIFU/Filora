@@ -862,8 +862,8 @@ function seriesStatsHTML() {
   </div>`;
 }
 
-function openSerieForm(s = null) {
-  const d = s || { titulo: "", anios: "", tipo: "Serie", pais: "", animacion: false, nota: 7, resena: "" };
+function openSerieForm(s = null, preset = null) { // preset: una serie nueva con datos ya puestos (p. ej. desde el buscador)
+  const d = s || { titulo: "", anios: "", tipo: "Serie", pais: "", animacion: false, nota: 7, resena: "", ...(preset || {}) };
   modal(`<div class="sheet-body"><div class="eyebrow">${s ? "Editar serie" : "Nueva serie"}</div><h2 class="h2" style="margin:6px 0 20px">${s ? esc(s.titulo) : "Añadir serie"}</h2>
     <div class="form">
       <div class="field full"><label>Título</label><input class="input" name="titulo" value="${esc(d.titulo)}"></div>
@@ -880,7 +880,8 @@ function openSerieForm(s = null) {
   r.oninput = () => { $(".rating-input .score", sh).outerHTML = scoreBadge(+r.value, "lg"); $("#swords").textContent = veredicto(+r.value); };
   $("#ssave").onclick = async () => {
     const g = (n) => $(`[name="${n}"]`, sh);
-    const data = { titulo: g("titulo").value.trim(), anios: g("anios").value.trim(), tipo: g("tipo").value, pais: g("pais").value.trim(), nota: Math.round(+r.value * 10) / 10, resena: g("resena").value.trim(), animacion: g("animacion").checked };
+    const data = { titulo: g("titulo").value.trim(), anios: g("anios").value.trim(), tipo: g("tipo").value, pais: paisBonito(g("pais").value.trim()), nota: Math.round(+r.value * 10) / 10, resena: g("resena").value.trim(), animacion: g("animacion").checked };
+    if (!s && preset) { if (preset.poster) data.poster = preset.poster; if (preset.ids) data.ids = preset.ids; }
     if (!data.titulo) return g("titulo").focus();
     let guardada = s;
     if (s) await api(`series/${s.id}`, { method: "PUT", body: data });

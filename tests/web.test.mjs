@@ -39,7 +39,9 @@ const CATALOGO = [
 ];
 const CARTELERA = { actualizado: hoy, cines: [{ id: "402", nombre: "Yelmo Ocimax", peliculas: [{ titulo: "Dune: Parte Tres", anio: 2026, versiones: [] }] }] };
 const IMDB = { pelis: [{ imdb: "tt1673434", titulo: "The Twilight Saga: Breaking Dawn - Part 2", anio: 2012, reparto: "Kristen Stewart, Robert Pattinson", poster: POSTER }],
-  personas: [{ imdb: "nm1291105", nombre: "J.A. Bayona", desc: "Dirección · Society of the Snow (2023)", foto: POSTER }] };
+  personas: [{ imdb: "nm1291105", nombre: "J.A. Bayona", desc: "Dirección · Society of the Snow (2023)", foto: POSTER }],
+  series: [{ imdb: "tt0903747", titulo: "Breaking Bad", anios: "2008–2013", tipo: "Serie", reparto: "Bryan Cranston", poster: POSTER },
+    { imdb: "tt3032476", titulo: "Better Call Saul", anios: "2015–2022", tipo: "Serie", reparto: "Bob Odenkirk", poster: POSTER }] };
 const it = (id) => ({ "entity-type": "item", id });
 const cl = (o) => Object.fromEntries(Object.entries(o).map(([p, vs]) => [p, vs.map((v) => ({ rank: "normal", mainsnak: { datavalue: { value: typeof v === "string" && /^Q\d+$/.test(v) ? it(v) : v } } }))]));
 const L = (t) => ({ es: { value: t }, en: { value: t } });
@@ -99,6 +101,7 @@ async function preparar(pagina, estado) {
     if (ruta === "peliculas" && m === "POST") { const b = JSON.parse(r.request().postData()); estado.post = b; const p = { ...b, id: "p9", "añadido": new Date().toISOString() }; estado.db.peliculas.push(p); return r.fulfill({ json: p }); }
     if (ruta === "sync" && m === "POST") { const b = JSON.parse(r.request().postData()); for (const col of ["peliculas", "series", "pendientes"]) for (const it of b[col] || []) { const i = estado.db[col].findIndex((x) => x.id === it.id); if (i >= 0) estado.db[col][i] = it; else estado.db[col].push(it); } estado.syncs = (estado.syncs || 0) + 1; return r.fulfill({ json: estado.db }); }
     if (ruta === "preferencias" && m === "PUT") { const b = JSON.parse(r.request().postData()); estado.db.preferencias = { ...(estado.db.preferencias || {}), ...(Array.isArray(b.cines) ? { cines: b.cines } : {}), ...("gustos" in b ? { gustos: b.gustos } : {}), ...(Array.isArray(b.listas) ? { listas: b.listas } : {}), ...(b.personalizar ? { personalizar: b.personalizar } : {}), mod: new Date().toISOString() }; return r.fulfill({ json: estado.db.preferencias }); }
+    if (ruta === "series" && m === "POST") { const b = { ...JSON.parse(r.request().postData()), id: "s" + (estado.db.series.length + 9) }; estado.db.series.push(b); estado.serie = b; return r.fulfill({ json: b }); }
     if (ruta === "pendientes" && m === "POST") { const w = { ...JSON.parse(r.request().postData()), id: "w" + (estado.db.pendientes.length + 9) }; estado.db.pendientes.push(w); return r.fulfill({ json: w }); }
     if (ruta.startsWith("pendientes/") && m === "DELETE") { const id = ruta.split("/")[1]; estado.db.pendientes = estado.db.pendientes.filter((x) => x.id !== id); return r.fulfill({ json: { ok: true } }); }
     if (ruta.startsWith("pendientes/") && m === "PUT") { const id = ruta.split("/")[1], w = estado.db.pendientes.find((x) => x.id === id); if (!w) return r.fulfill({ status: 404, json: { error: "No existe" } }); Object.assign(w, JSON.parse(r.request().postData())); return r.fulfill({ json: w }); }
@@ -230,6 +233,32 @@ await prueba("Buscador: tu colección al instante y personas y películas de IMD
   assert.ok(Date.now() - t0 < 3000, `tarda ${Date.now() - t0} ms`);
   assert.match(await p.textContent("#bqRes"), /En tu colección · 2/);
   assert.match(await p.textContent(".bq-pers"), /J\.A\. Bayona/);
+});
+
+await prueba("Buscador: también series (las tuyas y las de IMDb, que se apuntan con un clic)", async (p, e) => {
+  e.db.series = [{ id: "s1", titulo: "Breaking Bad", anios: "2008–2013", tipo: "Serie", nota: 9.5 }];
+  await ir(p, "#/buscar?q=breaking");
+  await p.waitForFunction(() => /Tus series · 1/.test(document.querySelector("#bqRes")?.textContent || ""), null, { timeout: 5000 });
+  await p.waitForSelector(".bq-serie", { timeout: 5000 });
+  const nombres = await p.$$eval(".bq-serie .t", (L) => L.map((x) => x.textContent));
+  assert.deepEqual(nombres, ["Better Call Saul"], "la que ya tienes no se repite");
+  await p.click(".bq-serie [data-bqserie]");
+  await p.waitForSelector("#ssave", { timeout: 3000 });
+  assert.equal(await p.inputValue('#modal [name="titulo"]'), "Better Call Saul");
+  await p.click("#ssave");
+  await p.waitForFunction(() => document.querySelector("#toast")?.textContent.includes("Serie guardada"), null, { timeout: 5000 });
+  assert.equal(e.serie.titulo, "Better Call Saul");
+  assert.equal(e.serie.ids.imdb, "tt3032476");
+  assert.equal(e.serie.anios, "2015–2022");
+});
+
+await prueba("Países escritos siempre igual («Estados unidos» = «Estados Unidos»)", async (p, e) => {
+  e.db.peliculas[0] = { ...e.db.peliculas[0], pais: "Estados unidos" };
+  await ir(p, "#/coleccion");
+  await p.waitForFunction(() => typeof S !== "undefined" && S.db && S.db.peliculas && S.db.peliculas.length, null, { timeout: 5000 });
+  assert.equal(await p.evaluate(() => S.db.peliculas[0].pais), "Estados Unidos");
+  assert.deepEqual(await p.evaluate(() => ["EE. UU.", "USA", "Reino unido, Estados unidos", "Corea del sur", "España"].map(paisBonito)),
+    ["Estados Unidos", "Estados Unidos", "Reino Unido, Estados Unidos", "Corea del Sur", "España"]);
 });
 
 await prueba("Página de película (desde el id de IMDb)", async (p) => {

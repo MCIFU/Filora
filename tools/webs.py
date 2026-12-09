@@ -124,9 +124,21 @@ def personas_imdb(d):
     return out[:8]
 
 
+def series_imdb(d):
+    """Series y miniseries del buscador de IMDb (para el buscador de Filora)."""
+    out = []
+    for x in d:
+        if not str(x.get("id", "")).startswith("tt") or not re.search(r"tvSeries|tvMiniSeries", str(x.get("qid") or "")):
+            continue
+        out.append({"imdb": x["id"], "titulo": x.get("l"), "anios": str(x.get("yr") or x.get("y") or "").replace("-", "–"),
+                    "tipo": "Miniserie" if "Mini" in x["qid"] else "Serie", "reparto": x.get("s") or "",
+                    "poster": _cartel((x.get("i") or {}).get("imageUrl"))})
+    return out[:8]
+
+
 def buscar_imdb(q, todo=False):
     d = cacheado(f"imdb|{str(q).lower()}", 24, lambda: sugerencias_imdb(q))
-    return {"pelis": limpiar_imdb(d), "personas": personas_imdb(d)} if todo else limpiar_imdb(d)
+    return {"pelis": limpiar_imdb(d), "personas": personas_imdb(d), "series": series_imdb(d)} if todo else limpiar_imdb(d)
 
 
 def poster_imdb(imdb=None, titulo=None, anio=None):
