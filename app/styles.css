@@ -3932,3 +3932,9 @@ html.sin-mayus .vp-t, html.sin-mayus .vp-top b { text-transform: none; }
 .col-filtros .ex-premio h4 { margin: 0; font-size: 12.5px; }
 .col-filtros .ex-premio .select { height: 38px; font-size: 14px; padding-left: 10px; padding-right: 28px; background-position: right 9px center; }
 .col-filtros .ex-premio h4 + .select { margin-top: 0; }
+/* Por ver y Todas · filtros compactos (dic-2026): mismo panel que Vistas; nada ensancha la columna */
+.col-filtros .cl-grupo { grid-template-columns: minmax(0, 1fr); min-width: 0; }
+.col-filtros .cl-grupo h4 { font-size: 12.5px; }
+.col-filtros .cl-grupo .cl-checks { margin: 0 0 6px; gap: 6px 14px; }
+.col-filtros .ex-logos { min-width: 0; }
+.col-filtros .ex-pl { min-width: 0; overflow: hidden; }

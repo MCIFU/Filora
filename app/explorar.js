@@ -245,7 +245,12 @@ async function vistaPorVer(v, qs, ver) {
   if (e.premio) { try { await cargarPremio(e.premio); } catch (er) { e.premio = ""; } }
   const mias = misPlataformas(), pks = new Set(pksActivos());
   const genres = Object.keys(GEN_JW);
-  const chk = (id, on, txt) => `<label class="cl-check"><input type="checkbox" data-ef="${id}" ${on ? "checked" : ""}><span>${txt}</span></label>`;
+  const chk = (id, on, txt) => `<label><input type="checkbox" data-ef="${id}" ${on ? "checked" : ""}>${txt}</label>`;
+  const opt = (val, txt, on) => `<option value="${esc(val)}" ${on ? "selected" : ""}>${esc(txt)}</option>`;
+  const campo = (txt, id, ops, ancho) => `<label class="cl-f${ancho ? " cl-ancho" : ""}"><span>${txt}</span><select class="select" id="${id}">${ops}</select></label>`;
+  const hoyA = new Date().getFullYear() + 2;
+  const anios = e.dec ? Array.from({ length: 10 }, (_, i) => +e.dec + 9 - i).filter((a) => a <= hoyA) : Array.from({ length: hoyA - 1919 }, (_, i) => hoyA - i);
+  const IMDB_MIN = [8.5, 8, 7.5, 7, 6.5, 6, 5];
   v.innerHTML = `
   <div class="page-head ex-head"><div><h1 class="h1">Colección</h1>${pestanasColeccion(ver)}</div></div>
   <div class="col">
@@ -256,14 +261,16 @@ async function vistaPorVer(v, qs, ver) {
           <div class="ex-logos ${!hayFiltroPlat() ? "todas" : ""}">${PLATS_SUSC.map((k) => `<button class="ex-pl ${hayFiltroPlat() && pks.has(k) ? "on" : ""}" data-epk="${k}" title="${esc(nombrePlat(k))}"><img src="${PLAT[k].i}" alt="${esc(nombrePlat(k))}"></button>`).join("")}</div>
           <p class="ex-plat-txt">${e.pk ? `Solo ${esc(e.pk.map(nombrePlat).join(", "))}` : mias.length ? `Tus plataformas: ${esc(mias.map(nombrePlat).join(", "))}` : "Todas. Toca una para ver solo esa"}</p>
           <div class="ex-mias">${mias.length ? `<button class="chip ${!e.pk ? "on" : ""}" id="exMias">Mis plataformas</button>` : ""}${e.pk || mias.length ? `<button class="chip" id="exTodas">Todas</button>` : ""}<button class="chip" id="exElegir">${mias.length ? "Cambiar las mías" : "Guardar mis plataformas"}</button></div>
-          ${chk("t-suscripcion", e.tipos.includes("suscripcion"), "Con suscripción")}${chk("t-gratis", e.tipos.includes("gratis"), "Gratis")}${chk("t-alquiler", e.tipos.includes("alquiler"), "Para alquilar")}
-          ${chk("cines", e.cines, "En tus cines")}${chk("prox", e.prox, "Próximos estrenos")}${chk("pend", e.pend, "Mis pendientes")}</div>
+          <div class="cl-checks">${chk("t-suscripcion", e.tipos.includes("suscripcion"), "Suscripción")}${chk("t-gratis", e.tipos.includes("gratis"), "Gratis")}${chk("t-alquiler", e.tipos.includes("alquiler"), "Alquiler")}</div>
+          <div class="cl-checks">${chk("cines", e.cines, "En tus cines")}${chk("prox", e.prox, "Próximos estrenos")}${chk("pend", e.pend, "Mis pendientes")}</div></div>
+        <div class="cl-rej">
+          ${campo("Género", "exGen", opt("", "Todos", !e.generos.length) + genres.map((g) => opt(GEN_JW[g], GEN_JW[g], e.generos[0] === GEN_JW[g])).join(""), true)}
+          ${campo("Década", "exDec", opt("", "Todas", !e.dec) + [2020, 2010, 2000, 1990, 1980, 1970, 1960, 1950, 1940, 1930, 1920].map((d) => opt(d, `${d}s`, String(e.dec) === String(d))).join(""))}
+          ${campo("Año", "exAnio", opt("", "Todos", !e.anio) + anios.map((a) => opt(a, a, String(e.anio) === String(a))).join(""))}
+          ${campo("Duración máx.", "exDur", [[0, "Sin límite"], [90, "1 h 30"], [100, "1 h 40"], [120, "2 h"], [150, "2 h 30"]].map(([n, l]) => opt(n, l, e.dur === n)).join(""))}
+          ${campo("Nota IMDb mín.", "exImdb", opt(0, "Cualquiera", !e.imdb) + IMDB_MIN.map((n) => opt(n, `Desde ${fmt1(n)}`, +e.imdb === n)).join(""))}
+        </div>
         ${premioFiltroHTML()}
-        <div class="cl-grupo"><h4>Género</h4>${genres.map((g) => `<label class="cl-check"><input type="checkbox" data-eg="${esc(GEN_JW[g])}" ${e.generos.includes(GEN_JW[g]) ? "checked" : ""}><span>${GEN_JW[g]}</span></label>`).join("")}</div>
-        <div class="cl-grupo"><h4>Década</h4><div class="cl-decadas">${[1950, 1960, 1970, 1980, 1990, 2000, 2010, 2020].map((d) => `<button class="${String(e.dec) === String(d) ? "on" : ""}" data-edec="${d}">${String(d).slice(2)}s</button>`).join("")}</div>
-          <div class="cl-anios"><label><span>Año</span><input class="input" id="exAnio" type="number" inputmode="numeric" min="1900" max="${new Date().getFullYear() + 2}" placeholder="p. ej. 1994" value="${esc(e.anio || "")}"></label></div></div>
-        <div class="cl-grupo"><h4>Duración máxima</h4><div class="seg ex-seg">${[[0, "Sin límite"], [100, "1 h 40"], [120, "2 h"], [150, "2 h 30"]].map(([n, l]) => `<button class="${e.dur === n ? "on" : ""}" data-edur="${n}">${l}</button>`).join("")}</div></div>
-        <div class="cl-grupo"><h4>Nota mínima en IMDb <b id="exImdbV">${e.imdb ? `desde ${fmt1(e.imdb)}` : "cualquiera"}</b></h4><input type="range" id="exImdb" min="0" max="8.5" step="0.5" value="${e.imdb || 0}"></div>
         <button class="btn btn-sm btn-ghost" id="exLimpiar">Quitar filtros</button>
       </details>
     </aside>
@@ -287,11 +294,11 @@ async function vistaPorVer(v, qs, ver) {
   const tb = $("#exTodas"); if (tb) tb.onclick = () => { e.pk = PLATS_SUSC.slice(); otra(true); };
   $("#exElegir").onclick = () => elegirPlataformas(() => { e.pk = null; otra(true); });
   $$("[data-ef]", v).forEach((cb) => (cb.onchange = () => { const k = cb.dataset.ef; if (k.startsWith("t-")) { const t = k.slice(2); e.tipos = cb.checked ? [...new Set([...e.tipos, t])] : e.tipos.filter((x) => x !== t); if (!e.tipos.length) e.tipos = ["suscripcion"]; } else e[k] = cb.checked; pintar(); }));
-  $$("[data-eg]", v).forEach((cb) => (cb.onchange = () => { const g = cb.dataset.eg; e.generos = cb.checked ? [...e.generos, g] : e.generos.filter((x) => x !== g); pintar(); }));
-  $$("[data-edec]", v).forEach((b) => (b.onclick = () => { e.dec = String(e.dec) === b.dataset.edec ? "" : b.dataset.edec; if (e.dec) { e.anio = ""; $("#exAnio").value = ""; } $$("[data-edec]", v).forEach((x) => x.classList.toggle("on", String(e.dec) === x.dataset.edec)); pintar(); }));
-  $$("[data-edur]", v).forEach((b) => (b.onclick = () => { e.dur = +b.dataset.edur; $$("[data-edur]", v).forEach((x) => x.classList.toggle("on", x === b)); pintar(); }));
-  $("#exAnio").oninput = (ev) => { const a = ev.target.value.trim(); clearTimeout(vistaPorVer.ta); vistaPorVer.ta = setTimeout(() => { if (a && !/^(19|20)\d\d$/.test(a)) return; e.anio = a; if (a) { e.dec = ""; $$("[data-edec]", v).forEach((x) => x.classList.remove("on")); } pintar(); }, 500); };
-  $("#exImdb").oninput = (ev) => { e.imdb = +ev.target.value; $("#exImdbV").textContent = e.imdb ? `desde ${fmt1(e.imdb)}` : "cualquiera"; clearTimeout(vistaPorVer.t); vistaPorVer.t = setTimeout(pintar, 350); };
+  $("#exGen").onchange = (ev) => { e.generos = ev.target.value ? [ev.target.value] : []; pintar(); };
+  $("#exDec").onchange = (ev) => { e.dec = ev.target.value; e.anio = ""; otra(true); };
+  $("#exDur").onchange = (ev) => { e.dur = +ev.target.value || 0; pintar(); };
+  $("#exAnio").onchange = (ev) => { e.anio = ev.target.value; pintar(); };
+  $("#exImdb").onchange = (ev) => { e.imdb = +ev.target.value || 0; pintar(); };
   $("#exOrden").onchange = (ev) => { e.orden = ev.target.value; pintar(); };
   let tq; $("#exQ").oninput = (ev) => { clearTimeout(tq); tq = setTimeout(() => { e.q = ev.target.value.trim(); pintar(); }, 350); };
   $("#exLimpiar").onclick = () => { Object.assign(e, { pk: null, tipos: ["suscripcion"], pend: false, cines: false, prox: false, generos: [], dec: "", anio: "", dur: 0, imdb: 0, q: "", premio: "", cat: "", gano: "" }); otra(true); };

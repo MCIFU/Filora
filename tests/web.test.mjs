@@ -980,7 +980,9 @@ await prueba("Colección ampliada: Vistas · Por ver · Todas, plataformas, prem
   await p.waitForFunction(() => /Solo Netflix/.test(document.querySelector(".ex-plat-txt")?.textContent || "") && /Prisoners/.test(document.querySelector("#exRes")?.textContent || ""), null, { timeout: 8000 });
   assert.doesNotMatch(await p.textContent("#exRes"), /Comedia ligera/, "con solo Netflix, la de Prime Video no sale");
   assert.ok(!(await p.$('.ec-pl img[title="Prime Video"]')), "ningún logotipo de otra plataforma");
-  await p.click('[data-eg="Thriller"]');
+  await p.selectOption("#exGen", "Thriller"); // filtros compactos: desplegables
+  assert.ok(await p.$("#exDec") && await p.$("#exDur") && await p.$("#exImdb"), "década, duración y nota de IMDb como desplegables");
+  if (process.env.CAPTURAS) await p.screenshot({ path: join(process.env.CAPTURAS, "porver_filtros.png"), fullPage: true });
   await p.waitForFunction(() => document.querySelector('[data-equita="g:Thriller"]'), null, { timeout: 8000 });
   const ult = e.explorar[e.explorar.length - 1];
   assert.equal(ult.pk, "nfx"); assert.equal(ult.gen, "trl");
