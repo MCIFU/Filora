@@ -356,6 +356,34 @@ def tmdb_peli(tm=None, imdb=None, serie=False):
         return None
 
 
+def reparto_tmdb(imdb=None, tm=None, serie=False):
+    """Reparto completo con el personaje de cada uno (API oficial de TMDb, /credits; en series /aggregate_credits):
+    [{n, p, f}] por orden de créditos (n = actor, p = personaje, f = foto). Sin clave de TMDb, None."""
+    if not hay_tmdb():
+        return None
+    tm = _ok_tm(tm) or (tm_por_imdb(imdb, serie) if re.fullmatch(r"tt\d+", str(imdb or "")) else None)
+    if not tm:
+        return []
+    serie = serie or str(tm).startswith("tv:")
+    ruta = f"/tv/{str(tm)[3:]}/aggregate_credits" if serie else f"/movie/{tm}/credits"
+
+    def pedir():
+        d = _api_tmdb(ruta, language="es-ES") or {}
+        out = []
+        for c in sorted(d.get("cast") or [], key=lambda c: c.get("order", 999))[:80]:
+            pj = c.get("character") or "; ".join(r.get("character") for r in (c.get("roles") or []) if r.get("character"))
+            pj = re.sub(r"\s*\((?:voice|uncredited|as [^)]*)\)", "", pj or "", flags=re.I).strip()
+            if c.get("name"):
+                out.append({k: v for k, v in {"n": c["name"], "p": pj or None,
+                            "f": f"https://image.tmdb.org/t/p/w185{c['profile_path']}" if c.get("profile_path") else None}.items() if v})
+        return out
+    try:
+        return cacheado(f"tmrep|{tm}", 72, pedir)
+    except Exception as e:
+        salud.anotar("tmdb", "error", e)
+        return None
+
+
 def tm_por_imdb(imdb, serie=False):
     """Id de TMDb de una película (o de una serie: «tv:1396») por su id de IMDb (API /find)."""
     r = tmdb_peli(imdb=imdb, serie=serie)

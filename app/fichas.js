@@ -70,11 +70,13 @@ async function cargarDonde(p, idFicha) {
 // El cartel manda: a la izquierda, grande, con «Dónde verla» debajo; a la derecha el título, los créditos, las notas
 // (tuya o tu %, la de las webs y la final) y luego sinopsis, reparto, tráiler, taquilla y premios.
 const fdTitulo = (B) => `<h1 class="fd-t">${esc(tit(B))}${B.fav ? ` <span class="fc-fav" title="Favorita">★</span>` : ""}</h1>${B.orig ? `<div class="fd-orig">${esc(B.orig)}</div>` : ""}`;
+// «También en» (JustWatch y las webs que no dan nota): pequeño, debajo de «Dónde verla»
+const tambienHTML = (B) => (B.enlaces && /<a /.test(B.enlaces) ? `<div class="fd-tambien"><span>También en</span>${B.enlaces}</div>` : "");
 const fdResena = (B) => (B.resena ? `<blockquote class="review">${esc(B.resena)}</blockquote>` : "");
 const pintaFicha = (B) => `<article class="fd fd-${B.modo}">
     <div class="fd-top"><span class="fd-tipo">${B.modo === "rapida" ? "Ficha rápida" : B.serie ? "Página de la serie" : "Página de la película"}</span>${B.acciones ? `<span class="fd-acts">${B.acciones}</span>` : ""}</div>
     <div class="fdc-grid">
-      <aside class="fdc-izq"><div class="fd-cartel-img">${B.poster}</div>${B.donde}${B.trailer}</aside>
+      <aside class="fdc-izq"><div class="fd-cartel-img">${B.poster}</div>${B.donde}${tambienHTML(B)}${B.trailer}</aside>
       <div class="fdc-der">
         ${B.estado ? `<div class="fd-estado">${B.estado}</div>` : ""}${fdTitulo(B)}${B.etiquetas || ""}
         ${B.ficha}${B.cuenta}
@@ -82,7 +84,6 @@ const pintaFicha = (B) => `<article class="fd fd-${B.modo}">
         ${B.notas || ""}
         ${fdResena(B)}
         ${B.trama}${B.reparto}${B.modo === "rapida" ? (B.serie ? B.taquilla : "") + masPlegadoHTML(B) : B.taquilla + B.extras}
-        <footer class="fdc-pie"><div class="sub">También en</div>${B.enlaces}</footer>
       </div>
     </div>${B.similares}</article>`;
 
@@ -204,13 +205,82 @@ function ajustarRapida(root) {
     if (res.textContent !== txt) res.textContent = txt;
     det.hidden = !partes.length;
   }
-  for (const r of root.querySelectorAll(".fx-reparto")) {
-    const n = r.children.length;
-    if (n <= 6 || r.classList.contains("todo") || (r.nextElementSibling && r.nextElementSibling.classList.contains("fd-vertodos"))) continue;
-    r.classList.add("recogido");
-    r.insertAdjacentHTML("afterend", `<button type="button" class="btn btn-sm btn-ghost fd-vertodos">Ver todos (${n})</button>`);
-    r.nextElementSibling.onclick = (e) => { r.classList.add("todo"); r.classList.remove("recogido"); e.currentTarget.remove(); };
+  for (const r of root.querySelectorAll(".fx-reparto")) { tiraReparto(r); if (r.dataset.imdb && !r.dataset.pj) completarPersonajes(r, r.dataset.imdb, { serie: r.dataset.serie === "1" }); }
+  const g = root.querySelector("#pgrRej[data-imdb]:not([data-pj])");
+  if (g) completarPersonajes(g, g.dataset.imdb, { serie: g.dataset.serie === "1", pagina: true });
+}
+// Reparto (dic-2026, petición del usuario): una tira con TODO el reparto que se desliza a los lados (con ‹ › en el
+// escritorio) y el personaje de cada actor. Wikidata solo lo tiene a veces (P453/P4633): en el PC se completa con la
+// API oficial de TMDb (GET /api/reparto?imdb=, con la clave gratuita de Ajustes), que además trae a los que falten.
+function tiraReparto(r) {
+  if (r.parentElement && r.parentElement.classList.contains("fx-rep-wrap")) return actualizarTira(r);
+  const w = document.createElement("div");
+  w.className = "fx-rep-wrap";
+  r.before(w);
+  w.append(r);
+  w.insertAdjacentHTML("beforeend", `<button type="button" class="fx-rep-b ant" aria-label="Anteriores">${icon("chevleft")}</button><button type="button" class="fx-rep-b sig" aria-label="Siguientes">${icon("chevright")}</button>`);
+  for (const b of w.querySelectorAll(".fx-rep-b")) b.onclick = (e) => { e.preventDefault(); e.stopPropagation(); r.scrollBy({ left: (b.classList.contains("ant") ? -1 : 1) * r.clientWidth * 0.85, behavior: "smooth" }); };
+  r.onscroll = () => actualizarTira(r);
+  requestAnimationFrame(() => actualizarTira(r));
+}
+function actualizarTira(r) {
+  const w = r.parentElement; if (!w) return;
+  const max = r.scrollWidth - r.clientWidth;
+  w.classList.toggle("desliza", max > 4);
+  const [a, z] = w.querySelectorAll(".fx-rep-b");
+  if (a) a.disabled = r.scrollLeft <= 2;
+  if (z) z.disabled = r.scrollLeft >= max - 2;
+}
+const REPARTO_TM = new Map();
+function repartoTmdb(imdb, serie) {
+  if (!/^tt\d+$/.test(imdb || "")) return Promise.resolve(null); // en la web (Vercel) no existe: no devuelve nada
+  const k = `rep1.${imdb}`;
+  if (REPARTO_TM.has(k)) return REPARTO_TM.get(k);
+  let c = null;
+  try { c = JSON.parse(localStorage.getItem(k) || "null"); } catch (e) { /* sin copia */ }
+  const pr = c && Date.now() - c.t < 30 * 864e5 ? Promise.resolve(c.r)
+    : fetch(`${API_WEB}/api/reparto?imdb=${imdb}${serie ? "&serie=1" : ""}`).then((x) => (x.ok ? x.json() : {})).then((j) => {
+      const r = Array.isArray(j.reparto) && j.reparto.length ? j.reparto : null;
+      if (r) try { localStorage.setItem(k, JSON.stringify({ t: Date.now(), r })); } catch (e) { /* lleno */ }
+      return r;
+    }).catch(() => null);
+  REPARTO_TM.set(k, pr);
+  return pr;
+}
+const iniciales = (n) => esc(String(n).split(" ").map((w) => w[0]).slice(0, 2).join(""));
+async function completarPersonajes(cont, imdb, { serie, pagina } = {}) {
+  cont.dataset.pj = "1";
+  const L = await repartoTmdb(imdb, serie);
+  if (!L || !cont.isConnected) return;
+  const sel = pagina ? ".pgr-a" : ".pe-pers";
+  const clave = (n) => norm(n).replace(/[^a-z0-9]/g, "");
+  const porNombre = new Map(L.map((x, i) => [clave(x.n), { ...x, i }]));
+  const usados = new Set();
+  for (const a of cont.querySelectorAll(sel)) {
+    const n = (a.querySelector(".pe-n") || {}).textContent || "";
+    const m = porNombre.get(clave(n));
+    if (!m) continue;
+    usados.add(m.i);
+    if (m.p && !a.querySelector(".pe-r")) {
+      a.querySelector(".pe-n").insertAdjacentHTML("afterend", `<span class="pe-r">${esc(m.p)}</span>`);
+      if (a.dataset.f != null) a.dataset.f = norm(n + " " + m.p);
+    }
+    const f = a.querySelector(".pe-foto");
+    if (f && m.f && !f.querySelector("img")) { f.innerHTML = `<img src="${esc(m.f)}" alt="" loading="lazy" referrerpolicy="no-referrer">`; f.dataset.fotoOk = "1"; }
   }
+  // los que faltan, por orden de créditos (hasta 40 en la tira; en la página, todos)
+  const hay = cont.querySelectorAll(sel).length, tope = pagina ? 200 : 40;
+  const close = cont.querySelector("[data-close]") ? " data-close" : "";
+  const extra = L.filter((x, i) => !usados.has(i)).slice(0, Math.max(0, tope - hay));
+  if (extra.length) {
+    cont.insertAdjacentHTML("beforeend", extra.map((x, j) => `<a class="${pagina ? "pgr-a" : "pe-pers"}" href="#/persona?n=${encodeURIComponent(x.n)}"${close}${pagina ? ` data-f="${esc(norm(x.n + " " + (x.p || "")))}"` : ""}>
+      <span class="pe-foto" data-foto-n="${esc(x.n)}"${x.f ? ' data-foto-ok="1"' : ""}>${x.f ? `<img src="${esc(x.f)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<b>${iniciales(x.n)}</b>`}</span>
+      ${pagina ? `<span class="pgr-o">${hay + j + 1}</span>` : ""}<span class="pe-n">${esc(x.n)}</span>${x.p ? `<span class="pe-r">${esc(x.p)}</span>` : ""}</a>`).join(""));
+    if (typeof mejorarFotos === "function") mejorarFotos(cont);
+    const vacio = cont.parentElement && cont.parentElement.querySelector(".pgr-vacio");
+    if (vacio) vacio.hidden = true;
+  }
+  if (!pagina) actualizarTira(cont);
 }
 function vigilarRapida(root) {
   if (!root) return;

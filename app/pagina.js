@@ -90,11 +90,10 @@ function resumenPg(C) {
       ${B.resena ? fdResena(B) : ""}
     </div>
     <aside class="pgc-lado">
-      ${B.donde}
+      <div>${B.donde}${tambienHTML(B)}</div>
       <div>${B.taquilla}${C.futura || !C.ids.imdb || C.peli.serie ? "" : `<button class="pgc-ir" data-ir="taquilla">Toda la taquilla: países, semanas y estrenos</button>`}</div>
       <div>${B.extras}<button class="pgc-ir" data-ir="premios">Todos los premios y candidaturas</button></div>
       <div id="pgEmp"></div>
-      <footer class="fdc-pie"><div class="sub">También en</div>${B.enlaces}</footer>
     </aside>
   </div>`;
 }
@@ -147,7 +146,7 @@ async function repartoPg(C, box) {
     <section>
       <div class="pgr-cab"><div><div class="sub">${voces ? "Voces" : "Reparto"}</div><h2 class="pgc-h">${plural(R.length, "intérprete", "intérpretes")}${nTuyas ? ` · ${fmtInt(nTuyas)} en ${C.mia ? "otras películas" : "películas"} que has visto` : ""}</h2></div>
         <div class="pgr-filtros">${nTuyas ? `<label class="chk"><input type="checkbox" id="pgrTuyas"> Solo los que conoces</label>` : ""}<input class="input" id="pgrQ" type="search" placeholder="Buscar actor o personaje"></div></div>
-      ${R.length ? `<div class="pgr-rej" id="pgrRej">${R.map(actor).join("")}</div>` : `<p class="dim">Wikidata no tiene el reparto de esta película.</p>`}
+      <div class="pgr-rej" id="pgrRej" data-imdb="${esc((C.ids || {}).imdb || "")}"${C.peli.serie ? ' data-serie="1"' : ""}>${R.map(actor).join("")}</div>${R.length ? "" : `<p class="dim pgr-vacio">Wikidata no tiene el reparto de esta película.</p>`}
       <p class="dim pgr-nada" hidden>Nadie coincide con esa búsqueda.</p>
     </section>
     ${filasEquipo.length ? `<section><div class="sub">Equipo técnico</div><dl class="pgr-eq">${filasEquipo.map(([l, h]) => `<div><dt>${esc(l)}</dt><dd>${h}</dd></div>`).join("")}</dl></section>` : ""}

@@ -86,6 +86,7 @@ async function preparar(pagina, estado) {
       { imdb: "tt0120804", titulo: "Resident Evil", anio: 2002, reparto: "Milla Jovovich, Michelle Rodriguez", poster: POSTER + "#2002" }] });
     if (ruta === "imdb" && q.get("q") === "tt99999") return r.fulfill({ json: { pelis: [{ imdb: "tt99999", titulo: "Avengers: Doomsday", anio: anio + 1, reparto: "Robert Downey Jr.", poster: POSTER }], personas: [] } });
     if (ruta === "imdb") return r.fulfill({ json: q.get("todo") ? IMDB : IMDB.pelis });
+    if (ruta === "reparto") { estado.reparto = (estado.reparto || 0) + 1; return r.fulfill({ json: { reparto: q.get("imdb") === "tt1649419" ? [{ n: "Naomi Watts", p: "María Bennett" }, { n: "Actriz De Tmdb", p: "La vecina" }] : [] } }); }
     if (ruta === "poster") return r.fulfill({ json: { poster: POSTER, imdb: q.get("imdb") || "tt1673434" } });
     if (ruta === "taquilla") return r.fulfill({ json: { mundial: 888875751, domestica: 293144686, internacional: 595731065, presupuesto: 120000000, ...(q.get("detalle") ? {
       apertura: 141067634, distribuidora: "Lionsgate", cinesMax: 4070, enCartel: ["2012-11-16", "2013-02-21"],
@@ -964,7 +965,7 @@ await prueba("Ficha: «Dónde verla» con logotipos, notas de las webs arriba y 
   assert.match(await p.textContent("#view"), new RegExp(`${n} películas?\\b`));
 });
 
-await prueba("Ficha rápida: ‹ › por la lista, taquilla y premios plegados, reparto de 6, tu nota allí mismo, «Si te gustó esta» y el porqué del %", async (p, e) => {
+await prueba("Ficha rápida: ‹ › por la lista, taquilla y premios plegados, reparto deslizable con personajes, tu nota allí mismo, «Si te gustó esta» y el porqué del %", async (p, e) => {
   await ir(p, "#/coleccion");
   await p.waitForSelector("#view .pcard[data-open]", { timeout: 8000 });
   const ids = await p.$$eval("#view .pcard[data-open]", (x) => x.map((y) => y.dataset.open));
@@ -986,12 +987,15 @@ await prueba("Ficha rápida: ‹ › por la lista, taquilla y premios plegados, 
   assert.equal(await p.evaluate(() => document.querySelector(".fd-mas").open), false, "plegado al abrir");
   await p.click(".fd-mas > summary");
   assert.ok(await p.isVisible("#fTaquilla .tq-dom"), "se abre al tocarla");
-  // reparto: una tira de 6 y «Ver todos»
-  await p.waitForSelector(".fd-vertodos", { timeout: 8000 });
-  assert.match(await p.textContent(".fd-vertodos"), /Ver todos \(9\)/);
-  assert.equal(await p.$$eval("#fReparto .pe-pers", (x) => x.filter((y) => y.checkVisibility()).length), 6);
-  await p.click(".fd-vertodos");
-  assert.equal(await p.$$eval("#fReparto .pe-pers", (x) => x.filter((y) => y.checkVisibility()).length), 9);
+  // reparto: todo en una tira que se desliza, con el personaje de cada uno (TMDb completa lo que Wikidata no tiene)
+  await p.waitForFunction(() => [...document.querySelectorAll("#fReparto .pe-pers")].some((a) => /Actriz De Tmdb/.test(a.textContent)), null, { timeout: 8000 });
+  assert.ok(await p.$("#fReparto .fx-rep-wrap .fx-reparto"), "tira deslizable");
+  assert.equal(await p.$(".fd-vertodos"), null, "sin «Ver todos»");
+  assert.ok(await p.$$eval("#fReparto .pe-pers", (x) => x.length) >= 10, "todo el reparto");
+  assert.match(await p.$$eval("#fReparto .pe-pers", (L) => L.find((a) => /Naomi Watts/.test(a.textContent)).textContent), /María Bennett/);
+  assert.match(await p.$$eval("#fReparto .pe-pers", (L) => L.find((a) => /Actriz De Tmdb/.test(a.textContent)).textContent), /La vecina/);
+  assert.equal(await p.$("#modal .fdc-pie"), null, "«También en» ya no va al final");
+  assert.ok(await p.$("#modal .fdc-izq .fd-tambien"), "«También en» debajo de «Dónde verla»");
   // tu nota, cambiada allí mismo
   await p.click(".fd-tu.editable");
   await p.waitForSelector(".fd-nota-ed input[type=range]");
@@ -1566,7 +1570,7 @@ await prueba("Afinidad mitad y mitad y test de gustos: los pulgares cambian la m
   await ir(p, "#/inicio");
   await p.waitForSelector(".ini-sala", { timeout: 8000 });
   const antes = await p.evaluate(() => { const m = predict({ titulo: "Prueba", anio: 2024, generos: ["Superhéroes"], faNota: [7.8, 20000] }); return [m.pct, m.pctTu, m.pctCritica, Math.round(100 * mezclaPct(profile(), m.pctTu / 100, m.pctCritica / 100, pesoCritica()))]; });
-  assert.ok(antes[2] >= 60 && antes[2] <= 95, `crítica de 7,8: alta (calibrada con tus notas): ${antes[2]}`);
+  assert.ok(antes[2] >= 80, `FilmAffinity 7,8 (sobre la media de las webs, ~8,4): muy alta: ${antes[2]}`);
   assert.ok(Math.abs(antes[0] - antes[3]) <= 1, `el % mezcla las dos mitades y se recalibra con tus notas: ${antes}`);
   const sinCal = await p.evaluate(() => { const pr = profile(); return mezclaPct({ ...pr, calibMix: null }, 0.6, 0.8, 0.5); });
   assert.ok(Math.abs(sinCal - 0.7) < 1e-9, "sin recalibración, la media de las dos mitades");
@@ -1603,11 +1607,15 @@ await prueba("Afinidad: un estreno no sale castigado frente a un clásico y tus 
   await p.waitForSelector(".ini-sala", { timeout: 8000 });
   const r = await p.evaluate(() => {
     const clasico = predict({ titulo: "Clásico", anio: 1960, generos: ["Drama"], imdbNota: [7.3, 50000] }).pctCritica;
-    const estreno = predict({ titulo: "Estreno", anio: 2026, generos: ["Drama"], faNota: [6.4, 3000] }).pctCritica;
+    // FilmAffinity puntúa más bajo que las demás webs: su nota se pasa a la escala de todas (DESFASE_WEB)
+    const estreno = predict({ titulo: "Estreno", anio: 2026, generos: ["Drama"], faNota: [+(6.4 - DESFASE_WEB.fa).toFixed(1), 3000] }).pctCritica;
     const sin = predict({ titulo: "Otra", anio: 2026, generos: ["Drama"], faNota: [6.8, 1145] });
     const con = predict({ titulo: "El director", anio: 2026, generos: ["Drama"], faNota: [6.8, 1145] });
-    return { clasico, estreno, sin: sin.pctTu, con: con.pctTu, por: con.why.join(" | ") };
+    // un estreno con buena nota en FilmAffinity y sin premios (aún no ha pasado la temporada) no sale bajo
+    const bueno = predict({ titulo: "Buena", anio: 2026, generos: ["Drama"], faNota: [6.5, 800] });
+    return { clasico, estreno, sin: sin.pctTu, con: con.pctTu, por: con.why.join(" | "), bueno: bueno.pctCritica };
   });
+  assert.ok(r.bueno >= 65, `FilmAffinity 6,5 en un estreno sin premios: crítica ${r.bueno} %`);
   assert.ok(Math.abs(r.clasico - r.estreno) <= 3, `lo normal de cada época puntúa igual: clásico ${r.clasico} %, estreno ${r.estreno} %`);
   assert.ok(r.con >= r.sin + 8, `en pendientes sube: ${r.sin} → ${r.con}`);
   assert.match(r.por, /pendientes/);

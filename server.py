@@ -601,6 +601,9 @@ class Handler(BaseHTTPRequestHandler):
                 if fa and not q1("fa"):
                     n = {**n, "faId": fa}
                 return self.send_json({**n, **({} if webs.hay_tmdb() else {"sinTmdb": True})})  # sin clave: TMDb no se reintenta
+            if parts[1:] == ["reparto"]:  # reparto completo con personajes (API de TMDb; ficha rápida y página)
+                r = webs.reparto_tmdb(q1("imdb"), q1("tm"), bool(q1("serie")))
+                return self.send_json({"reparto": r or [], **({} if r is not None else {"sinTmdb": True})})
             if parts[1:] == ["episodios"]:  # series: nota de IMDb de cada episodio (gráfico de episodios)
                 try:
                     return self.send_json(episodios_serie(q1("tt"), q1("tm")))

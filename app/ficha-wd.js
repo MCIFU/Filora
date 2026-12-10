@@ -101,7 +101,7 @@ function paginaProxima(v, f, rapida = false, qs = null) {
     resena: "",
     extras: estrenada ? B_EXTRAS : "", donde: B_DONDE,
     trama: f.sinopsis ? `<section><div class="sub">Sinopsis</div><p class="ps-bio pe-sin">${esc(f.sinopsis)}</p></section>` : "",
-    reparto: reparto.length ? `<section><div class="sub">Reparto</div><div class="fx-reparto">${reparto.slice(0, 12).map((n) => `<a class="pe-pers" href="#/persona?n=${encodeURIComponent(n)}"><span class="pe-foto" data-foto-n="${esc(n)}"><b>${esc(n.split(" ").map((w) => w[0]).slice(0, 2).join(""))}</b></span><span class="pe-n">${esc(n)}</span></a>`).join("")}</div></section>` : "",
+    reparto: reparto.length ? `<section><div class="sub">Reparto</div><div class="fx-reparto" data-imdb="${esc((peli.ids || {}).imdb || "")}">${reparto.slice(0, 40).map((n) => `<a class="pe-pers" href="#/persona?n=${encodeURIComponent(n)}"><span class="pe-foto" data-foto-n="${esc(n)}"><b>${esc(n.split(" ").map((w) => w[0]).slice(0, 2).join(""))}</b></span><span class="pe-n">${esc(n)}</span></a>`).join("")}</div></section>` : "",
     trailer: `<section>${trailerHTML(peli)}</section>`, taquilla: "",
     ficha: fdDl([fdCredito("Dirección", dirsP.join(" · ")), fdCredito("Duración", peli.duracion ? durTxt(peli.duracion) : ""),
       fdCredito("Estreno", fecha ? `${fechaLarga(fecha)} ${fecha.slice(0, 4)}` : peli.anio || ""), fdCredito("País", esc(peli.pais)), fdCredito("Género", esc(peli.generos.join(" · ")))]),
@@ -152,7 +152,7 @@ VIEWS.pelicula = async (v, qs, rapida = false) => {
   const e = (await entidadesWD([q], "labels|descriptions|claims|sitelinks", "enwiki|eswiki"))[q];
   if (!vivo()) return;
   if (!e) { v.innerHTML = `<div class="empty"><div class="h2">No se ha podido cargar</div>Comprueba tu conexión.</div>`; return; }
-  const R = repartoWD(e, 18), dirs = idsDe(e, "P57"), reparto = R.map((r) => r.q), guion = idsDe(e, "P58").slice(0, 4), musica = idsDe(e, "P86").slice(0, 2);
+  const R = repartoWD(e, 30), dirs = idsDe(e, "P57"), reparto = R.map((r) => r.q), guion = idsDe(e, "P58").slice(0, 4), musica = idsDe(e, "P86").slice(0, 2);
   const esSerie = idsDe(e, "P31").some((t) => WD_TV.has(t)), creadores = idsDe(e, "P170").slice(0, 4), cadenas = idsDe(e, "P449").slice(0, 3);
   const otros = [...idsDe(e, "P495"), ...idsDe(e, "P136"), ...idsDe(e, "P364"), ...creadores, ...cadenas, ...R.map((r) => r.pq).filter(Boolean)].slice(0, 60);
   if (!idsDe(e, "P31").some((t) => WD_FILM.has(t) || WD_TV.has(t))) { v.innerHTML = `<div class="empty"><div class="h2">Esto no es una película</div>${esc(etiqueta(e))}</div>`; return; }
@@ -214,7 +214,7 @@ VIEWS.pelicula = async (v, qs, rapida = false) => {
     resena: miaS && miaS.resena ? miaS.resena : "",
     extras: B_EXTRAS, donde: B_DONDE,
     trama: `<section id="peTrama" hidden></section>`,
-    reparto: ((h) => (h ? `<section><div class="sub">Reparto</div><div class="fx-reparto">${h}</div></section>` : ""))(R.map((r) => persona(r.q, esc(r.ps || (r.pq ? etiqueta(refs[r.pq]) : "")))).join("")), // sin nombres (Wikidata no responde), sin título vacío
+    reparto: ((h) => (h ? `<section><div class="sub">Reparto</div><div class="fx-reparto" data-imdb="${esc(ids.imdb || "")}"${esSerie ? ' data-serie="1"' : ""}>${h}</div></section>` : ""))(R.map((r) => persona(r.q, esc(r.ps || (r.pq ? etiqueta(refs[r.pq]) : "")))).join("")), // sin nombres (Wikidata no responde), sin título vacío
     trailer: `<section>${trailerHTML(peli, valores(e, "P1651")[0])}</section>`,
     taquilla: esSerie ? `<section id="peEpisodios"></section>` : `<section id="peTaquilla"></section>`,
     ficha: esSerie ? fdDl([fdCredito("Creación", gente(creadores)), fdCredito("Cadena", gente(cadenas)), fdCredito("Emisión", anios),
@@ -228,7 +228,7 @@ VIEWS.pelicula = async (v, qs, rapida = false) => {
       miaS ? (S.db.series || []).filter((x) => x.id !== miaS.id && (x.tipo || "") === (miaS.tipo || "") && !!x.animacion === !!miaS.animacion && x.nota != null).sort((a, b) => (notaFinal(b) ?? b.nota) - (notaFinal(a) ?? a.nota)).slice(0, 8) : []),
   };
   if (rapida) { v.innerHTML = pintaFicha(B); tintarFichas(v); vigilarRapida($(".fd", v)); }
-  else paginaCompleta(v, { B, e, q, peli, ids, mia, futura, vivo, tab: qs.get("tab") });
+  else { paginaCompleta(v, { B, e, q, peli, ids, mia, futura, vivo, tab: qs.get("tab") }); vigilarRapida($(".pgc", v)); }
   cargarDonde({ ...peli, futura });
   if (esSerie) cargarEpisodios($("#peEpisodios", v), peli, { q, rapida, vivo, alContar: (n) => { const c = $("#pgN-episodios", v); if (c) c.textContent = fmtInt(n); } }); // episodios.js
   if (ids.imdb && !esSerie) fetch(`${API_WEB}/api/taquilla?imdb=${ids.imdb}`).then((r) => r.json()).then((r) => {

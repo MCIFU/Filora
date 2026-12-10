@@ -59,3 +59,35 @@ class TmdbColeccion(unittest.TestCase):
 
 if __name__ == "__main__":
     unittest.main()
+
+
+class RepartoTmdb(unittest.TestCase):
+    """Reparto con personajes (GET /api/reparto): API oficial de TMDb, por orden de créditos y sin «(voice)»."""
+    def setUp(self):
+        self.antes = (webs.hay_tmdb, webs.tm_por_imdb, webs._api_tmdb)
+        webs.hay_tmdb = lambda: True
+        webs.tm_por_imdb = lambda imdb, serie=False: "80278" if imdb == "tt1649419" else None
+        self.rutas = []
+
+        def api(ruta, **p):
+            self.rutas.append(ruta)
+            return {"cast": [{"name": "Tom Holland", "character": "Lucas Bennett", "order": 2, "profile_path": "/t.jpg"},
+                             {"name": "Naomi Watts", "character": "Maria Bennett", "order": 0},
+                             {"name": "Ewan McGregor", "character": "Henry Bennett (voice)", "order": 1}]}
+        webs._api_tmdb = api
+        webs._cache.clear()
+
+    def tearDown(self):
+        webs.hay_tmdb, webs.tm_por_imdb, webs._api_tmdb = self.antes
+
+    def test_orden_y_personajes(self):
+        r = webs.reparto_tmdb("tt1649419")
+        self.assertEqual([x["n"] for x in r], ["Naomi Watts", "Ewan McGregor", "Tom Holland"])
+        self.assertEqual(r[1]["p"], "Henry Bennett")
+        self.assertEqual(r[2]["f"], "https://image.tmdb.org/t/p/w185/t.jpg")
+        self.assertEqual(self.rutas, ["/movie/80278/credits"])
+
+    def test_sin_clave_y_sin_id(self):
+        self.assertEqual(webs.reparto_tmdb("tt0000000"), [])
+        webs.hay_tmdb = lambda: False
+        self.assertIsNone(webs.reparto_tmdb("tt1649419"))

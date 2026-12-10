@@ -220,8 +220,6 @@ function openFilm(id) {
   if (!p) return;
   if (fichaPagina() && hrefPaginaPeli(p)) { if (!$("#modal").hidden) closeModal(); location.hash = hrefPaginaPeli(p); return; } // Personalizar: página completa
   const t = p.taquilla || {};
-  const similares = S.db.peliculas.filter((x) => x.id !== p.id && (splitDir(x.director).some((d) => splitDir(p.director).includes(d))))
-    .sort((a, b) => (b.nota || 0) - (a.nota || 0)).slice(0, 8);
   const pr = profile();
   const rank = [...pr.P].sort((a, b) => b.nota - a.nota).findIndex((x) => x.id === p.id) + 1;
   const pct = rank ? Math.round((1 - (rank - 1) / pr.N) * 100) : null;
@@ -256,7 +254,7 @@ function openFilm(id) {
     trailer: `<section id="fTrailer" class="fx-sec">${trailerHTML(p)}</section>`,
     taquilla: `<section id="fTaquilla" class="fx-sec">${taquillaHTML(p)}</section>`,
     enlaces: linksHTML(p, true),
-    similares: parecidasHTML(p) + (similares.length ? `<div class="sub">Del mismo director en tu colección</div><div class="strip">${similares.map((x) => pcard(x)).join("")}</div>` : ""),
+    similares: parecidasHTML(p),
   };
   modal(`<div class="sheet-body fc">${pintaFicha(B)}</div>`, "narrow fc-sheet fd-sheet");
   const tu = $("#modal .fd-tu.editable");
@@ -631,7 +629,7 @@ async function cargarReparto(p) {
   const pintar = (fotos = {}) => {
     if (!lista.length || !document.body.contains(box) || !fichaAbierta(p.id)) return;
     box.hidden = false;
-    box.innerHTML = `<div class="sub">Reparto</div><div class="fx-reparto">${lista.slice(0, 12).map((x) => `<a class="pe-pers" href="#/persona?${x.q ? `q=${x.q}` : `n=${encodeURIComponent(x.n)}`}" data-close>
+    box.innerHTML = `<div class="sub">Reparto</div><div class="fx-reparto" data-imdb="${esc((p.ids || {}).imdb || "")}">${lista.slice(0, 40).map((x) => `<a class="pe-pers" href="#/persona?${x.q ? `q=${x.q}` : `n=${encodeURIComponent(x.n)}`}" data-close>
       <span class="pe-foto" data-foto-n="${esc(x.n)}">${fotos[x.q] ? `<img src="${fotoCommons(fotos[x.q], 200)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<b>${esc(x.n.split(" ").map((w) => w[0]).slice(0, 2).join(""))}</b>`}</span>
       <span class="pe-n">${esc(x.n)}</span>${x.p ? `<span class="pe-r">${esc(x.p)}</span>` : ""}</a>`).join("")}</div>`;
     if (typeof mejorarFotos === "function") mejorarFotos(box);
@@ -640,7 +638,7 @@ async function cargarReparto(p) {
   try {
     if (q) {
       const e = (await entidadesWD([q], "claims"))[q];
-      const R = repartoWD(e, 12);
+      const R = repartoWD(e, 40);
       const L = await entidadesWD(R.flatMap((r) => [r.q, r.pq].filter(Boolean)), "labels");
       const wd = R.map((r) => ({ n: etiqueta(L[r.q]), q: r.q, p: r.ps || (r.pq ? etiqueta(L[r.pq]) : "") || undefined })).filter((x) => x.n);
       if (!lista.length) lista = wd;

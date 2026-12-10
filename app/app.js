@@ -347,6 +347,7 @@ function profile() {
     for (const o of m.values()) { o.mean = o.sum / o.n; o.adj = (o.sum + k * mu) / (o.n + k) - mu; }
     return m;
   };
+  DESFASE_WEB = medirDesfaseWebs(S.db.peliculas);
   S.prof = {
     P, mu, N: P.length,
     genres: agg((p) => p.generos || [], 6),
@@ -430,22 +431,47 @@ function afinidades(pr, it) {
 }
 // consenso de la crítica y el público fuera de IMDb (sobre 10): FilmAffinity, Letterboxd, SensaCine (prensa y usuarios),
 // Metacritic (crítica de EE. UU., 0-100) y TMDb
-function notaCritica(it) {
+function notasCriticaWebs(it) {
   const w = it.notasWeb || {}, v = [];
   const fa = w.fa || (it.faNota && it.faNota[1] >= 30 ? it.faNota : null); // estrenos y cartelera: nota de FilmAffinity del robot
-  if (fa) v.push(fa[0]);
-  if (w.lb) v.push(w.lb[0] * 2);
-  if (w.sc) for (const x of [w.sc.prensa, w.sc.usuarios]) if (x != null) v.push(x * 2);
-  if (w.mc && w.mc[0] != null) v.push(w.mc[0] / 10);
-  if (w.tm && w.tm[0] != null && (w.tm[1] || 0) >= 20) v.push(w.tm[0]);
-  return v.length ? mean(v) : null;
+  if (fa) v.push(["fa", fa[0]]);
+  if (w.lb) v.push(["lb", w.lb[0] * 2]);
+  if (w.sc) { if (w.sc.prensa != null) v.push(["scp", w.sc.prensa * 2]); if (w.sc.usuarios != null) v.push(["scu", w.sc.usuarios * 2]); }
+  if (w.mc && w.mc[0] != null) v.push(["mc", w.mc[0] / 10]);
+  if (w.tm && w.tm[0] != null && (w.tm[1] || 0) >= 20) v.push(["tm", w.tm[0]]);
+  return v;
 }
+// Cada web puntúa a su manera: FilmAffinity suele dar ~0,6 menos que la media de las demás. Con todas da igual, pero en
+// cartelera y estrenos a menudo solo se sabe la de FilmAffinity y salían «peor» de lo que son. Por eso cada web se
+// pasa a la escala de la media de todas (desfase medido con tu colección, DESFASE_WEB; si no, estos de partida).
+let DESFASE_WEB = { fa: 0.6 };
+function medirDesfaseWebs(P) {
+  const d = { fa: 0.6 }, acc = {};
+  for (const p of P) {
+    const v = notasCriticaWebs(p);
+    if (v.length < 4) continue;
+    const m = mean(v.map(([, x]) => x));
+    for (const [k, x] of v) (acc[k] = acc[k] || []).push(m - x);
+  }
+  for (const [k, L] of Object.entries(acc)) if (L.length >= 20) d[k] = clamp(mean(L), -1.5, 1.5);
+  return d;
+}
+function notaCritica(it) {
+  const v = notasCriticaWebs(it);
+  if (!v.length) return null;
+  // con 4 o más webs la media ya es la de todas; con menos, cada una corregida a esa escala
+  return v.length >= 4 ? mean(v.map(([, x]) => x)) : mean(v.map(([k, x]) => x + (DESFASE_WEB[k] || 0)));
+}
+// la media tal cual (para los textos: «7,1 en FilmAffinity» tiene que ser lo que pone FilmAffinity)
+const notaCriticaBruta = (it) => { const v = notasCriticaWebs(it); return v.length ? mean(v.map(([, x]) => x)) : null; };
+const esReciente = (it) => { const a = it.anio || (it.fecha ? +String(it.fecha).slice(0, 4) : 0); return a >= new Date().getFullYear() - 1; };
 // cuánto sabe Filora de una película para juzgarla (0–1): crítica, IMDb, director y géneros que conoces
 function informacion(pr, it, f, rep = reputacion(it, f)) {
   const r = notaImdb(it);
-  return clamp(0.25 + (notaCritica(it) != null ? 0.25 : 0) + (r ? (r[1] >= 5000 ? 0.2 : 0.12) : it.prestigio ? 0.1 : 0)
+  const nuevo = esReciente(it); // estrenos: aún no han tenido tiempo de juntar votos ni premios, y eso no es «no saber»
+  return clamp(0.25 + (notaCritica(it) != null ? 0.25 : 0) + (r ? (r[1] >= 5000 || nuevo ? 0.2 : 0.12) : it.prestigio ? 0.1 : 0)
     + (f.dir && f.dir.n >= 2 ? 0.15 : f.dir ? 0.08 : rep.dir ? 0.1 : 0) + (f.best ? 0.1 : 0) + (it.anio ? 0.05 : 0)
-    + (rep.prensa != null ? 0.1 : 0) + (rep.premios ? 0.1 : 0), 0, 1);
+    + (rep.prensa != null ? 0.1 : 0) + (rep.premios || nuevo ? 0.1 : 0), 0, 1);
 }
 // ---- reputación fuera de tus notas: crítica profesional, premios de la película y del director
 // (app/data/directores.json, de la historia de premios: [ganados, nominaciones] por persona)
@@ -497,9 +523,14 @@ function reputacion(it, f = null) {
   return out;
 }
 function vectorPrediccion(pr, it, f = afinidades(pr, it)) {
-  const r = notaImdb(it), c = notaCritica(it);
-  const q = r ? r[0] - pr.imdbMedia : 0, h = r ? 1 : 0, v = r && r[1] ? Math.log10(r[1]) - 5 : 0;
-  const wq = c != null ? c - pr.criticaMedia : 0, wh = c != null ? 1 : 0;
+  const r = notaImdb(it), c = notaCritica(it), vm = pr.votosMedia ?? 0;
+  // si falta IMDb o las webs, la otra hace de las dos (antes, un estreno sin IMDb perdía la mitad de lo que dice la crítica)
+  let q = r ? r[0] - pr.imdbMedia : c != null ? c - pr.criticaMedia : 0;
+  const h = r || c != null ? 1 : 0;
+  // votos en IMDb: lo reciente aún no ha tenido tiempo de juntarlos, así que no cuenta como «poco conocida»
+  let v = r && r[1] ? Math.log10(r[1]) - 5 : vm;
+  if (esReciente(it)) v = Math.max(v, vm);
+  const wq = c != null ? c - pr.criticaMedia : r ? r[0] - pr.imdbMedia : 0, wh = h;
   return [1, f.g, f.d, f.e, f.c, q, h, v * h, wq, wh, f.a];
 }
 // perfil sin una película (para entrenar sin que cada una «se vea» a sí misma)
@@ -543,6 +574,7 @@ function entrenarModelo(pr) {
   const conImdb = pr.P.filter((p) => notaImdb(p)), conCrit = pr.P.filter((p) => notaCritica(p) != null);
   pr.imdbMedia = conImdb.length ? mean(conImdb.map((p) => notaImdb(p)[0])) : 7;
   pr.criticaMedia = conCrit.length ? mean(conCrit.map(notaCritica)) : 7;
+  pr.votosMedia = conImdb.length ? mean(conImdb.map((p) => notaImdb(p)[1] ? Math.log10(notaImdb(p)[1]) - 5 : 0)) : 0;
   const orden = [...pr.P.map((p) => p.nota)].sort((a, b) => a - b);
   pr.umbral = Math.max(6, orden[Math.floor(orden.length * 0.6)] ?? pr.mu); // «te gusta»: por encima de tu percentil 60
   if (pr.N < 30) { pr.cv = { mae: 1.1, rmse: 1.4 }; return null; } // con pocas notas, pesos fijos
@@ -578,9 +610,6 @@ function entrenarModelo(pr) {
     const pp = sinPelicula(pr, p), f = afinidades(pp, p), rep = reputacion(p, f);
     pr.oofMix.push({ pTu: probTu(pr, clamp(oof[i] + (typeof ajusteTest === "function" ? ajusteTest(p, pp).s : 0), 0, 10), informacion(pp, p, f, rep)), q: calidadCritica(p, rep), l: y[i] >= pr.umbral ? 1 : 0 });
   }
-  // la mitad «crítica y premios», con TUS notas: de las películas con esa calidad según las webs, cuántas te gustaron
-  const paresC = pr.oofMix.filter((x) => x.q != null).map((x) => [x.q - 6.9, x.l]);
-  pr.calibCrit = paresC.length >= 40 ? logistica(paresC) : null;
   pr.calibMix = new Map();
   if (pr.calib) {
     const sig = (d) => 1 / (1 + Math.exp(-(pr.calib.a + pr.calib.b * d)));
@@ -659,11 +688,11 @@ function predict(item) {
   if (r && r[0] < 6) why.push(`El público de IMDb la suspende (${fmt1(r[0])})`);
   if (f.worst && f.worst.adj < -0.35 && f.worst !== f.best) why.push(`Ojo: ${frase(f.worst.key)} te suele costar (media ${fmt1(f.worst.mean)})`);
   if (f.pais && f.pais.adj > 0.35 && f.pais.n >= 5) why.push(`El cine de ${f.pais.key} te suele gustar (media ${fmt1(f.pais.mean)})`);
-  const crit = notaCritica(item);
+  const crit = notaCritica(item), critTxt = notaCriticaBruta(item);
   const webs = ((w) => [(w.fa || item.faNota) && "FilmAffinity", w.lb && "Letterboxd", w.sc && "SensaCine"].filter(Boolean))(item.notasWeb || {});
   const enWebs = webs.length > 1 ? `${webs.slice(0, -1).join(", ")} y ${webs.at(-1)}` : webs[0];
-  if (crit != null && crit >= 7.3) why.push(`${webs.length > 1 ? "La crítica la quiere" : "Muy bien valorada"}: ${fmt1(crit)} ${webs.length > 1 ? "de media " : ""}en ${enWebs}`);
-  if (crit != null && crit < 5.5) why.push(`${webs.length > 1 ? "La crítica no la quiere" : "Mal valorada"}: ${fmt1(crit)} ${webs.length > 1 ? "de media " : ""}en ${enWebs}`);
+  if (crit != null && crit >= 7.3) why.push(`${webs.length > 1 ? "La crítica la quiere" : "Muy bien valorada"}: ${fmt1(critTxt)} ${webs.length > 1 ? "de media " : ""}en ${enWebs}`);
+  if (crit != null && crit < 5.5) why.push(`${webs.length > 1 ? "La crítica no la quiere" : "Mal valorada"}: ${fmt1(critTxt)} ${webs.length > 1 ? "de media " : ""}en ${enWebs}`);
   if (f.dec && f.dec.adj > 0.45) why.push(`Los años ${String(f.dec.key).slice(2)} son una de tus décadas fuertes`);
   if (item.prestigio >= 8.8 && !(r && r[0] >= 8)) why.push("Imprescindible según crítica y público");
   // te dejas llevar por la crítica: su consenso tira de la predicción (casi la mitad), aunque no conozcas al director
@@ -713,13 +742,13 @@ function calidadCritica(item, rep) {
   return (q ?? 7) + 0.5 * ((rep && rep.r) || 0);
 }
 // La mitad «crítica y premios» (0–1): calidad según las webs (FilmAffinity, Letterboxd, SensaCine, Metacritic, TMDb e IMDb)
-// más la reputación (crítica profesional, festivales y premios de la película y de su director). Con tus notas
-// (≥ 40 con datos de la crítica) dice qué parte de las películas así de valoradas te gustaron a TI; si no, 7,8 → ~80 %
+// más la reputación (crítica profesional, festivales y premios de la película y de su director): 7,8 → ~80 %
 function probCritica(item, rep, pr = null) { return probDeCalidad(calidadCritica(item, rep), pr); }
+// Es lo que dice la crítica, igual para todos: NO se ajusta con tu historial (lo que tú haces con la crítica ya lo aprende la
+// mitad «para ti»). Antes se ajustaba con tus notas y, como solo ves películas buenas, una crítica buena daba un 40 %.
 function probDeCalidad(q, pr) {
   if (q == null) return null;
-  const c = pr && pr.calibCrit;
-  return c ? 1 / (1 + Math.exp(-(c.a + c.b * (q - 6.9)))) : 1 / (1 + Math.exp(-1.6 * (q - 6.9)));
+  return 1 / (1 + Math.exp(-1.6 * (q - 6.9)));
 }
 const logit = (x) => { const p = clamp(x, 0.01, 0.99); return Math.log(p / (1 - p)); };
 // El % final: las dos mitades con el peso de Personalizar (mitad y mitad por defecto) y, con tus notas, ajustado para
