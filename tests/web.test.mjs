@@ -790,7 +790,20 @@ await prueba("Compañías: directorio con tus compañías y página de una produ
       : [];
     return r.fulfill({ json: { results: { bindings: B } } });
   });
-  await ir(p, "#/companias");
+  // Propuestas del directorio (A, B y C) mientras el usuario elige
+  await ir(p, "#/companias?v=a");
+  await p.waitForSelector(".cd-lg", { timeout: 8000 });
+  const nTodas = await p.$$eval(".cd-lg", (L) => L.length);
+  await p.click('[data-cdg="prodES"]');
+  const nEs = await p.$$eval(".cd-lg", (L) => L.length);
+  assert.ok(nEs > 0 && nEs < nTodas, "el filtro por grupo deja solo ese grupo");
+  await ir(p, "#/companias?v=b");
+  await p.waitForSelector("#cdOrden", { timeout: 8000 });
+  assert.ok(await p.$(".cd-ficha"), "B: fichas del escaparate");
+  await ir(p, "#/companias?v=c");
+  await p.waitForSelector(".cd-fam", { timeout: 8000 });
+  assert.ok(await p.$(".cd-hito"), "C: línea del tiempo");
+  await ir(p, "#/companias?v=actual");
   await p.waitForSelector(".cpd-rej .cpd", { timeout: 8000 });
   await p.waitForFunction(() => /Apaches Entertainment/.test((document.querySelector("#cpTus") || {}).textContent || ""), null, { timeout: 8000 });
   assert.match(await p.textContent("#cpTus"), /Quién te las trajo a España.*Warner Bros Entertainment España/s, "distribuidoras en España del ICAA");
