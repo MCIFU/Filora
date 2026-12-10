@@ -544,11 +544,11 @@ await prueba("Colección: panel lateral con Películas y Series, filtros y busca
   await p.waitForSelector(".col-pest a.on", { timeout: 8000 });
   assert.match(await p.textContent(".col-pest a.on"), /Películas\s*2/);
   assert.equal(await p.$$eval("#collRes .pcard", (x) => x.length), 2);
-  await p.check('[data-g="Terror"]');
+  await p.selectOption("#fgenero", "Terror");
   assert.equal(await p.$$eval("#collRes .pcard", (x) => x.length), 1);
   await p.click('[data-quita="g"]');
   assert.equal(await p.$$eval("#collRes .pcard", (x) => x.length), 2);
-  await p.evaluate(() => { const r = document.querySelector("#fmin"); r.value = "8"; r.dispatchEvent(new Event("input")); });
+  await p.selectOption("#fmin", "8");
   assert.equal(await p.$$eval("#collRes .pcard", (x) => x.length), 1, "nota final mínima");
   await p.click('.col-pest a[href="#/coleccion?t=series"]');
   await p.waitForSelector('[data-serie="s1"]', { timeout: 8000 });
@@ -1144,10 +1144,10 @@ await prueba("Colección: temas, transcurre en, basada en, productora, distribui
     return r.fulfill({ json: { results: { bindings: B } } });
   });
   await ir(p, "#/coleccion?ver=vistas");
-  await p.waitForSelector("[data-tema]", { timeout: 10000 });
-  const temas = await p.$$eval("[data-tema]", (x) => x.map((y) => y.dataset.tema));
+  await p.waitForSelector("#ftema", { timeout: 10000 });
+  const temas = await p.$$eval("#ftema option", (x) => x.map((y) => y.value).filter(Boolean));
   assert.deepEqual(temas.sort(), ["Catástrofes", "Orfanato", "Tsunami"], "los géneros amplios (dramática, terror) no son temas");
-  await p.check('[data-tema="Orfanato"]');
+  await p.selectOption("#ftema", "Orfanato");
   assert.equal(await p.$$eval("#collRes .pcard", (x) => x.length), 1);
   assert.match(await p.textContent("#collRes"), /El orfanato/);
   await p.click('[data-quita="tema"]');

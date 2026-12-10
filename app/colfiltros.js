@@ -31,11 +31,10 @@ function dineroSelectHTML(c) {
   const paises = new Map();
   for (const p of P) for (const [n, v] of Object.entries((p.taquilla || {}).paises || {})) if (v > 0) paises.set(n, (paises.get(n) || 0) + 1);
   const L = [...paises].map(([n, k]) => [n, typeof paisEs === "function" ? paisEs(n) : n, k]).sort((a, b) => (a[1] === "España" ? -1 : b[1] === "España" ? 1 : b[2] - a[2] || a[1].localeCompare(b[1], "es")));
-  if (!gen.length && !L.length) return `<p class="cl-nota">Aún no hay taquilla en tu colección: se completa sola al abrir cada película o con «Completar».</p>`;
-  return `<select class="select" id="fdinero" aria-label="Recaudación"><option value="">Sin ordenar por dinero</option>
+  if (!gen.length && !L.length) return `<select class="select" id="fdinero" disabled title="Se completa sola al abrir cada película"><option value="">Sin datos todavía</option></select>`;
+  return `<select class="select" id="fdinero" title="Ordena de más a menos y las carátulas enseñan esa cifra en vez de la nota"><option value="">Ninguna</option>
     ${gen.map(([k, l, tip, n]) => `<option value="${k}" title="${esc(tip)}" ${c.dinero === k ? "selected" : ""}>${esc(l)} (${n})</option>`).join("")}
-    ${L.length ? `<optgroup label="Por países (Box Office Mojo)">${L.map(([n, es, k]) => `<option value="pais:${esc(n)}" ${c.dinero === "pais:" + n ? "selected" : ""}>${esc(es)} (${k})</option>`).join("")}</optgroup>` : ""}</select>
-    <p class="cl-nota">Ordena de más a menos y las carátulas enseñan esa cifra en vez de la nota.</p>`;
+    ${L.length ? `<optgroup label="Por países (Box Office Mojo)">${L.map(([n, es, k]) => `<option value="pais:${esc(n)}" ${c.dinero === "pais:" + n ? "selected" : ""}>${esc(es)} (${k})</option>`).join("")}</optgroup>` : ""}</select>`;
 }
 
 // ---------------------------------------------------------------- clasificación de Wikidata
@@ -167,35 +166,24 @@ function pintarClasif(v, c, otra, draw) {
   if (!box) return;
   const pinta = () => {
     const D = CLF.datos;
-    if (!D.conWd) { box.innerHTML = `<p class="cl-nota">Temas, productoras y distribuidoras salen de Wikidata: ninguna película tiene aún su ficha (se completa sola).</p>`; return; }
-    const chk = ([t, n]) => `<label class="cl-check" data-tnom="${esc(normT(t))}"><input type="checkbox" data-tema="${esc(t)}" ${c.temas.includes(t) ? "checked" : ""}><span>${esc(t)}</span><small>${n}</small></label>`;
-    const T = D.temas, vis = T.filter(([t], i) => i < 12 || c.temas.includes(t)), resto = T.filter((x) => !vis.includes(x));
-    const sel = (id, L, val, txt, todos) => `<select class="select" id="${id}"><option value="">${todos}</option>${L.map(([k, n]) => `<option value="${esc(k)}" ${val === k ? "selected" : ""}>${esc(txt(k))} (${n})</option>`).join("")}</select>`;
-    box.innerHTML = `
-      ${T.length ? `<div class="cl-grupo cl-temas"><h4>Temas</h4><label class="search cl-tbusca">${icon("search")}<input class="input" id="ftemaq" placeholder="Buscar tema (zombis, Nueva York…)" autocomplete="off"></label>
-        <div id="clTemasL">${vis.map(chk).join("")}${resto.length ? `<details class="cl-mas" id="clTemasMas"><summary>${resto.length} más</summary>${resto.map(chk).join("")}</details>` : ""}</div>
-        <p class="cl-nota" id="clTemasNada" hidden>Ningún tema con ese nombre.</p></div>` : ""}
-      ${D.lugares.length ? `<div class="cl-grupo"><h4>Transcurre en</h4>${sel("flugar", D.lugares, c.lugar, (k) => k, "Cualquier sitio")}</div>` : ""}
-      ${D.basada.length ? `<div class="cl-grupo"><h4>Basada en</h4>${sel("fbasada", D.basada, c.basada, (k) => (k === "_orig" ? "Guion original" : mayus(k)), "Cualquiera")}</div>` : ""}
-      ${D.prod.length ? `<div class="cl-grupo"><h4>Productora</h4>${sel("fprod", D.prod, c.prod, empNombre, "Todas")}</div>` : ""}
-      ${D.dist.length ? `<div class="cl-grupo"><h4>Distribuidora</h4>${sel("fdist", D.dist, c.dist, empNombre, "Todas")}</div>` : ""}
-      <p class="cl-nota">De ${D.conWd} ${D.conWd === 1 ? "película" : "películas"} con ficha en Wikidata${S.db.peliculas.some((p) => p.espana) ? " y el catálogo del ICAA" : ""}.</p>`;
-    $$("[data-tema]", box).forEach((cb) => (cb.onchange = () => { const t = cb.dataset.tema, i = c.temas.indexOf(t); if (cb.checked && i < 0) c.temas.push(t); if (!cb.checked && i >= 0) c.temas.splice(i, 1); otra(); }));
-    const tq = box.querySelector("#ftemaq");
-    if (tq) tq.oninput = () => {
-      const q = normT(tq.value); let n = 0;
-      $$("[data-tnom]", box).forEach((l) => { const si = !q || l.dataset.tnom.includes(q); l.hidden = !si; n += si; });
-      const mas = box.querySelector("#clTemasMas"); if (mas && q) mas.open = true;
-      box.querySelector("#clTemasNada").hidden = !!n;
-    };
+    if (!D.conWd) { box.innerHTML = ""; return; }
+    const campo = (txt, id, L, val, nom, todos, ancho) => !L.length ? "" : `<label class="cl-f${ancho ? " cl-ancho" : ""}"><span>${txt}</span><select class="select" id="${id}"><option value="">${todos}</option>${L.map(([k, n]) => `<option value="${esc(k)}" ${val === k ? "selected" : ""}>${esc(nom(k))} (${n})</option>`).join("")}</select></label>`;
+    const nada = (k) => k;
+    box.innerHTML = campo("Tema", "ftema", D.temas, c.temas[0] || "", nada, "Todos", true)
+      + campo("Lugar", "flugar", D.lugares, c.lugar, nada, "Cualquiera", !D.basada.length) // si va sola, a todo el ancho
+      + campo("Basada en", "fbasada", D.basada, c.basada, (k) => (k === "_orig" ? "Guion original" : mayus(k)), "Cualquiera", !D.lugares.length)
+      + campo("Productora", "fprod", D.prod, c.prod, empNombre, "Todas", true)
+      + campo("Distribuidora", "fdist", D.dist, c.dist, empNombre, "Todas", true);
+    const ft = box.querySelector("#ftema");
+    if (ft) ft.onchange = () => { c.temas = ft.value ? [ft.value] : []; otra(); };
     for (const [id, k] of [["flugar", "lugar"], ["fbasada", "basada"], ["fprod", "prod"], ["fdist", "dist"]]) { const s = box.querySelector("#" + id); if (s) s.onchange = () => { c[k] = s.value; otra(); }; }
   };
   if (CLF.datos && CLF.n === S.db.peliculas.filter((p) => /^Q\d+$/.test((p.ids || {}).wikidata || "")).length) { CLF.datos = clasificar(CLF.raw); pinta(); return; }
-  box.innerHTML = `<div class="cl-grupo"><h4>Temas, productoras y distribuidoras</h4><p class="cl-nota"><span class="bobina"></span> Cargando de Wikidata…</p></div>`;
+  box.innerHTML = `<p class="cl-cargando cl-ancho"><span class="bobina"></span>Cargando temas y compañías…</p>`;
   cargarClasif().then((r) => {
     CLF.raw = r; CLF.datos = clasificar(r);
     if (!box.isConnected) return;
     pinta();
     if (clasifActiva(c)) draw();
-  }).catch(() => { if (box.isConnected) box.innerHTML = `<p class="cl-nota">No se han podido cargar los temas de Wikidata. Vuelve a entrar en un rato.</p>`; });
+  }).catch(() => { if (box.isConnected) box.innerHTML = `<p class="cl-cargando cl-ancho">Sin temas ni compañías: Wikidata no ha respondido.</p>`; });
 }

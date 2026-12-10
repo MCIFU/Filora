@@ -116,7 +116,11 @@ VIEWS.coleccion = (v, qs) => {
   const opAnios = () => [...aC].filter(([a]) => !c.decade || Math.floor(a / 10) * 10 === +c.decade).sort((a, b) => b[0] - a[0]).map(([a, n]) => `<option value="${a}" ${String(c.anio) === String(a) ? "selected" : ""}>${a} (${n})</option>`).join("");
   const sel = series ? c.tipos : c.generos;
   const generos = [...gC].sort((a, b) => b[1] - a[1]);
-  const checkG = ([g, n]) => `<label class="cl-check"><input type="checkbox" data-g="${esc(g)}" ${sel.includes(g) ? "checked" : ""}><span>${esc(g)}</span><small>${n}</small></label>`;
+  // panel compacto (dic-2026, petición del usuario): cada filtro es un desplegable con su nombre encima, como País
+  const opt = (val, txt, on) => `<option value="${esc(val)}" ${on ? "selected" : ""}>${esc(txt)}</option>`;
+  const campo = (txt, id, ops, ancho) => `<label class="cl-f${ancho ? " cl-ancho" : ""}"><span>${txt}</span><select class="select" id="${id}">${ops}</select></label>`;
+  const NOTAS_MIN = [...new Set([9, 8.5, 8, 7.5, 7, 6.5, 6, 5, ...(c.min ? [+c.min] : [])])].sort((a, b) => b - a);
+  const opMin = opt("", "Cualquiera", !c.min) + NOTAS_MIN.map((n) => opt(n, `Desde ${fmt1(n)}`, +c.min === n)).join("");
   const ordenes = series ? [["nota", "Mejor nota"], ["peor", "Peor nota"], ["nuevo", "Más recientes"], ["viejo", "Más antiguas"], ["titulo", "Título A–Z"]]
     : [["nota", "Mejor nota final"], ["peor", "Peor nota final"], ["tunota", "Mejor nota tuya"], ["nuevo", "Más recientes"], ["viejo", "Más antiguas"], ["titulo", "Título A–Z"], ["duracion", "Más largas"], ["taquilla", "Mayor recaudación"], ["registro", "Últimas registradas"]];
   v.innerHTML = `
@@ -125,18 +129,17 @@ VIEWS.coleccion = (v, qs) => {
     <aside class="col-lado">
       <nav class="col-pest"><a class="${series ? "" : "on"}" href="#/coleccion">${icon("film")}Películas <small>${S.db.peliculas.length}</small></a><a class="${series ? "on" : ""}" href="#/coleccion?t=series">${icon("tv")}Series <small>${S.db.series.length}</small></a></nav>
       <details class="col-filtros" ${matchMedia("(min-width: 861px)").matches ? "open" : ""}><summary>${icon("spark")}Filtros<span id="nFiltros"></span></summary>
-        <div class="cl-grupo"><h4>${series ? "Tipo" : "Género"}</h4>${generos.slice(0, 8).map(checkG).join("")}
-          ${generos.length > 8 ? `<details class="cl-mas"><summary>${generos.length - 8} más</summary>${generos.slice(8).map(checkG).join("")}</details>` : ""}</div>
-        <div class="cl-grupo"><h4>${series ? "Nota mínima" : "Nota final mínima"} <b id="minV">${c.min ? `desde ${fmt1(c.min)}` : "cualquiera"}</b></h4>
-          <input type="range" id="fmin" min="0" max="10" step="0.5" value="${c.min || 0}" aria-label="Nota mínima"><div class="cl-ndx"><span>0</span><span>5</span><span>10</span></div></div>
-        ${!series ? `<div class="cl-grupo"><h4>Década</h4><div class="cl-decadas">${[...dC].sort((a, b) => a[0] - b[0]).map(([d, n]) => `<button class="${String(c.decade) === String(d) ? "on" : ""}" data-dec="${d}" title="${n} películas">${String(d).slice(2)}s</button>`).join("")}</div>
-          <div class="cl-anios"><label><span>Año</span><select class="select" id="fanio"><option value="">Todos</option>${opAnios()}</select></label>
-            <label><span>La viste en</span><select class="select" id="fvisto"><option value="">Cualquiera</option>${[...vC].sort((a, b) => b[0] - a[0]).map(([a, n]) => `<option value="${a}" ${String(c.visto) === String(a) ? "selected" : ""}>${a} (${n})</option>`).join("")}</select></label></div></div>` : ""}
-        <div class="cl-grupo"><h4>País</h4><select class="select" id="fcountry"><option value="">Todos</option>${[...cC].sort((a, b) => b[1] - a[1]).map(([k, n]) => `<option value="${esc(k)}" ${c.country === k ? "selected" : ""}>${esc(k)} (${n})</option>`).join("")}</select></div>
-        ${!series ? `<label class="cl-check cl-fav"><input type="checkbox" id="ffav" ${c.fav ? "checked" : ""}><span>Solo favoritas ★</span></label><label class="cl-check cl-fav"><input type="checkbox" id="ftaq" ${c.taq ? "checked" : ""}><span>Solo taquillazos</span></label>` : ""}
-        ${!series && typeof dineroSelectHTML === "function" ? `<div class="cl-grupo cl-dinero"><h4>Recaudación</h4>${dineroSelectHTML(c)}</div>` : ""}
-        ${!series ? `<div id="clExtra"></div>` : ""}
+        <div class="cl-rej">
+          ${campo(series ? "Tipo" : "Género", "fgenero", opt("", "Todos", !sel.length) + generos.map(([g, n]) => opt(g, `${g} (${n})`, sel[0] === g)).join(""), true)}
+          ${!series ? campo("Década", "fdec", opt("", "Todas", !c.decade) + [...dC].sort((a, b) => b[0] - a[0]).map(([d, n]) => opt(d, `${d}s (${n})`, String(c.decade) === String(d))).join("")) + campo("Año", "fanio", `<option value="">Todos</option>${opAnios()}`) : ""}
+          ${campo(series ? "Nota mínima" : "Nota final mín.", "fmin", opMin)}
+          ${!series ? campo("La viste en", "fvisto", opt("", "Cualquiera", !c.visto) + [...vC].sort((a, b) => b[0] - a[0]).map(([a, n]) => opt(a, `${a} (${n})`, String(c.visto) === String(a))).join("")) : ""}
+          ${campo("País", "fcountry", opt("", "Todos", !c.country) + [...cC].sort((a, b) => b[1] - a[1]).map(([k, n]) => opt(k, `${k} (${n})`, c.country === k)).join(""), true)}
+          ${!series && typeof dineroSelectHTML === "function" ? `<label class="cl-f cl-ancho"><span>Recaudación</span>${dineroSelectHTML(c)}</label>` : ""}
+          ${!series ? `<div id="clExtra" class="cl-sub"></div>` : ""}
+        </div>
         ${!series && typeof premioFiltroHTML === "function" ? premioFiltroHTML() : ""}
+        ${!series ? `<div class="cl-checks"><label><input type="checkbox" id="ffav" ${c.fav ? "checked" : ""}>Favoritas ★</label><label><input type="checkbox" id="ftaq" ${c.taq ? "checked" : ""}>Taquillazos</label></div>` : ""}
         <button class="btn btn-sm btn-ghost" id="fclear">Quitar filtros</button>
       </details>
     </aside>
@@ -178,26 +181,26 @@ VIEWS.coleccion = (v, qs) => {
     }
     $$("[data-quita]", v).forEach((b) => (b.onclick = () => {
       const k = b.dataset.quita;
-      if (k === "g") { const i = sel.indexOf(b.dataset.v); if (i >= 0) sel.splice(i, 1); const cb = v.querySelector(`[data-g="${CSS.escape(b.dataset.v)}"]`); if (cb) cb.checked = false; }
-      else if (k === "min") { c.min = 0; $("#fmin").value = 0; $("#minV").textContent = "cualquiera"; }
+      if (k === "g") { const i = sel.indexOf(b.dataset.v); if (i >= 0) sel.splice(i, 1); $("#fgenero").value = sel[0] || ""; }
+      else if (k === "min") { c.min = 0; $("#fmin").value = ""; }
       else if (k === "fav") { c.fav = false; $("#ffav").checked = false; }
       else if (k === "taq") { c.taq = false; $("#ftaq").checked = false; }
-      else if (k === "tema") { const i = c.temas.indexOf(b.dataset.v); if (i >= 0) c.temas.splice(i, 1); const cb = v.querySelector(`[data-tema="${CSS.escape(b.dataset.v)}"]`); if (cb) cb.checked = false; }
+      else if (k === "tema") { const i = c.temas.indexOf(b.dataset.v); if (i >= 0) c.temas.splice(i, 1); const ft = $("#ftema"); if (ft) ft.value = c.temas[0] || ""; }
       else if (["lugar", "basada", "prod", "dist", "dinero"].includes(k)) { c[k] = ""; const s2 = $({ lugar: "#flugar", basada: "#fbasada", prod: "#fprod", dist: "#fdist", dinero: "#fdinero" }[k]); if (s2) s2.value = ""; }
-      else { c[k] = ""; if (k === "country") $("#fcountry").value = ""; if (k === "decade") { $$("[data-dec]", v).forEach((x) => x.classList.remove("on")); $("#fanio").innerHTML = `<option value="">Todos</option>${opAnios()}`; } if (k === "anio") $("#fanio").value = ""; if (k === "visto") $("#fvisto").value = ""; }
+      else { c[k] = ""; if (k === "country") $("#fcountry").value = ""; if (k === "decade") { $("#fdec").value = ""; $("#fanio").innerHTML = `<option value="">Todos</option>${opAnios()}`; } if (k === "anio") $("#fanio").value = ""; if (k === "visto") $("#fvisto").value = ""; }
       draw();
     }));
   };
   const otra = () => { c.limit = 120; draw(); };
   let t;
   $("#fq").oninput = (e) => { clearTimeout(t); t = setTimeout(() => { c.q = e.target.value; otra(); }, 120); };
-  $$("[data-g]", v).forEach((cb) => (cb.onchange = () => { const g = cb.dataset.g, i = sel.indexOf(g); if (cb.checked && i < 0) sel.push(g); if (!cb.checked && i >= 0) sel.splice(i, 1); otra(); }));
-  $("#fmin").oninput = (e) => { c.min = +e.target.value; $("#minV").textContent = c.min ? `desde ${fmt1(c.min)}` : "cualquiera"; otra(); };
+  $("#fgenero").onchange = (e) => { sel.splice(0, sel.length, ...(e.target.value ? [e.target.value] : [])); otra(); };
+  $("#fmin").onchange = (e) => { c.min = +e.target.value || 0; otra(); };
   $("#fcountry").onchange = (e) => { c.country = e.target.value; otra(); };
   $("#fsort").onchange = (e) => { c.sort = e.target.value; if (!series) saveUI(); otra(); };
-  $$("[data-dec]", v).forEach((b) => (b.onclick = () => { c.decade = String(c.decade) === b.dataset.dec ? "" : b.dataset.dec; $$("[data-dec]", v).forEach((x) => x.classList.toggle("on", String(c.decade) === x.dataset.dec));
-    if (c.anio && c.decade && Math.floor(+c.anio / 10) * 10 !== +c.decade) c.anio = ""; const fa = $("#fanio"); if (fa) fa.innerHTML = `<option value="">Todos</option>${opAnios()}`; otra(); }));
-  const fan = $("#fanio"); if (fan) fan.onchange = () => { c.anio = fan.value; if (c.anio && c.decade && Math.floor(+c.anio / 10) * 10 !== +c.decade) { c.decade = ""; $$("[data-dec]", v).forEach((x) => x.classList.remove("on")); } otra(); };
+  const fde = $("#fdec"); if (fde) fde.onchange = () => { c.decade = fde.value;
+    if (c.anio && c.decade && Math.floor(+c.anio / 10) * 10 !== +c.decade) c.anio = ""; const fa = $("#fanio"); if (fa) fa.innerHTML = `<option value="">Todos</option>${opAnios()}`; otra(); };
+  const fan = $("#fanio"); if (fan) fan.onchange = () => { c.anio = fan.value; if (c.anio && c.decade && Math.floor(+c.anio / 10) * 10 !== +c.decade) { c.decade = ""; $("#fdec").value = ""; } otra(); };
   const fvi = $("#fvisto"); if (fvi) fvi.onchange = () => { c.visto = fvi.value; otra(); };
   const fav = $("#ffav"); if (fav) fav.onchange = () => { c.fav = fav.checked; otra(); };
   const taq = $("#ftaq"); if (taq) taq.onchange = () => { c.taq = taq.checked; otra(); };
