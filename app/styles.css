@@ -4032,22 +4032,22 @@ html.sin-mayus .vp-t, html.sin-mayus .vp-top b { text-transform: none; }
    ============================================================ */
 .fdr-tabs { display: none; }
 @media (min-width: 761px) {
-  .sheet.fd-sheet:has(.fd-rapida) { width: min(1260px, calc(100vw - 168px)); max-height: calc(100vh - 32px); }
+  .sheet.fd-sheet:has(.fd-rapida) { width: min(1380px, calc(100vw - 168px)); max-height: calc(100vh - 28px); }
   .fd-rapida { padding: 12px 26px 20px; }
   .fd-rapida .fd-top { margin-bottom: 8px; min-height: 36px; }
-  .fd-rapida .fdr-grid { grid-template-columns: 216px minmax(0, 1fr) minmax(280px, 330px); gap: 26px; }
+  .fd-rapida .fdr-grid { grid-template-columns: 262px minmax(0, 1fr) minmax(290px, 330px); gap: 28px; }
   .fd-rapida .mt { display: contents; }
   .fd-rapida .fdc-izq { top: 0; }
   .fd-rapida .fd-cartel-img { box-shadow: 0 22px 40px -24px var(--sombra); }
   .fd-rapida .fd-t { font-size: clamp(24px, 2.3vw, 36px); }
   .fd-rapida .fd-creditos { margin-top: 10px; }
-  .fd-rapida .fd-creditos dd { font-size: 17px; }
+  .fd-rapida .fd-creditos dd { font-size: 17.5px; }
   .fd-rapida .fd-cifras { margin-top: 12px; padding-top: 12px; }
   .fd-rapida .fd-cifra .score.lg { height: 54px; font-size: 32px; }
   .fd-rapida .sub { margin: 16px 0 8px; }
   .fd-rapida .dv > .sub { margin-top: 14px; }
   .fd-rapida .fd-notas { margin-top: 10px; }
-  .fd-rapida .sinopsis { font-size: 14.5px; line-height: 1.5; }
+  .fd-rapida .sinopsis { font-size: 15.5px; line-height: 1.55; }
   .fd-rapida .fx-reparto { grid-auto-columns: 84px; gap: 10px; padding-bottom: 6px; }
   .fd-rapida .fx-reparto .pe-foto { width: 84px; height: 110px; margin-bottom: 4px; }
   .fd-rapida .fx-reparto .pe-n { font-size: 12.5px; }
@@ -4125,12 +4125,13 @@ html.sin-mayus .vp-t, html.sin-mayus .vp-top b { text-transform: none; }
 
 @media (min-width: 761px) {
   /* las flechas ‹ › de la ficha, fuera de la ficha (ahora más ancha) */
-  .fd-nav { padding: 0 max(10px, calc(50vw - min(630px, 50vw - 84px) - 64px)); }
+  .fd-nav { padding: 0 max(10px, calc(50vw - min(690px, 50vw - 84px) - 64px)); }
+  html:has(.fd-rapida.sin-lado) .fd-nav { padding: 0 max(10px, calc(50vw - min(540px, 50vw - 84px) - 64px)); }
 }
 @media (min-width: 761px) and (max-height: 820px) {
   /* pantallas bajas (1366 × 768): un poco más apretada para que siga cabiendo */
   .fd-rapida { padding-top: 8px; padding-bottom: 14px; }
-  .fd-rapida .fdr-grid { grid-template-columns: 188px minmax(0, 1fr) minmax(270px, 310px); }
+  .fd-rapida .fdr-grid { grid-template-columns: 226px minmax(0, 1fr) minmax(280px, 330px); gap: 26px; }
   .fd-rapida .fd-t { font-size: clamp(22px, 2vw, 30px); }
   .fd-rapida .fd-cifras { margin-top: 8px; padding-top: 8px; }
   .fd-rapida .fd-cifra .score.lg { height: 46px; font-size: 27px; }
@@ -4142,4 +4143,51 @@ html.sin-mayus .vp-t, html.sin-mayus .vp-top b { text-transform: none; }
   .fd-rapida .fx-reparto .pe-foto { width: 74px; height: 96px; }
   .fd-rapida .fx-rep-b { top: 30px; }
   .fd-rapida .fd-parecidas { gap: 8px 6px; }
+}
+
+/* ============================================================
+   Ficha rápida 3 (dic-2026, petición del usuario): cartel y ventana más grandes, letra más legible,
+   notas bien centradas, % de «Si te gustó esta» que se lea y las no vistas sin huecos
+   ============================================================ */
+/* las notas: cifras proporcionales (con tabulares, el «1» de un 10 deja un hueco a la izquierda y parece descentrado) */
+.score { font-variant-numeric: proportional-nums; }
+.fd-cifra .score.lg { padding: 0 14px; min-width: 70px; }
+.fd-cifra .score:not(.lg) { min-width: 56px; }
+/* el % «Para ti» con su anillo AL LADO (como hijo de .fd-cifra cogía display: grid y se apilaba) */
+.fd-cifra > .match { display: inline-flex; align-items: center; gap: 8px; line-height: 1; }
+.fd-cifra.pe-pred { margin-top: 0; }
+.fd-cifra b { text-wrap: balance; }
+/* el % de las recomendaciones: claro sobre oscuro, grande */
+.rm-pct { font-size: 15px; padding: 4px 7px 3px; color: color-mix(in srgb, #5be39a calc(var(--p) * 1%), #ff9b80); background: rgba(14, 11, 34, .9); box-shadow: 0 2px 8px rgba(0, 0, 0, .35); }
+@media (min-width: 761px) {
+  .fd-rapida .fd-cifras { flex-wrap: nowrap; gap: 14px 18px; }
+  .fd-rapida .fd-cifra { flex: 0 1 auto; min-width: 0; gap: 9px; }
+  .fd-rapida .fd-cifra > span { max-width: 12ch; min-width: 0; }
+  .fd-rapida .fd-cifra small { font-size: 13px; white-space: normal; }
+  .fd-rapida .fd-cifra b { font-size: 14.5px; }
+  .fd-rapida .fd-porques { font-size: 14px; }
+  .fd-rapida .fd-parecidas { gap: 12px 10px; }
+  .fd-rapida .fd-parecidas .rm-t { font-size: 13px; }
+  .fd-rapida .fd-parecidas .rm-pct { right: 4px; top: 4px; padding: 4px 6px 3px; font-size: 14px; }
+  .fd-rapida .fdc-lado .sub { font-size: 16px; }
+  .fd-rapida .fdc-lado .tq-c small { font-size: 12px; }
+  .fd-rapida .fdc-lado .tq-c b { font-size: 18px; }
+  .fd-rapida .fdc-lado .tq-c span { font-size: 12px; }
+  /* el sello «Taquillazo» encima del total, sin pisar «en todo el mundo» */
+  .fd-rapida .fdc-lado .tq-sello { position: static; justify-self: start; margin: 2px 0 2px 2px; transform: rotate(-3deg); }
+  /* «También en»: solo los logotipos, en una fila */
+  .fd-rapida .fd-tambien .ext { font-size: 0; gap: 0; padding: 0; width: 32px; justify-content: center; }
+  .fd-rapida .fd-tambien .links { gap: 4px; }
+  /* sin nada en la columna de la derecha: dos columnas y la ventana más estrecha */
+  .sheet.fd-sheet:has(.fd-rapida.sin-lado) { width: min(1080px, calc(100vw - 168px)); }
+  .fd-rapida.sin-lado .fdr-grid { grid-template-columns: 262px minmax(0, 1fr); }
+  .fd-rapida.sin-lado .fdc-lado { display: none; }
+  .fd-rapida .fd-tambien > span { flex-basis: 100%; }
+}
+@media (min-width: 761px) and (max-height: 820px) {
+  .fd-rapida .fd-cifra .score.lg { min-width: 60px; padding: 0 12px; }
+  .fd-rapida .sinopsis { font-size: 14.5px; line-height: 1.5; }
+  .fd-rapida .fdr-grid { grid-template-columns: 226px minmax(0, 1fr) minmax(270px, 300px); gap: 24px; }
+  .fd-rapida .fd-puesto { margin-top: 6px; }
+  .fd-rapida .fd-notas { margin-top: 8px; }
 }

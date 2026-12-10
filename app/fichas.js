@@ -226,6 +226,10 @@ function ajustarRapida(root) {
       const vacio = !m || (!m.querySelector("img, .pe-pers, .dv-logos, .dv-nada, .tq2, .pr2, .rm, a[href]") && !m.textContent.trim());
       if (b.hidden !== vacio) b.hidden = vacio;
     }
+    // sin taquilla, premios ni parecidas (un estreno, por ejemplo), la columna de la derecha sobra: dos columnas y más estrecha
+    const lado = root.querySelector(".fdc-lado");
+    const sinLado = !lado || (!lado.querySelector("img, .tq2, .pr2, .rm, .ep-res, svg") && !lado.textContent.trim());
+    if (root.classList.contains("sin-lado") !== sinLado) root.classList.toggle("sin-lado", sinLado);
   }
   for (const r of root.querySelectorAll(".fx-reparto")) { tiraReparto(r); if (r.dataset.imdb && !r.dataset.pj) completarPersonajes(r, r.dataset.imdb, { serie: r.dataset.serie === "1" }); }
   const g = root.querySelector("#pgrRej[data-imdb]:not([data-pj])");
@@ -353,6 +357,7 @@ function editarNotaRapida(p, box) {
 function parecidasNoVistas(p, n = 8) {
   if (!Array.isArray(S.cat) || !S.cat.length || typeof seenSet !== "function") return [];
   const seen = seenSet(), desc = descartadas(), dirs = splitDir(p.director), G = new Set(p.generos || []), pais = String(p.pais || "").split(/,\s*/)[0];
+  const yo = [norm(p.titulo), norm(p.tituloOriginal)].filter(Boolean), mismaPeli = (c) => yo.includes(norm(c.titulo)) || yo.includes(norm(c.tituloOriginal)); // ella misma no
   const sim = (c) => {
     let s = splitDir(c.director).some((d) => dirs.includes(d)) ? 3 : 0;
     const g = c.generos || [], comun = g.filter((x) => G.has(x)).length;
@@ -362,7 +367,7 @@ function parecidasNoVistas(p, n = 8) {
     return s;
   };
   return S.cat.map((c, i) => ({ ...c, _i: i, _s: sim(c) }))
-    .filter((c) => c._s >= 0.5 && !isSeen(c, seen) && !desc.has(norm(c.tituloOriginal)) && !vetada(c))
+    .filter((c) => c._s >= 0.5 && !isSeen(c, seen) && !desc.has(norm(c.tituloOriginal)) && !vetada(c) && !mismaPeli(c))
     .sort((a, b) => b._s - a._s).slice(0, Math.max(30, 4 * n)) // las más parecidas primero; si hay pocas muy parecidas, se completa con las que se le acercan
     .map((c) => ({ ...c, m: predict(c) }))
     .sort((a, b) => b._s + 1.5 * b.m.pct / 100 - (a._s + 1.5 * a.m.pct / 100))
@@ -372,7 +377,8 @@ function parecidasHTML(p) {
   const L = parecidasNoVistas(p);
   if (!L.length) return "";
   const pr = profile(), gusto = p.nota != null && p.nota >= (pr.umbral || 7);
-  return `<div class="sub">${gusto ? "Si te gustó esta" : "Parecidas que no has visto"}</div><div class="rms fd-parecidas">${L.map((r) => recMini(r, false)).join("")}</div>`;
+  const vista = p.nota != null || !!p.id;
+  return `<div class="sub">${gusto ? "Si te gustó esta" : vista ? "Parecidas que no has visto" : "Si te interesa esta"}</div><div class="rms fd-parecidas">${L.map((r) => recMini(r, false)).join("")}</div>`;
 }
 // el porqué del % bajo las cifras: «Para ti 72 % · crítica 81 % · …» y dos motivos más
 const porqueHTML = (m) => (m && m.why && m.why.length ? `<div class="fd-porques">${m.why.slice(0, 3).map((w) => `<span>${esc(w)}</span>`).join("")}</div>` : "");

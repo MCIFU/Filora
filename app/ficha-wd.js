@@ -104,8 +104,8 @@ function paginaProxima(v, f, rapida = false, qs = null) {
     reparto: reparto.length ? `<section><div class="sub">Reparto</div><div class="fx-reparto" data-imdb="${esc((peli.ids || {}).imdb || "")}">${reparto.slice(0, 40).map((n) => `<a class="pe-pers" href="#/persona?n=${encodeURIComponent(n)}"><span class="pe-foto" data-foto-n="${esc(n)}"><b>${esc(n.split(" ").map((w) => w[0]).slice(0, 2).join(""))}</b></span><span class="pe-n">${esc(n)}</span></a>`).join("")}</div></section>` : "",
     trailer: `<section>${trailerHTML(peli)}</section>`, taquilla: "",
     ficha: fdDl([fdCredito("Dirección", dirsP.join(" · ")), fdCredito("Duración", peli.duracion ? durTxt(peli.duracion) : ""),
-      fdCredito("Estreno", fecha ? `${fechaLarga(fecha)} ${fecha.slice(0, 4)}` : peli.anio || ""), fdCredito("País", esc(peli.pais)), fdCredito("Género", esc(peli.generos.join(" · ")))]),
-    enlaces: linksHTML(peli, estrenada), similares: "",
+      fdCredito("Estreno", estrenada ? (f.fecha ? `${fechaLarga(f.fecha)} ${f.fecha.slice(0, 4)}` : peli.anio || "") : ""), fdCredito("País", esc(peli.pais)), fdCredito("Género", esc(peli.generos.join(" · ")))]),
+    enlaces: linksHTML(peli, estrenada), similares: rapida ? parecidasHTML(peli) : "",
   };
   v.innerHTML = rapida ? pintaFicha(B) : `<div class="pg">${pintaFicha(B)}</div>`;
   tintarFichas(v);
@@ -226,6 +226,7 @@ VIEWS.pelicula = async (v, qs, rapida = false) => {
     enlaces: linksHTML(peli, !futura),
     similares: ((L) => (L.length ? `<div class="sub">Otras ${miaS && /mini/i.test(miaS.tipo || "") ? "miniseries" : "series"} que te gustaron</div><div class="strip">${L.map(serieCard).join("")}</div>` : ""))(
       miaS ? (S.db.series || []).filter((x) => x.id !== miaS.id && (x.tipo || "") === (miaS.tipo || "") && !!x.animacion === !!miaS.animacion && x.nota != null).sort((a, b) => (notaFinal(b) ?? b.nota) - (notaFinal(a) ?? a.nota)).slice(0, 8) : []),
+    ...(esSerie || mia || !rapida ? {} : { similares: parecidasHTML(peli) }), // las que no has visto: «Si te interesa esta»
   };
   if (rapida) { v.innerHTML = pintaFicha(B); tintarFichas(v); vigilarRapida($(".fd", v)); }
   else { paginaCompleta(v, { B, e, q, peli, ids, mia, futura, vivo, tab: qs.get("tab") }); vigilarRapida($(".pgc", v)); }
