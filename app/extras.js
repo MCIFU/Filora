@@ -395,7 +395,9 @@ function premiosHTML(lista) {
     return { f, nombre, g: new Set(L.filter((x) => x.g).map((x) => x.n)).size, n: new Set(L.map((x) => x.n)).size };
   }).filter(Boolean).sort((a, b) => b.g - a.g || b.n - a.n);
   if (!grupos.length) return "";
-  return `<div class="sub">Premios</div><div class="premios2">${grupos.map((g) => `<div class="pr2 ${g.g ? "gana" : ""}" title="${g.g ? `${g.g} ${g.g === 1 ? "ganado" : "ganados"} de ${g.n} ${g.n === 1 ? "candidatura" : "candidaturas"}` : `${g.n} ${g.n === 1 ? "candidatura" : "candidaturas"}`}">
+  const g0 = grupos[0], resto = grupos.length - 1;
+  const res = `${g0.nombre}: ${g0.g ? `${g0.g} ${g0.g === 1 ? "ganado" : "ganados"} de ${g0.n}` : `${g0.n} ${g0.n === 1 ? "candidatura" : "candidaturas"}`}${resto ? ` · y ${resto} ${resto === 1 ? "certamen" : "certámenes"} más` : ""}`;
+  return `<div class="sub">Premios</div><div class="premios2" data-res="${esc(res)}">${grupos.map((g) => `<div class="pr2 ${g.g ? "gana" : ""}" title="${g.g ? `${g.g} ${g.g === 1 ? "ganado" : "ganados"} de ${g.n} ${g.n === 1 ? "candidatura" : "candidaturas"}` : `${g.n} ${g.n === 1 ? "candidatura" : "candidaturas"}`}">
     <span class="pi">${estatuilla(g.f)}</span><span class="pr2-t"><b>${g.nombre}</b><small>${g.g ? `${g.g} ${g.g === 1 ? "ganado" : "ganados"} · ` : ""}${g.n} ${g.n === 1 ? "nominación" : "nominaciones"}</small></span></div>`).join("")}</div>`;
 }
 

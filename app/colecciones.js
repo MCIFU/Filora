@@ -239,7 +239,7 @@ function openFilm(id) {
     estado: "", cuenta: "",
     ficha: fdDl([fdCredito("Dirección", dirs.replace(/, /g, " · ")), fdCredito("Duración", durT), fdCredito("Año", p.anio || ""), fdCredito("País", esc(p.pais || "")),
       fdCredito("Género", (p.generos || []).map((g) => `<a href="#/coleccion?genre=${encodeURIComponent(g)}" data-close>${esc(g)}</a>`).join(" · "))]),
-    cifras: `<div class="fd-cifra fd-tu">${scoreBadge(p.nota, "lg")}<span><small>Tu nota</small><b>${veredicto(p.nota)}</b></span></div>
+    cifras: `<div class="fd-cifra fd-tu ${ro() ? "" : "editable"}" ${ro() ? "" : `role="button" tabindex="0" data-tip="Toca para cambiar tu nota"`}>${scoreBadge(p.nota, "lg")}<span><small>Tu nota${ro() ? "" : ` ${icon("edit")}`}</small><b>${veredicto(p.nota)}</b></span></div>
       <div class="fd-cifra" id="fdWebs">${cifraWebs(mw, webs.length)}</div>
       <div class="fd-cifra" id="fdFinal" ${fin != null ? `data-tip="${esc(desgloseFinal(p))}"` : ""}>${cifraFinal(fin)}</div>`,
     puesto: rank ? `<div class="fd-puesto">${rank === 1 ? `<b>Tu favorita</b> de las ${pr.N} que has visto` : `<b>La ${rank}.ª</b> que más te ha gustado de las ${pr.N} que has visto`}</div>` : "",
@@ -256,9 +256,12 @@ function openFilm(id) {
     trailer: `<section id="fTrailer" class="fx-sec">${trailerHTML(p)}</section>`,
     taquilla: `<section id="fTaquilla" class="fx-sec">${taquillaHTML(p)}</section>`,
     enlaces: linksHTML(p, true),
-    similares: similares.length ? `<div class="sub">Del mismo director en tu colección</div><div class="strip">${similares.map((x) => pcard(x)).join("")}</div>` : "",
+    similares: parecidasHTML(p) + (similares.length ? `<div class="sub">Del mismo director en tu colección</div><div class="strip">${similares.map((x) => pcard(x)).join("")}</div>` : ""),
   };
   modal(`<div class="sheet-body fc">${pintaFicha(B)}</div>`, "narrow fc-sheet fd-sheet");
+  const tu = $("#modal .fd-tu.editable");
+  if (tu) { tu.onclick = () => editarNotaRapida(p, tu); tu.onkeydown = (e) => { if ((e.key === "Enter" || e.key === " ") && e.target === tu) { e.preventDefault(); editarNotaRapida(p, tu); } }; }
+  vigilarRapida($("#modal .fd"));
   tintarFichas($("#modal"));
   $("#modal").dataset.film = p.id; // antes de pintar las notas: si no, la ficha aún no cuenta como abierta
   if (typeof cargarExtras === "function") cargarExtras(p);
@@ -583,7 +586,7 @@ function taquillaHTML(p) {
   const cifra = (cls, l, v, pie = "") => (v ? `<div class="tq-c ${cls}"><small>${l}</small><b>${money(v)}</b>${pie ? `<span>${pie}</span>` : ""}</div>` : "");
   const pc = (v) => (tot ? `${Math.round((100 * v) / tot)} %` : "");
   return `<div class="sub">Taquilla${(p.ids || {}).imdb ? ` · <a href="https://www.boxofficemojo.com/title/${p.ids.imdb}/" target="_blank" rel="noopener">Box Office Mojo</a>` : ""}</div>
-    <div class="tq tq2">
+    <div class="tq tq2" data-res="${esc(resTaquilla(p, t))}">
       ${esTaquillazo(p) ? `<span class="tq-sello" title="${p.presupuesto ? `Recaudó ${fmt1(tot / p.presupuesto)} veces su presupuesto` : "Más de 1.000 millones de dólares"}">Taquillazo</span>` : ""}
       ${tot ? `<div class="tq-total"><b class="tq-cifra">${money(tot)}</b><span>en todo el mundo</span></div>` : ""}
       <div class="tq-cifras">
@@ -655,14 +658,17 @@ async function cargarReparto(p) {
 function modal(html, cls = "") {
   const m = $("#modal");
   delete m.dataset.film;
-  m.innerHTML = `<div class="sheet ${cls}"><button class="icon-btn sheet-close" data-close title="Cerrar (Esc)">${icon("x")}</button>${html}</div>`;
+  const ficha = /\bfd-sheet\b/.test(cls);
+  if (!ficha || (m.hidden && Date.now() - FNAV.t > 2000)) FNAV.on = false; // otra ventana, o una ficha abierta sin tocar una lista: no hay lista que recorrer
+  m.innerHTML = `<div class="sheet ${cls}">${ficha ? `<div class="sheet-asa" aria-hidden="true"></div>` : ""}<button class="icon-btn sheet-close" data-close title="Cerrar (Esc)">${icon("x")}</button>${html}</div>${ficha ? navFichaHTML() : ""}`;
   m.hidden = false;
+  if (ficha) hojaDeslizable(m.querySelector(".sheet"));
   document.body.style.overflow = "hidden";
   m.onclick = (e) => { if (e.target === m) closeModal(); };
 }
 const fichaAbierta = (id) => { const m = $("#modal"); return !!m && !m.hidden && m.dataset.film === id; };
 function closeModal() {
-  const m = $("#modal"); m.hidden = true; m.innerHTML = ""; delete m.dataset.film; document.body.style.overflow = "";
+  const m = $("#modal"); m.hidden = true; m.innerHTML = ""; delete m.dataset.film; document.body.style.overflow = ""; FNAV.on = false;
   // la ficha trajo notas nuevas de las webs: la lista de detrás se repinta con la nota final al día
   if (typeof guardarNotas === "function" && guardarNotas.repintar) { guardarNotas.repintar = false; datosCambiados(); }
 }

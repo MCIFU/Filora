@@ -69,7 +69,7 @@ document.addEventListener("click", async (e) => {
   if (d.sdel) { if (!confirm("¿Eliminar esta serie?")) return; await api(`series/${d.sdel}`, { method: "DELETE" }); await refreshDB(); closeModal(); render(); }
 });
 // Atajos de teclado (PC): / buscar · n añadir · Esc cerrar · ? ayuda
-const ATAJOS = [["/", "Buscar películas, personas y tu colección"], ["n", "Añadir una película"], ["c", "Ir a tu colección"], ["p", "Para ti"], ["Esc", "Cerrar la ficha o salir del campo de texto"], ["?", "Ver estos atajos"]];
+const ATAJOS = [["/", "Buscar películas, personas y tu colección"], ["← →", "En la ficha rápida, la película anterior o siguiente de la lista"], ["n", "Añadir una película"], ["c", "Ir a tu colección"], ["p", "Para ti"], ["Esc", "Cerrar la ficha o salir del campo de texto"], ["?", "Ver estos atajos"]];
 document.addEventListener("keydown", (e) => {
   if (e.ctrlKey || e.metaKey || e.altKey) return;
   const el = document.activeElement;
@@ -78,6 +78,8 @@ document.addEventListener("keydown", (e) => {
     if (!$("#modal").hidden) { closeModal(); return; }
     if (typing) { el.blur(); return; }
   }
+  // ficha rápida abierta: ← → pasan a la película anterior/siguiente de la lista desde la que la abriste
+  if (!typing && !$("#modal").hidden && (e.key === "ArrowLeft" || e.key === "ArrowRight") && navFicha(e.key === "ArrowLeft" ? -1 : 1)) { e.preventDefault(); return; }
   if (typing || !$("#modal").hidden) return;
   const ir = (h) => { e.preventDefault(); if (location.hash !== h) location.hash = h; };
   if (e.key === "/") { ir("#/buscar"); setTimeout(() => $("#bq")?.focus(), 80); }

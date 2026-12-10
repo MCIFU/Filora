@@ -78,10 +78,10 @@ const pintaFicha = (B) => `<article class="fd fd-${B.modo}">
       <div class="fdc-der">
         ${B.estado ? `<div class="fd-estado">${B.estado}</div>` : ""}${fdTitulo(B)}${B.etiquetas || ""}
         ${B.ficha}${B.cuenta}
-        <div class="fd-cifras">${B.cifras}</div>${B.puesto || ""}${B.vista ? `<div class="fd-vista">${icon("eye")}${esc(B.vista)}</div>` : ""}
+        <div class="fd-cifras">${B.cifras}</div>${B.porque || ""}${B.puesto || ""}${B.vista ? `<div class="fd-vista">${icon("eye")}${esc(B.vista)}</div>` : ""}
         ${B.notas || ""}
         ${fdResena(B)}
-        ${B.trama}${B.reparto}${B.taquilla}${B.extras}
+        ${B.trama}${B.reparto}${B.modo === "rapida" ? (B.serie ? B.taquilla : "") + masPlegadoHTML(B) : B.taquilla + B.extras}
         <footer class="fdc-pie"><div class="sub">También en</div>${B.enlaces}</footer>
       </div>
     </div>${B.similares}</article>`;
@@ -93,7 +93,7 @@ const B_EXTRAS = `<div id="fExtras" class="extras-ficha"></div>`; // premios
 const B_NOTAS = `<div id="fNotas" class="fd-notas"><div class="dim cargando-mini">Consultando FilmAffinity, IMDb, Letterboxd, SensaCine, Metacritic y TMDb…</div></div>`;
 const B_DONDE = `<section id="fDonde" class="fx-sec dv"></section>`;
 // la afinidad de una película que no has visto, como cifra de la cabecera
-const predCifra = (m) => `${matchTag(m.pct, m.critica)}<span><small class="nivel-txt nivel-${m.nivel.cls}">${m.nivel.txt}</small><b>Para ti</b>${m.why.length ? `<em class="fd-porque">${esc(m.why[0])}</em>` : ""}</span>`;
+const predCifra = (m) => `${matchTag(m.pct, m.critica)}<span><small class="nivel-txt nivel-${m.nivel.cls}">${m.nivel.txt}</small><b>Para ti</b></span>`; // el porqué va debajo de las cifras (porqueHTML)
 // cifras: la nota de las webs (media sobre 10 de FilmAffinity, IMDb, Letterboxd, SensaCine, Metacritic y TMDb) y la nota final
 const cifraWebs = (v, n) => (v == null ? "" : `${scoreBadge(v)}<span><small>Nota de las webs</small><b>de ${n} webs</b></span>`);
 const cifraFinal = (v) => (v == null ? "" : `${scoreBadge(v)}<span><small>Nota final</small><b>tuya + webs</b></span>`);
@@ -131,4 +131,182 @@ function notasCompactasHTML(p, n) {
 function esTaquillazo(p) {
   const t = (p.taquilla || {}).mundial || 0, b = p.presupuesto || 0;
   return !!t && ((b && t >= 5 * b && t >= 5e7) || t >= 1e9);
+}
+
+// ---------------------------------------------------------------- ficha rápida: moverte, plegar, tu nota y parecidas (dic-2026, petición del usuario)
+// Pasar a la anterior/siguiente película de la lista desde la que abriste la ficha (‹ ›, flechas del teclado).
+// Al tocar una película se guarda la lista de su fila o rejilla (FNAV); las flechas abren la siguiente sin cerrar.
+const FNAV = { L: [], i: -1, on: false, t: 0 };
+const FNAV_SEL = 'a[href^="#/pelicula?"], a[href^="#/coleccion?ficha="], [data-open]:not([data-open=""])';
+function claveNav(el) {
+  if (el.dataset.open) return { k: "o:" + el.dataset.open, open: el.dataset.open };
+  const h = el.getAttribute("href") || "";
+  if (h.startsWith("#/coleccion?ficha=")) { const id = decodeURIComponent(h.split("ficha=")[1].split("&")[0]); return { k: "o:" + id, open: id }; }
+  const qs = new URLSearchParams(h.split("?")[1] || ""); qs.delete("pagina"); qs.delete("tab");
+  return { k: "h:" + qs.toString(), href: `#/pelicula?${qs.toString()}` };
+}
+const visibleNav = (x) => (x.checkVisibility ? x.checkVisibility() : x.getClientRects().length > 0);
+// el elemento de película más exterior (una carátula con enlaces dentro cuenta una vez)
+function exteriorNav(el) { let x = el; for (let p = x.parentElement && x.parentElement.closest(FNAV_SEL); p; p = p.parentElement && p.parentElement.closest(FNAV_SEL)) x = p; return x; }
+function listaNav(el) {
+  const tope = el.closest("#modal .sheet") || document.getElementById("view") || document.body;
+  for (let c = el.parentElement; c && tope.contains(c); c = c.parentElement) {
+    const vistos = new Map();
+    for (const x of c.querySelectorAll(FNAV_SEL)) {
+      if (exteriorNav(x) !== x || !visibleNav(x) || (x.tagName === "BUTTON" && !x.closest(".pcard"))) continue;
+      const it = claveNav(x); if (!vistos.has(it.k)) vistos.set(it.k, it);
+    }
+    if (vistos.size >= 2) { const L = [...vistos.values()], k = claveNav(el).k; return { L, i: L.findIndex((x) => x.k === k) }; }
+    if (c === tope) break;
+  }
+  return null;
+}
+// se apunta ANTES de que arranque.js abra la ficha (esta escucha se registra antes, en captura)
+document.addEventListener("click", (e) => {
+  if (e.button !== 0 || e.ctrlKey || e.metaKey || e.shiftKey || e.altKey || e.target.closest("[data-fnav]")) return;
+  const a = e.target.closest(FNAV_SEL);
+  if (!a || (a.tagName === "BUTTON" && !a.closest(".pcard"))) return; // «abrir tu ficha» desde la ficha: sigue la lista
+  const b = e.target.closest("button, input, select, label");
+  if (b && b !== a && a.contains(b)) return; // un botón dentro de la carátula hace lo suyo
+  const el = exteriorNav(a), r = listaNav(el);
+  if (r && r.i >= 0) Object.assign(FNAV, r, { on: true, t: Date.now() }); else Object.assign(FNAV, { L: [], i: -1, on: false });
+}, true);
+function navFichaHTML() {
+  if (!FNAV.on || FNAV.L.length < 2 || FNAV.i < 0) return "";
+  const n = FNAV.L.length, i = FNAV.i;
+  return `<div class="fd-nav" role="navigation" aria-label="Otras películas de la lista">
+    <button class="fd-nav-b ant" data-fnav="-1" ${i <= 0 ? "disabled" : ""} title="Anterior (←)" aria-label="Película anterior">‹</button>
+    <span class="fd-nav-n">${i + 1} de ${fmtInt(n)}</span>
+    <button class="fd-nav-b sig" data-fnav="1" ${i >= n - 1 ? "disabled" : ""} title="Siguiente (→)" aria-label="Película siguiente">›</button></div>`;
+}
+function navFicha(d) {
+  const m = document.getElementById("modal");
+  if (!FNAV.on || !m || m.hidden || !m.querySelector(".fd-sheet")) return false;
+  const i = FNAV.i + d;
+  if (i < 0 || i >= FNAV.L.length) return false;
+  FNAV.i = i;
+  const it = FNAV.L[i];
+  if (it.open && S.db.peliculas.some((p) => p.id === it.open)) openFilm(it.open);
+  else if (it.href) abrirRapida(it.href);
+  else return false;
+  return true;
+}
+document.addEventListener("click", (e) => { const b = e.target.closest("[data-fnav]"); if (b) { e.preventDefault(); navFicha(+b.dataset.fnav); } });
+
+// Taquilla y premios plegados en una línea («Taquilla $1,1 mil M · ×7 su presupuesto · Óscar: 6 ganados de 10») y
+// el reparto en una tira de 6 con «Ver todos». Se ajusta solo cuando llegan los datos (MutationObserver).
+const masPlegadoHTML = (B) => `<details class="fd-mas" hidden><summary><span class="fd-mas-res"></span><span class="fd-mas-ver">Ver detalle</span></summary>${B.serie ? "" : B.taquilla}${B.extras}</details>`;
+function ajustarRapida(root) {
+  const det = root.querySelector(".fd-mas");
+  if (det) {
+    const partes = [...det.querySelectorAll("[data-res]")].map((x) => x.dataset.res).filter(Boolean);
+    const res = det.querySelector(".fd-mas-res"), txt = partes.join(" · ");
+    if (res.textContent !== txt) res.textContent = txt;
+    det.hidden = !partes.length;
+  }
+  for (const r of root.querySelectorAll(".fx-reparto")) {
+    const n = r.children.length;
+    if (n <= 6 || r.classList.contains("todo") || (r.nextElementSibling && r.nextElementSibling.classList.contains("fd-vertodos"))) continue;
+    r.classList.add("recogido");
+    r.insertAdjacentHTML("afterend", `<button type="button" class="btn btn-sm btn-ghost fd-vertodos">Ver todos (${n})</button>`);
+    r.nextElementSibling.onclick = (e) => { r.classList.add("todo"); r.classList.remove("recogido"); e.currentTarget.remove(); };
+  }
+}
+function vigilarRapida(root) {
+  if (!root) return;
+  let pend = false;
+  const ob = new MutationObserver(() => {
+    if (!root.isConnected) return ob.disconnect();
+    if (pend) return; pend = true;
+    requestAnimationFrame(() => { pend = false; if (root.isConnected) ajustarRapida(root); });
+  });
+  ob.observe(root, { childList: true, subtree: true });
+  ajustarRapida(root);
+}
+const resTaquilla = (p, t) => {
+  const tot = t.mundial || (t.domestica || 0) + (t.internacional || 0);
+  if (tot) return `Taquilla ${money(tot)}${p.presupuesto ? ` · ×${fmt1(tot / p.presupuesto)} su presupuesto` : ""}`;
+  return p.presupuesto ? `Presupuesto ${money(p.presupuesto)}` : "";
+};
+
+// Tu nota, cambiada en la ficha: tocas la cifra y sale un selector allí mismo (Intro guarda, Esc deja la que había)
+function editarNotaRapida(p, box) {
+  if (ro() || !box || box.querySelector(".fd-nota-ed")) return;
+  const paso = escalaNota() === "10d" ? 0.1 : 1;
+  const antes = box.innerHTML, tipAntes = box.dataset.tip;
+  box.classList.add("editando"); box.removeAttribute("data-tip"); if (typeof tip !== "undefined") tip.hidden = true;
+  box.innerHTML = `<div class="fd-nota-ed"><span class="fd-nota-v">${scoreBadge(p.nota, "lg")}</span>
+    <span class="fd-nota-c"><small>Tu nota · ${rangoNota()}</small><b class="fd-nota-w">${veredicto(p.nota)}</b>
+    <input type="range" min="0" max="10" step="${paso}" value="${p.nota ?? 7}" aria-label="Tu nota"></span>
+    <span class="fd-nota-bt"><button type="button" class="btn btn-sm btn-primary" data-ok>Guardar</button><button type="button" class="btn btn-sm btn-ghost" data-no>Cancelar</button></span></div>`;
+  const r = box.querySelector("input");
+  const leer = () => Math.round(+r.value * 10) / 10;
+  r.oninput = () => { box.querySelector(".fd-nota-v").innerHTML = scoreBadge(leer(), "lg"); box.querySelector(".fd-nota-w").textContent = veredicto(leer()); };
+  const cerrar = () => { box.classList.remove("editando"); box.innerHTML = antes; if (tipAntes) box.dataset.tip = tipAntes; };
+  const guardar = () => {
+    const n = leer();
+    if (n === p.nota) return cerrar();
+    cambiarLocal("peliculas", p.id, { nota: n });
+    toast(`«${tit(p)}»: ahora un ${fmtNota(n)}${STATIC ? "" : " · Excel actualizado"}`);
+    enFondo(api(`peliculas/${p.id}`, { method: "PUT", body: { nota: n } }), "No se guardó la nota");
+    openFilm(p.id); render._keep = true; render();
+  };
+  box.querySelector("[data-ok]").onclick = (e) => { e.stopPropagation(); guardar(); };
+  box.querySelector("[data-no]").onclick = (e) => { e.stopPropagation(); cerrar(); };
+  r.onkeydown = (e) => { if (e.key === "Enter") { e.preventDefault(); guardar(); } else if (e.key === "Escape") { e.preventDefault(); e.stopPropagation(); cerrar(); } };
+  r.focus();
+}
+
+// «Si te gustó esta»: 4 que no has visto, parecidas (mismo director, géneros, país y época), con tu %
+function parecidasNoVistas(p, n = 4) {
+  if (!Array.isArray(S.cat) || !S.cat.length || typeof seenSet !== "function") return [];
+  const seen = seenSet(), desc = descartadas(), dirs = splitDir(p.director), G = new Set(p.generos || []), pais = String(p.pais || "").split(/,\s*/)[0];
+  const sim = (c) => {
+    let s = splitDir(c.director).some((d) => dirs.includes(d)) ? 3 : 0;
+    const g = c.generos || [], comun = g.filter((x) => G.has(x)).length;
+    if (G.size && g.length) s += (2 * comun) / new Set([...G, ...g]).size;
+    if (pais && String(c.pais || "").split(/,\s*/)[0] === pais) s += 0.5;
+    if (p.anio && c.anio && Math.abs(p.anio - c.anio) <= 10) s += 0.4;
+    return s;
+  };
+  return S.cat.map((c, i) => ({ ...c, _i: i, _s: sim(c) }))
+    .filter((c) => c._s >= 1.2 && !isSeen(c, seen) && !desc.has(norm(c.tituloOriginal)) && !vetada(c))
+    .sort((a, b) => b._s - a._s).slice(0, 30)
+    .map((c) => ({ ...c, m: predict(c) }))
+    .sort((a, b) => b._s + 1.5 * b.m.pct / 100 - (a._s + 1.5 * a.m.pct / 100))
+    .slice(0, n);
+}
+function parecidasHTML(p) {
+  const L = parecidasNoVistas(p);
+  if (!L.length) return "";
+  const pr = profile(), gusto = p.nota != null && p.nota >= (pr.umbral || 7);
+  return `<div class="sub">${gusto ? "Si te gustó esta" : "Parecidas que no has visto"}</div><div class="rms fd-parecidas">${L.map((r) => recMini(r, false)).join("")}</div>`;
+}
+// el porqué del % bajo las cifras: «Para ti 72 % · crítica 81 % · …» y dos motivos más
+const porqueHTML = (m) => (m && m.why && m.why.length ? `<div class="fd-porques">${m.why.slice(0, 3).map((w) => `<span>${esc(w)}</span>`).join("")}</div>` : "");
+
+// En el móvil la ficha es una hoja que sube desde abajo: se cierra deslizándola hacia abajo desde arriba del todo
+function hojaDeslizable(sheet) {
+  if (!sheet || !matchMedia("(max-width: 760px)").matches) return;
+  let y0 = null, x0 = 0, dy = 0, t0 = 0, decidido = false, vertical = false;
+  sheet.addEventListener("touchstart", (e) => {
+    if (sheet.scrollTop > 0 || e.touches.length > 1 || e.target.closest("input, textarea, select, .fd-nota-ed")) { y0 = null; return; }
+    y0 = e.touches[0].clientY; x0 = e.touches[0].clientX; dy = 0; t0 = Date.now(); decidido = false; vertical = false;
+  }, { passive: true });
+  sheet.addEventListener("touchmove", (e) => {
+    if (y0 == null) return;
+    const ddy = e.touches[0].clientY - y0, ddx = e.touches[0].clientX - x0;
+    if (!decidido && Math.abs(ddy) + Math.abs(ddx) > 8) { decidido = true; vertical = ddy > 0 && Math.abs(ddy) > Math.abs(ddx); if (!vertical) { y0 = null; return; } }
+    if (!vertical) return;
+    dy = Math.max(0, ddy);
+    if (dy > 0) { e.preventDefault(); sheet.style.transition = "none"; sheet.style.transform = `translateY(${dy}px)`; }
+  }, { passive: false });
+  sheet.addEventListener("touchend", () => {
+    if (y0 == null || !vertical) { y0 = null; return; }
+    const rapido = dy > 60 && dy / Math.max(1, Date.now() - t0) > 0.6;
+    y0 = null;
+    sheet.style.transition = "transform .22s ease";
+    if (dy > 120 || rapido) { sheet.style.transform = "translateY(100%)"; setTimeout(() => { if (sheet.isConnected) closeModal(); }, 200); }
+    else sheet.style.transform = "";
+  });
 }

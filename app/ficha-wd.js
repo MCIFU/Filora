@@ -88,7 +88,7 @@ function paginaProxima(v, f, rapida = false, qs = null) {
   const yaPend = S.db.pendientes.find((w) => norm(w.titulo) === norm(f.titulo) || (f.original && norm(w.tituloOriginal) === norm(f.original)));
   const reparto = Array.isArray(f.reparto) ? f.reparto.map((x) => x.n || x) : String(f.reparto || "").split(/,\s*/).filter(Boolean);
   const peli = { titulo: f.titulo, tituloOriginal: f.original || f.titulo, anio: f.anio || (fecha ? +fecha.slice(0, 4) : null), director: f.director || "", pais: f.pais || "", generos: f.generos || [], duracion: f.duracion || null, poster: f.poster || null, ids: f.ids || {} };
-  const m = S.db.peliculas.length ? predict({ ...peli, reparto: reparto.join(", "), fecha: fecha || "" }) : null;
+  const m = S.db.peliculas.length ? predict({ ...peli, reparto: reparto.join(", "), fecha: fecha || "", ...(f.faNota ? { faNota: f.faNota } : {}), ...(f.faCrit ? { faCrit: f.faCrit } : {}), ...(f.premios ? { premios: f.premios } : {}) }) : null; // con la nota y la crítica de FilmAffinity
   const dirsP = peli.director ? splitDir(peli.director).map((d) => `<a href="#/persona?n=${encodeURIComponent(d)}">${esc(d)}</a>`) : [];
   const B = {
     modo: rapida ? "rapida" : "pagina", titulo: peli.titulo, orig: f.original && norm(f.original) !== norm(f.titulo) ? f.original : "", poster: posterHTML(peli), posterUrl: peli.poster || "",
@@ -96,7 +96,7 @@ function paginaProxima(v, f, rapida = false, qs = null) {
     cuenta: estrenada ? "" : `<div class="px-cuenta"><b>${fecha ? `${fechaLarga(fecha)} ${fecha.slice(0, 4)}` : peli.anio ? `En ${peli.anio}` : "Sin fecha"}</b><span>${fecha ? `Estreno en cines en España · ${faltaPara(fecha)}` : "Fecha de estreno aún sin confirmar"}</span></div>`,
     cifras: `${m ? `<div class="fd-cifra pe-pred">${predCifra(m)}</div>` : ""}${estrenada ? `<div class="fd-cifra" id="fdWebs"></div>` : ""}`,
     notas: (estrenada ? B_NOTAS : "") + bloqueAmigos(peli),
-    vista: "",
+    vista: "", porque: m ? porqueHTML(m) : "",
     acciones: (rapida ? botonPagina(qs) : "") + botonAListas({ ...peli, fa: f.fa }) + botonCompartir({ ...peli, fa: f.fa }) + (ro() ? "" : `${estrenada ? `<button class="btn btn-primary btn-sm" id="pxVista">${icon("plus")}La he visto</button>` : ""}${yaPend ? `<a class="btn btn-sm" href="#/pendientes">${icon("bookmark")}Ya está en tus pendientes</a>` : `<button class="btn btn-sm ${estrenada ? "" : "btn-primary"}" id="pxPend">${icon("bookmark")}Guardar en pendientes</button>`}`),
     resena: "",
     extras: estrenada ? B_EXTRAS : "", donde: B_DONDE,
@@ -109,6 +109,7 @@ function paginaProxima(v, f, rapida = false, qs = null) {
   };
   v.innerHTML = rapida ? pintaFicha(B) : `<div class="pg">${pintaFicha(B)}</div>`;
   tintarFichas(v);
+  if (rapida) vigilarRapida($(".fd", v));
   cargarDonde({ ...peli, fa: (f.ids || {}).filmaffinity });
   if (typeof mejorarFotos === "function") mejorarFotos(v);
   if (estrenada) cargarExtras(peli);
@@ -206,7 +207,7 @@ VIEWS.pelicula = async (v, qs, rapida = false) => {
     cifras: `${mia || miaS ? `<div class="fd-cifra fd-tu">${scoreBadge((mia || miaS).nota, "lg")}<span><small>Tu nota</small><b>${veredicto((mia || miaS).nota)}</b></span></div>` : esSerie ? "" : `<div class="fd-cifra pe-pred" id="pePred"></div>`}
       ${futura ? "" : `<div class="fd-cifra" id="fdWebs"></div>${mia ? `<div class="fd-cifra" id="fdFinal"></div>` : miaS && miaS.nota != null ? ((fin) => `<div class="fd-cifra" id="fdFinal" ${fin != null ? `data-tip="${esc(desgloseFinal(miaS))}"` : ""}>${fin != null ? cifraFinal(fin) : ""}</div>`)(notasWebDe(miaS).length ? notaFinal(miaS) : null) : ""}`}`,
     notas: (futura ? "" : B_NOTAS) + bloqueAmigos({ ...peli, ids: { ...(peli.ids || {}), wikidata: q } }),
-    vista: "", puesto: miaS ? puestoSerie(miaS) : "",
+    vista: "", puesto: miaS ? puestoSerie(miaS) : "", porque: !mia && !esSerie ? `<div id="fdPorque"></div>` : "",
     acciones: esSerie ? (rapida ? botonPagina(qs) : "") + botonCompartir({ ...peli, ids: { ...(peli.ids || {}), wikidata: q } }) + (miaS ? `<button class="btn btn-primary btn-sm" data-sedit="${miaS.id}">${icon("edit")}Tu serie · editar tu nota</button>` : ro() ? "" : `<button class="btn btn-primary btn-sm" id="peVista">${icon("plus")}La he visto</button>${serieEnPendientes({ titulo, anio: desde || anio, ids }) ? `<button class="btn btn-sm" disabled>${icon("check")}En tus pendientes</button>` : `<button class="btn btn-sm" id="pePend">${icon("bookmark")}A pendientes</button>`}`)
       : (rapida ? botonPagina(qs) : "") + botonAListas(peli) + botonCompartir({ ...peli, ids: { ...(peli.ids || {}), wikidata: q } }) + (mia ? `<button class="btn btn-primary btn-sm" data-open="${mia.id}">${icon("check")}La has visto · abrir tu ficha</button>`
       : ro() ? "" : futura ? `<button class="btn btn-primary btn-sm" id="pePend">${icon("bookmark")}Guardar en pendientes</button>` : `<button class="btn btn-primary btn-sm" id="peVista">${icon("plus")}La he visto</button><button class="btn btn-sm" id="pePend">${icon("bookmark")}A pendientes</button>`),
@@ -226,7 +227,7 @@ VIEWS.pelicula = async (v, qs, rapida = false) => {
     similares: ((L) => (L.length ? `<div class="sub">Otras ${miaS && /mini/i.test(miaS.tipo || "") ? "miniseries" : "series"} que te gustaron</div><div class="strip">${L.map(serieCard).join("")}</div>` : ""))(
       miaS ? (S.db.series || []).filter((x) => x.id !== miaS.id && (x.tipo || "") === (miaS.tipo || "") && !!x.animacion === !!miaS.animacion && x.nota != null).sort((a, b) => (notaFinal(b) ?? b.nota) - (notaFinal(a) ?? a.nota)).slice(0, 8) : []),
   };
-  if (rapida) { v.innerHTML = pintaFicha(B); tintarFichas(v); }
+  if (rapida) { v.innerHTML = pintaFicha(B); tintarFichas(v); vigilarRapida($(".fd", v)); }
   else paginaCompleta(v, { B, e, q, peli, ids, mia, futura, vivo, tab: qs.get("tab") });
   cargarDonde({ ...peli, futura });
   if (esSerie) cargarEpisodios($("#peEpisodios", v), peli, { q, rapida, vivo, alContar: (n) => { const c = $("#pgN-episodios", v); if (c) c.textContent = fmtInt(n); } }); // episodios.js
@@ -248,6 +249,7 @@ VIEWS.pelicula = async (v, qs, rapida = false) => {
     if (!peli.imdbNota && ids.imdb) try { const r = await notaIMDb(ids.imdb); if (r) peli.imdbNota = [r.v, r.n]; } catch (er) { /* */ }
     const m = predict(peli), box = $("#pePred", v);
     if (box) box.innerHTML = predCifra(m);
+    const pq = $("#fdPorque", v); if (pq) pq.outerHTML = porqueHTML(m);
   })();
   // fotos del equipo: el retrato de IMDb (mejorarFotos) y, si no, la de Wikimedia
   if (typeof mejorarFotos === "function") mejorarFotos(v);

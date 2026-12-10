@@ -964,6 +964,82 @@ await prueba("Ficha: «Dónde verla» con logotipos, notas de las webs arriba y 
   assert.match(await p.textContent("#view"), new RegExp(`${n} películas?\\b`));
 });
 
+await prueba("Ficha rápida: ‹ › por la lista, taquilla y premios plegados, reparto de 6, tu nota allí mismo, «Si te gustó esta» y el porqué del %", async (p, e) => {
+  await ir(p, "#/coleccion");
+  await p.waitForSelector("#view .pcard[data-open]", { timeout: 8000 });
+  const ids = await p.$$eval("#view .pcard[data-open]", (x) => x.map((y) => y.dataset.open));
+  assert.ok(ids.length >= 2);
+  await p.evaluate(() => { const x = S.db.peliculas.find((y) => y.id === "p1"); if (x) x.reparto = Array.from({ length: 9 }, (_, i) => ({ n: `Actor ${i + 1}` })); });
+  await p.click(`#view .pcard[data-open="${ids[0]}"]`);
+  await p.waitForSelector(".fd-nav", { timeout: 8000 });
+  assert.equal(await p.textContent(".fd-nav-n"), `1 de ${ids.length}`);
+  assert.ok(await p.$('.fd-nav-b.ant[disabled]'), "en la primera no hay anterior");
+  await p.keyboard.press("ArrowRight");
+  await p.waitForFunction((id) => document.getElementById("modal").dataset.film === id, ids[1], { timeout: 5000 });
+  assert.equal(await p.textContent(".fd-nav-n"), `2 de ${ids.length}`);
+  await p.click(".fd-nav-b.ant");
+  await p.waitForFunction((id) => document.getElementById("modal").dataset.film === id, ids[0], { timeout: 5000 });
+  // taquilla y premios en una línea plegada
+  await p.evaluate(() => openFilm("p1"));
+  await p.waitForFunction(() => !document.querySelector(".fd-mas")?.hidden && /Taquilla/.test(document.querySelector(".fd-mas-res")?.textContent || ""), null, { timeout: 8000 });
+  assert.match(await p.textContent(".fd-mas-res"), /Taquilla \$198,1 M · ×4,4 su presupuesto/);
+  assert.equal(await p.evaluate(() => document.querySelector(".fd-mas").open), false, "plegado al abrir");
+  await p.click(".fd-mas > summary");
+  assert.ok(await p.isVisible("#fTaquilla .tq-dom"), "se abre al tocarla");
+  // reparto: una tira de 6 y «Ver todos»
+  await p.waitForSelector(".fd-vertodos", { timeout: 8000 });
+  assert.match(await p.textContent(".fd-vertodos"), /Ver todos \(9\)/);
+  assert.equal(await p.$$eval("#fReparto .pe-pers", (x) => x.filter((y) => y.checkVisibility()).length), 6);
+  await p.click(".fd-vertodos");
+  assert.equal(await p.$$eval("#fReparto .pe-pers", (x) => x.filter((y) => y.checkVisibility()).length), 9);
+  // tu nota, cambiada allí mismo
+  await p.click(".fd-tu.editable");
+  await p.waitForSelector(".fd-nota-ed input[type=range]");
+  await p.$eval(".fd-nota-ed input", (r) => { r.value = "9.1"; r.dispatchEvent(new Event("input")); });
+  assert.match(await p.textContent(".fd-nota-ed .score"), /9,1/);
+  await p.click(".fd-nota-ed [data-ok]");
+  await p.waitForFunction(() => S.db.peliculas.find((x) => x.id === "p1").nota === 9.1, null, { timeout: 5000 });
+  await p.waitForFunction(() => /9,1/.test(document.querySelector(".fd-tu .score")?.textContent || ""), null, { timeout: 5000 });
+  for (let i = 0; i < 30 && !e.puts.some(([id, b]) => id === "p1" && b.nota === 9.1); i++) await p.waitForTimeout(100);
+  assert.ok(e.puts.some(([id, b]) => id === "p1" && b.nota === 9.1), "se guarda en el servidor");
+  // Esc en el selector deja la nota que había y no cierra la ficha
+  await p.click(".fd-tu.editable");
+  await p.waitForSelector(".fd-nota-ed input");
+  await p.keyboard.press("Escape");
+  assert.ok(!(await p.$(".fd-nota-ed")) && !(await p.$eval("#modal", (m) => m.hidden)));
+  // «Si te gustó esta»: parecidas del catálogo que no has visto, con tu %
+  const par = await p.evaluate(() => { const x = { ...S.db.peliculas[0], titulo: "Prueba", director: "Guillermo del Toro", generos: ["Drama", "Fantasía"], pais: "México", anio: 2001, nota: 9 }; return parecidasNoVistas(x).map((c) => [c.titulo, c.m.pct]); });
+  assert.equal(par[0][0], "El laberinto del fauno", "mismo director primero");
+  assert.ok(par.every(([t]) => t !== "Torrente 5"), "nada que no se parezca");
+  assert.match(await p.evaluate(() => parecidasHTML({ ...S.db.peliculas[0], director: "Guillermo del Toro", generos: ["Drama", "Fantasía"], nota: 9.5 })), /Si te gustó esta[\s\S]*rm-pct/);
+  // el porqué del % en una película que no has visto
+  await p.evaluate(() => closeModal());
+  await p.evaluate(() => { S.est.estrenos[0].faNota = [7.6, 4000]; abrirRapida("#/pelicula?fa=777"); }); // con la nota de FA, la crítica cuenta
+  await p.waitForSelector("#modal .fd-porques span", { timeout: 8000 });
+  assert.match(await p.textContent("#modal .fd-porques"), /Para ti \d+ %/);
+  assert.ok(!(await p.$("#modal .fd-nav")), "abierta sin lista: sin flechas");
+});
+
+await prueba("Ficha rápida en el móvil: hoja que sube desde abajo y se cierra deslizándola hacia abajo", async (p) => {
+  await ir(p, "#/coleccion");
+  await p.waitForSelector('#view .pcard[data-open="p1"]', { timeout: 8000 });
+  await p.click('#view .pcard[data-open="p1"]');
+  await p.waitForSelector(".fd .fd-creditos", { timeout: 8000 });
+  assert.ok(await p.isVisible(".sheet-asa"), "el asa de la hoja");
+  assert.ok(await p.isVisible(".fd-nav-n"), "‹ 1 de 2 › abajo, en una píldora");
+  const pild = await p.$eval(".fd-nav", (n) => n.getBoundingClientRect().bottom);
+  assert.ok(pild > 800, `la píldora abajo del todo (${pild})`);
+  const abajo = await p.$eval(".sheet", (s) => Math.round(innerHeight - s.getBoundingClientRect().bottom));
+  assert.ok(abajo <= 1, `pegada abajo (${abajo})`);
+  await p.$eval(".sheet", (s) => {
+    const t = (y) => [new Touch({ identifier: 1, target: s, clientX: 200, clientY: y })];
+    s.dispatchEvent(new TouchEvent("touchstart", { touches: t(120), bubbles: true }));
+    for (const y of [140, 200, 280, 360]) s.dispatchEvent(new TouchEvent("touchmove", { touches: t(y), bubbles: true, cancelable: true }));
+    s.dispatchEvent(new TouchEvent("touchend", { touches: [], bubbles: true }));
+  });
+  await p.waitForFunction(() => document.getElementById("modal").hidden, null, { timeout: 3000 });
+}, 390);
+
 await prueba("Colección ampliada: Vistas · Por ver · Todas, plataformas, premios y quitar filtros", async (p, e) => {
   await ir(p, "#/coleccion?ver=porver");
   await p.waitForSelector(".ex-tabs a.on", { timeout: 8000 });
