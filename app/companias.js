@@ -1,6 +1,6 @@
 /* ============================================================
    Filora · compañías: productoras, distribuidoras y plataformas
-   #/compania?q=Q… (o ?n=Nombre)  ·  #/companias (directorio)  ·  «Tus compañías» (también en Estadísticas › Mis gustos)
+   #/compania?q=Q… (o ?n=Nombre)  ·  #/companias (directorio)  ·  «Tus compañías» (también en Estadísticas › Tu ficha)
    Wikidata: P272 productora, P750 distribuidora, P571 fundación, P112 fundadores, P159 sede, P749 matriz, P127 propietario,
    P355 filiales, P154 logotipo, P856 web. En España, el ICAA (campo espana de cada película de tu colección, que
    rellena Filora del PC: server.py completar_icaa → tools/icaa.py).

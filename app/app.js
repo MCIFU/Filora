@@ -781,7 +781,7 @@ function conPestanas(v, ruta, tabs, qs) {
 }
 const VIEWS_PESTANAS = {
   cartelera: [["cartelera", "En cines ahora", "ticket"], ["estrenos", "Próximos estrenos", "calendar"]],
-  estadisticas: [["resumen", "Resumen", "chart"], ["gustos", "Mis gustos", "spark"], ["anio", "Tu año en cine", "star"]],
+  estadisticas: [["resumen", "Tu ficha", "chart"], ["anio", "Tu año en cine", "star"]],
 };
 // ---------------------------------------------------------------- navegación
 const NAV = [

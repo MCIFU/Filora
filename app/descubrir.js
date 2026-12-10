@@ -50,82 +50,6 @@ function scatter(P, fx, lx, domain, opts = {}) {
       : `<line x1="${X(x0)}" y1="${Y(a + b * x0)}" x2="${X(x1)}" y2="${Y(a + b * x1)}" stroke-width="1.5" stroke-dasharray="5 5" opacity=".6" style="stroke:var(--papel)"/>`}
   </svg>`;
 }
-SUB.resumen = (v) => {
-  const pr = profile();
-  const P = pr.P;
-  if (P.length < 2) {
-    v.innerHTML = `<div class="page-head"><h1 class="h1">Estadísticas</h1></div><div class="empty"><div class="h2">Aún no hay datos</div>Cuando tengas al menos un par de películas con nota verás aquí tus números: notas, décadas, géneros, países y más.<br><a class="btn btn-primary rw" href="#/anadir" style="margin-top:18px">Añadir película</a></div>`;
-    return;
-  }
-  const all = S.db.peliculas;
-  const horas = all.reduce((a, p) => a + (p.duracion || 0), 0) / 60;
-  const G = [...pr.genres.values()].sort((a, b) => b.n - a.n);
-  const C = [...pr.countries.values()].sort((a, b) => b.n - a.n).slice(0, 10);
-  const Dir = [...pr.directors.values()].filter((d) => d.n >= 3).sort((a, b) => b.mean - a.mean);
-  const Sg = [...pr.sagas.values()].filter((s) => s.n >= 2).sort((a, b) => b.mean - a.mean);
-  const ucm = all.filter((p) => p.saga === "UCM" && p.nota != null);
-  const fases = [...new Set(ucm.map((p) => p.fase))].sort().map((f) => ({ f, L: ucm.filter((p) => p.fase === f) }));
-  const taq = all.filter((p) => (p.taquilla || {}).mundial).sort((a, b) => b.taquilla.mundial - a.taquilla.mundial).slice(0, 10);
-  const longest = [...all].filter((p) => p.duracion).sort((a, b) => b.duracion - a.duracion)[0];
-  const oldest = [...all].filter((p) => p.anio).sort((a, b) => a.anio - b.anio)[0];
-  // tú frente al público (IMDb)
-  const conI = P.filter((p) => notaImdb(p));
-  const dif = (p) => p.nota - notaImdb(p)[0];
-  const corr = (() => {
-    if (conI.length < 10) return null;
-    const xs = conI.map((p) => notaImdb(p)[0]), ys = conI.map((p) => p.nota), mx = mean(xs), my = mean(ys);
-    const sxy = xs.reduce((t, x, i) => t + (x - mx) * (ys[i] - my), 0), sx = Math.sqrt(xs.reduce((t, x) => t + (x - mx) ** 2, 0)), sy = Math.sqrt(ys.reduce((t, y) => t + (y - my) ** 2, 0));
-    return sxy / (sx * sy || 1);
-  })();
-  const media_dif = conI.length ? mean(conI.map(dif)) : 0;
-  const defiendes = [...conI].sort((a, b) => dif(b) - dif(a)).slice(0, 6);
-  const contra = [...conI].sort((a, b) => dif(a) - dif(b)).slice(0, 6);
-  const coincide = conI.length ? conI.filter((p) => Math.abs(dif(p)) <= 1).length / conI.length : 0;
-  const filaDif = (p) => `<tr class="click" data-open="${p.id}"><td>${esc(tit(p))} <span class="dim">${p.anio || ""}</span></td><td class="r dim">${fmt1(notaImdb(p)[0])}</td><td class="r">${scoreBadge(p.nota)}</td><td class="r" style="color:${dif(p) >= 0 ? "var(--salida)" : "var(--telon-2)"};font-weight:700">${dif(p) >= 0 ? "+" : ""}${fmt1(dif(p))}</td></tr>`;
-  const conTaq = P.filter((p) => (p.taquilla || {}).mundial > 1e6);
-  const porAnio = {};
-  for (const p of all) if (p.añadido && /^\d{4}/.test(p.añadido) && ["app", "web", "imdb", "letterboxd", "csv"].includes(p.origen)) porAnio[p.añadido.slice(0, 4)] = (porAnio[p.añadido.slice(0, 4)] || 0) + 1;
-  const pliegue = (id, titulo, cap, html, abierto = false) => html ? `<details class="pliegue" id="pl_${id}" ${abierto ? "open" : ""}><summary><span class="pl-t">${titulo}</span><span class="pl-c">${cap}</span></summary><div class="pl-cuerpo">${html}</div></details>` : "";
-  const ordenG = S.est_g || "n";
-  const barrasG = () => hbars([...G].sort((a, b) => (ordenG === "n" ? b.n - a.n : b.mean - a.mean)).map((g) => ({ label: g.key, value: ordenG === "n" ? g.n : g.mean, color: scoreColor(g.mean), right: `${g.n} ${scoreBadge(g.mean)}`, tip: `${g.key}: ${g.n} películas, media ${fmt1(g.mean)}`, href: `#/coleccion?genre=${encodeURIComponent(g.key)}` })), ordenG === "n" ? {} : { max: 10 });
-  v.innerHTML = `
-  <div class="page-head"><div><h1 class="h1">Tus números</h1><p>Abre cada apartado; pulsa en las barras y los puntos para ir a esas películas.</p></div></div>
-  <div class="kpis kpis-4">
-    <div class="kpi2"><b>${fmtInt(all.length)}</b><span>películas</span></div>
-    <div class="kpi2"><b>${fmtInt(horas)}</b><span>horas de cine · ${fmt1(horas / 24)} días</span></div>
-    <div class="kpi2"><b>${fmt2(pr.mu)}</b><span>tu nota media</span></div>
-    <div class="kpi2"><b>${P.filter((p) => p.nota >= 9).length}</b><span>con un 9 o más</span></div>
-  </div>
-  <div class="pliegues">
-    ${pliegue("notas", "Cómo puntúas", "Cuántas películas tienen cada nota, de medio en medio punto", histogram(P), true)}
-    ${pliegue("generos", "Géneros", `${G.length} géneros · el color es tu nota media`, `<div class="seg pl-seg" id="ordG"><button data-o="n" class="${ordenG === "n" ? "on" : ""}">Más vistos</button><button data-o="m" class="${ordenG === "m" ? "on" : ""}">Mejor nota</button></div><div id="barG">${barrasG()}</div>`, true)}
-    ${pliegue("decadas", "Por décadas", "Cuántas de cada época y qué nota les das", decadeChart(pr))}
-    ${pliegue("directores", "Tus directores", "Con 3 películas o más", `<table class="tbl"><thead><tr><th>Director</th><th class="r">Películas</th><th class="r">Media</th></tr></thead><tbody>${Dir.slice(0, 15).map((d) => `<tr class="click" onclick="location.hash='#/persona?n=${encodeURIComponent(d.key)}'"><td>${esc(d.key)}</td><td class="r dim">${d.n}</td><td class="r">${scoreBadge(d.mean)}</td></tr>`).join("")}</tbody></table>`)}
-    ${pliegue("paises", "Países", "Los 10 que más ves", hbars(C.map((g) => ({ label: g.key, value: g.n, color: scoreColor(g.mean), right: `${g.n} ${scoreBadge(g.mean)}`, tip: `${g.key}: media ${fmt1(g.mean)}`, href: `#/coleccion?country=${encodeURIComponent(g.key)}` }))))}
-    ${conI.length >= 10 ? pliegue("publico", "Tú frente al público", `Coincides con IMDb (±1 punto) en el ${Math.round(coincide * 100)} % · ${media_dif >= 0 ? `pones ${fmt1(media_dif)} más` : `pones ${fmt1(-media_dif)} menos`} de media`,
-      `${scatter(conI, (p) => notaImdb(p)[0], () => [4, 5, 6, 7, 8, 9], [3.5, 9.5], { diagonal: true })}
-      <div class="pl-dos"><div><div class="sub">Las defiendes más que nadie</div><table class="tbl"><thead><tr><th>Película</th><th class="r">IMDb</th><th class="r">Tú</th><th class="r">Dif.</th></tr></thead><tbody>${defiendes.map(filaDif).join("")}</tbody></table></div>
-      <div><div class="sub">Vas contra corriente</div><table class="tbl"><thead><tr><th>Película</th><th class="r">IMDb</th><th class="r">Tú</th><th class="r">Dif.</th></tr></thead><tbody>${contra.map(filaDif).join("")}</tbody></table></div></div>`) : ""}
-    ${pliegue("duracion", "¿Largas o cortas?", "Duración frente a tu nota · la línea es la tendencia", scatter(P, (p) => p.duracion, () => [80, 100, 120, 140, 160, 180, 200], [70, 210]))}
-    ${pliegue("epoca", "¿Antiguas o modernas?", "Año de estreno frente a tu nota", scatter(P, (p) => p.anio, () => [1940, 1960, 1980, 2000, 2020], [1935, 2027]))}
-    ${conTaq.length >= 15 ? pliegue("taquilla", "Taquilla", "Recaudación frente a tu nota y las más taquilleras que has visto", `${scatter(conTaq, (p) => Math.log10(p.taquilla.mundial / 1e6), () => [0, 1, 2, 3], [-0.2, 3.4], { etq: (t) => ["1 M$", "10 M$", "100 M$", "1.000 M$"][t] })}
-      <table class="tbl"><thead><tr><th>Película</th><th class="r">Año</th><th class="r">Mundial</th><th class="r">Tu nota</th></tr></thead><tbody>${taq.map((p) => `<tr class="click" data-open="${p.id}"><td>${esc(tit(p))}</td><td class="r dim">${p.anio}</td><td class="r">${money(p.taquilla.mundial)}</td><td class="r">${scoreBadge(p.nota)}</td></tr>`).join("")}</tbody></table>`) : ""}
-    ${Object.keys(porAnio).length >= 2 ? pliegue("ritmo", "Tu ritmo", "Películas añadidas cada año", hbars(Object.entries(porAnio).sort().map(([a, n]) => ({ label: a, value: n })))) : ""}
-    ${ucm.length >= 3 ? pliegue("ucm", "Universo Marvel", `${ucm.length} películas · media ${fmt1(mean(ucm.map((p) => p.nota)))}`, hbars(fases.map((f) => ({ label: f.f.replace(/ · .*/, ""), value: mean(f.L.map((p) => p.nota)), color: scoreColor(mean(f.L.map((p) => p.nota))), right: fmt1(mean(f.L.map((p) => p.nota))), tip: f.f })), { max: 10 })) : ""}
-    ${pliegue("curiosidades", "Curiosidades", "Récords de tu colección", `<div class="curios">
-      ${longest ? `<div data-open="${longest.id}"><span>La más larga</span><b>${durTxt(longest.duracion)}</b><em>${esc(tit(longest))}</em></div>` : ""}
-      ${oldest ? `<div data-open="${oldest.id}"><span>La más antigua</span><b>${oldest.anio}</b><em>${esc(tit(oldest))}</em></div>` : ""}
-      <div><span>Suspensos</span><b>${P.filter((p) => p.nota < 5).length}</b><em>${Math.round((100 * P.filter((p) => p.nota < 5).length) / P.length)} % de las que has visto</em></div>
-      <div><span>Mediana de tus notas</span><b>${fmt1([...P].sort((a, b) => a.nota - b.nota)[Math.floor(P.length / 2)].nota)}</b><em>la mitad está por encima</em></div>
-      <div><span>Series</span><b>${S.db.series.length}</b><em>aparte de las películas</em></div></div>`)}
-  </div>`;
-  // recordar qué apartados abres
-  let abiertos; try { abiertos = JSON.parse(localStorage.getItem("filora.pliegues") || "null"); } catch (e) { abiertos = null; }
-  if (abiertos) $$(".pliegue", v).forEach((d) => (d.open = abiertos.includes(d.id)));
-  $$(".pliegue", v).forEach((d) => d.addEventListener("toggle", () => { try { localStorage.setItem("filora.pliegues", JSON.stringify($$(".pliegue[open]", v).map((x) => x.id))); } catch (e) { /* */ } }));
-  $$("#ordG button", v).forEach((b) => (b.onclick = (ev) => { ev.preventDefault(); S.est_g = b.dataset.o; $$("#ordG button", v).forEach((x) => x.classList.toggle("on", x === b)); const ord = S.est_g; $("#barG").innerHTML = hbars([...G].sort((a, c) => (ord === "n" ? c.n - a.n : c.mean - a.mean)).map((g) => ({ label: g.key, value: ord === "n" ? g.n : g.mean, color: scoreColor(g.mean), right: `${g.n} ${scoreBadge(g.mean)}`, tip: `${g.key}: ${g.n} películas, media ${fmt1(g.mean)}`, href: `#/coleccion?genre=${encodeURIComponent(g.key)}` })), ord === "n" ? {} : { max: 10 }); }));
-};
-
 // ---------------------------------------------------------------- Mis gustos
 function insights() {
   const pr = profile();
@@ -190,38 +114,6 @@ function radar(pr) {
     ${G.map((g, i) => { const [x, y] = pt(i, R * val(g)); const [lx, ly] = pt(i, R + 26); return `<circle cx="${x}" cy="${y}" r="4" data-tip="${g.key}: ${fmt1(g.mean)} (${g.n} películas)" style="fill:var(--bombilla)"/><text x="${lx}" y="${ly + 4}" text-anchor="middle" font-size="11.5" style="fill:var(--papel-2)">${g.key}</text>`; }).join("")}
   </svg>`;
 }
-SUB.gustos = (v) => {
-  const pr = profile();
-  const G = [...pr.genres.values()].filter((g) => g.n >= 8).sort((a, b) => b.adj - a.adj);
-  const dirs = [...pr.directors.values()].filter((d) => d.n >= 3).sort((a, b) => b.adj - a.adj);
-  const top = [...pr.P].sort((a, b) => b.nota - a.nota).slice(0, 3);
-  const persona = `Te mueven <em>${G.slice(0, 2).map((g) => frase(g.key)).join("</em> y <em>")}</em>, confías en <em>${dirs.slice(0, 2).map((d) => d.key).join(" y ")}</em> y tu Olimpo lo forman ${top.map((p) => `«${esc(p.titulo)}»`).join(", ")}.`;
-  v.innerHTML = `
-  <div class="page-head"><div><h1 class="h1">Mis gustos</h1><p>Un retrato de cómo ves el cine a partir de tus ${pr.N} notas. Se recalcula cada vez que añades una película.</p></div></div>
-  <div class="card card-pad dna">
-    <div>${radar(pr)}<div class="legend" style="justify-content:center"><span><i style="background:var(--bombilla)"></i>Tu nota por género</span><span><i style="background:rgba(var(--fg-rgb),.35)"></i>Tu media general (${fmt2(pr.mu)})</span></div></div>
-    <div><div class="eyebrow">En una frase</div><p class="persona" style="margin:12px 0 22px">${persona}</p>
-      <div class="grid" style="grid-template-columns:1fr 1fr;gap:22px">
-        <div><div class="sub" style="margin-top:0">Te encanta</div>${G.slice(0, Math.min(5, Math.ceil(G.length / 2))).map((g) => `<div class="hbar" style="grid-template-columns:1fr 50px"><span class="n">${g.key}</span><span class="v">${scoreBadge(g.mean)}</span></div>`).join("")}</div>
-        <div><div class="sub" style="margin-top:0">Te cuesta</div>${G.slice(Math.min(5, Math.ceil(G.length / 2))).slice(-5).reverse().map((g) => `<div class="hbar" style="grid-template-columns:1fr 50px"><span class="n">${g.key}</span><span class="v">${scoreBadge(g.mean)}</span></div>`).join("")}</div>
-      </div></div>
-  </div>
-  <section class="section">${sectionHead("Lo que dicen tus notas")}<div class="insights">${insights().slice(0, 4).map(insightCard).join("")}</div>
-    ${insights().length > 4 ? `<details class="pliegue" style="margin-top:12px"><summary><span class="pl-t">${insights().length - 4} conclusiones más</span><span class="pl-c">Décadas, duración, sagas, cine español…</span></summary><div class="pl-cuerpo"><div class="insights">${insights().slice(4).map(insightCard).join("")}</div></div></details>` : ""}</section>
-  ${seriesInsights().length ? `<section class="section">${sectionHead("Y en series…", "#/coleccion?t=series", "Ver tus series")}<div class="insights">${seriesInsights().map(insightCard).join("")}</div></section>` : ""}
-  <section class="section"><details class="pliegue"><summary><span class="pl-t">Tus directores</span><span class="pl-c">Los ${Math.min(25, dirs.length)} con más peso en tus gustos · pulsa uno para ver su ficha</span></summary>
-    <div class="pl-cuerpo"><table class="tbl"><thead><tr><th>Director</th><th class="r">Películas</th><th class="r">Nota media</th><th>Mejor</th><th>Peor</th></tr></thead><tbody>
-    ${dirs.slice(0, 25).map((d) => { const s = [...d.items].sort((a, b) => b.nota - a.nota); return `<tr class="click" onclick="location.hash='#/persona?n=${encodeURIComponent(d.key)}'"><td><b>${esc(d.key)}</b></td><td class="r dim">${d.n}</td><td class="r">${scoreBadge(d.mean)}</td><td class="muted">${esc(s[0].titulo)} <span class="dim">${fmt1(s[0].nota)}</span></td><td class="muted">${esc(s[s.length - 1].titulo)} <span class="dim">${fmt1(s[s.length - 1].nota)}</span></td></tr>`; }).join("")}
-    </tbody></table></div></details></section>
-  <section class="section"><details class="pliegue" id="gsComp"><summary><span class="pl-t">Tus compañías</span><span class="pl-c">Las productoras y distribuidoras que más ves y las que mejor te tratan · <a href="#/companias">todas las compañías</a></span></summary>
-    <div class="pl-cuerpo" id="gsCompC"></div></details></section>`;
-  // se buscan al abrir el apartado (son unas consultas a Wikidata)
-  const d = $("#gsComp", v);
-  const cargar = () => { if (d.open && !d.dataset.hecho && typeof pintarTusCompanias === "function") { d.dataset.hecho = "1"; pintarTusCompanias($("#gsCompC", v), 10); } };
-  d.addEventListener("toggle", cargar);
-  cargar();
-};
-
 // ---------------------------------------------------------------- Recomendaciones
 function seenKey(p) { return [norm(p.titulo) + "|" + (p.anio || ""), norm(p.tituloOriginal || "") + "|" + (p.anio || "")]; }
 function seenSet() {

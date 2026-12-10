@@ -4504,3 +4504,24 @@ a.es-bar[href]:hover .es-bar-k { color: var(--bombilla); }
   .es-anios { overflow-x: auto; grid-auto-columns: 44px; }
 }
 .es-ins-b { margin-top: 16px; }
+/* Tu ficha de cinéfilo: piezas nuevas (Olimpo, ideal, continentes, plegables) */
+.es-olimpo { margin: 0 0 22px; }
+.es-olimpo > header { display: flex; align-items: baseline; gap: 14px; margin-bottom: 10px; } .es-olimpo h3 { font: 800 20px/1.1 var(--display); text-transform: uppercase; }
+.es-olimpo > header span { font-size: 14px; color: var(--papel-3); } .es-olimpo > header a { color: var(--bombilla); }
+.es-olimpo-t { display: grid; grid-template-columns: repeat(10, minmax(0, 1fr)); gap: 12px; }
+.es-ol { position: relative; display: grid; gap: 6px; min-width: 0; }
+.es-ol .es-mini { width: 100%; }
+.es-ol > i { position: absolute; z-index: 1; left: -4px; top: -6px; min-width: 24px; padding: 3px 5px; border-radius: 2px; background: var(--sala); font: 800 14px/1 var(--display); font-style: normal; text-align: center; color: var(--papel); box-shadow: 0 2px 6px color-mix(in srgb, var(--sombra) 40%, transparent); }
+.es-ol:nth-child(1) > i { background: #d9a520; color: #1b1300; } .es-ol:nth-child(2) > i { background: #b9bdc9; color: #15151c; } .es-ol:nth-child(3) > i { background: #b8743d; color: #fff; }
+.es-ol > span { font-size: 13px; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.es-plus { margin-top: 8px; } .es-plus > summary { cursor: pointer; font-size: 14px; font-weight: 600; color: var(--bombilla); list-style: none; padding: 6px 0; } .es-plus > summary::-webkit-details-marker { display: none; }
+.es-plus[open] > summary { color: var(--papel-3); }
+.es-ec { margin-top: 14px; padding-top: 12px; border-top: 1px solid var(--linea); } .es-ec a { display: flex; justify-content: space-between; padding: 3px 0; font-size: 15px; } .es-ec a:hover { color: var(--bombilla); }
+.es-cont { display: flex; flex-wrap: wrap; gap: 6px 18px; margin: 0 0 12px; font-size: 14px; color: var(--papel-2); } .es-cont b { color: var(--papel); }
+.es-mapa text.es-mapa-n { font: 700 12px var(--texto); fill: var(--papel-2); }
+.es-ideal { margin: 4px 0 14px; font-size: 19px; line-height: 1.45; } .es-ideal em { font-style: normal; font-weight: 700; color: var(--telon); }
+.es-ideal-p { display: flex; gap: 12px; align-items: center; margin-bottom: 14px; } .es-ideal-p .es-mini { width: 64px; } .es-ideal-p span { display: grid; gap: 3px; } .es-ideal-p small { color: var(--papel-3); }
+#esCompC .pz-cargando { padding: 10px 0; }
+@media (max-width: 1100px) { .es-olimpo-t { grid-template-columns: repeat(5, minmax(0, 1fr)); } }
+@media (max-width: 760px) { .es-olimpo-t { display: flex; overflow-x: auto; } .es-ol { flex: none; width: 96px; } }
+.es > *, .es-olimpo, .es-olimpo-t, .es-adn { min-width: 0; }

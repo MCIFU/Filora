@@ -107,6 +107,7 @@ VIEWS.coleccion = (v, qs) => {
     if (qs.has("tema")) c.temas = qs.get("tema") ? [qs.get("tema")] : [];
     if (qs.has("genre")) c.generos = qs.get("genre") ? [qs.get("genre")] : [];
     if (qs.has("min")) c.min = +qs.get("min") || 0;
+    if (qs.has("fav")) c.fav = qs.get("fav") === "1";
   }
   const BASE = series ? S.db.series : S.db.peliculas;
   const cuenta = (fn) => { const m = new Map(); BASE.forEach((p) => [].concat(fn(p)).forEach((k) => k != null && k !== "" && m.set(k, (m.get(k) || 0) + 1))); return m; };

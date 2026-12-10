@@ -177,5 +177,5 @@ addEventListener("visibilitychange", () => { if (document.visibilityState === "h
 VIEWS.cartelera = (v, qs) => conPestanas(v, "cartelera", VIEWS_PESTANAS.cartelera, qs);
 VIEWS.estadisticas = (v, qs) => conPestanas(v, "estadisticas", VIEWS_PESTANAS.estadisticas, qs);
 VIEWS.estrenos = () => location.replace("#/cartelera?t=estrenos");
-VIEWS.gustos = () => location.replace("#/estadisticas?t=gustos");
+VIEWS.gustos = () => location.replace("#/estadisticas");
 VIEWS.anio = (v, qs) => location.replace(`#/estadisticas?t=anio${qs.get("a") ? `&a=${qs.get("a")}` : ""}`);

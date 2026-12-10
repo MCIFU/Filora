@@ -529,36 +529,26 @@ await prueba("Cartelera con pestaña de estrenos; los estrenos y las sesiones ab
   await p.waitForSelector(".pestanas", { timeout: 8000 });
 });
 
-await prueba("Estadísticas: pestañas con Mis gustos y Tu año, y apartados desplegables", async (p) => {
-  await ir(p, "#/estadisticas?v=actual");
-  await p.waitForSelector(".pliegue", { timeout: 8000 });
-  assert.ok(await p.$("#pl_notas[open]"));
-  await p.click("#pl_decadas summary");
-  assert.ok(await p.$("#pl_decadas[open]"));
-  await ir(p, "#/gustos");
-  await p.waitForFunction(() => /Mis gustos/.test(document.querySelector(".pestanas a.on")?.textContent || ""), null, { timeout: 8000 });
-});
-
-await prueba("Estadísticas: propuestas A ficha, B explorador y C evolución", async (p, e) => {
+await prueba("Estadísticas: Tu ficha de cinéfilo (con lo de Mis gustos) y Tu año", async (p, e) => {
   coleccionGrande(e);
   await ir(p, "#/estadisticas");
   await p.waitForSelector(".es-a .es-mosaico", { timeout: 8000 });
+  assert.match(await p.textContent(".pestanas a.on"), /Tu ficha/);
+  assert.equal(await p.$$eval(".pestanas a", (x) => x.length), 2, "Resumen y Mis gustos van juntos");
   assert.ok(await p.$(".es-adn a[href*='genre=']"), "los géneros llevan a tu colección");
   assert.ok(await p.$(".es-mapa circle"), "mapa de países");
   assert.match(await p.textContent(".es-retrato"), /Eres un espectador/);
-  await ir(p, "#/estadisticas?v=b");
-  await p.waitForSelector(".es-b .es-xl li", { timeout: 8000 });
-  await p.click('[data-esp="0"]');
-  assert.equal(await p.inputValue("#esD"), "director");
-  await p.click(".es-xl li:first-child .es-xl-f");
-  assert.ok((await p.$$eval(".es-xl li.on .es-mini", (x) => x.length)) >= 1, "al tocar un grupo salen sus películas");
-  await p.selectOption("#esD", "lugar");
-  assert.match(await p.textContent(".es-xl"), /Netflix|Yelmo/);
-  await ir(p, "#/estadisticas?v=c");
-  await p.waitForSelector(".es-c .es-anios a", { timeout: 8000 });
-  assert.ok((await p.$$eval(".es-hitos li", (x) => x.length)) >= 2, "hitos");
-  await ir(p, "#/estadisticas?v=actual");
-  await p.waitForSelector(".pliegue", { timeout: 8000 });
+  assert.equal(await p.$$eval(".es-olimpo .es-ol", (x) => x.length), 10, "tu Olimpo");
+  assert.match(await p.textContent(".es-ideal"), /Una película de/);
+  assert.match(await p.textContent(".es-a"), /Dónde la ves[\s\S]*(Netflix|Yelmo)/);
+  assert.ok(await p.$(".es-anios a[href*='t=anio']"), "año a año lleva a Tu año en cine");
+  await p.click(".es-carta .es-plus > summary");
+  assert.ok(await p.$(".es-plus[open] .es-rank li"), "ver más directores");
+  await ir(p, "#/gustos");
+  await p.waitForSelector(".es-a", { timeout: 8000 });
+  assert.match(p.url(), /#\/estadisticas$/);
+  await ir(p, "#/estadisticas?t=anio");
+  await p.waitForFunction(() => /Tu año/.test(document.querySelector(".pestanas a.on")?.textContent || ""), null, { timeout: 8000 });
 });
 
 await prueba("Colección: panel lateral con Películas y Series, filtros y buscador", async (p, e) => {

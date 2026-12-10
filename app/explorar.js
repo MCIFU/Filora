@@ -244,6 +244,7 @@ function pestanasColeccion(ver) {
 async function vistaPorVer(v, qs, ver) {
   const e = S.exp, yo = location.hash;
   if (qs.has("q")) e.q = qs.get("q");
+  if (qs.has("genre") && qs.get("genre") in JW_GEN) e.generos = [qs.get("genre")];
   if (qs.has("premio")) { e.premio = qs.get("premio"); e.cat = qs.get("cat") || ""; e.gano = qs.get("gano") || ""; }
   if (e.premio) { try { await cargarPremio(e.premio); } catch (er) { e.premio = ""; } }
   const mias = misPlataformas(), pks = new Set(pksActivos());
