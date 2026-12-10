@@ -676,12 +676,48 @@ await prueba("Añadir: propuestas con cartel mientras escribes; Intro sin elegir
 });
 
 await prueba("Tu año en cine", async (p) => {
-  await ir(p, "#/estadisticas?t=anio&v=actual");
-  await p.waitForSelector(".an-hero", { timeout: 8000 });
-  assert.match(await p.textContent(".an-anio"), new RegExp(String(anio)));
-  assert.match(await p.textContent(".an-cifras"), /2\s*películas/);
-  assert.match(await p.textContent(".an-cifras"), /1\s*en el cine y 1 en casa/);
-  assert.equal(await p.$$eval(".an-mes", (x) => x.length), 12);
+  await ir(p, "#/estadisticas?t=anio");
+  await p.waitForSelector(".ya-cab", { timeout: 8000 });
+  assert.match(await p.textContent(".ya-y"), new RegExp(String(anio)));
+  assert.match(await p.textContent(".ya-cif"), /2\s*películas/);
+  assert.equal(await p.$$eval(".ya-meses [data-mesp]", (x) => x.length), 12);
+  assert.match(await p.textContent(".ya-res"), new RegExp(`Tu ${anio} en resumen`));
+  assert.match(await p.textContent(".ya-cos"), /Tus costumbres/);
+});
+
+await prueba("La viste: día, solo mes o solo año, y Tu año en cine las coloca", async (p, e) => {
+  await ir(p, "#/estadisticas?t=anio");
+  await p.waitForSelector(".ya-cab", { timeout: 8000 });
+  // solo el mes
+  await p.evaluate(() => openForm(S.db.peliculas.find((x) => x.id === "p1")));
+  await p.click('#modal [data-fvm="mes"]');
+  assert.ok(await p.isVisible("#modal .fv-m") && !(await p.isVisible("#modal .fv-dia")), "con «Mes» se elige mes y año");
+  await p.selectOption("#modal .fv-m", "5");
+  await p.fill("#modal .fv-a", String(anio));
+  await p.click("#fsave");
+  await p.waitForFunction((a) => S.db.peliculas.find((x) => x.id === "p1").fechaVisto === `${a}-05`, anio, { timeout: 8000 });
+  await p.waitForTimeout(400);
+  assert.equal(e.db.peliculas.find((x) => x.id === "p1").fechaVisto, `${anio}-05`);
+  // solo el año
+  await p.evaluate(() => openForm(S.db.peliculas.find((x) => x.id === "p22")));
+  await p.click('#modal [data-fvm="anio"]');
+  assert.ok(!(await p.isVisible("#modal .fv-m")), "con «Solo año» no se pide el mes");
+  await p.fill("#modal .fv-a", String(anio));
+  await p.click("#fsave");
+  await p.waitForFunction((a) => S.db.peliculas.find((x) => x.id === "p22").fechaVisto === String(a), anio, { timeout: 8000 });
+  // al volver a abrir, el formulario recuerda el modo
+  await p.evaluate(() => openForm(S.db.peliculas.find((x) => x.id === "p1")));
+  assert.equal(await p.$eval("#modal .fv", (x) => x.dataset.modo), "mes");
+  await p.evaluate(() => closeModal());
+  await ir(p, `#/estadisticas?t=anio&a=${anio}&m=5`);
+  await p.waitForSelector("#yaPanel .ya-p", { timeout: 8000 });
+  assert.match(await p.textContent("#yaPanel"), /sin día/);
+  assert.match(await p.textContent(".ya-cal-ley"), /sin día exacto/);
+  assert.ok(await p.$('.ya-meses [data-mesp="12"]'), "pestaña «Sin mes»");
+  await p.click('.ya-meses [data-mesp="12"]');
+  assert.match(await p.textContent("#yaPanel h3"), new RegExp(`algún momento de ${anio}`));
+  assert.equal(await p.$$eval("#yaPanel .ya-p", (x) => x.length), 1);
+  assert.equal(await p.$$eval(".ya-k.si", (x) => x.length), 0, "sin día exacto no se pintan en el calendario");
 });
 
 await prueba("Pendientes: avisa si está en tus cines o en una plataforma, con cartel y filtros", async (p, e) => {
@@ -1668,43 +1704,35 @@ function coleccionGrande(e) {
     fechaVisto: i % 2 ? `${anio}-${String(1 + ((i >> 1) % 12)).padStart(2, "0")}-${String(1 + (i % 28)).padStart(2, "0")}` : `${anio - 1}-06-15`,
     "añadido": `${anio}-01-01T10:00:00` }));
 }
-await prueba("Colección grande: Tu año con diario de 325 películas", async (p, e) => {
-  coleccionGrande(e);
-  await ir(p, "#/estadisticas?t=anio&v=actual");
-  const t0 = Date.now();
-  await p.waitForSelector(".diario", { timeout: 8000 });
-  assert.equal(await p.$eval(".diario", (d) => d.open), false, "con tantas películas empieza plegado");
-  await p.click(".diario summary");
-  assert.equal(await p.$$eval(".diario .dia-p", (x) => x.length), 325);
-  assert.ok(await p.$(".dia-mas"), "cada mes enseña 14 y un +N");
-  assert.equal(await p.$$eval(".diario .dia-mes", (x) => x.length), 12);
-  assert.ok(Date.now() - t0 < 4000, `tarda ${Date.now() - t0} ms`);
-});
-await prueba("Tu año en cine: propuestas A Diario, B Calendario y C Capítulos (sin contar lo importado de golpe)", async (p, e) => {
+await prueba("Tu año en cine con 325 películas (sin contar lo importado de golpe)", async (p, e) => {
   coleccionGrande(e);
   // 40 importadas el mismo día y sin fecha: no cuentan en el año
   for (let i = 0; i < 40; i++) e.db.peliculas.push({ id: `imp${i}`, titulo: `Importada ${i}`, anio: 1990, nota: 7, director: "Director 1", origen: "app", ids: {}, "añadido": `${anio}-02-03T09:00:00` });
   const t0 = Date.now();
-  await ir(p, `#/estadisticas?t=anio&a=${anio}&v=a`);
-  await p.waitForSelector(".ya-va .ya-mes", { timeout: 8000 });
+  await ir(p, `#/estadisticas?t=anio&a=${anio}`);
+  await p.waitForSelector(".ya-cal-g", { timeout: 8000 });
   assert.ok(Date.now() - t0 < 5000, `tarda ${Date.now() - t0} ms`);
   assert.match(await p.textContent(".ya-aviso"), /40 películas sin fecha/);
-  assert.equal(await p.$$eval(".ya-va .ya-p", (x) => x.length), 325, "las importadas no cuentan");
-  assert.ok(await p.$(".ya-hito"), "hitos en la cinta");
+  assert.match(await p.textContent(".ya-cif"), /325\s*películas/, "las importadas no cuentan");
   assert.ok(await p.$(".ya-anios a.on"), "barra de años");
-  await ir(p, `#/estadisticas?t=anio&a=${anio}&v=b`);
-  await p.waitForSelector(".ya-vb .ya-cal-g", { timeout: 8000 });
-  assert.ok((await p.$$eval(".ya-k[data-dia]", (x) => x.length)) >= 365);
+  assert.ok((await p.$$eval(".ya-k[data-dia]", (x) => x.length)) >= 300);
+  let suma = 0;
+  for (let m = 0; m < 12; m++) {
+    if (await p.$eval(`.ya-meses [data-mesp="${m}"]`, (b) => b.disabled)) continue;
+    await p.click(`.ya-meses [data-mesp="${m}"]`);
+    suma += await p.$$eval("#yaPanel .ya-p", (x) => x.length);
+  }
+  const hastaHoy = e.db.peliculas.filter((x) => String(x.fechaVisto || "").startsWith(String(anio)) && +x.fechaVisto.slice(5, 7) <= new Date().getMonth() + 1).length;
+  assert.equal(suma, hastaHoy, "cada mes enseña las suyas");
   const dia = await p.$eval(".ya-k.si", (k) => k.dataset.dia);
   await p.click(`.ya-k[data-dia="${dia}"]`);
-  assert.ok(await p.$$eval("#yaPanel .ya-pl", (x) => x.length) >= 1, "el panel enseña ese día");
-  await p.click('[data-mesp="0"]');
+  assert.ok((await p.$$eval("#yaPanel .ya-p", (x) => x.length)) >= 1, "el panel enseña ese día");
+  assert.match(await p.evaluate(() => location.hash), /d=/);
+  await p.click('.ya-meses [data-mesp="0"]');
   assert.match(await p.textContent("#yaPanel h3"), /enero/i);
-  await ir(p, `#/estadisticas?t=anio&a=${anio}&v=c`);
-  await p.waitForSelector(".ya-vc .ya-cap", { timeout: 8000 });
-  assert.ok(await p.$$eval(".ya-cap", (x) => x.length) >= 6, "capítulos");
-  await p.waitForFunction(() => document.querySelector("#yaImg")?.src.startsWith("blob:"), null, { timeout: 15000 });
-  assert.ok(await p.$("#yaDiario .diario"), "el diario completo al final");
+  assert.ok((await p.$$eval(".ya-top5 .ya-top-p", (x) => x.length)) === 5, "tus 5 mejores");
+  assert.ok((await p.$$eval(".ya-rk", (x) => x.length)) === 4, "rankings");
+  assert.ok(await p.$(".ya-cos .ya-vbar"), "qué día");
 });
 await prueba("Colección grande: Añadir muestra 6 sitios habituales y en el móvil no se sale", async (p, e) => {
   coleccionGrande(e);

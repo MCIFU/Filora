@@ -2,7 +2,7 @@
 // - /api/*           siempre a la red (datos en vivo y edición)
 // - app y datos      red primero; si no hay conexión, la copia guardada
 // - carteles/fuentes caché primero (no cambian), con límite de tamaño
-const V = "filora-v121";
+const V = "filora-v122";
 const BASE = ["./", "index.html", "styles.css", "nube.js", "app.js", "colecciones.js", "anio.js", "inicio.js", "descubrir.js", "juntos.js", "cines.js", "busqueda.js", "arranque.js", "premios-iconos.js", "extras.js", "mispremios.js", "premios.js", "premios-mas.js", "ficha-wd.js", "pagina.js", "episodios.js", "seriesde.js", "fichas.js", "explorar.js", "cartel.js", "listas.js", "persona.js", "test.js", "companias.js", "colfiltros.js", "social.js", "salud.js", "manifest.webmanifest", "icon-192.png", "icon-512.png"];
 
 self.addEventListener("install", (e) => {

@@ -1160,3 +1160,54 @@ function sectionHead(t, link, linkText = "Ver todo") {
 
 // ================================================================ VISTAS
 const VIEWS = {};
+
+// ---------------------------------------------------------------- «La viste el»: día exacto, solo mes y año, o solo el año
+// fechaVisto puede ser "AAAA-MM-DD", "AAAA-MM" o "AAAA" (dic-2026, el usuario no siempre recuerda el día)
+const precisionFecha = (f) => { const s = String(f || ""); return /^\d{4}-\d\d-\d\d/.test(s) ? "dia" : /^\d{4}-\d\d$/.test(s) ? "mes" : /^\d{4}$/.test(s) ? "anio" : null; };
+function fechaVistaTxt(f, prefijo) { // «Vista el 3 de marzo de 2026» · «Vista en marzo de 2026» · «Vista en 2026»
+  const s = String(f || ""), m = precisionFecha(s);
+  if (!m) return "";
+  const txt = m === "dia" ? new Date(s.slice(0, 10) + "T12:00").toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric" }) : m === "mes" ? `${MESES[+s.slice(5, 7) - 1]} de ${s.slice(0, 4)}` : s;
+  return prefijo ? `${prefijo} ${m === "dia" ? "el" : "en"} ${txt}` : txt;
+}
+function fechaVistaHTML({ id = "", name = "", valor = "", max = todayISO() } = {}) {
+  const m = precisionFecha(valor) || (valor === "" ? "dia" : "dia"), s = String(valor || "");
+  const anio = s.slice(0, 4) || todayISO().slice(0, 4), mes = m === "dia" || m === "mes" ? +s.slice(5, 7) : +todayISO().slice(5, 7);
+  return `<div class="fv" data-fv data-modo="${m}">
+    <div class="fv-modo" role="group" aria-label="Cuánto recuerdas">${[["dia", "Día"], ["mes", "Mes"], ["anio", "Solo año"]].map(([k, t]) => `<button type="button" data-fvm="${k}" class="${k === m ? "on" : ""}" aria-pressed="${k === m}">${t}</button>`).join("")}</div>
+    <input class="input fv-dia" type="date" ${id ? `id="${id}"` : ""} ${name ? `name="${name}"` : ""} value="${m === "dia" ? esc(s.slice(0, 10)) : ""}" max="${max}">
+    <select class="select fv-m" aria-label="Mes">${MESES.map((x, i) => `<option value="${i + 1}" ${i + 1 === mes ? "selected" : ""}>${x}</option>`).join("")}</select>
+    <input class="input fv-a" type="number" inputmode="numeric" min="1900" max="${max.slice(0, 4)}" value="${esc(anio)}" aria-label="Año">
+  </div>`;
+}
+function leerFechaVista(root) {
+  const w = root && (root.matches?.("[data-fv]") ? root : root.querySelector("[data-fv]"));
+  if (!w) return null;
+  const modo = w.dataset.modo, a = parseInt(w.querySelector(".fv-a").value, 10);
+  if (modo === "dia") return w.querySelector(".fv-dia").value || null;
+  if (!(a >= 1900 && a <= 2100)) return null;
+  return modo === "mes" ? `${a}-${String(w.querySelector(".fv-m").value).padStart(2, "0")}` : String(a);
+}
+function ponerFechaVista(root, valor) {
+  const w = root && (root.matches?.("[data-fv]") ? root : root.querySelector("[data-fv]"));
+  if (!w) return;
+  const s = String(valor || ""), m = precisionFecha(s) || "dia";
+  w.dataset.modo = m;
+  w.querySelectorAll("[data-fvm]").forEach((b) => { b.classList.toggle("on", b.dataset.fvm === m); b.setAttribute("aria-pressed", b.dataset.fvm === m); });
+  w.querySelector(".fv-dia").value = m === "dia" ? s.slice(0, 10) : "";
+  if (s) w.querySelector(".fv-a").value = s.slice(0, 4);
+  if (m !== "anio" && s.length >= 7) w.querySelector(".fv-m").value = String(+s.slice(5, 7));
+}
+document.addEventListener("click", (e) => {
+  const b = e.target.closest("[data-fvm]");
+  if (!b) return;
+  const w = b.closest("[data-fv]"), antes = w.dataset.modo, d = w.querySelector(".fv-dia").value;
+  if (antes === "dia" && d) { w.querySelector(".fv-a").value = d.slice(0, 4); w.querySelector(".fv-m").value = String(+d.slice(5, 7)); }
+  if (b.dataset.fvm === "dia" && !d && antes !== "dia") { // de mes/año a día: el día 1 de ese mes, para que solo haya que cambiar el día
+    const a = w.querySelector(".fv-a").value, m = antes === "mes" ? w.querySelector(".fv-m").value : "1";
+    if (a) w.querySelector(".fv-dia").value = `${a}-${String(m).padStart(2, "0")}-01`;
+  }
+  w.dataset.modo = b.dataset.fvm;
+  w.querySelectorAll("[data-fvm]").forEach((x) => { x.classList.toggle("on", x === b); x.setAttribute("aria-pressed", x === b); });
+  (w.querySelector(b.dataset.fvm === "dia" ? ".fv-dia" : b.dataset.fvm === "mes" ? ".fv-m" : ".fv-a") || {}).focus?.();
+});

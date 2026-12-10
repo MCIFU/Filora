@@ -397,6 +397,8 @@ def import_pro(path=XLSX_PATH, db=None):
         fv = g("Visto el")
         if isinstance(fv, datetime):
             fv = fv.date().isoformat()
+        elif isinstance(fv, (int, float)) and 1900 <= fv <= 2100:
+            fv = str(int(fv))  # solo el año
         upd = {
             "titulo": g("Título"), "tituloOriginal": g("Título original"),
             "anio": int(g("Año")) if g("Año") else None,

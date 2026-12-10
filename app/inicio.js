@@ -112,11 +112,11 @@ function tuMesHTML(pelis) {
   const hoy = todayISO(), mes = hoy.slice(0, 7), d = new Date(hoy + "T12:00");
   const mesAnt = new Date(d.getFullYear(), d.getMonth() - 1, 15).toISOString().slice(0, 7);
   const de = (m) => pelis.filter((p) => String(fechaDe(p) || "").startsWith(m));
-  const E = de(mes), A = de(mesAnt).filter((p) => +String(fechaDe(p)).slice(8, 10) <= d.getDate()); // el mes pasado, hasta el mismo día
+  const E = de(mes), A = de(mesAnt).filter((p) => { const dd = +String(fechaDe(p)).slice(8, 10); return !dd || dd <= d.getDate(); }); // el mes pasado, hasta el mismo día
   const notas = E.map((p) => p.nota).filter((n) => n != null);
   // racha: semanas seguidas (hasta esta o la anterior) con al menos una película
   const semana = (iso) => { const x = new Date(iso + "T12:00"); x.setDate(x.getDate() - ((x.getDay() + 6) % 7)); return x.toISOString().slice(0, 10); };
-  const conPeli = new Set(pelis.map(fechaDe).filter(Boolean).map((f) => semana(String(f).slice(0, 10))));
+  const conPeli = new Set(pelis.map(fechaDe).filter((f) => f && String(f).length >= 10).map((f) => semana(String(f).slice(0, 10))));
   let racha = 0, s = semana(hoy);
   if (!conPeli.has(s)) s = addDays(s, -7);
   while (conPeli.has(s)) { racha++; s = addDays(s, -7); }
@@ -212,7 +212,7 @@ function inicioSala(v) {
     sigue: () => `<section class="ia-fila" id="iaSigue" hidden></section>`,
     pronto: () => filaInicio("Se estrenan pronto y te interesan", "#/cartelera?t=estrenos", "Calendario", prontoHTML(D.pr, hoy)),
     ultimas: () => filaInicio("Lo último que has visto", "#/coleccion", "Toda la colección", D.ultimas.map((p) =>
-      `<div class="ia-c" data-open="${p.id}"><span class="ia-c-cartel">${posterHTML(p)}${scoreBadge(p.nota)}</span><span class="ia-c-t">${esc(tit(p))}</span><span class="ia-c-s">${fechaDe(p) ? fechaLarga(fechaDe(p)) : ""}</span></div>`).join("")),
+      `<div class="ia-c" data-open="${p.id}"><span class="ia-c-cartel">${posterHTML(p)}${scoreBadge(p.nota)}</span><span class="ia-c-t">${esc(tit(p))}</span><span class="ia-c-s">${fechaDe(p) ? (String(fechaDe(p)).length >= 10 ? fechaLarga(fechaDe(p)) : fechaVistaTxt(fechaDe(p))) : ""}</span></div>`).join("")),
     taldia: () => filaInicio("Tal día como hoy", "#/anio", "Tu año en cine", talDiaHTML(D.pelis, hoy)),
     premios: () => `<section class="ia-fila" id="iaPremios" hidden></section>`,
     amigos: () => `<section class="ia-fila" id="iaAmigos" hidden></section>`,

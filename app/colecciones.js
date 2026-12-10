@@ -223,7 +223,7 @@ function openFilm(id) {
   const pr = profile();
   const rank = [...pr.P].sort((a, b) => b.nota - a.nota).findIndex((x) => x.id === p.id) + 1;
   const pct = rank ? Math.round((1 - (rank - 1) / pr.N) * 100) : null;
-  const visto = p.fechaVisto ? `Vista el ${new Date(p.fechaVisto + "T12:00").toLocaleDateString("es-ES", { day: "numeric", month: "long", year: "numeric" })}${p.lugar ? ` · ${p.lugar}` : ""}` : p.lugar ? `Vista en ${p.lugar}` : null;
+  const visto = p.fechaVisto ? `${fechaVistaTxt(p.fechaVisto, "Vista")}${p.lugar ? ` · ${p.lugar}` : ""}` : p.lugar ? `Vista en ${p.lugar}` : null;
   const dirs = p.director ? splitDir(p.director).map((d) => `<a href="#/persona?n=${encodeURIComponent(d)}" data-close>${esc(d)}</a>`).join(", ") : "";
   const fin = p.nota != null && notasWebDe(p).length ? notaFinal(p) : null;
   // Ficha rápida: los bloques de siempre, pintados con el diseño elegido (fichas.js)
@@ -360,43 +360,6 @@ function resumenAnio(P, y) {
     larga: [...L].filter((p) => p.duracion).sort((a, b) => b.duracion - a.duracion)[0],
   };
 }
-SUB.anio = (v, qs) => {
-  const P = S.db.peliculas;
-  const anios = [...new Set(P.map(fechaDe).filter(Boolean).map((f) => +f.slice(0, 4)))].filter((a) => a > 1900).sort((a, b) => b - a);
-  if (!anios.length) { v.innerHTML = `<div class="page-head"><div><h1 class="h1">Tu año en cine</h1></div></div><div class="empty"><div class="h2">Aún no hay películas con fecha</div>Cuando registres películas con el día en que las viste, aquí tendrás tu resumen de cada año.</div>`; return; }
-  const y = anios.includes(+qs.get("a")) ? +qs.get("a") : anios[0];
-  const R = resumenAnio(P, y), A = anios.includes(y - 1) ? resumenAnio(P, y - 1) : null;
-  const maxMes = Math.max(1, ...R.meses.map((m) => m.length));
-  const mesTop = R.meses.map((m, i) => [i, m.length]).sort((a, b) => b[1] - a[1])[0];
-  const dif = A ? R.n - A.n : null;
-  const peli = (p, etiqueta) => p ? `<div class="an-peli" data-open="${p.id}"><div class="an-cartel">${posterHTML(p)}</div><div><div class="lbl">${etiqueta}</div><div class="an-t">${esc(tit(p))}</div><div class="dim">${esc([p.anio, splitDir(p.director)[0]].filter(Boolean).join(" · "))}</div>${p.nota != null ? scoreBadge(p.nota) : ""}</div></div>` : "";
-  const ranking = (L, titulo, enlace) => L.length ? `<div class="an-rank"><div class="sub">${titulo}</div><ol>${L.slice(0, 5).map(([k, X]) => `<li><span>${enlace ? enlace(k) : esc(k)}</span><b>${X.length}</b></li>`).join("")}</ol></div>` : "";
-  v.innerHTML = `
-  <div class="page-head"><div><h1 class="h1">Tu año en cine</h1></div>
-    <div class="an-acc"><div class="chips">${anios.slice(0, 8).map((a) => `<a class="chip ${a === y ? "on" : ""}" href="#/estadisticas?t=anio&a=${a}">${a}</a>`).join("")}</div>
-    <button class="btn" id="anCompartir">${icon("upload")}Compartir mi ${y}</button></div></div>
-  <section class="an-hero">
-    <div class="an-anio">${y}</div>
-    <div class="an-cifras">
-      <div><b>${R.n}</b><span>${R.n === 1 ? "película" : "películas"}${dif != null ? ` · <em class="${dif >= 0 ? "sube" : "baja"}">${dif >= 0 ? "+" : ""}${dif} que en ${y - 1}</em>` : ""}</span></div>
-      <div><b>${Math.round(R.horas)}</b><span>horas delante de la pantalla${R.horas >= 24 ? ` · ${fmt1(R.horas / 24)} días seguidos` : ""}</span></div>
-      <div><b>${R.media != null ? fmt1(R.media) : "–"}</b><span>tu nota media${A && A.media != null && R.media != null ? ` · ${R.media >= A.media ? "más generoso" : "más exigente"} que en ${y - 1} (${fmt1(A.media)})` : ""}</span></div>
-      ${R.cine + R.casa ? `<div><b>${R.cine}</b><span>en el cine y ${R.casa} en casa</span></div>` : ""}
-    </div>
-  </section>
-  <section class="section an-meses-w"><div class="sub">Mes a mes${mesTop[1] ? ` · tu mes más cinéfilo fue ${MESES[mesTop[0]]} (${mesTop[1]})` : ""}</div>
-    <div class="an-meses">${R.meses.map((m, i) => `<div class="an-mes ${i === mesTop[0] && m.length ? "top" : ""}" title="${MESES[i]}: ${m.length}"><b>${m.length || ""}</b><i style="height:${(100 * m.length / maxMes).toFixed(0)}%"></i><span>${MESES[i].slice(0, 3)}</span></div>`).join("")}</div></section>
-  ${diarioHTML(R)}
-  <section class="section an-dos">${peli(R.mejor, "La mejor del año")}${R.peor && R.peor !== R.mejor ? peli(R.peor, "La que menos te gustó") : ""}</section>
-  ${R.top.length >= 3 ? `<section class="section">${sectionHead(`Tus ${R.top.length} mejores de ${y}`)}<div class="posters">${R.top.map((p) => pcard(p)).join("")}</div></section>` : ""}
-  <section class="section an-rankings">
-    ${ranking(R.directores, "Directores", (d) => `<a href="#/persona?n=${encodeURIComponent(d)}">${esc(d)}</a>`)}
-    ${ranking(R.generos, "Géneros", (g) => `<a href="#/coleccion?genre=${encodeURIComponent(g)}">${esc(g)}</a>`)}
-    ${ranking(R.paises, "Países")}
-  </section>
-  <section class="section an-dos">${peli(R.taquilla, `La más taquillera · ${R.taquilla ? money(R.taquilla.taquilla.mundial) : ""}`)}${peli(R.larga, `La más larga · ${R.larga ? durTxt(R.larga.duracion) : ""}`)}</section>`;
-  $("#anCompartir").onclick = async (ev) => { const b = ev.currentTarget; b.disabled = true; try { await compartirAnio(R); } catch (e) { toast(`No se pudo crear la imagen: ${e.message}`, "x"); } b.disabled = false; };
-};
 // Tu año en una imagen vertical (1080×1920) para Instagram o WhatsApp: cifras, top 5 con carteles y mes más cinéfilo
 async function imagenAnio(R) {
   const W = 1080, H = 1920, c = document.createElement("canvas");
@@ -444,14 +407,6 @@ async function compartirAnio(R) {
   const a = document.createElement("a"); a.href = URL.createObjectURL(b); a.download = f.name; a.click();
   setTimeout(() => URL.revokeObjectURL(a.href), 4000);
   toast(`Imagen guardada: ${f.name}`);
-}
-// Diario del año: cada mes con los carteles de lo que viste, en orden y con el día
-function diarioHTML(R) {
-  const meses = R.meses.map((L, i) => [i, [...L].sort((a, b) => String(fechaDe(a)).localeCompare(String(fechaDe(b))))]).filter(([, L]) => L.length).reverse();
-  if (!meses.length) return "";
-  return `<section class="section"><details class="pliegue diario" ${R.n <= 40 ? "open" : ""}><summary><span class="pl-t">Tu diario</span><span class="pl-c">${R.n} ${R.n === 1 ? "película" : "películas"} día a día</span></summary>
-    <div class="pl-cuerpo">${meses.map(([i, L]) => `<div class="dia-mes"><div class="dia-m">${MESES[i]}<small>${L.length}</small></div>
-      <div class="dia-fila ${L.length > 14 ? "dia-corta" : ""}">${L.map((p) => `<a class="dia-p" data-open="${p.id}" href="#" title="${esc(p.titulo)}${p.lugar ? ` · ${esc(p.lugar)}` : ""}"><span class="dia-c">${posterHTML(p)}</span><span class="dia-d">${+String(fechaDe(p)).slice(8, 10) || ""}</span>${p.nota != null ? `<span class="dia-n" style="background:${scoreColor(p.nota)}">${fmt1(p.nota)}</span>` : ""}</a>`).join("")}${L.length > 14 ? `<button class="dia-mas" type="button" onclick="this.parentNode.classList.remove('dia-corta');this.remove()">+${L.length - 14}</button>` : ""}</div></div>`).join("")}</div></details></section>`;
 }
 // ---------------------------------------------------------------- Completar la colección entera, poco a poco
 S.completando = null;
@@ -703,7 +658,7 @@ function openForm(p = null, preset = {}) {
     <div class="form">
       <div class="field full"><label>Géneros</label><div class="chips" id="fgen">${GENEROS.map((g) => `<button type="button" class="chip ${(d.generos || []).includes(g) ? "on" : ""}" data-g="${g}">${g}</button>`).join("")}</div></div>
       <div class="field full"><label>Tu nota</label><div class="rating-input">${scoreBadge(d.nota, "lg")}<input type="range" min="0" max="10" step="${escalaNota() === "10d" ? 0.1 : 1}" value="${d.nota}" id="fnota"><span class="words" id="fwords">${veredicto(d.nota)}</span></div></div>
-      <div class="field s2"><label>Fecha en que la viste</label><input class="input" name="fechaVisto" type="date" value="${esc(d.fechaVisto || "")}"></div>
+      <div class="field s2"><label>La viste</label>${fechaVistaHTML({ name: "fechaVisto", valor: d.fechaVisto || "" })}</div>
       <div class="field s2"><label>Dónde</label><select class="select" name="lugar">${lugarOptions(d.lugar)}</select></div>
       <div class="field full"><label>Tu reseña / notas</label><textarea class="textarea" name="resena" placeholder="Qué te pareció, con quién la viste, escenas que recordar…">${esc(d.resena || "")}</textarea></div>
       <div class="field full"><label class="toggle"><input type="checkbox" name="favorita" ${d.favorita ? "checked" : ""}><span class="sw"></span>Favorita</label></div>
@@ -782,7 +737,7 @@ function openForm(p = null, preset = {}) {
       director: val("director").value.trim(), pais: paisBonito(val("pais").value.trim()),
       generos: $$("#fgen .chip.on", sheet).map((b) => b.dataset.g),
       nota: Math.round(+range.value * 10) / 10,
-      fechaVisto: val("fechaVisto").value || null, lugar: val("lugar").value || null,
+      fechaVisto: leerFechaVista(sheet) || null, lugar: val("lugar").value || null,
       resena: val("resena").value.trim(),
       favorita: val("favorita").checked,
     };

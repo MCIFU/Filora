@@ -607,7 +607,7 @@ VIEWS.anadir = (v) => {
     <div class="rg-campos">
       <div class="rg-f rg-titulo ac"><label for="rg_titulo"><span>Película</span></label><input class="input" id="rg_titulo" autocomplete="off" placeholder="Escribe el título: te propongo la película con su cartel" role="combobox" aria-controls="rgAc" aria-expanded="false"><div class="ac-list" id="rgAc" role="listbox" hidden></div></div>
       ${campo("nota", "Tu nota", `inputmode="decimal" placeholder="${rangoNota()}"`)}
-      ${campo("fecha", "La viste el", `type="date" value="${todayISO()}" max="${todayISO()}"`)}
+      <div class="rg-f rg-fecha"><span>La viste</span>${fechaVistaHTML({ id: "rg_fecha", valor: todayISO() })}</div>
       <label class="rg-f rg-lugar"><span>Dónde</span><input class="input" id="rg_lugar" autocomplete="off" placeholder="Cine, Netflix, en casa…" list="rgLugares">
         <datalist id="rgLugares">${lugares.map((l) => `<option value="${esc(l)}">`).join("")}</datalist></label>
       <label class="rg-f rg-resena"><span>Reseña <em class="rg-opc">opcional</em></span><input class="input" id="rg_resena" autocomplete="off" maxlength="280" placeholder="En una línea: qué te pareció"></label>
@@ -631,7 +631,7 @@ VIEWS.anadir = (v) => {
     titulo: F("titulo").value.trim(), duracion: parseInt(F("duracion").value, 10) || null, anio: parseInt(F("anio").value, 10) || null,
     director: F("director").value.trim() || null, pais: paisBonito(F("pais").value.trim()) || null,
     nota: F("nota").value.trim() ? leerNota(F("nota").value) : null,
-    fecha: F("fecha").value || todayISO(), lugar: F("lugar").value.trim() || null, resena: F("resena").value.trim(),
+    fecha: leerFechaVista($(".rg-fecha")) || todayISO(), lugar: F("lugar").value.trim() || null, resena: F("resena").value.trim(),
   });
   let match = null, t, seq = 0;
   const pintar = (m, d) => {
@@ -732,7 +732,7 @@ VIEWS.anadir = (v) => {
     const card = () => document.querySelector(`#rgRecientes [data-open="${tmp.id}"]`);
     card().classList.add("xl-guardando");
     toast(`«${body.titulo}» añadida${body.nota != null ? ` con un ${fmt1(body.nota)}` : ""}`);
-    $("#rgForm").reset(); F("fecha").value = d.fecha; F("lugar").value = d.lugar || ""; $("#rgMas").open = false; $$(".rg-f .auto").forEach((el) => el.classList.remove("auto")); match = null; pintar(null, { titulo: "" }); $("#rgSave").disabled = true; $(".rg-duracion span").textContent = "Duración (min)"; F("titulo").focus();
+    $("#rgForm").reset(); ponerFechaVista($(".rg-fecha"), d.fecha); F("lugar").value = d.lugar || ""; $("#rgMas").open = false; $$(".rg-f .auto").forEach((el) => el.classList.remove("auto")); match = null; pintar(null, { titulo: "" }); $("#rgSave").disabled = true; $(".rg-duracion span").textContent = "Duración (min)"; F("titulo").focus();
     try {
       const p = await api("peliculas", { method: "POST", body: await completarAntes(body) });
       S.db.peliculas.push(p); S.prof = null;
