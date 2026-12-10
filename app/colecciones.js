@@ -589,8 +589,8 @@ function taquillaHTML(p) {
       ${tot ? `<div class="tq-total"><b class="tq-cifra">${money(tot)}</b><span>en todo el mundo</span></div>` : ""}
       <div class="tq-cifras">
         ${cifra("tq-ap", "Estreno en EE. UU.", t.apertura, "primer fin de semana")}
-        ${cifra("tq-dom", "Nacional", dom, `EE. UU. y Canadá · ${pc(dom)}`)}
-        ${cifra("tq-int", "Internacional", int, `resto del mundo · ${pc(int)}`)}
+        ${cifra("tq-dom", "Nacional", dom, `EE. UU. y Canadá${dom && tot ? `<i>${pc(dom)}</i>` : ""}`)}
+        ${cifra("tq-int", "Internacional", int, `resto del mundo${int && tot ? `<i>${pc(int)}</i>` : ""}`)}
         ${cifra("tq-pre", "Presupuesto", p.presupuesto)}
       </div>
       ${tot && dom ? `<div class="tq-reparto" title="Nacional ${pc(dom)} · Internacional ${pc(int)}"><i class="d" style="width:${((100 * dom) / tot).toFixed(1)}%"></i><i class="n"></i></div>` : ""}
