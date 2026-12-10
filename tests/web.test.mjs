@@ -790,25 +790,24 @@ await prueba("Compañías: directorio con tus compañías y página de una produ
       : [];
     return r.fulfill({ json: { results: { bindings: B } } });
   });
-  // Propuestas del directorio (A, B y C) mientras el usuario elige
-  await ir(p, "#/companias?v=a");
+  await ir(p, "#/companias");
   await p.waitForSelector(".cd-lg", { timeout: 8000 });
+  await p.waitForFunction(() => /Quién te las trajo a España.*Warner Bros Entertainment España/s.test((document.querySelector(".cd-tres") || {}).textContent || ""), null, { timeout: 8000 });
+  assert.ok(await p.$('.cd-lg[href="#/compania?q=Q16248298"]'), "A24 en el directorio");
   const nTodas = await p.$$eval(".cd-lg", (L) => L.length);
   await p.click('[data-cdg="prodES"]');
   const nEs = await p.$$eval(".cd-lg", (L) => L.length);
   assert.ok(nEs > 0 && nEs < nTodas, "el filtro por grupo deja solo ese grupo");
-  await ir(p, "#/companias?v=b");
-  await p.waitForSelector("#cdOrden", { timeout: 8000 });
-  assert.ok(await p.$(".cd-ficha"), "B: fichas del escaparate");
-  await ir(p, "#/companias?v=c");
-  await p.waitForSelector(".cd-fam", { timeout: 8000 });
-  assert.ok(await p.$(".cd-hito"), "C: línea del tiempo");
-  await ir(p, "#/companias?v=actual");
-  await p.waitForSelector(".cpd-rej .cpd", { timeout: 8000 });
-  await p.waitForFunction(() => /Apaches Entertainment/.test((document.querySelector("#cpTus") || {}).textContent || ""), null, { timeout: 8000 });
-  assert.match(await p.textContent("#cpTus"), /Quién te las trajo a España.*Warner Bros Entertainment España/s, "distribuidoras en España del ICAA");
-  assert.ok(await p.$('.cpd[href="#/compania?q=Q16248298"]'), "A24 en el directorio");
-  await p.click('#cpTus a[href="#/compania?q=Q700"]');
+  await p.click('[data-cdg=""]');
+  // plegados: quién es dueño de qué y la línea del tiempo
+  await p.click('[data-cdplg="fam"]');
+  await p.waitForSelector("details.cd-plg[open] .cd-fam", { timeout: 4000 });
+  await p.click('[data-cdplg="siglo"]');
+  await p.waitForSelector(".cd-hito", { timeout: 4000 });
+  // todas las tuyas, con Apaches (2 películas) en la lista completa
+  await p.waitForFunction(() => /Apaches Entertainment/.test(document.querySelector(".cd-a").textContent), null, { timeout: 8000 });
+  if (await p.$("[data-cdtodas]")) await p.click("[data-cdtodas]");
+  await p.click('.cd-a a[href="#/compania?q=Q700"]');
   await p.waitForSelector(".pz-rej .pz-pc", { timeout: 8000 });
   assert.match(await p.textContent(".pz-nombre"), /Apaches Entertainment/);
   assert.match(await p.textContent(".pzb-dl"), /2002.*Madrid.*España.*Mediaset España/s);

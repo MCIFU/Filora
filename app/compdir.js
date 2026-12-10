@@ -1,6 +1,6 @@
-// ---------------------------------------------------------------- Compañías · 3 propuestas para el directorio (dic-2026, el usuario quiere verlas y elegir)
-// #/companias?v=a|b|c|actual · A «Tus compañías» · B «Escaparate» · C «Quién es dueño de qué» · «La de ahora» = el directorio de antes
-const COMP_DIR_ACTUAL = VIEWS.companias;
+// ---------------------------------------------------------------- Compañías · el directorio «Tus compañías» (#/companias)
+// dic-2026: el usuario eligió la A de 3 propuestas; B «Escaparate» y C «Quién es dueño de qué» se quitaron
+// (de C quedan, plegados, los grupos con su reparto y la línea del tiempo)
 
 // ---------- piezas comunes
 const CD_NOMBRE = new Map(COMP_GRUPOS.flatMap((g) => g[3].map(([q, n]) => [q, n])));
@@ -63,6 +63,7 @@ function cdCargar(v, pintar) {
     scrollTo({ top: y });
     if (foco) { const i = $("#cpBusca", v); if (i) { i.focus(); i.setSelectionRange(i.value.length, i.value.length); } }
   };
+  M.repintar = repintar;
   repintar();
   datosDirectorio().catch(() => ({})).then((d) => { M.D = d; repintar(); });
   (S.db.peliculas.length ? tusCompanias().catch(() => null) : Promise.resolve(null)).then(async (t) => {
@@ -74,72 +75,9 @@ function cdCargar(v, pintar) {
 }
 const cdTodasD = (M) => ({ ...(M.L || {}), ...(M.D || {}) });
 // tus compañías ordenadas y sin las que solo tienen una película
-const cdTuyas = (T) => (T ? T.todas.filter((x) => x.n >= 2) : []);
+const cdTuyas = (T) => { if (!T) return []; const L = T.todas.filter((x) => x.n >= 2); return L.length >= 6 ? L : T.todas; };
 
-// ================================================================ A · Tus compañías (lo tuyo primero)
-function cdPropA(v, st) {
-  cdCargar(v, (M) => {
-    const T = M.T, D = cdTodasD(M), tuyas = cdTuyas(T);
-    const mejor = tuyas.filter((x) => x.n >= 4 && x.media != null).sort((a, b) => b.media - a.media);
-    const peor = [...mejor].reverse();
-    const top = tuyas.slice(0, 6);
-    const es = T ? T.es.slice(0, 8) : [], maxEsp = Math.max(1, ...es.map((x) => x.esp || 0));
-    const g = st.g || "";
-    const dir = COMP_GRUPOS.filter((x) => !g || x[0] === g);
-    const frase = T && tuyas.length ? `Tus películas salen de <b>${fmtInt(T.todas.length)}</b> compañías. La que más ves es <b>${esc(tuyas[0].nombre)}</b> (${cdPl(tuyas[0].n)})${mejor[0] ? ` y la que mejor te trata, <b>${esc(mejor[0].nombre)}</b> (${fmt1(mejor[0].media)} de media)` : ""}.` : "Productoras, distribuidoras y plataformas: qué han hecho, cuántas has visto y cuáles te gustan más.";
-    const fila = (x, i, extra) => `<li><span class="cpt-n">${i + 1}</span>${enlaceEmp(x.nombre, x.q)}<span class="cpt-c">${extra || cdPl(x.n)}</span>${x.media != null ? scoreBadge(x.media) : "<span></span>"}</li>`;
-    v.innerHTML = `<div class="cpdir cd cd-a">
-      <header class="cd-cab"><div><div class="es-k">Compañías</div><h1 class="h1">Quién hace lo que ves</h1><p class="cd-frase">${frase}</p></div>${cdBuscaHTML(st)}</header>
-      ${T ? (top.length ? `<section class="cd-sec"><h2 class="cpd-h">Las tuyas</h2>
-        <div class="cd-tops">${top.map((x, i) => `<a class="cd-top" href="#/compania?q=${x.q}"><i>${i + 1}</i>${cdLogo(x.q, x.nombre, D)}<span class="cd-top-t"><b>${esc(x.nombre)}</b><small>${cdPl(x.n)}${x.media != null ? ` · tu media <em style="color:${scoreColor(x.media)}">${fmt1(x.media)}</em>` : ""}</small><small>${x.p && x.d ? "Produce y distribuye" : x.d ? "Distribuye" : "Produce"}</small></span><span class="cd-top-p">${cdPelis(x, 4).map((p) => `<span class="cd-mini">${posterHTML(p)}</span>`).join("")}</span></a>`).join("")}</div></section>
-      <div class="cd-tres">
-        ${mejor.length ? `<section><h3 class="pz-h3">Las que mejor te tratan</h3><p class="cpt-pie">Tu media, con 4 películas o más</p><ol class="cpt-l">${mejor.slice(0, 6).map((x, i) => fila(x, i)).join("")}</ol></section>` : ""}
-        ${peor.length > 6 ? `<section><h3 class="pz-h3">Las que menos</h3><p class="cpt-pie">Donde tus notas bajan</p><ol class="cpt-l">${peor.slice(0, 6).map((x, i) => fila(x, i)).join("")}</ol></section>` : ""}
-        ${es.length ? `<section><h3 class="pz-h3">Quién te las trajo a España</h3><p class="cpt-pie">Distribuidora en España según el ICAA</p><div class="cd-es">${es.map((x) => `<a href="#/compania?n=${encodeURIComponent(x.nombre)}"><span>${esc(x.nombre)}</span><i><b style="width:${Math.max(3, (100 * (x.esp || 0)) / maxEsp)}%"></b></i><small>${cdPl(x.n)}${x.esp ? ` · ${fmtInt(x.esp)} espect.` : ""}</small></a>`).join("")}</div></section>` : ""}
-      </div>` : `<p class="dim">${S.db.peliculas.length ? "Aún no hay datos de compañías de tus películas." : "Cuando tengas películas en tu colección, aquí verás qué compañías ves más."}</p>`) : `<div class="pz-cargando">Buscando las compañías de tus películas…</div>`}
-      <section class="cd-sec"><div class="cd-dir-cab"><h2 class="cpd-h">Directorio</h2>
-        <nav class="cd-chips"><a class="chip ${!g ? "on" : ""}" data-cdg="">Todas</a>${COMP_GRUPOS.map((x) => `<a class="chip ${g === x[0] ? "on" : ""}" data-cdg="${x[0]}">${esc(x[1])}</a>`).join("")}</nav></div>
-        ${dir.map(([k, t, pie, L]) => `<div class="cd-grupo"><h3 class="pz-h3">${t}</h3><p class="cpd-pie">${pie}</p><div class="cd-logos">${L.map(([q, n]) => { const x = cdTuya(q, n, T); return `<a class="cd-lg" href="#/compania?q=${q}" title="${esc(n)}">${cdLogo(q, n, D)}<span><b>${esc(n)}</b><small>${cdFund(q, M.D) ? `Desde ${cdFund(q, M.D)}` : ""}${x ? ` · <em>${x.n}</em>` : ""}</small></span></a>`; }).join("")}</div></div>`).join("")}
-      </section>
-    </div>`;
-  });
-  v.onclick = (e) => { const b = e.target.closest("[data-cdg]"); if (b) { e.preventDefault(); st.g = b.dataset.cdg; render(); } };
-}
-
-// ================================================================ B · Escaparate (todas las compañías como fichas, con filtros)
-const CD_ORDEN = { grupo: "Por grupos", vistas: "Las que más ves", media: "Tu media", antiguas: "Más antiguas", nuevas: "Más nuevas", az: "A–Z" };
-function cdPropB(v, st) {
-  cdCargar(v, (M) => {
-    const T = M.T, D = cdTodasD(M), g = st.g || "", o = st.o || "grupo";
-    let L = COMP_GRUPOS.flatMap(([k, , , Ls]) => Ls.map(([q, n]) => ({ q, n, k, fund: cdFund(q, M.D), x: cdTuya(q, n, T) })));
-    if (g) L = L.filter((c) => c.k === g);
-    if (st.vistas) L = L.filter((c) => c.x);
-    const ord = { vistas: (a, b) => (b.x ? b.x.n : 0) - (a.x ? a.x.n : 0), media: (a, b) => ((b.x && b.x.media) || 0) - ((a.x && a.x.media) || 0), antiguas: (a, b) => (a.fund || 9999) - (b.fund || 9999), nuevas: (a, b) => (b.fund || 0) - (a.fund || 0), az: (a, b) => a.n.localeCompare(b.n, "es") }[o];
-    if (ord) L = [...L].sort(ord);
-    const maxN = Math.max(1, ...L.map((c) => (c.x ? c.x.n : 0)));
-    const ficha = (c) => `<a class="cd-ficha${c.x ? "" : " sin"}" href="#/compania?q=${c.q}">${cdLogo(c.q, c.n, D)}
-      <span class="cd-ficha-t"><b>${esc(c.n)}</b><small>${[c.fund ? `Desde ${c.fund}` : "", (COMP_GRUPOS.find((x) => x[0] === c.k) || [])[1]].filter(Boolean).join(" · ")}</small></span>
-      ${c.x ? `<span class="cd-ficha-n"><b>${c.x.n}</b> vistas${c.x.media != null ? ` · media <em style="color:${scoreColor(c.x.media)}">${fmt1(c.x.media)}</em>` : ""}<i><u style="width:${Math.max(3, (100 * c.x.n) / maxN)}%"></u></i></span>
-        <span class="cd-ficha-p">${cdPelis(c.x, 4).map((p) => `<span class="cd-mini">${posterHTML(p)}</span>`).join("")}</span>` : `<span class="cd-ficha-n dim">Ninguna vista</span>`}</a>`;
-    const bloques = o === "grupo" && !g ? COMP_GRUPOS.map(([k, t, pie]) => { const Lk = L.filter((c) => c.k === k); return Lk.length ? `<h2 class="cpd-h cd-bh">${t}</h2><p class="cpd-pie">${pie}</p><div class="cd-fichas">${Lk.map(ficha).join("")}</div>` : ""; }).join("") : `<div class="cd-fichas">${L.map(ficha).join("")}</div>`;
-    const lado = T ? `<aside class="cd-lado"><h3 class="pz-h3">Tus compañías</h3>${T.todas.length ? tusCompaniasHTML(T, 6) : `<p class="dim">Aún no hay datos.</p>`}</aside>` : `<aside class="cd-lado"><div class="pz-cargando">Buscando las compañías de tus películas…</div></aside>`;
-    v.innerHTML = `<div class="cpdir cd cd-b">
-      <div class="page-head"><div><h1 class="h1">Compañías</h1><p>${L.length} compañías del directorio${T && T.todas.length ? ` · de ${L.filter((c) => c.x).length} has visto algo` : ""}. Toca una para ver todas sus películas.</p></div></div>
-      ${cdBuscaHTML(st)}
-      <div class="cd-barra"><nav class="cd-chips"><a class="chip ${!g ? "on" : ""}" data-cdg="">Todas</a>${COMP_GRUPOS.map((x) => `<a class="chip ${g === x[0] ? "on" : ""}" data-cdg="${x[0]}">${esc(x[1])}</a>`).join("")}</nav>
-        <label class="cd-sel">Orden <select id="cdOrden" class="input">${Object.entries(CD_ORDEN).map(([k, t]) => `<option value="${k}" ${k === o ? "selected" : ""}>${t}</option>`).join("")}</select></label>
-        <label class="cd-chk"><input type="checkbox" id="cdVistas" ${st.vistas ? "checked" : ""}> Solo las que he visto</label></div>
-      <div class="cd-b-g"><div>${bloques || `<p class="dim">Ninguna compañía con esos filtros.</p>`}</div>${lado}</div>
-    </div>`;
-  });
-  v.onclick = (e) => { const b = e.target.closest("[data-cdg]"); if (b) { e.preventDefault(); st.g = b.dataset.cdg; render(); } };
-  v.onchange = (e) => {
-    if (e.target.id === "cdOrden") { st.o = e.target.value; render(); }
-    if (e.target.id === "cdVistas") { st.vistas = e.target.checked; render(); }
-  };
-}
-
-// ================================================================ C · Quién es dueño de qué (familias y un siglo de compañías)
+// ================================================================ grupos empresariales
 // grupos empresariales a finales de 2026 (año = cuándo entró en la familia; sin año = la fundó el grupo)
 const CD_FAMILIAS = [
   ["Disney", "The Walt Disney Company", "El grupo más grande: animación, superhéroes, Star Wars y, desde 2019, todo el cine de Fox.",
@@ -163,53 +101,82 @@ const CD_FAMILIAS = [
   ["Independientes", "Sin un gran grupo detrás", "Independientes que compiten con los grandes en premios y taquilla.",
     [["Q16248298", "A24"], ["Q30603559", "Neon"], ["Q16242963", "Annapurna Pictures"], ["Q16984664", "Blumhouse"], ["Q28252", "Plan B"], ["Q621364", "Legendary Pictures"], ["Q457893", "Amblin Entertainment"], ["Q907311", "Netflix"]]],
 ];
-function cdPropC(v, st) {
-  cdCargar(v, (M) => {
-    const T = M.T, D = cdTodasD(M);
-    const fams = CD_FAMILIAS.map(([k, n, pie, L]) => {
-      const hijos = L.map(([q, nom, an]) => ({ q, nom, an, x: cdTuya(q, nom.replace(/ \(.*\)$/, ""), T), fund: cdFund(q, M.D) }));
-      const P = new Set(hijos.flatMap((h) => (h.x ? [...h.x.P] : [])));
-      const notas = [...P].map((p) => p.nota).filter((x) => x != null);
-      return { k, n, pie, hijos, nP: P.size, media: notas.length ? mean(notas) : null };
-    });
-    const orden = T ? [...fams].sort((a, b) => b.nP - a.nP) : fams;
-    const totalP = T ? T.total : 0;
-    // un siglo de compañías: cada una en su año de fundación
-    const linea = COMP_GRUPOS.flatMap((g) => g[3]).map(([q, n]) => ({ q, n, f: cdFund(q, M.D), x: cdTuya(q, n, T) })).filter((c) => c.f && c.f >= 1890).sort((a, b) => a.f - b.f);
-    const a0 = 1890, a1 = new Date().getFullYear() + 2, X = (a) => (100 * (a - a0)) / (a1 - a0);
-    const carriles = [];
-    for (const c of linea) { let i = carriles.findIndex((u) => X(c.f) - u > 9.5); if (i < 0) { i = carriles.length; carriles.push(-99); } carriles[i] = X(c.f); c.r = i; }
-    const filasL = Math.max(1, carriles.length);
-    v.innerHTML = `<div class="cpdir cd cd-c">
-      <header class="cd-cab"><div><div class="es-k">Compañías</div><h1 class="h1">Quién es dueño de qué</h1><p class="cd-frase">Detrás de cada logotipo hay un grupo. ${T && orden[0] && orden[0].nP ? `El que más ves es <b>${esc(orden[0].k)}</b>: ${cdPl(orden[0].nP)}${totalP ? `, el ${Math.round((100 * orden[0].nP) / totalP)} % de tu colección` : ""}.` : ""}</p></div>${cdBuscaHTML(st)}</header>
-      ${T && fams.some((f) => f.nP) ? `<div class="cd-reparto" aria-label="Tus películas por grupo">${orden.filter((f) => f.nP).map((f, i) => `<a href="#cdf-${f.k}" data-cdfam="${f.k}" style="flex:${f.nP};--c:hsl(${(i * 47 + 250) % 360} 50% 50%)" data-tip="${esc(f.n)}: ${cdPl(f.nP)}"><b>${esc(f.k)}</b><span>${f.nP}</span></a>`).join("")}</div>` : ""}
-      <div class="cd-fams">${orden.map((f) => `<section class="cd-fam" id="cdf-${f.k}"><header><h2>${esc(f.k)}</h2><span>${esc(f.n)}</span>${f.nP ? `<em>${cdPl(f.nP)}${f.media != null ? ` · media <b style="color:${scoreColor(f.media)}">${fmt1(f.media)}</b>` : ""}</em>` : ""}</header><p>${f.pie}</p>
-        <div class="cd-hijos">${f.hijos.map((h) => `<a class="cd-hijo${h.x ? "" : " sin"}" href="#/compania?q=${h.q}">${cdLogo(h.q, h.nom, D)}<span><b>${esc(h.nom)}</b><small>${[h.an ? `en el grupo desde ${h.an}` : h.fund ? `desde ${h.fund}` : "", h.x ? `has visto ${h.x.n}` : ""].filter(Boolean).join(" · ")}</small></span></a>`).join("")}</div></section>`).join("")}</div>
-      <section class="cd-sec"><h2 class="cpd-h">Un siglo de compañías</h2><p class="cpd-pie">Cada una en el año en que se fundó. En verde, las que has visto.</p>
-        <div class="cd-linea-w"><div class="cd-linea" style="--filas:${filasL}">${[1900, 1920, 1940, 1960, 1980, 2000, 2020].map((a) => `<span class="cd-dec" style="left:${X(a)}%">${a}</span>`).join("")}
-          ${linea.map((c) => `<a class="cd-hito${c.x ? " vista" : ""}" href="#/compania?q=${c.q}" style="left:${X(c.f).toFixed(2)}%;--r:${c.r}" data-tip="${esc(c.n)} · ${c.f}${c.x ? ` · has visto ${c.x.n}` : ""}"><b>${esc(c.n)}</b><small>${c.f}</small></a>`).join("")}</div></div></section>
-      ${T && T.todas.length ? `<section class="cd-sec"><h2 class="cpd-h">Tus compañías</h2>${tusCompaniasHTML(T, 6)}</section>` : ""}
+// tus películas por grupo empresarial (Disney, Warner…) a partir de CD_FAMILIAS
+function cdGrupos(M) {
+  const T = M.T;
+  const fams = CD_FAMILIAS.map(([k, n, pie, L]) => {
+    const hijos = L.map(([q, nom, an]) => ({ q, nom, an, x: cdTuya(q, nom.replace(/ \(.*\)$/, ""), T), fund: cdFund(q, M.D) }));
+    const P = new Set(hijos.flatMap((h) => (h.x ? [...h.x.P] : [])));
+    const notas = [...P].map((p) => p.nota).filter((x) => x != null);
+    return { k, n, pie, hijos, nP: P.size, media: notas.length ? mean(notas) : null };
+  });
+  return T ? [...fams].sort((a, b) => b.nP - a.nP) : fams;
+}
+// un siglo de compañías: cada una del directorio en su año de fundación, en carriles para que no se pisen
+function cdLineaHTML(M) {
+  const linea = COMP_GRUPOS.flatMap((g) => g[3]).map(([q, n]) => ({ q, n, f: cdFund(q, M.D), x: cdTuya(q, n, M.T) })).filter((c) => c.f && c.f >= 1890).sort((a, b) => a.f - b.f);
+  const a0 = 1890, a1 = new Date().getFullYear() + 2, X = (a) => (100 * (a - a0)) / (a1 - a0);
+  const carriles = [];
+  for (const c of linea) { let i = carriles.findIndex((u) => X(c.f) - u > 9.5); if (i < 0) { i = carriles.length; carriles.push(-99); } carriles[i] = X(c.f); c.r = i; }
+  return `<div class="cd-linea-w"><div class="cd-linea" style="--filas:${Math.max(1, carriles.length)}">${[1900, 1920, 1940, 1960, 1980, 2000, 2020].map((a) => `<span class="cd-dec" style="left:${X(a)}%">${a}</span>`).join("")}
+    ${linea.map((c) => `<a class="cd-hito${c.x ? " vista" : ""}" href="#/compania?q=${c.q}" style="left:${X(c.f).toFixed(2)}%;--r:${c.r}" data-tip="${esc(c.n)} · ${c.f}${c.x ? ` · has visto ${c.x.n}` : ""}"><b>${esc(c.n)}</b><small>${c.f}</small></a>`).join("")}</div></div>`;
+}
+const cdRol = (x) => (x.p && x.d ? "Produce y distribuye" : x.d ? "Distribuye" : "Produce");
+const CD_ROLES = [["", "Todas"], ["p", "Producen"], ["d", "Distribuyen"]];
+
+VIEWS.companias = (v) => {
+  const st = S.companias_;
+  cdBuscador(v, st);
+  const M0 = cdCargar(v, (M) => {
+    const T = M.T, D = cdTodasD(M), tuyas = cdTuyas(T);
+    const mejor = tuyas.filter((x) => x.n >= 4 && x.media != null).sort((a, b) => b.media - a.media);
+    const peor = [...mejor].reverse();
+    const top = tuyas.slice(0, 6);
+    const es = T ? T.es.slice(0, 6) : [], maxEsp = Math.max(1, ...es.map((x) => x.esp || 0));
+    const g = st.g || "", rol = st.rol || "";
+    const dir = COMP_GRUPOS.filter((x) => !g || x[0] === g).map(([k, t, pie, L]) => [k, t, pie, st.vistas ? L.filter(([q, n]) => cdTuya(q, n, T)) : L]).filter((x) => x[3].length);
+    const fams = cdGrupos(M), conP = fams.filter((f) => f.nP), totalP = T ? T.total : 0;
+    // todas las tuyas (2 películas o más), con filtro por papel
+    const resto = tuyas.filter((x) => !rol || x[rol]);
+    const nRes = st.todas ? resto.length : 0;
+    const frase = T && tuyas.length
+      ? `Tus películas salen de <b>${fmtInt(T.todas.length)}</b> ${T.todas.length === 1 ? "compañía" : "compañías"}. La que más ves es <b>${esc(tuyas[0].nombre)}</b> (${cdPl(tuyas[0].n)})${mejor[0] ? ` y la que mejor te trata, <b>${esc(mejor[0].nombre)}</b> (${fmt1(mejor[0].media)} de media)` : ""}.`
+      : "Productoras, distribuidoras y plataformas: qué han hecho, cuántas has visto y cuáles te gustan más.";
+    const fila = (x, i) => `<li><span class="cpt-n">${i + 1}</span>${enlaceEmp(x.nombre, x.q)}<span class="cpt-c">${cdPl(x.n)}</span>${x.media != null ? scoreBadge(x.media) : "<span></span>"}</li>`;
+    const cifras = T && tuyas.length ? [[T.todas.length, "compañías"], [T.prod.length, "productoras"], [T.dist.length, "distribuidoras"], [T.es.length, "en España (ICAA)"]].filter(([n]) => n) : [];
+    v.innerHTML = `<div class="cpdir cd cd-a">
+      <header class="cd-cab"><div><div class="es-k">Compañías</div><h1 class="h1">Quién hace lo que ves</h1><p class="cd-frase">${frase}</p>
+        ${cifras.length ? `<div class="cd-cifras">${cifras.map(([n, t]) => `<span><b>${fmtInt(n)}</b>${t}</span>`).join("")}</div>` : ""}</div>${cdBuscaHTML(st)}</header>
+      ${T ? (top.length || es.length ? `${top.length ? `<section class="cd-sec"><div class="cd-sec-cab"><h2 class="cpd-h">Las tuyas</h2>${tuyas.length > 6 ? `<a class="cd-mas" data-cdtodas>${st.todas ? "Ver solo las 6 primeras" : `Ver las ${tuyas.length}`}</a>` : ""}</div>
+        <div class="cd-tops">${top.map((x, i) => `<a class="cd-top" href="#/compania?q=${x.q}"><i>${i + 1}</i>${cdLogo(x.q, x.nombre, D)}<span class="cd-top-t"><b>${esc(x.nombre)}</b><small>${cdPl(x.n)}${x.media != null ? ` · tu media <em style="color:${scoreColor(x.media)}">${fmt1(x.media)}</em>` : ""}</small><small>${cdRol(x)}</small></span><span class="cd-top-p">${cdPelis(x, 4).map((p) => `<span class="cd-mini" title="${esc(tit(p))}${p.nota != null ? ` · ${fmt1(p.nota)}` : ""}">${posterHTML(p)}</span>`).join("")}</span></a>`).join("")}</div>
+        ${st.todas ? `<div class="cd-todas"><nav class="cd-chips">${CD_ROLES.map(([k, t]) => `<a class="chip ${rol === k ? "on" : ""}" data-cdrol="${k}">${t}</a>`).join("")}</nav>
+          <div class="cd-logos">${resto.map((x) => `<a class="cd-lg" href="#/compania?q=${x.q}" title="${esc(x.nombre)} · ${cdRol(x)}">${cdLogo(x.q, x.nombre, D)}<span><b>${esc(x.nombre)}</b><small><em>${cdPl(x.n)}</em>${x.media != null ? ` · media <i style="color:${scoreColor(x.media)}">${fmt1(x.media)}</i>` : ""}</small></span></a>`).join("") || `<p class="dim">Ninguna.</p>`}</div>
+          ${nRes > 0 && nRes < T.todas.length ? `<p class="cpd-pie">${fmtInt(nRes)} compañías con 2 películas o más de tu colección; las de una sola película no salen.</p>` : ""}</div>` : ""}</section>` : ""}
+      <div class="cd-tres">
+        ${mejor.length ? `<section><h3 class="pz-h3">Las que mejor te tratan</h3><p class="cpt-pie">Tu media, con 4 películas o más</p><ol class="cpt-l">${mejor.slice(0, 6).map(fila).join("")}</ol></section>` : ""}
+        ${peor.length > 6 ? `<section><h3 class="pz-h3">Las que menos</h3><p class="cpt-pie">Donde tus notas bajan</p><ol class="cpt-l">${peor.slice(0, 6).map(fila).join("")}</ol></section>` : ""}
+        ${es.length ? `<section><h3 class="pz-h3">Quién te las trajo a España</h3><p class="cpt-pie">Distribuidora en España según el ICAA · ${fmtInt(T.conIcaa)} de tus ${fmtInt(T.total)} películas</p><div class="cd-es">${es.map((x) => `<a href="#/compania?n=${encodeURIComponent(x.nombre)}"><span>${esc(x.nombre)}</span><i><b style="width:${Math.max(3, (100 * (x.esp || 0)) / maxEsp)}%"></b></i><small>${cdPl(x.n)}${x.esp ? ` · ${fmtInt(x.esp)} espectadores` : ""}${x.media != null ? ` · media <em style="color:${scoreColor(x.media)}">${fmt1(x.media)}</em>` : ""}</small></a>`).join("")}</div></section>` : ""}
+      </div>` : `<p class="dim">${S.db.peliculas.length ? "Aún no hay datos de compañías de tus películas." : "Cuando tengas películas en tu colección, aquí verás qué compañías ves más."}</p>`) : `<div class="pz-cargando">Buscando las compañías de tus películas…</div>`}
+      <details class="cd-plg" ${st.fam ? "open" : ""}><summary data-cdplg="fam"><h2 class="cpd-h">Quién es dueño de qué</h2><span>${conP[0] ? `De <b>${esc(conP[0].k)}</b> son ${cdPl(conP[0].nP)}${totalP ? `, el ${Math.round((100 * conP[0].nP) / totalP)} % de tu colección` : ""}` : "Los grandes grupos y sus sellos"}</span></summary>
+        ${conP.length ? `<div class="cd-reparto" aria-label="Tus películas por grupo">${conP.map((f, i) => `<a href="#cdf-${f.k}" data-cdfam="${f.k}" style="flex:${f.nP};--c:hsl(${(i * 47 + 250) % 360} 50% 50%)" data-tip="${esc(f.n)}: ${cdPl(f.nP)}"><b>${esc(f.k)}</b><span>${f.nP}</span></a>`).join("")}</div>` : ""}
+        <div class="cd-fams">${fams.map((f) => `<section class="cd-fam" id="cdf-${f.k}"><header><h3>${esc(f.k)}</h3><span>${esc(f.n)}</span>${f.nP ? `<em>${cdPl(f.nP)}${f.media != null ? ` · media <b style="color:${scoreColor(f.media)}">${fmt1(f.media)}</b>` : ""}</em>` : ""}</header><p>${f.pie}</p>
+          <div class="cd-hijos">${f.hijos.map((h) => `<a class="cd-hijo${h.x ? "" : " sin"}" href="#/compania?q=${h.q}">${cdLogo(h.q, h.nom, D)}<span><b>${esc(h.nom)}</b><small>${[h.an ? `en el grupo desde ${h.an}` : h.fund ? `desde ${h.fund}` : "", h.x ? `has visto ${h.x.n}` : ""].filter(Boolean).join(" · ")}</small></span></a>`).join("")}</div></section>`).join("")}</div></details>
+      <details class="cd-plg" ${st.siglo ? "open" : ""}><summary data-cdplg="siglo"><h2 class="cpd-h">Un siglo de compañías</h2><span>Cada una en el año en que se fundó; en verde, las que has visto</span></summary>${st.siglo ? cdLineaHTML(M) : ""}</details>
+      <section class="cd-sec"><div class="cd-dir-cab"><h2 class="cpd-h">Directorio</h2>
+        <nav class="cd-chips"><a class="chip ${!g ? "on" : ""}" data-cdg="">Todas</a>${COMP_GRUPOS.map((x) => `<a class="chip ${g === x[0] ? "on" : ""}" data-cdg="${x[0]}">${esc(x[1])}</a>`).join("")}${T && tuyas.length ? `<a class="chip ${st.vistas ? "on" : ""}" data-cdvistas>✓ Has visto algo</a>` : ""}</nav></div>
+        ${dir.map(([k, t, pie, L]) => `<div class="cd-grupo"><h3 class="pz-h3">${t}</h3><p class="cpd-pie">${pie}</p><div class="cd-logos">${L.map(([q, n]) => { const x = cdTuya(q, n, T), f = cdFund(q, M.D); return `<a class="cd-lg${x ? " vista" : ""}" href="#/compania?q=${q}" title="${esc(n)}">${cdLogo(q, n, D)}<span><b>${esc(n)}</b><small>${[f ? `Desde ${f}` : "", x ? `<em>has visto ${x.n}</em>` : ""].filter(Boolean).join(" · ")}</small></span></a>`; }).join("")}</div></div>`).join("") || `<p class="dim">Ninguna compañía de este grupo con películas que hayas visto.</p>`}
+      </section>
     </div>`;
   });
   v.onclick = (e) => {
-    const b = e.target.closest("[data-cdfam]");
-    if (b) { e.preventDefault(); const el = document.getElementById("cdf-" + b.dataset.cdfam); if (el) scrollTo({ top: el.getBoundingClientRect().top + scrollY - 80, behavior: "smooth" }); }
+    const t = e.target;
+    const g = t.closest("[data-cdg]"); if (g) { e.preventDefault(); st.g = g.dataset.cdg; M0.repintar(); return; }
+    if (t.closest("[data-cdvistas]")) { e.preventDefault(); st.vistas = !st.vistas; M0.repintar(); return; }
+    if (t.closest("[data-cdtodas]")) { e.preventDefault(); st.todas = !st.todas; M0.repintar(); return; }
+    const r = t.closest("[data-cdrol]"); if (r) { e.preventDefault(); st.rol = r.dataset.cdrol; M0.repintar(); return; }
+    const pl = t.closest("[data-cdplg]");
+    if (pl) { e.preventDefault(); st[pl.dataset.cdplg] = !st[pl.dataset.cdplg]; M0.repintar(); return; }
+    const f = t.closest("[data-cdfam]");
+    if (f) { e.preventDefault(); const el = document.getElementById("cdf-" + f.dataset.cdfam); if (el) scrollTo({ top: el.getBoundingClientRect().top + scrollY - 80, behavior: "smooth" }); }
   };
-}
-
-// ================================================================ la vista con el selector
-const CD_PROPS = [["a", "A · Tus compañías"], ["b", "B · Escaparate"], ["c", "C · Quién es dueño de qué"], ["actual", "La de ahora"]];
-VIEWS.companias = (v, qs) => {
-  const p = (qs && qs.get("v")) || "a", st = S.companias_;
-  const sel = `<nav class="es-prop" aria-label="Propuestas"><span>Propuestas</span>${CD_PROPS.map(([k, t]) => `<a class="chip ${k === p ? "on" : ""}" href="#/companias?v=${k}">${t}</a>`).join("")}</nav>`;
-  if (p === "actual") {
-    // el directorio de antes repinta él solo: el selector va en un hermano fijo encima
-    const box = document.createElement("div");
-    v.innerHTML = sel; v.appendChild(box);
-    return COMP_DIR_ACTUAL(box, qs);
-  }
-  const box = document.createElement("div");
-  v.innerHTML = sel; v.appendChild(box);
-  cdBuscador(box, st);
-  ({ a: cdPropA, b: cdPropB, c: cdPropC }[p] || cdPropA)(box, st);
 };
