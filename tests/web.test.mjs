@@ -676,7 +676,7 @@ await prueba("Añadir: propuestas con cartel mientras escribes; Intro sin elegir
 });
 
 await prueba("Tu año en cine", async (p) => {
-  await ir(p, "#/anio");
+  await ir(p, "#/estadisticas?t=anio&v=actual");
   await p.waitForSelector(".an-hero", { timeout: 8000 });
   assert.match(await p.textContent(".an-anio"), new RegExp(String(anio)));
   assert.match(await p.textContent(".an-cifras"), /2\s*películas/);
@@ -1670,7 +1670,7 @@ function coleccionGrande(e) {
 }
 await prueba("Colección grande: Tu año con diario de 325 películas", async (p, e) => {
   coleccionGrande(e);
-  await ir(p, "#/anio");
+  await ir(p, "#/estadisticas?t=anio&v=actual");
   const t0 = Date.now();
   await p.waitForSelector(".diario", { timeout: 8000 });
   assert.equal(await p.$eval(".diario", (d) => d.open), false, "con tantas películas empieza plegado");
@@ -1679,6 +1679,32 @@ await prueba("Colección grande: Tu año con diario de 325 películas", async (p
   assert.ok(await p.$(".dia-mas"), "cada mes enseña 14 y un +N");
   assert.equal(await p.$$eval(".diario .dia-mes", (x) => x.length), 12);
   assert.ok(Date.now() - t0 < 4000, `tarda ${Date.now() - t0} ms`);
+});
+await prueba("Tu año en cine: propuestas A Diario, B Calendario y C Capítulos (sin contar lo importado de golpe)", async (p, e) => {
+  coleccionGrande(e);
+  // 40 importadas el mismo día y sin fecha: no cuentan en el año
+  for (let i = 0; i < 40; i++) e.db.peliculas.push({ id: `imp${i}`, titulo: `Importada ${i}`, anio: 1990, nota: 7, director: "Director 1", origen: "app", ids: {}, "añadido": `${anio}-02-03T09:00:00` });
+  const t0 = Date.now();
+  await ir(p, `#/estadisticas?t=anio&a=${anio}&v=a`);
+  await p.waitForSelector(".ya-va .ya-mes", { timeout: 8000 });
+  assert.ok(Date.now() - t0 < 5000, `tarda ${Date.now() - t0} ms`);
+  assert.match(await p.textContent(".ya-aviso"), /40 películas sin fecha/);
+  assert.equal(await p.$$eval(".ya-va .ya-p", (x) => x.length), 325, "las importadas no cuentan");
+  assert.ok(await p.$(".ya-hito"), "hitos en la cinta");
+  assert.ok(await p.$(".ya-anios a.on"), "barra de años");
+  await ir(p, `#/estadisticas?t=anio&a=${anio}&v=b`);
+  await p.waitForSelector(".ya-vb .ya-cal-g", { timeout: 8000 });
+  assert.ok((await p.$$eval(".ya-k[data-dia]", (x) => x.length)) >= 365);
+  const dia = await p.$eval(".ya-k.si", (k) => k.dataset.dia);
+  await p.click(`.ya-k[data-dia="${dia}"]`);
+  assert.ok(await p.$$eval("#yaPanel .ya-pl", (x) => x.length) >= 1, "el panel enseña ese día");
+  await p.click('[data-mesp="0"]');
+  assert.match(await p.textContent("#yaPanel h3"), /enero/i);
+  await ir(p, `#/estadisticas?t=anio&a=${anio}&v=c`);
+  await p.waitForSelector(".ya-vc .ya-cap", { timeout: 8000 });
+  assert.ok(await p.$$eval(".ya-cap", (x) => x.length) >= 6, "capítulos");
+  await p.waitForFunction(() => document.querySelector("#yaImg")?.src.startsWith("blob:"), null, { timeout: 15000 });
+  assert.ok(await p.$("#yaDiario .diario"), "el diario completo al final");
 });
 await prueba("Colección grande: Añadir muestra 6 sitios habituales y en el móvil no se sale", async (p, e) => {
   coleccionGrande(e);
