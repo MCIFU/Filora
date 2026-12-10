@@ -685,7 +685,7 @@ def _codigos(texto, patron=r"[a-z0-9]{2,4}"):
     return [x for x in str(texto or "").split(",") if re.fullmatch(patron, x)][:20]
 
 
-def explorar(pk="", tipo="", gen="", desde=None, hasta=None, imdb=None, votos=None, orden="popular", q="", n=100, tras=""):
+def explorar(pk="", tipo="", gen="", desde=None, hasta=None, imdb=None, votos=None, orden="popular", q="", n=100, tras="", pais=""):
     """Una página del catálogo: {total, tras (siguiente página o null), items}."""
     f = ["objectTypes:[MOVIE]"]
     pks = _codigos(pk)
@@ -705,6 +705,9 @@ def explorar(pk="", tipo="", gen="", desde=None, hasta=None, imdb=None, votos=No
         except ValueError:
             pass
     f.append(f"imdbVotes:{{min:{int(votos) if str(votos or '').isdigit() else 500}}}")
+    ps = [x for x in str(pais or "").upper().split(",") if re.fullmatch(r"[A-Z]{2}", x)][:10]
+    if ps:
+        f.append("productionCountries:" + json.dumps(ps))
     if q:
         f.append("searchQuery:" + json.dumps(str(q)[:80]))
     n = max(1, min(100, int(n) if str(n).isdigit() else 100))

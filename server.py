@@ -610,7 +610,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_json(webs.taquilla_detalle(q1("imdb")) if q1("detalle") else webs.taquilla_imdb(q1("imdb")))
             if parts[1:] == ["explorar"]:  # catálogo de las plataformas (Colección · Por ver)
                 try:
-                    return self.send_json(webs.explorar(q1("pk"), q1("tipo"), q1("gen"), q1("desde"), q1("hasta"), q1("imdb"), q1("votos"), q1("orden") or "popular", q1("q") or "", q1("n") or 100, q1("tras") or ""))
+                    return self.send_json(webs.explorar(q1("pk"), q1("tipo"), q1("gen"), q1("desde"), q1("hasta"), q1("imdb"), q1("votos"), q1("orden") or "popular", q1("q") or "", q1("n") or 100, q1("tras") or "", q1("pais") or ""))
                 except Exception as e:
                     return self.send_json({"total": 0, "tras": None, "items": [], "error": str(e)})
             if parts[1:] == ["novedades"]:

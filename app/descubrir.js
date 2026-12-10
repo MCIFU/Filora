@@ -353,19 +353,21 @@ VIEWS.recomendaciones = (v) => {
           <div class="pe-acciones"><a class="btn btn-primary" href="${fichaDe(hoy)}">Ver ficha</a>${!ro() && !hoy.pend ? `<button class="btn" data-want="${hoy._i}">${icon("bookmark")}Guardar en pendientes</button>` : ""}<a class="btn btn-ghost" href="https://www.justwatch.com/es/buscar?q=${encodeURIComponent(hoy.titulo)}" target="_blank" rel="noopener">${icon("play")}Dónde verla</a></div>
         </div></section>` : ""}
       ${top.length ? `<section class="section">${sectionHead("Te van a encantar")}<div class="rms">${top.map((r) => recMini(r)).join("")}</div></section>` : ""}
+      ${!f.genre && !f.era && typeof recienLlegadas === "function" ? `<section class="section" id="recNuevas" hidden></section>` : ""}
       ${!f.genre && !f.era ? animosHTML(L.filter((r) => r !== hoy)) : ""}
       ${!f.genre && !f.era ? `<section class="section" id="recDir">${sectionHead("Filmografías por completar")}<div class="dim cargando-mini">Buscando en las filmografías de tus directores favoritos…</div></section>` : ""}
       ${cines.length && !f.genre && !f.era ? `<section class="section">${sectionHead("En tus cines y te encajan", "#/cartelera", "Ver sesiones")}<div class="rms">${cines.map((r) => recMini(r, false)).join("")}</div></section>` : ""}
       ${resto.length ? `<section class="section rec-mas2"><div class="rms" id="recResto" hidden>${resto.map((r) => recMini(r)).join("")}</div>
         <div class="more"><button class="btn" id="recVerMas" onclick="document.getElementById('recResto').hidden=false;this.remove()">Ver ${resto.length} más que pueden gustarte</button></div></section>` : ""}`;
     $$("[data-animo]", v).forEach((b) => (b.onclick = () => { S.recAnimo = b.dataset.animo; draw(); }));
+    if ($("#recNuevas")) pintarRecienLlegadas($("#recNuevas"));
     if (!f.genre && !f.era && $("#recDir")) pintarFilmografias($("#recDir")).catch(() => { const box = $("#recDir"); if (box) box.remove(); });
   };
   const cv = pr.cv;
   v.innerHTML = `
   <div class="page-head"><div><h1 class="h1">Para ti</h1>
     <p>Películas que no has visto, de la que más te encaja a la que menos.</p>
-    <details class="rec-como"><summary>¿Cómo se calcula?</summary><p>El % es mitad <b>para ti</b> (lo que Filora sabe de ti por tus notas${typeof gustosTest === "function" && gustosTest() ? " y tu test de gustos" : ""}: la probabilidad de que le des un ${fmt1(pr.umbral)} o más) y mitad <b>crítica y premios</b> (las notas de IMDb, FilmAffinity, Letterboxd y SensaCine, la prensa y los festivales).</p>${cv && cv.azar ? `<p><b>Mitad para ti:</b> Filora aprende de tus ${pr.N} notas qué géneros, directores, países y épocas te gustan (y, si lo has hecho, de tu test de gustos, que pesa más en lo que aún has visto poco). <b>Mitad crítica y premios:</b> la media de IMDb, FilmAffinity, Letterboxd y SensaCine, lo que dice la crítica profesional y los premios y festivales de la película y de su director; una película con un 7,8 de media ronda el 80 %. Si no hay ningún dato de la crítica, cuenta solo tu mitad. Probado con tus propias notas (prediciendo cada película sin haberla visto): falla de media ±${fmt1(cv.mae)} puntos (diciendo siempre tu media fallaría ±${fmt1(cv.azar)})${cv.acierto != null ? `, y acierta si te gustará o no ${fmt1(cv.acierto * 10)} de cada 10 veces (sin Filora, ${fmt1(cv.aciertoAzar * 10)})` : ""}${cv.precisionAltas != null ? `. De las que marca como recomendadas, te gustaron ${Math.round(cv.precisionAltas * 100)} %` : ""}.</p>
+    <details class="rec-como"><summary>¿Cómo se calcula?</summary><p>El % es mitad <b>para ti</b> (lo que Filora sabe de ti por tus notas${typeof gustosTest === "function" && gustosTest() ? " y tu test de gustos" : ""}: la probabilidad de que le des un ${fmt1(pr.umbral)} o más) y mitad <b>crítica y premios</b> (las notas de IMDb, FilmAffinity, Letterboxd y SensaCine, la prensa y los festivales).</p>${cv && cv.azar ? `<p><b>Mitad para ti:</b> Filora aprende de tus ${pr.N} notas qué géneros, directores, actores, países y épocas te gustan (y, si lo has hecho, de tu test de gustos, que pesa más en lo que aún has visto poco). <b>Mitad crítica y premios:</b> la media de IMDb, FilmAffinity, Letterboxd y SensaCine, lo que dice la crítica profesional y los premios y festivales de la película y de su director, comparado con lo normal de su época. Cuánto pesa la crítica para ti también se aprende de tus notas: si sueles coincidir con ella, cuenta más. Si no hay ningún dato de la crítica, cuenta solo tu mitad. Al final el % se ajusta con tus propias notas para que signifique lo que dice: de las películas al 70 %, te gustan unas 7 de cada 10. Probado con tus propias notas (prediciendo cada película sin haberla visto): falla de media ±${fmt1(cv.mae)} puntos (diciendo siempre tu media fallaría ±${fmt1(cv.azar)})${cv.acierto != null ? `, y acierta si te gustará o no ${fmt1(cv.acierto * 10)} de cada 10 veces (sin Filora, ${fmt1(cv.aciertoAzar * 10)})` : ""}${cv.precisionAltas != null ? `. De las que marca como recomendadas, te gustaron ${Math.round(cv.precisionAltas * 100)} %` : ""}.</p>
       <p><b>Muy recomendada</b>, <b>Recomendada</b>, <b>Puede gustarte</b> y <b>No es para ti</b> salen de esa probabilidad; si la duda es grande, decide la crítica (FilmAffinity, Letterboxd y SensaCine). Ninguna predicción es infalible: con poca información sobre una película, Filora es más prudente.</p>` : ""}</details></div>
     <div class="ph-acc"><a class="btn ${typeof gustosTest === "function" && gustosTest() ? "" : "btn-primary"}" href="#/test">${icon("spark")}${typeof gustosTest === "function" && gustosTest() ? "Tu test de gustos" : "Haz el test de gustos"}</a><a class="btn" href="#/juntos">${icon("user")}Ver con alguien</a></div></div>
   <details class="filtros-rec" ${f.genre || f.era ? "open" : ""}><summary>${icon("spark")}Filtrar por género o época${f.genre || f.era ? ` · ${[f.genre, { clasicos: "clásicos", modernas: "1990–2019", recientes: "2020+" }[f.era]].filter(Boolean).join(", ")}` : ""}</summary>
@@ -377,6 +379,19 @@ VIEWS.recomendaciones = (v) => {
   $$("#re button", v).forEach((b) => (b.onclick = () => { f.era = b.dataset.e; $$("#re button", v).forEach((x) => x.classList.toggle("on", x === b)); draw(); }));
   draw();
 };
+// «Recién llegadas a tus plataformas» (dic-2026, antes en Colección › Por ver): lo nuevo de la semana, de más a menos %
+async function pintarRecienLlegadas(box) {
+  const L = await recienLlegadas(14).catch(() => []);
+  if (!box.isConnected || !L.length) return;
+  const mias = misPlataformas();
+  box.innerHTML = `${sectionHead("Recién llegadas a tus plataformas", "#/coleccion?ver=porver", "Ver todo el catálogo")}<p class="dim rec-nuevas-sub">Esta semana${mias.length ? ` en ${esc(mias.map(nombrePlat).join(", "))}` : ""} · de la que más te encaja a la que menos</p><div class="ex-tira">${L.map(ecard).join("")}</div>`;
+  box.hidden = false;
+  $$("[data-epend]", box).forEach((b) => (b.onclick = async (ev) => { ev.preventDefault(); ev.stopPropagation(); const it = L.find((x) => x.titulo === b.dataset.epend); if (!it) return; b.disabled = true;
+    await addPending({ titulo: it.titulo, tituloOriginal: it.tituloOriginal, anio: it.anio, poster: it.poster, ids: it.ids, director: it.director, generos: it.generos, imdbNota: it.imdbNota }, "Desde Para ti"); b.classList.add("on"); }));
+  $$("[data-enoint]", box).forEach((b) => (b.onclick = (ev) => { ev.preventDefault(); ev.stopPropagation(); noMeInteresa(L.find((x) => x.titulo === b.dataset.enoint) || { titulo: b.dataset.enoint }); const c = b.closest(".ec"); if (c) { c.classList.add("fuera"); setTimeout(() => c.remove(), 260); } }));
+  completarTarjetas(box);
+  pedirNotasWeb(box);
+}
 // «¿Qué te apetece?»: la misma lista de recomendaciones vista por estado de ánimo
 const ANIMOS = [
   ["reir", "Reírme", (c) => c.generos.includes("Comedia")],

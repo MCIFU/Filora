@@ -3938,3 +3938,9 @@ html.sin-mayus .vp-t, html.sin-mayus .vp-top b { text-transform: none; }
 .col-filtros .cl-grupo .cl-checks { margin: 0 0 6px; gap: 6px 14px; }
 .col-filtros .ex-logos { min-width: 0; }
 .col-filtros .ex-pl { min-width: 0; overflow: hidden; }
+/* Por ver y Todas con «Recaudación»: el dinero y el puesto sobre el cartel, como en Vistas */
+.ec-c .pc-dinero { position: absolute; top: 0; right: 0; z-index: 2; max-width: calc(100% - 8px); padding: 5px 8px 6px; border-radius: 0 3px 0 3px; background: #0c2418; color: #6ff2a8;
+  font: 800 15px/1 var(--creditos); letter-spacing: .02em; font-variant-numeric: tabular-nums; white-space: nowrap; box-shadow: -2px 2px 10px rgba(0, 0, 0, .4); }
+.ec-c .pc-puesto { position: absolute; top: 0; left: 0; z-index: 2; min-width: 26px; padding: 5px 6px 6px; border-radius: 3px 0 3px 0; background: rgba(10, 8, 30, .82); color: #fff; text-align: center;
+  font: 800 14px/1 var(--creditos); font-variant-numeric: tabular-nums; }
+.ec:has(.pc-dinero) .ec-acc { top: 32px; }

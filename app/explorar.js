@@ -60,8 +60,9 @@ function vistaYa(it) {
 }
 
 // ---------------------------------------------------------------- estado y datos
-S.exp = S.exp || { pk: null, tipos: ["suscripcion"], pend: false, cines: false, prox: false, generos: [], dec: "", anio: "", dur: 0, imdb: 0, orden: "parati", q: "",
-  premio: "", cat: "", gano: "", noche: { t: 120, animo: "", donde: "plat" }, nocheVez: 0 };
+const EXP_VACIO = { pk: null, tipos: ["suscripcion"], pend: false, cines: false, prox: false, generos: [], dec: "", anio: "", dur: 0, imdb: 0, pct: 0, pais: "", q: "",
+  premio: "", cat: "", gano: "", temas: [], lugar: "", basada: "", prod: "", dist: "", dinero: "", taq: false };
+S.exp = S.exp || { ...EXP_VACIO, generos: [], temas: [], orden: "parati" };
 // plataformas elegidas: las que marques (e.pk) o, si no, «mis plataformas» o, si no hay, todas
 const pksActivos = () => { const e = S.exp; const L = e.pk || misPlataformas(); return L.length ? L : PLATS_SUSC; };
 const hayFiltroPlat = () => !!(S.exp.pk || misPlataformas().length);
@@ -86,7 +87,7 @@ function paramsPorVer(extra = {}) {
   const e = S.exp, dec = +e.dec || 0, an = +e.anio || 0;
   const pk = [...pksActivos(), ...(e.tipos.includes("gratis") ? PKS_GRATIS : []), ...(e.tipos.includes("alquiler") ? PKS_TIENDA : [])];
   return { pk: [...new Set(pk)].join(","), tipo: e.tipos.join(","), gen: e.generos.map((g) => JW_GEN[g]).filter(Boolean).join(","), desde: an || dec || "", hasta: an || (dec ? dec + 9 : ""),
-    imdb: e.imdb || "", orden: e.orden === "parati" ? "popular" : e.orden, q: e.q || "", ...extra };
+    imdb: e.imdb || "", pais: e.pais || "", orden: e.orden === "parati" ? "popular" : e.orden, q: e.q || "", ...extra };
 }
 // pendientes, tus cines y los próximos estrenos, en el mismo formato
 function fuentesPropias() {
@@ -103,6 +104,7 @@ const pasaFiltros = (it, conTexto = true) => {
   if (e.anio && it.anio && it.anio !== +e.anio) return false;
   if (e.dur && it.duracion && it.duracion > e.dur) return false;
   if (e.imdb && it.imdbNota && it.imdbNota[0] < e.imdb) return false;
+  if (e.pais && it.fuente !== "jw" && it.pais && !norm(it.pais).includes(norm(PAIS_JW[e.pais] || e.pais))) return false; // las del catálogo ya vienen filtradas
   if (conTexto && e.q && ![it.titulo, it.tituloOriginal, it.director].some((x) => x && norm(x).includes(norm(e.q)))) return false;
   return true;
 };
@@ -163,7 +165,8 @@ function logosDe(it) {
 }
 function ecard(it) {
   const m = it.m, mia = it.mia;
-  const insignia = mia ? scoreBadge(prefs().notaTarjeta === "tuya" ? mia.nota : notaFinal(mia))
+  const insignia = it._dinero != null ? `<span class="pc-dinero" title="Taquilla en todo el mundo${mia && (mia.taquilla || {}).mundial ? " (Box Office Mojo)" : " (Wikidata)"}">${esc(money(it._dinero))}</span>${it._puesto ? `<span class="pc-puesto">${it._puesto}</span>` : ""}`
+    : mia ? scoreBadge(prefs().notaTarjeta === "tuya" ? mia.nota : notaFinal(mia))
     : `<span class="ex-ins">${m ? `<span class="ex-pct nivel-${m.nivel.cls}" title="${esc(m.nivel.txt)} · ${m.pct} % de que te guste">${m.pct}%</span>` : ""}${notaWebsHTML(it)}</span>`;
   const sub = [it.anio, String(it.director || "").split(" / ")[0], it.duracion ? durTxt(it.duracion) : ""].filter(Boolean).join(" · ");
   const etiqueta = it.fuente === "cine" ? `<span class="ex-tag cine">En cines</span>` : it.estreno ? `<span class="ex-tag prox"><b>${+it.estreno.slice(8)}</b>${MESES[+it.estreno.slice(5, 7) - 1].slice(0, 3)}</span>`
@@ -250,7 +253,8 @@ async function vistaPorVer(v, qs, ver) {
   const campo = (txt, id, ops, ancho) => `<label class="cl-f${ancho ? " cl-ancho" : ""}"><span>${txt}</span><select class="select" id="${id}">${ops}</select></label>`;
   const hoyA = new Date().getFullYear() + 2;
   const anios = e.dec ? Array.from({ length: 10 }, (_, i) => +e.dec + 9 - i).filter((a) => a <= hoyA) : Array.from({ length: hoyA - 1919 }, (_, i) => hoyA - i);
-  const IMDB_MIN = [8.5, 8, 7.5, 7, 6.5, 6, 5];
+  const IMDB_MIN = [8.5, 8, 7.5, 7, 6.5, 6, 5], PCT_MIN = [90, 80, 70, 60, 50];
+  const PAISES = Object.entries(PAIS_JW).sort((a, b) => a[1].localeCompare(b[1], "es"));
   v.innerHTML = `
   <div class="page-head ex-head"><div><h1 class="h1">Colección</h1>${pestanasColeccion(ver)}</div></div>
   <div class="col">
@@ -267,10 +271,15 @@ async function vistaPorVer(v, qs, ver) {
           ${campo("Género", "exGen", opt("", "Todos", !e.generos.length) + genres.map((g) => opt(GEN_JW[g], GEN_JW[g], e.generos[0] === GEN_JW[g])).join(""), true)}
           ${campo("Década", "exDec", opt("", "Todas", !e.dec) + [2020, 2010, 2000, 1990, 1980, 1970, 1960, 1950, 1940, 1930, 1920].map((d) => opt(d, `${d}s`, String(e.dec) === String(d))).join(""))}
           ${campo("Año", "exAnio", opt("", "Todos", !e.anio) + anios.map((a) => opt(a, a, String(e.anio) === String(a))).join(""))}
-          ${campo("Duración máx.", "exDur", [[0, "Sin límite"], [90, "1 h 30"], [100, "1 h 40"], [120, "2 h"], [150, "2 h 30"]].map(([n, l]) => opt(n, l, e.dur === n)).join(""))}
+          ${campo("Tu % mín.", "exPct", opt(0, "Cualquiera", !e.pct) + PCT_MIN.map((n) => opt(n, `Desde ${n} %`, +e.pct === n)).join(""))}
           ${campo("Nota IMDb mín.", "exImdb", opt(0, "Cualquiera", !e.imdb) + IMDB_MIN.map((n) => opt(n, `Desde ${fmt1(n)}`, +e.imdb === n)).join(""))}
+          ${campo("País", "exPais", opt("", "Todos", !e.pais) + PAISES.map(([k, n]) => opt(k, n, e.pais === k)).join(""))}
+          ${campo("Duración máx.", "exDur", [[0, "Sin límite"], [90, "1 h 30"], [100, "1 h 40"], [120, "2 h"], [150, "2 h 30"]].map(([n, l]) => opt(n, l, e.dur === n)).join(""))}
+          ${campo("Recaudación", "exDinero", opt("", "Ninguna", !e.dinero) + opt("mundial", "Total mundial", e.dinero === "mundial"), true)}
+          <div id="exExtra" class="cl-sub"></div>
         </div>
         ${premioFiltroHTML()}
+        <div class="cl-checks"><label title="Recaudó al menos 5 veces su presupuesto (y más de 50 M$), o más de 1.000 M$"><input type="checkbox" id="exTaq" ${e.taq ? "checked" : ""}>Taquillazos</label></div>
         <button class="btn btn-sm btn-ghost" id="exLimpiar">Quitar filtros</button>
       </details>
     </aside>
@@ -299,9 +308,13 @@ async function vistaPorVer(v, qs, ver) {
   $("#exDur").onchange = (ev) => { e.dur = +ev.target.value || 0; pintar(); };
   $("#exAnio").onchange = (ev) => { e.anio = ev.target.value; pintar(); };
   $("#exImdb").onchange = (ev) => { e.imdb = +ev.target.value || 0; pintar(); };
+  $("#exPct").onchange = (ev) => { e.pct = +ev.target.value || 0; pintar(); };
+  $("#exPais").onchange = (ev) => { e.pais = ev.target.value; pintar(); };
+  $("#exDinero").onchange = (ev) => { e.dinero = ev.target.value; pintar(); };
+  $("#exTaq").onchange = (ev) => { e.taq = ev.target.checked; pintar(); };
   $("#exOrden").onchange = (ev) => { e.orden = ev.target.value; pintar(); };
   let tq; $("#exQ").oninput = (ev) => { clearTimeout(tq); tq = setTimeout(() => { e.q = ev.target.value.trim(); pintar(); }, 350); };
-  $("#exLimpiar").onclick = () => { Object.assign(e, { pk: null, tipos: ["suscripcion"], pend: false, cines: false, prox: false, generos: [], dec: "", anio: "", dur: 0, imdb: 0, q: "", premio: "", cat: "", gano: "" }); otra(true); };
+  $("#exLimpiar").onclick = () => { Object.assign(e, { ...EXP_VACIO, generos: [], temas: [], tipos: ["suscripcion"] }); otra(true); };
   enlazarPremioFiltro(v, otra);
   v.onclick = async (ev) => {
     const b = ev.target.closest("[data-epend]");
@@ -309,8 +322,6 @@ async function vistaPorVer(v, qs, ver) {
     const ni = ev.target.closest("[data-enoint]");
     if (ni) { ev.preventDefault(); ev.stopPropagation(); const it = (vistaPorVer.items || []).find((x) => x.titulo === ni.dataset.enoint) || { titulo: ni.dataset.enoint };
       noMeInteresa(it); const c = ni.closest(".ec"); if (c) { c.classList.add("fuera"); setTimeout(() => c.remove(), 260); } return; }
-    const n = ev.target.closest("[data-enoche]");
-    if (n) { const [k, val] = n.dataset.enoche.split(":"); if (k === "otra") e.nocheVez++; else { e.noche[k] = k === "t" ? +val : val; e.nocheVez = 0; } pintarNoche(); }
   };
 
   // ---- resultados
@@ -318,8 +329,10 @@ async function vistaPorVer(v, qs, ver) {
   async function pintar() {
     const mio = ++seq, res = $("#exRes");
     if (!res) return;
-    const filtros = e.generos.length || e.dec || e.anio || e.dur || e.imdb || e.q || e.premio || e.pk;
-    res.innerHTML = `<div class="cargando"><span class="bobina"></span>${e.premio ? "Buscando las películas del premio…" : "Buscando en tus plataformas…"}</div>`;
+    const intensa = clasifXActiva(e); // tema, lugar, basada en, compañías, recaudación o taquillazos: se mira mucho más catálogo
+    const filtros = e.generos.length || e.dec || e.anio || e.dur || e.imdb || e.pct || e.pais || e.q || e.premio || e.pk || intensa;
+    const aviso = (t) => { const c = $(".cargando", res); if (c && mio === seq) c.innerHTML = `<span class="bobina"></span>${t}`; };
+    res.innerHTML = `<div class="cargando"><span class="bobina"></span>${e.premio ? "Buscando las películas del premio…" : intensa ? "Buscando a fondo en el catálogo…" : "Buscando en tus plataformas…"}</div>`;
     const prem = await conjuntoPremio().catch(() => null);
     if (mio !== seq || location.hash !== yo) return;
     let porVer = [];
@@ -345,22 +358,42 @@ async function vistaPorVer(v, qs, ver) {
     } else {
       const propias = fuentesPropias().filter((x) => !vistaYa(x) && pasaFiltros(x) && (x.fuente !== "pend" || coincide(x) || !hayFiltroPlat()));
       const pag1 = await catalogo(paramsPorVer());
-      const pag2 = e.orden === "parati" && pag1.tras ? await catalogo(paramsPorVer({ tras: pag1.tras })) : { items: [] };
+      const pags = [pag1];
+      // normalmente 2 páginas («Para ti» las reordena); con filtros de Wikidata, hasta 6 (600 películas) para encontrar más
+      const maxPags = intensa ? 6 : e.orden === "parati" ? 2 : 1;
+      while (pags.length < maxPags && pags[pags.length - 1].tras) {
+        if (mio !== seq || location.hash !== yo) return;
+        aviso(`Buscando a fondo en el catálogo… ${fmtInt(pags.length * 100)} de ${fmtInt(pag1.total)} películas`);
+        pags.push(await catalogo(paramsPorVer({ tras: pags[pags.length - 1].tras })));
+      }
       if (mio !== seq || location.hash !== yo) return;
-      vistaPorVer.total = pag1.total; vistaPorVer.tras = (e.orden === "parati" ? pag2.tras : pag1.tras) || null;
-      const jw = [...pag1.items, ...pag2.items].map(deJW).filter((x) => !vistaYa(x) && pasaFiltros(x) && coincide(x));
+      vistaPorVer.total = pag1.total; vistaPorVer.tras = pags[pags.length - 1].tras || null;
+      const jw = pags.flatMap((p) => p.items).map(deJW).filter((x) => !vistaYa(x) && pasaFiltros(x) && coincide(x));
       const vistos = new Set(propias.map((x) => norm(x.titulo)));
       porVer = [...propias, ...jw.filter((x) => !vistos.has(norm(x.titulo)))];
     }
     const desc = descartadas();
     porVer = porVer.filter((x) => !desc.has(norm(x.tituloOriginal || x.titulo)) && !vetada(x));
     porVer.forEach(conPct);
+    if (e.pct) porVer = porVer.filter((x) => x.m && x.m.pct >= e.pct);
+    const base = porVer; // antes de los filtros de Wikidata: de aquí salen las opciones de Tema, Lugar, Productora…
+    if (intensa) {
+      await clasifX(porVer, (h, t) => aviso(`Mirando temas, compañías y taquilla en Wikidata… ${fmtInt(h)} de ${fmtInt(t)}`)).catch(() => null);
+      if (ver === "todas") await clasifVistas();
+      if (mio !== seq || location.hash !== yo) return;
+      clasificarX(porVer);
+      porVer = porVer.filter((x) => pasaClasifX(x, e));
+    }
     const orden = { parati: (a, b) => ((b.m || {}).pct ?? 0) - ((a.m || {}).pct ?? 0), imdb: (a, b) => ((b.imdbNota || [])[0] || 0) - ((a.imdbNota || [])[0] || 0),
       nuevas: (a, b) => (b.anio || 0) - (a.anio || 0), titulo: (a, b) => a.titulo.localeCompare(b.titulo, "es"), popular: () => 0 };
     if (e.premio || e.orden !== "popular") porVer.sort(orden[e.orden] || orden.parati);
+    if (e.dinero) { porVer.forEach((x) => (x._dinero = dineroX(x))); porVer.sort((a, b) => b._dinero - a._dinero); porVer.forEach((x, i) => (x._puesto = i + 1)); }
     vistaPorVer.items = porVer;
     const quitar = [e.premio ? ["premio", `${PREMIOS_ORDEN.find(([k]) => k === e.premio)[1]}${e.cat ? ` · ${corto(((S.premios[e.premio] || {}).categorias || []).find((c) => c.id === e.cat)?.n || "")}` : ""}${e.gano === "ganadoras" ? " · ganadoras" : " · nominadas"}`] : null,
-      ...e.generos.map((g) => ["g:" + g, g]), e.dec ? ["dec", `años ${String(e.dec).slice(2)}`] : null, e.anio ? ["anio", `de ${e.anio}`] : null, e.dur ? ["dur", `hasta ${durTxt(e.dur)}`] : null, e.imdb ? ["imdb", `IMDb ≥ ${fmt1(e.imdb)}`] : null, e.q && ver !== "todas" ? ["q", `«${e.q}»`] : null].filter(Boolean);
+      ...e.generos.map((g) => ["g:" + g, g]), e.dec ? ["dec", `años ${String(e.dec).slice(2)}`] : null, e.anio ? ["anio", `de ${e.anio}`] : null, e.dur ? ["dur", `hasta ${durTxt(e.dur)}`] : null, e.imdb ? ["imdb", `IMDb ≥ ${fmt1(e.imdb)}`] : null,
+      e.pct ? ["pct", `tu % ≥ ${e.pct}`] : null, e.pais ? ["pais", PAIS_JW[e.pais] || e.pais] : null, ...e.temas.map((t) => ["t:" + t, t]), e.lugar ? ["lugar", `en ${e.lugar}`] : null,
+      e.basada ? ["basada", basadaTxt(e.basada)] : null, e.prod ? ["prod", `producida por ${empNombre(e.prod)}`] : null, e.dist ? ["dist", `distribuida por ${empNombre(e.dist)}`] : null,
+      e.dinero ? ["dinero", "recaudación: total mundial"] : null, e.taq ? ["taq", "taquillazos"] : null, e.q && ver !== "todas" ? ["q", `«${e.q}»`] : null].filter(Boolean);
     const chipsQuitar = quitar.length ? `<div class="chips cl-activos">${quitar.map(([k, t]) => `<button class="chip on cl-quita" data-equita="${esc(k)}">${esc(t)} ×</button>`).join("")}</div>` : "";
     const donde = e.premio ? "" : ` · en ${pksActivos().length > 4 ? `${pksActivos().length} plataformas` : pksActivos().map(nombrePlat).join(", ")}`;
     let html = "";
@@ -368,21 +401,28 @@ async function vistaPorVer(v, qs, ver) {
       // Todas: las que viste (tu colección con los mismos filtros) y las que te faltan
       const persona = e.q && e.q.length >= 3 ? await personaDe(e.q) : null;
       if (mio !== seq || location.hash !== yo) return;
-      const vistas = S.db.peliculas.filter((p) => enPremio(p) && (!e.q || [p.titulo, p.tituloOriginal, p.director, ...(p.reparto || []).map((x) => x.n)].some((x) => x && norm(x).includes(norm(e.q)))) && pasaFiltros({ ...p, imdbNota: notaImdb(p) }, false))
-        .sort((a, b) => (notaFinal(b) ?? 0) - (notaFinal(a) ?? 0));
+      const vistasBase = S.db.peliculas.filter((p) => enPremio(p) && (!e.q || [p.titulo, p.tituloOriginal, p.director, ...(p.reparto || []).map((x) => x.n)].some((x) => x && norm(x).includes(norm(e.q)))) && pasaFiltros({ ...p, imdbNota: notaImdb(p) }, false));
+      vistaPorVer.vistasBase = vistasBase;
+      let vistas = vistasBase.filter((p) => !intensa || pasaClasifX({ ...p, mia: p }, e)).sort((a, b) => (notaFinal(b) ?? 0) - (notaFinal(a) ?? 0));
+      if (e.dinero) { vistas.sort((a, b) => dineroX({ mia: b }) - dineroX({ mia: a })); vistas = vistas.map((p, i) => ({ ...p, _dinero: dineroX({ mia: p }), _puesto: i + 1 })); }
       let faltan = porVer;
       vistaPorVer.persona = persona;
       // la misma película por dos caminos (su filmografía y el catálogo o tus cines): una sola vez
       const primera = (t) => String(t || "").normalize("NFKD").replace(/[\u0300-\u036f]/g, "").toLowerCase().split(/[^a-z0-9]+/).filter(Boolean)[0] || "";
       const igual = (x, y) => (x.ids && y.ids && x.ids.imdb && x.ids.imdb === y.ids.imdb) || norm(x.titulo) === norm(y.titulo) || (x.anio && x.anio === y.anio && primera(x.titulo) === primera(y.titulo));
-      if (persona) faltan = persona.faltan.concat(porVer.filter((x) => !persona.faltan.some((y) => igual(x, y))));
+      if (persona) {
+        let pf = persona.faltan.map((x) => ({ ...x }));
+        if (intensa) { await clasifX(pf).catch(() => null); if (mio !== seq || location.hash !== yo) return; clasificarX(pf); pf = pf.filter((x) => pasaClasifX(x, e)); }
+        faltan = pf.concat(porVer.filter((x) => !pf.some((y) => igual(x, y))));
+        if (e.dinero) { faltan.forEach((x) => (x._dinero = dineroX(x))); faltan.sort((a, b) => b._dinero - a._dinero); faltan.forEach((x, i) => (x._puesto = i + 1)); }
+      }
       html = `${chipsQuitar}${persona ? `<div class="ex-persona"><a href="#/persona?q=${persona.q}">${esc(persona.nombre)}</a> · has visto <b>${persona.vistas}</b> de sus <b>${persona.total}</b> películas</div>` : ""}
-        ${filtros ? `<h3 class="ex-h">Has visto <small>${vistas.length}</small></h3>${vistas.length ? `<div class="ex-rej">${vistas.slice(0, 60).map((p) => ecard({ ...p, mia: p })).join("")}</div>${vistas.length > 60 ? `<p class="ex-vermas"><a href="#/coleccion?ver=vistas">Ver las ${vistas.length} en Vistas</a></p>` : ""}` : `<p class="dim">Ninguna con estos filtros.</p>`}`
+        ${filtros ? `<h3 class="ex-h">Has visto <small>${vistas.length}</small></h3>${vistas.length ? `<div class="ex-rej">${vistas.slice(0, 60).map((p) => ecard({ ...p, mia: S.db.peliculas.find((y) => y.id === p.id) || p })).join("")}</div>${vistas.length > 60 ? `<p class="ex-vermas"><a href="#/coleccion?ver=vistas">Ver las ${vistas.length} en Vistas</a></p>` : ""}` : `<p class="dim">Ninguna con estos filtros.</p>`}`
           : `<h3 class="ex-h">Has visto <small>${vistas.length} · tus mejores notas · <a href="#/coleccion?ver=vistas">ver todas</a></small></h3><div class="ex-tira">${vistas.slice(0, 14).map((p) => ecard({ ...p, mia: p })).join("")}</div>`}
         <h3 class="ex-h">Te faltan <small>${faltan.length}${donde}</small></h3>${faltan.length ? `<div class="ex-rej">${faltan.slice(0, 90).map(ecard).join("")}</div>` : `<p class="dim">Ninguna con estos filtros.</p>`}`;
     } else {
       const portada = !filtros && e.orden === "parati";
-      html = `${portada ? `<section class="ex-noche" id="exNoche"></section><div id="exFilas"></div>` : ""}
+      html = `${portada ? `<div id="exFilas"></div>` : ""}
         <h3 class="ex-h">${e.premio ? (e.gano === "ganadoras" ? "Ganadoras que te faltan" : "Nominadas que te faltan") : "Por ver"} <small>${porVer.length}${vistaPorVer.total && !e.premio ? ` de ${fmtInt(vistaPorVer.total)}` : ""}${donde}${e.orden === "parati" ? " · por tu %" : ""}</small></h3>
         ${chipsQuitar}
         ${porVer.length ? `<div class="ex-rej">${porVer.slice(0, 150).map(ecard).join("")}</div>` : `<div class="empty"><div class="h2">Nada por aquí</div>Prueba con otras plataformas o quita algún filtro.</div>`}
@@ -390,7 +430,8 @@ async function vistaPorVer(v, qs, ver) {
     }
     res.innerHTML = html;
     $$("[data-equita]", res).forEach((b) => (b.onclick = () => { const k = b.dataset.equita;
-      if (k === "premio") Object.assign(e, { premio: "", cat: "", gano: "" }); else if (k.startsWith("g:")) e.generos = e.generos.filter((x) => x !== k.slice(2)); else e[k] = k === "dec" || k === "q" || k === "anio" ? "" : 0;
+      if (k === "premio") Object.assign(e, { premio: "", cat: "", gano: "" }); else if (k.startsWith("g:")) e.generos = e.generos.filter((x) => x !== k.slice(2));
+      else if (k.startsWith("t:")) e.temas = e.temas.filter((x) => x !== k.slice(2)); else e[k] = EXP_VACIO[k];
       otra(true); }));
     const mas = $("#exMas");
     if (mas) mas.onclick = async () => {
@@ -405,48 +446,46 @@ async function vistaPorVer(v, qs, ver) {
     };
     // «Cargar más» solo al llegar abajo (hasta 6 páginas; luego, con el botón)
     if (mas) { let n = 0; const ob = new IntersectionObserver((E) => { if (E[0].isIntersecting && !mas.disabled && n < 6 && document.body.contains(mas)) { n++; mas.click(); } }, { rootMargin: "600px" }); ob.observe(mas); }
-    if ($("#exNoche")) { pintarNoche(); pintarFilas(); }
+    if ($("#exFilas")) pintarFilas();
     completarTarjetas(res);
     pedirNotasWeb(res);
+    opcionesWD(base, mio);
   }
-  // ---- «¿Qué veo esta noche?»: tiempo, ánimo y dónde; 3 propuestas (y «otras 3»)
-  const ANIMOS = { reir: ["Reír", ["cmy"]], tension: ["Tensión", ["trl", "hrr", "crm"]], emocion: ["Emocionarme", ["drm", "rma"]], pensar: ["Pensar", ["scf", "doc", "drm"]], evadirme: ["Evadirme", ["fnt", "act", "ani"]] };
-  async function pintarNoche() {
-    const box = $("#exNoche"); if (!box) return;
-    const n = e.noche;
-    const chip = (k, val, txt) => `<button class="${String(n[k]) === String(val) ? "on" : ""}" data-enoche="${k}:${val}">${txt}</button>`;
-    box.innerHTML = `<div class="ex-noche-q"><h2>¿Qué veo esta noche?</h2>
-      <div class="ex-ch"><b>Tengo</b>${chip("t", 100, "1 h 40")}${chip("t", 120, "2 h")}${chip("t", 999, "lo que dure")}</div>
-      <div class="ex-ch"><b>Me apetece</b>${chip("animo", "", "lo que sea")}${Object.entries(ANIMOS).map(([k, [t]]) => chip("animo", k, t.toLowerCase())).join("")}</div>
-      <div class="ex-ch"><b>Dónde</b>${chip("donde", "plat", "mis plataformas")}${chip("donde", "gratis", "gratis")}${chip("donde", "cine", "en el cine")}</div></div>
-      <div class="ex-noche-p"><div class="cargando"><span class="bobina"></span></div></div>`;
-    let L;
-    if (n.donde === "cine") L = fuentesPropias().filter((x) => x.fuente === "cine");
-    else L = (await catalogo({ pk: n.donde === "gratis" ? "" : pksActivos().join(","), tipo: n.donde === "gratis" ? "gratis" : "suscripcion", gen: n.animo ? ANIMOS[n.animo][1].join(",") : "", orden: "popular", votos: 3000 })).items.map(deJW);
-    if (n.donde === "cine" && n.animo) L = L.filter((x) => (x.generos || []).some((g) => ANIMOS[n.animo][1].map((c) => GEN_JW[c]).includes(g)));
-    const desc = descartadas();
-    L = L.filter((x) => !vistaYa(x) && !desc.has(norm(x.tituloOriginal || x.titulo)) && !vetada(x) && (!x.duracion || x.duracion <= n.t)).map(conPct).sort((a, b) => ((b.m || {}).pct ?? 0) - ((a.m || {}).pct ?? 0));
-    const ini = (e.nocheVez * 3) % Math.max(3, Math.min(L.length, 15));
-    const tres = L.slice(ini, ini + 3);
-    const p = $(".ex-noche-p", box);
-    if (p) p.innerHTML = tres.length ? `${tres.map(ecard).join("")}<button class="btn btn-sm btn-ghost ex-otras" data-enoche="otra:1">Otras 3</button>` : `<p class="dim">Nada con eso esta noche. Prueba otro ánimo.</p>`;
-    if (p) pedirNotasWeb(p);
+  // Tema, Lugar, Basada en, Productora y Distribuidora: de las películas cargadas (y en Todas, también de las que viste)
+  async function opcionesWD(base, mio) {
+    const box = $("#exExtra"); if (!box) return;
+    if (!box.innerHTML) box.innerHTML = `<p class="cl-cargando cl-ancho"><span class="bobina"></span>Cargando temas y compañías…</p>`;
+    await clasifX(base).catch(() => null);
+    if (ver === "todas") await clasifVistas();
+    if (mio !== seq || !box.isConnected) return;
+    const propias = ver === "todas" && CLF.datos ? (vistaPorVer.vistasBase || []).map((p) => CLF.datos.porPeli.get(p.id)).filter(Boolean) : [];
+    const D = clasificarX(base, propias);
+    box.innerHTML = D.conWd ? clasifXHTML(D, e) : "";
+    const ft = $("#exTema", box); if (ft) ft.onchange = () => { e.temas = ft.value ? [ft.value] : []; pintar(); };
+    for (const [id, k] of [["exLugar", "lugar"], ["exBasada", "basada"], ["exProd", "prod"], ["exDist", "dist"]]) { const x = $("#" + id, box); if (x) x.onchange = () => { e[k] = x.value; pintar(); }; }
   }
-  // ---- filas: recién llegadas a tus plataformas, y tus cines con los próximos estrenos
+  // la clasificación de tu colección (la de Vistas), para «Has visto» en Todas
+  async function clasifVistas() {
+    if (CLF.datos) return;
+    try { const r = await cargarClasif(); CLF.raw = r; CLF.datos = clasificar(r); } catch (er) { /* sin Wikidata */ }
+  }
+  // ---- portada: tus cines y los próximos estrenos (las recién llegadas a tus plataformas están en Para ti)
   async function pintarFilas() {
     const box = $("#exFilas"); if (!box) return;
-    const nov = await fetch(`${API_WEB}/api/novedades?pk=${pksActivos().join(",")}&dias=7`, { signal: AbortSignal.timeout(25000) }).then((r) => (r.ok ? r.json() : [])).catch(() => []);
-    const desc = descartadas();
-    const novL = nov.map(deJW).filter((x) => !vistaYa(x) && !desc.has(norm(x.tituloOriginal || x.titulo)) && !vetada(x)).map(conPct).sort((a, b) => ((b.m || {}).pct ?? 0) - ((a.m || {}).pct ?? 0)).slice(0, 14);
     const cines = [...fuentesPropias().filter((x) => x.fuente === "cine"), ...((S.est && S.est.estrenos) || []).filter((x) => x.fecha > todayISO()).slice(0, 10).map((x) => ({ titulo: x.titulo, tituloOriginal: x.original, anio: +x.fecha.slice(0, 4), poster: x.poster, generos: x.generos || [], director: x.director, fa: x.fa, ids: { filmaffinity: x.fa }, faNota: x.faNota, estreno: x.fecha, fuente: "prox" }))]
       .filter((x) => !vistaYa(x)).map(conPct).slice(0, 14);
     if (!document.body.contains(box)) return;
-    box.innerHTML = `${novL.length ? `<h3 class="ex-h">Recién llegadas a tus plataformas <small>esta semana</small></h3><div class="ex-tira">${novL.map(ecard).join("")}</div>` : ""}
-      ${cines.length ? `<h3 class="ex-h">En tus cines y próximos estrenos</h3><div class="ex-tira">${cines.map(ecard).join("")}</div>` : ""}`;
+    box.innerHTML = cines.length ? `<h3 class="ex-h">En tus cines y próximos estrenos</h3><div class="ex-tira">${cines.map(ecard).join("")}</div>` : "";
     pedirNotasWeb(box);
-    vistaPorVer.items = [...(vistaPorVer.items || []), ...novL, ...cines];
+    vistaPorVer.items = [...(vistaPorVer.items || []), ...cines];
   }
   pintar();
+}
+// «Recién llegadas a tus plataformas» (Para ti): las novedades de la semana, de más a menos %
+async function recienLlegadas(n = 14) {
+  const nov = await fetch(`${API_WEB}/api/novedades?pk=${pksActivos().join(",")}&dias=7`, { signal: AbortSignal.timeout(25000) }).then((r) => (r.ok ? r.json() : [])).catch(() => []);
+  const desc = descartadas();
+  return nov.map(deJW).filter((x) => !vistaYa(x) && !desc.has(norm(x.tituloOriginal || x.titulo)) && !vetada(x)).map(conPct).sort((a, b) => ((b.m || {}).pct ?? 0) - ((a.m || {}).pct ?? 0)).slice(0, n);
 }
 // las películas de un premio o de una persona no traen plataformas (y alguna, tampoco cartel): se piden al verse
 let OBS_EX = null;

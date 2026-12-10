@@ -972,8 +972,7 @@ await prueba("Colección ampliada: Vistas · Por ver · Todas, plataformas, prem
   assert.ok(await p.$(".ec .ex-pct"), "tu % en cada una");
   assert.match(await p.textContent('.ec[data-ek="tt1392214"] .ex-web'), /8,2/, "y al lado la nota de las webs (aquí, la de IMDb del catálogo)");
   assert.ok(await p.$('.ec-pl img[title="Netflix"]'), "el logotipo de dónde verla");
-  await p.waitForFunction(() => /Recién llegada/.test(document.querySelector("#exFilas")?.textContent || ""), null, { timeout: 8000 });
-  assert.ok(await p.$("#exNoche .ex-noche-p .ec"), "¿Qué veo esta noche? propone películas");
+  assert.ok(!(await p.$("#exNoche")), "sin «¿Qué veo esta noche?» (el usuario lo quitó)");
   // tocar Netflix (con todas) deja SOLO Netflix: se pide así y lo que no esté en Netflix no sale
   assert.match(await p.textContent("#exRes"), /Comedia ligera/, "con todas, sale la de Prime Video");
   await p.click('[data-epk="nfx"]');
@@ -996,6 +995,61 @@ await prueba("Colección ampliada: Vistas · Por ver · Todas, plataformas, prem
   await p.waitForSelector("#collRes .pcard", { timeout: 8000 });
   assert.ok(await p.$("#exPremio"), "filtro de premios también en Vistas");
   await p.evaluate(() => { S.exp.pk = null; S.coll.ver = "vistas"; });
+});
+
+await prueba("Por ver y Todas: los mismos filtros que Vistas (país, tu %, temas, compañías, recaudación) y «Recién llegadas» en Para ti", async (p, e) => {
+  const ent = (q) => ({ value: "http://www.wikidata.org/entity/" + q }), v = (x) => ({ value: String(x) });
+  const NOM = { Q950: "secuestro", Q951: "Alcon Entertainment", Q952: "Madrid" };
+  const F = [["tt1392214", "Q950", "t"], ["tt1392214", "Q951", "p"], ["tt1392214", 122126687, "m"], ["tt1392214", 46000000, "u"], ["tt9999001", "Q952", "l"]];
+  await p.route("https://query.wikidata.org/**", (r) => {
+    const q = new URL(r.request().url()).searchParams.get("query") || "";
+    const B = /\?key/.test(q) ? F.filter(([k]) => q.includes(`"${k}"`)).map(([k, x, t]) => ({ key: v(k), v: typeof x === "number" ? v(x) : ent(x), k: v(t) }))
+      : /VALUES \?x/.test(q) ? Object.entries(NOM).filter(([k]) => q.includes("wd:" + k)).map(([k, n]) => ({ x: ent(k), a: v(n) })) : [];
+    return r.fulfill({ json: { results: { bindings: B } } });
+  });
+  await p.addInitScript(() => indexedDB.deleteDatabase("filora-cp"));
+  await ir(p, "#/coleccion?ver=porver");
+  await p.waitForFunction(() => /Prisoners/.test(document.querySelector("#exRes")?.textContent || "") && /Comedia ligera/.test(document.querySelector("#exRes").textContent), null, { timeout: 8000 });
+  for (const id of ["#exGen", "#exDec", "#exAnio", "#exPct", "#exImdb", "#exPais", "#exDur", "#exDinero", "#exTaq", "#exPremio"]) assert.ok(await p.$(id), `falta el filtro ${id}`);
+  // los de Wikidata salen con lo cargado
+  await p.waitForSelector("#exTema", { timeout: 10000 });
+  assert.match(await p.textContent("#exTema"), /Secuestro \(1\)/);
+  assert.match(await p.textContent("#exProd"), /Alcon Entertainment \(1\)/);
+  assert.match(await p.textContent("#exLugar"), /Madrid \(1\)/);
+  await p.selectOption("#exTema", "Secuestro");
+  await p.waitForFunction(() => document.querySelector('[data-equita="t:Secuestro"]'), null, { timeout: 8000 });
+  assert.match(await p.textContent("#exRes"), /Prisoners/);
+  assert.doesNotMatch(await p.textContent("#exRes"), /Comedia ligera/, "el tema deja solo la que lo tiene");
+  await p.click('[data-equita="t:Secuestro"]');
+  await p.waitForFunction(() => /Comedia ligera/.test(document.querySelector("#exRes")?.textContent || ""), null, { timeout: 8000 });
+  // recaudación: solo las que tienen dato, con el dinero en la carátula; Prisoners no es taquillazo (2,7 veces su presupuesto)
+  await p.selectOption("#exDinero", "mundial");
+  await p.waitForSelector("#exRes .pc-dinero", { timeout: 8000 });
+  assert.match(await p.textContent("#exRes .pc-dinero"), /122/);
+  assert.doesNotMatch(await p.textContent("#exRes"), /Comedia ligera/);
+  await p.click('[data-equita="dinero"]');
+  await p.waitForFunction(() => !document.querySelector("#exRes .pc-dinero") && /Comedia ligera/.test(document.querySelector("#exRes")?.textContent || ""), null, { timeout: 8000 });
+  await p.check("#exTaq");
+  await p.waitForFunction(() => /Nada por aquí/.test(document.querySelector("#exRes")?.textContent || ""), null, { timeout: 8000 });
+  await p.click('[data-equita="taq"]');
+  // el país se pide al catálogo (JustWatch filtra por país de producción)
+  await p.selectOption("#exPais", "KR");
+  await p.waitForFunction(() => document.querySelector('[data-equita="pais"]'), null, { timeout: 8000 });
+  assert.equal(e.explorar[e.explorar.length - 1].pais, "KR");
+  await p.click('[data-equita="pais"]');
+  // tu % mínimo
+  await p.selectOption("#exPct", "90");
+  await p.waitForFunction(() => document.querySelector('[data-equita="pct"]'), null, { timeout: 8000 });
+  await p.click('[data-equita="pct"]');
+  // Todas: los mismos desplegables
+  await ir(p, "#/coleccion?ver=todas");
+  await p.waitForSelector("#exTema", { timeout: 10000 });
+  assert.ok(await p.$("#exDinero") && await p.$("#exPais") && await p.$("#exPct"));
+  // «Recién llegadas a tus plataformas» ya no está en Por ver: está en Para ti
+  await ir(p, "#/recomendaciones");
+  await p.waitForFunction(() => /Recién llegadas a tus plataformas/.test(document.querySelector("#recNuevas")?.textContent || "") && /Recién llegada/.test(document.querySelector("#recNuevas .ec-t")?.textContent || ""), null, { timeout: 10000 });
+  if (process.env.CAPTURAS) await p.screenshot({ path: join(process.env.CAPTURAS, "parati_nuevas.png"), fullPage: true });
+  await p.evaluate(() => Object.assign(S.exp, EXP_VACIO, { generos: [], temas: [], tipos: ["suscripcion"] }));
 });
 
 const LISTAS_D = { actualizado: hoy, grupos: [{ id: "temas", nombre: "Por temas" }], listas: [
@@ -1435,9 +1489,11 @@ await prueba("Afinidad mitad y mitad y test de gustos: los pulgares cambian la m
   coleccionGrande(e);
   await ir(p, "#/inicio");
   await p.waitForSelector(".ini-sala", { timeout: 8000 });
-  const antes = await p.evaluate(() => { const m = predict({ titulo: "Prueba", anio: 2024, generos: ["Superhéroes"], faNota: [7.8, 20000] }); return [m.pct, m.pctTu, m.pctCritica]; });
-  assert.ok(antes[2] >= 70 && antes[2] <= 90, `crítica de 7,8 ≈ 80 %: ${antes[2]}`);
-  assert.equal(antes[0], Math.round((antes[1] + antes[2]) / 2), "el % es la media de las dos mitades");
+  const antes = await p.evaluate(() => { const m = predict({ titulo: "Prueba", anio: 2024, generos: ["Superhéroes"], faNota: [7.8, 20000] }); return [m.pct, m.pctTu, m.pctCritica, Math.round(100 * mezclaPct(profile(), m.pctTu / 100, m.pctCritica / 100, pesoCritica()))]; });
+  assert.ok(antes[2] >= 60 && antes[2] <= 95, `crítica de 7,8: alta (calibrada con tus notas): ${antes[2]}`);
+  assert.ok(Math.abs(antes[0] - antes[3]) <= 1, `el % mezcla las dos mitades y se recalibra con tus notas: ${antes}`);
+  const sinCal = await p.evaluate(() => { const pr = profile(); return mezclaPct({ ...pr, calibMix: null }, 0.6, 0.8, 0.5); });
+  assert.ok(Math.abs(sinCal - 0.7) < 1e-9, "sin recalibración, la media de las dos mitades");
   await ir(p, "#/test");
   await p.waitForSelector(".tg-f", { timeout: 8000 });
   assert.ok(await p.$$eval(".tg-f", (x) => x.length) >= 70, "todos los géneros, emociones, historias, épocas, orígenes y estilos");
