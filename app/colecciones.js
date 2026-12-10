@@ -627,7 +627,11 @@ async function cargarReparto(p) {
   let lista = Array.isArray(p.reparto) ? p.reparto.map((x) => ({ ...x })) : [];
   const q = (p.ids || {}).wikidata;
   const pintar = (fotos = {}) => {
-    if (!lista.length || !document.body.contains(box) || !fichaAbierta(p.id)) return;
+    if (!document.body.contains(box) || !fichaAbierta(p.id)) return;
+    if (!lista.length) { // sin reparto en Wikidata: una tira vacía que rellena TMDb en el PC (completarPersonajes la enseña)
+      if ((p.ids || {}).imdb && !box.querySelector(".fx-reparto")) box.innerHTML = `<div class="sub">Reparto</div><div class="fx-reparto" data-imdb="${esc(p.ids.imdb)}"></div>`;
+      return;
+    }
     box.hidden = false;
     box.innerHTML = `<div class="sub">Reparto</div><div class="fx-reparto" data-imdb="${esc((p.ids || {}).imdb || "")}">${lista.slice(0, 40).map((x) => `<a class="pe-pers" href="#/persona?${x.q ? `q=${x.q}` : `n=${encodeURIComponent(x.n)}`}" data-close>
       <span class="pe-foto" data-foto-n="${esc(x.n)}">${fotos[x.q] ? `<img src="${fotoCommons(fotos[x.q], 200)}" alt="" loading="lazy" referrerpolicy="no-referrer">` : `<b>${esc(x.n.split(" ").map((w) => w[0]).slice(0, 2).join(""))}</b>`}</span>

@@ -88,7 +88,7 @@ const pintaRapida = (B) => `<article class="fd fd-rapida" data-mtab="resumen">
         <div class="mt" data-mt="resumen">${B.notas || ""}${fdResena(B)}${B.trama}</div>
         <div class="mt" data-mt="reparto">${B.reparto}</div>
       </div>
-      <aside class="fdc-lado"><div class="mt" data-mt="mas">${B.taquilla}${B.extras}${B.similares}</div></aside>
+      <aside class="fdc-lado"><div class="mt" data-mt="mas">${B.taquilla ? `<div class="fd-tq">${B.taquilla}</div>` : ""}${B.extras}${B.similares}</div></aside>
     </div></article>`;
 const pintaFicha = (B) => (B.modo === "rapida" ? pintaRapida(B) : `<article class="fd fd-${B.modo}">
     <div class="fd-top"><span class="fd-tipo">${B.modo === "rapida" ? "Ficha rápida" : B.serie ? "Página de la serie" : "Página de la película"}</span>${B.acciones ? `<span class="fd-acts">${B.acciones}</span>` : ""}</div>
@@ -230,6 +230,7 @@ function ajustarRapida(root) {
     const lado = root.querySelector(".fdc-lado");
     const sinLado = !lado || (!lado.querySelector("img, .tq2, .pr2, .rm, .ep-res, svg") && !lado.textContent.trim());
     if (root.classList.contains("sin-lado") !== sinLado) root.classList.toggle("sin-lado", sinLado);
+    rellenarRapida(root);
   }
   for (const r of root.querySelectorAll(".fx-reparto")) { tiraReparto(r); if (r.dataset.imdb && !r.dataset.pj) completarPersonajes(r, r.dataset.imdb, { serie: r.dataset.serie === "1" }); }
   const g = root.querySelector("#pgrRej[data-imdb]:not([data-pj])");
@@ -305,6 +306,8 @@ async function completarPersonajes(cont, imdb, { serie, pagina } = {}) {
     if (typeof mejorarFotos === "function") mejorarFotos(cont);
     const vacio = cont.parentElement && cont.parentElement.querySelector(".pgr-vacio");
     if (vacio) vacio.hidden = true;
+    const oculta = cont.closest("section[hidden]");
+    if (oculta) oculta.hidden = false;
   }
   if (!pagina) actualizarTira(cont);
 }
@@ -314,11 +317,142 @@ function vigilarRapida(root) {
   const ob = new MutationObserver(() => {
     if (!root.isConnected) return ob.disconnect();
     if (pend) return; pend = true;
-    requestAnimationFrame(() => { pend = false; if (root.isConnected) ajustarRapida(root); });
+    requestAnimationFrame(() => { pend = false; if (root.isConnected) { ajustarRapida(root); ob.takeRecords(); } }); // lo que mueve rellenarRapida no vuelve a despertarlo
   });
   ob.observe(root, { childList: true, subtree: true });
   ajustarRapida(root);
+  ob.takeRecords();
+  // los carteles que llegan tarde cambian alturas: se vuelve a repartir
+  let tc = 0;
+  root.addEventListener("load", () => { clearTimeout(tc); tc = setTimeout(() => { if (root.isConnected) { rellenarRapida(root); ob.takeRecords(); } }, 80); }, true);
 }
+// Ficha rápida de tamaño fijo (dic-2026, petición del usuario: «que el cuadrado sea del mismo tamaño para todas las
+// pelis y que no queden huecos feos»): la ventana mide siempre lo mismo en el escritorio y las columnas se rellenan con
+// lo que haya. Elásticos: las filas de «Si te gustó esta» (hasta 16), los premios y las parecidas pueden pasar a la
+// columna central si allí sobra sitio (se prueban las 4 combinaciones y gana la que deja menos hueco), la sinopsis se
+// recorta a líneas enteras si no cabe (al tocarla se lee entera), el reparto crece si sobra sitio y, a la izquierda, el
+// tráiler se ve con su imagen grande si sobra y en una fila (y el cartel algo menor) si falta.
+const fdEscritorio = () => matchMedia("(min-width: 761px)").matches;
+function rellenarRapida(root) {
+  if (!root || !root.isConnected || !root.classList.contains("fd-rapida")) return;
+  const grid = root.querySelector(".fdr-grid"), izq = root.querySelector(".fdc-izq"), der = root.querySelector(".fdc-der"), lado = root.querySelector(".fdc-lado");
+  if (!grid || !der || !izq) return;
+  const tq = root.querySelector(".fd-tq"), pr = root.querySelector(".extras-ficha"), sec = root.querySelector(".fd-par"), par = sec && sec.querySelector(".fd-parecidas");
+  const sn = der.querySelector(".sinopsis"), tr = izq.querySelector(".tr-comp");
+  if (sn && !sn.dataset.toca) { sn.dataset.toca = "1"; sn.addEventListener("click", () => { if (sn.classList.contains("recortada") || !fdEscritorio()) sn.classList.toggle("abierta"); }); }
+  // cada bloque que se mueve recuerda su sitio (en la columna de la derecha)
+  const BL = [tq, pr, sec];
+  for (const el of BL) if (el && !el._casa) { el._casa = document.createComment(""); el.before(el._casa); }
+  const items = par ? [...par.children] : [];
+  const deVuelta = () => {
+    root.querySelectorAll("[data-aire]").forEach((el) => { delete el.dataset.aire; el.style.removeProperty("margin-top"); });
+    for (const el of BL) if (el && el._casa.nextSibling !== el) el._casa.after(el);
+    root.classList.remove("rep-2");
+    if (sn) { sn.style.removeProperty("--sn"); sn.classList.remove("recortada"); }
+    root.style.removeProperty("--rep-h");
+    items.forEach((x) => x.classList.remove("fx-oc"));
+    if (par) par.style.removeProperty("--par-n");
+  };
+  deVuelta();
+  root.style.removeProperty("--cartel-w");
+  if (tr) tr.classList.remove("tr-grande", "tr-fila");
+  if (!fdEscritorio()) return;
+  const H = grid.clientHeight;
+  if (H < 200) return;
+  const alto = (c) => (c ? c.scrollHeight : 0), sobra = (c) => H - alto(c);
+  const ladoVisible = lado && !root.classList.contains("sin-lado");
+  const lh = sn ? parseFloat(getComputedStyle(sn).lineHeight) || 23 : 23;
+  const lleno = (el) => el && el.offsetHeight > 0 && (el.querySelector(".tq2, .pr2, .rm, .ep-res, svg, img") || el.textContent.trim());
+  // lo que mide cada bloque en su sitio, para no probar lo que no cabe
+  const mide = (el) => (lleno(el) ? el.offsetHeight : 0);
+  const hTq = mide(tq), hPr = mide(pr), libreIzq = sobra(izq), libreDer = sobra(der);
+  const A = [["lado"]], B = [["lado"]], C = [["lado"]]; // sitios posibles de taquilla, premios y parecidas
+  if (ladoVisible) {
+    if (hTq && hTq < libreIzq + 40) A.push(["izq"]);
+    if (hTq && libreDer > 120) A.push(["der"]);
+    if (hPr && hPr < libreIzq + 40) B.push(["izq"]);
+    if (hPr && libreDer > 40) B.push(["der"]);
+    if (items.length && libreDer > 150) C.push(["der"]);
+  }
+  const col = { izq, der, lado };
+  const probar = (dTq, dPr, dPar) => {
+    deVuelta();
+    if (tr) tr.classList.remove("tr-grande", "tr-fila");
+    root.style.removeProperty("--cartel-w");
+    for (const [el, d] of [[tq, dTq], [pr, dPr], [sec, dPar]]) if (el && d !== "lado") col[d].append(el);
+    // filas de parecidas que quepan en su columna
+    // (con 4 o 3 por fila en la derecha, 6 o 5 en el centro: la que deje menos hueco; con menos por fila son más grandes)
+    if (items.length) {
+      const c = col[dPar], P = dPar === "der" ? [6, 5] : [4, 3];
+      const llenar = (per) => {
+        par.style.setProperty("--par-n", per);
+        items.forEach((x) => x.classList.remove("fx-oc"));
+        let k = Math.ceil(items.length / per);
+        while (k > 1 && alto(c) > H) { k--; items.forEach((x, i) => x.classList.toggle("fx-oc", i >= k * per)); }
+        return alto(c) > H ? 1e4 : H - alto(c);
+      };
+      const g0 = llenar(P[0]);
+      if (g0 > 40 && llenar(P[1]) >= g0) llenar(P[0]);
+    }
+    // izquierda: tráiler con su imagen grande si sobra sitio; en una fila (y el cartel algo menor) si falta
+    if (tr && tr.querySelector(".tr-min img") && sobra(izq) > 70) { tr.classList.add("tr-grande"); if (sobra(izq) < 0) tr.classList.remove("tr-grande"); }
+    if (sobra(izq) < 0 && tr) tr.classList.add("tr-fila");
+    const ca = izq.querySelector(".fd-cartel-img");
+    if (sobra(izq) < 0 && ca) root.style.setProperty("--cartel-w", Math.max(196, Math.round(ca.offsetWidth + sobra(izq) / 1.5)) + "px");
+    // centro: la sinopsis a líneas enteras si no cabe
+    let cortadas = 0;
+    if (sn && sn.offsetHeight && sobra(der) < 0) {
+      const L = Math.round(sn.scrollHeight / lh), n = Math.max(H < 700 ? 2 : 3, L - Math.ceil(-sobra(der) / lh));
+      if (n < L) { sn.style.setProperty("--sn", n); sn.classList.add("recortada"); cortadas = L - n; }
+    }
+    // el reparto crece si sobra sitio (y en dos filas si sobra mucho); si aún falta, encoge un poco
+    const f = der.querySelector(".fx-reparto .pe-foto");
+    if (f && sobra(der) < 0) root.style.setProperty("--rep-h", Math.max(Math.round(f.offsetHeight * 0.7), f.offsetHeight + sobra(der)) + "px");
+    if (f && sobra(der) > 16) {
+      const h0 = f.offsetHeight, fila = f.closest(".pe-pers").offsetHeight, gente = der.querySelectorAll(".fx-reparto .pe-pers").length;
+      if (gente >= 10 && sobra(der) > fila + 20) root.classList.add("rep-2");
+      const filas = root.classList.contains("rep-2") ? 2 : 1;
+      const h = Math.round(Math.min(h0 * (filas === 2 ? 1.25 : 1.5), h0 + (sobra(der) - 6) / filas));
+      if (h > h0 + 4) root.style.setProperty("--rep-h", h + "px");
+      if (sobra(der) < 0) root.style.setProperty("--rep-h", Math.max(h0, h + Math.floor(sobra(der) / filas)) + "px");
+    }
+    const cols = [izq, der, ...(ladoVisible ? [lado] : [])];
+    const hueco = cols.reduce((t, c) => t + Math.max(0, sobra(c)), 0), pasa = cols.reduce((t, c) => t + Math.max(0, -sobra(c)), 0);
+    const movidos = [dTq, dPr, dPar].filter((d) => d !== "lado").length;
+    const ladoVacio = ladoVisible && ![tq, pr, sec].some((el) => el && lleno(el) && lado.contains(el)) && !lado.querySelector(".ep-res, .tq2") ? H : 0;
+    return hueco + 4 * pasa + 0.6 * lh * cortadas + 24 * movidos + ladoVacio;
+  };
+  let mejor = ["lado", "lado", "lado"], min = Infinity;
+  const combos = [];
+  for (const [a] of A) for (const [b] of B) for (const [c] of C) if (!(a === "izq" && b === "izq" && hTq + hPr > libreIzq + 40) && !(a === "der" && c === "der")) combos.push([a, b, c]);
+  if (combos.length > 1) for (const o of combos) { const s = probar(...o); if (s < min) { min = s; mejor = o; } }
+  probar(...mejor);
+  // lo que aún sobre en cada columna se reparte entre sus apartados (más aire entre ellos), no como un hueco al final
+  for (const c of [izq, der, ...(ladoVisible ? [lado] : [])]) airear(c, sobra(c));
+}
+// apartados de una columna (los envoltorios con display: contents no cuentan, cuentan sus hijos)
+function bloquesCol(c) {
+  const out = [];
+  for (const el of c.children) {
+    if (getComputedStyle(el).display === "contents") out.push(...bloquesCol(el));
+    else if (el.offsetHeight > 0) out.push(el);
+  }
+  return out;
+}
+function airear(c, libre) {
+  if (!c || libre < 12) return;
+  const B = bloquesCol(c).slice(1);
+  if (!B.length) return;
+  const extra = Math.min(24, Math.floor((libre - 4) / B.length));
+  if (extra < 3) return;
+  for (const el of B) { el.dataset.aire = "1"; el.style.marginTop = parseFloat(getComputedStyle(el).marginTop) + extra + "px"; }
+  // si algún margen se ha solapado con el de arriba y la columna se pasa, se quita
+  if (c.scrollHeight > c.clientHeight + 1) for (const el of B) { delete el.dataset.aire; el.style.removeProperty("margin-top"); }
+}
+addEventListener("resize", () => {
+  clearTimeout(rellenarRapida.t);
+  rellenarRapida.t = setTimeout(() => rellenarRapida(document.querySelector("#modal .fd-rapida")), 120);
+});
 const resTaquilla = (p, t) => {
   const tot = t.mundial || (t.domestica || 0) + (t.internacional || 0);
   if (tot) return `Taquilla ${money(tot)}${p.presupuesto ? ` · ×${fmt1(tot / p.presupuesto)} su presupuesto` : ""}`;
@@ -374,11 +508,11 @@ function parecidasNoVistas(p, n = 8) {
     .slice(0, n);
 }
 function parecidasHTML(p) {
-  const L = parecidasNoVistas(p);
+  const L = parecidasNoVistas(p, 24); // en la ficha rápida se ven las filas que quepan (rellenarRapida)
   if (!L.length) return "";
   const pr = profile(), gusto = p.nota != null && p.nota >= (pr.umbral || 7);
   const vista = p.nota != null || !!p.id;
-  return `<div class="sub">${gusto ? "Si te gustó esta" : vista ? "Parecidas que no has visto" : "Si te interesa esta"}</div><div class="rms fd-parecidas">${L.map((r) => recMini(r, false)).join("")}</div>`;
+  return `<section class="fd-par"><div class="sub">${gusto ? "Si te gustó esta" : vista ? "Parecidas que no has visto" : "Si te interesa esta"}</div><div class="rms fd-parecidas">${L.map((r) => recMini(r, false)).join("")}</div></section>`;
 }
 // el porqué del % bajo las cifras: «Para ti 72 % · crítica 81 % · …» y dos motivos más
 const porqueHTML = (m) => (m && m.why && m.why.length ? `<div class="fd-porques">${m.why.slice(0, 3).map((w) => `<span>${esc(w)}</span>`).join("")}</div>` : "");

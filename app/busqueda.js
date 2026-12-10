@@ -10,7 +10,8 @@ const WD_GEN = [[/superh[ée]ro|superhero/, "Superhéroes"], [/terror|horror|sla
   [/crim|polic|g[áa]ngster|noir|heist|atracos/, "Crimen"], [/drama/, "Drama"]];
 // Reparto de una entidad de Wikidata con su personaje (P453 «papel» o P4633 «nombre del personaje»)
 function repartoWD(e, n = 12) {
-  return (((e && e.claims) || {}).P161 || []).filter((c) => c.rank !== "deprecated" && c.mainsnak && c.mainsnak.datavalue).slice(0, n).map((c) => {
+  const cl = (e && e.claims) || {}, vivos = (L) => (L || []).filter((c) => c.rank !== "deprecated" && c.mainsnak && c.mainsnak.datavalue);
+  return (vivos(cl.P161).length ? cl.P161 : cl.P725 || []).filter((c) => c.rank !== "deprecated" && c.mainsnak && c.mainsnak.datavalue).slice(0, n).map((c) => {
     const ql = c.qualifiers || {}, v = (k) => ((ql[k] || [])[0] || {}).datavalue;
     return { q: c.mainsnak.datavalue.value.id, pq: (v("P453") || {}).value?.id || null, ps: (v("P4633") || {}).value || null, o: +((v("P1545") || {}).value) || null };
   }).map((r, i) => ({ ...r, i })).sort((a, b) => (a.o ?? 1e3 + a.i) - (b.o ?? 1e3 + b.i)); // por protagonismo: el orden de los créditos (P1545) si lo hay
@@ -58,7 +59,7 @@ async function cargarSinopsis(box, p, { esw, corta, vivo = () => true } = {}) {
   const [s, wiki] = await Promise.all([sinopsisES(p, esw).catch(() => null), !corta && esw ? tramaWiki(esw, null).catch(() => null) : null]);
   if (!vivo() || !box.isConnected) return;
   if (!s || !s.texto) { if (box.dataset.vacia !== "no") box.hidden = true; return; }
-  const texto = corta ? sinopsisCorta(s.texto) : s.texto;
+  const texto = corta ? sinopsisCorta(s.texto, 1100) : s.texto; // en la ficha rápida se ven las líneas que quepan (rellenarRapida)
   const larga = !corta && wiki && wiki.completa && wiki.texto.length > texto.length + 200 ? wiki : null;
   box.innerHTML = `<div class="sub">Sinopsis</div><p class="sinopsis">${esc(texto)}</p>${larga ? `<details class="trama-wiki"><summary>La trama completa, con spoilers · Wikipedia</summary><div class="trama">${larga.texto.split(/\n+/).filter((x) => x.trim()).map((x) => `<p>${esc(x)}</p>`).join("")}</div></details>` : ""}`;
   box.hidden = false;

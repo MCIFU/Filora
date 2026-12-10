@@ -207,8 +207,9 @@ await prueba("Seis webs: Metacritic y TMDb con su logo, en la nota de las webs y
   assert.equal(q.mc, "movie/the-impossible"); assert.equal(q.tm, "80278");
   await p.waitForFunction(() => /Tailandia se separa/.test(document.querySelector("#fTrama")?.textContent || ""), null, { timeout: 8000 });
   const sin = await p.textContent("#fTrama .sinopsis");
-  assert.ok(sin.length <= 460 && /\.$/.test(sin.trim()), `sinopsis corta y en frases completas (${sin.length})`);
-  assert.doesNotMatch(sin, /Y una frase más/, "la ficha rápida recorta");
+  assert.ok(sin.length <= 1150 && /\.$/.test(sin.trim()), `sinopsis en frases completas (${sin.length})`);
+  // la ficha rápida la recorta a líneas enteras para que quepa sin desplazarse (se abre al tocarla)
+  assert.ok(await p.$eval("#fTrama .sinopsis", (e) => e.scrollHeight <= e.clientHeight + 2 || e.classList.contains("recortada")), "la ficha rápida recorta");
   const m = await p.evaluate(() => mediaWebs({ fa: { v: 6.8 }, lb: { v: 3.6 }, sc: { prensa: 3.8, usuarios: 4.1 }, mc: { v: 73 }, tm: { v: 7.4, n: 5000 } }));
   assert.deepEqual({ v: m.v, n: m.n }, { v: 7.3, n: 5 }, "Metacritic sobre 100 y TMDb cuentan en la media");
   assert.equal(await p.evaluate(() => mediaWebs({ tm: { v: 9.9, n: 3 } })), null, "TMDb con menos de 20 votos no cuenta");
@@ -995,8 +996,20 @@ await prueba("Ficha rápida: ‹ › por la lista, taquilla y premios a la vista
   assert.equal(await p.$("#modal .fdc-pie"), null, "«También en» ya no va al final");
   assert.ok(await p.$("#modal .fdc-izq .fd-tambien"), "«También en» debajo de «Dónde verla»");
   // todo cabe sin desplazarse (1280 × 900)
-  const cabe = await p.$eval("#modal .sheet", (sh) => [sh.scrollHeight, sh.clientHeight]);
-  assert.ok(cabe[0] <= cabe[1] + 2, `la ficha rápida cabe sin desplazarse: ${cabe}`);
+  const cabe = await p.$eval("#modal .sheet", (sh) => [sh.scrollHeight, sh.clientHeight, ...[...sh.querySelectorAll(".fdr-grid > *")].map((c) => c.scrollHeight - c.clientHeight)]);
+  assert.ok(cabe[0] <= cabe[1] + 2 && cabe.slice(2).every((x) => x <= 2), `la ficha rápida cabe sin desplazarse: ${cabe}`);
+  // tamaño fijo: la misma ventana para una película tuya y para una que no has visto, y sin columnas que se salgan
+  const tam = () => p.$eval("#modal .sheet", (sh) => { const r = sh.getBoundingClientRect(); return [Math.round(r.width), Math.round(r.height)]; });
+  const t1 = await tam();
+  await p.evaluate(() => closeModal());
+  await p.evaluate(() => abrirRapida("#/pelicula?q=Q40"));
+  await p.waitForSelector("#modal:not([hidden]) .fd-rapida .fd-t", { timeout: 8000 });
+  await p.waitForTimeout(400);
+  assert.deepEqual(await tam(), t1, "misma ventana para todas");
+  assert.ok(await p.$eval("#modal .fdc-der", (c) => c.scrollHeight <= c.clientHeight + 2), "la columna central cabe");
+  await p.evaluate(() => closeModal());
+  await p.evaluate(() => openFilm("p1"));
+  await p.waitForSelector("#modal .fdc-lado #fTaquilla .tq-dom, #modal #fTaquilla .tq-dom", { timeout: 8000 });
   // tu nota, cambiada allí mismo
   await p.click(".fd-tu.editable");
   await p.waitForSelector(".fd-nota-ed input[type=range]");
