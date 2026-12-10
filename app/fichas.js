@@ -73,7 +73,24 @@ const fdTitulo = (B) => `<h1 class="fd-t">${esc(tit(B))}${B.fav ? ` <span class=
 // «También en» (JustWatch y las webs que no dan nota): pequeño, debajo de «Dónde verla»
 const tambienHTML = (B) => (B.enlaces && /<a /.test(B.enlaces) ? `<div class="fd-tambien"><span>También en</span>${B.enlaces}</div>` : "");
 const fdResena = (B) => (B.resena ? `<blockquote class="review">${esc(B.resena)}</blockquote>` : "");
-const pintaFicha = (B) => `<article class="fd fd-${B.modo}">
+// Ficha rápida (dic-2026, petición del usuario: «que TODO quepa sin desplazarse»): tres columnas en el escritorio
+// —cartel, dónde verla y tráiler | título, cifras, notas, sinopsis y reparto | taquilla, premios y «Si te gustó esta»—
+// y en el móvil una cabecera compacta (cartel pequeño junto al título) con pestañas Resumen · Dónde verla · Reparto · Más.
+const MTABS = [["resumen", "Resumen"], ["donde", "Dónde verla"], ["reparto", "Reparto"], ["mas", "Más"]];
+const pintaRapida = (B) => `<article class="fd fd-rapida" data-mtab="resumen">
+    <div class="fd-top"><span class="fd-tipo">Ficha rápida</span>${B.acciones ? `<span class="fd-acts">${B.acciones}</span>` : ""}</div>
+    <div class="fdc-grid fdr-grid">
+      <aside class="fdc-izq"><div class="fd-cartel-img">${B.poster}</div><div class="mt" data-mt="donde">${B.donde}${tambienHTML(B)}${B.trailer}</div></aside>
+      <div class="fdc-der">
+        <div class="fdr-tit">${B.estado ? `<div class="fd-estado">${B.estado}</div>` : ""}${fdTitulo(B)}${B.etiquetas || ""}${B.ficha}${B.cuenta}</div>
+        <div class="fdr-cif"><div class="fd-cifras">${B.cifras}</div>${B.porque || ""}${B.puesto || ""}${B.vista ? `<div class="fd-vista">${icon("eye")}${esc(B.vista)}</div>` : ""}</div>
+        <nav class="fdr-tabs" role="tablist">${MTABS.map(([k, l]) => `<button type="button" role="tab" data-mtab="${k}"${k === "resumen" ? ' class="on"' : ""}>${k === "mas" && B.serie ? "Episodios y más" : l}</button>`).join("")}</nav>
+        <div class="mt" data-mt="resumen">${B.notas || ""}${fdResena(B)}${B.trama}</div>
+        <div class="mt" data-mt="reparto">${B.reparto}</div>
+      </div>
+      <aside class="fdc-lado"><div class="mt" data-mt="mas">${B.taquilla}${B.extras}${B.similares}</div></aside>
+    </div></article>`;
+const pintaFicha = (B) => (B.modo === "rapida" ? pintaRapida(B) : `<article class="fd fd-${B.modo}">
     <div class="fd-top"><span class="fd-tipo">${B.modo === "rapida" ? "Ficha rápida" : B.serie ? "Página de la serie" : "Página de la película"}</span>${B.acciones ? `<span class="fd-acts">${B.acciones}</span>` : ""}</div>
     <div class="fdc-grid">
       <aside class="fdc-izq"><div class="fd-cartel-img">${B.poster}</div>${B.donde}${tambienHTML(B)}${B.trailer}</aside>
@@ -83,9 +100,9 @@ const pintaFicha = (B) => `<article class="fd fd-${B.modo}">
         <div class="fd-cifras">${B.cifras}</div>${B.porque || ""}${B.puesto || ""}${B.vista ? `<div class="fd-vista">${icon("eye")}${esc(B.vista)}</div>` : ""}
         ${B.notas || ""}
         ${fdResena(B)}
-        ${B.trama}${B.reparto}${B.modo === "rapida" ? (B.serie ? B.taquilla : "") + masPlegadoHTML(B) : B.taquilla + B.extras}
+        ${B.trama}${B.reparto}${B.taquilla + B.extras}
       </div>
-    </div>${B.similares}</article>`;
+    </div>${B.similares}</article>`);
 
 // bloques comunes
 const fdCredito = (l, val) => (val ? `<div><dt>${l}</dt><dd>${val}</dd></div>` : "");
@@ -194,16 +211,21 @@ function navFicha(d) {
 }
 document.addEventListener("click", (e) => { const b = e.target.closest("[data-fnav]"); if (b) { e.preventDefault(); navFicha(+b.dataset.fnav); } });
 
-// Taquilla y premios plegados en una línea («Taquilla $1,1 mil M · ×7 su presupuesto · Óscar: 6 ganados de 10») y
-// el reparto en una tira de 6 con «Ver todos». Se ajusta solo cuando llegan los datos (MutationObserver).
-const masPlegadoHTML = (B) => `<details class="fd-mas" hidden><summary><span class="fd-mas-res"></span><span class="fd-mas-ver">Ver detalle</span></summary>${B.serie ? "" : B.taquilla}${B.extras}</details>`;
+// Se ajusta solo cuando llegan los datos (MutationObserver): reparto en tira y pestañas del móvil sin contenido ocultas
 function ajustarRapida(root) {
-  const det = root.querySelector(".fd-mas");
-  if (det) {
-    const partes = [...det.querySelectorAll("[data-res]")].map((x) => x.dataset.res).filter(Boolean);
-    const res = det.querySelector(".fd-mas-res"), txt = partes.join(" · ");
-    if (res.textContent !== txt) res.textContent = txt;
-    det.hidden = !partes.length;
+  if (root.classList.contains("fd-rapida")) {
+    const tabs = root.querySelector(".fdr-tabs");
+    if (tabs && !tabs.dataset.on) {
+      tabs.dataset.on = "1";
+      tabs.onclick = (e) => { const b = e.target.closest("[data-mtab]"); if (!b) return;
+        root.dataset.mtab = b.dataset.mtab; for (const x of tabs.children) x.classList.toggle("on", x === b);
+        const sh = root.closest(".sheet"); if (sh && sh.scrollTop > tabs.offsetTop) sh.scrollTop = Math.max(0, tabs.offsetTop - 8); };
+    }
+    for (const b of tabs ? tabs.children : []) {
+      const m = root.querySelector(`.mt[data-mt="${b.dataset.mtab}"]`);
+      const vacio = !m || (!m.querySelector("img, .pe-pers, .dv-logos, .dv-nada, .tq2, .pr2, .rm, a[href]") && !m.textContent.trim());
+      if (b.hidden !== vacio) b.hidden = vacio;
+    }
   }
   for (const r of root.querySelectorAll(".fx-reparto")) { tiraReparto(r); if (r.dataset.imdb && !r.dataset.pj) completarPersonajes(r, r.dataset.imdb, { serie: r.dataset.serie === "1" }); }
   const g = root.querySelector("#pgrRej[data-imdb]:not([data-pj])");
@@ -253,7 +275,7 @@ async function completarPersonajes(cont, imdb, { serie, pagina } = {}) {
   const L = await repartoTmdb(imdb, serie);
   if (!L || !cont.isConnected) return;
   const sel = pagina ? ".pgr-a" : ".pe-pers";
-  const clave = (n) => norm(n).replace(/[^a-z0-9]/g, "");
+  const clave = (n) => norm(n).toLowerCase().replace(/[^a-z0-9]/g, "");
   const porNombre = new Map(L.map((x, i) => [clave(x.n), { ...x, i }]));
   const usados = new Set();
   for (const a of cont.querySelectorAll(sel)) {
@@ -328,7 +350,7 @@ function editarNotaRapida(p, box) {
 }
 
 // «Si te gustó esta»: 4 que no has visto, parecidas (mismo director, géneros, país y época), con tu %
-function parecidasNoVistas(p, n = 4) {
+function parecidasNoVistas(p, n = 8) {
   if (!Array.isArray(S.cat) || !S.cat.length || typeof seenSet !== "function") return [];
   const seen = seenSet(), desc = descartadas(), dirs = splitDir(p.director), G = new Set(p.generos || []), pais = String(p.pais || "").split(/,\s*/)[0];
   const sim = (c) => {
@@ -340,8 +362,8 @@ function parecidasNoVistas(p, n = 4) {
     return s;
   };
   return S.cat.map((c, i) => ({ ...c, _i: i, _s: sim(c) }))
-    .filter((c) => c._s >= 1.2 && !isSeen(c, seen) && !desc.has(norm(c.tituloOriginal)) && !vetada(c))
-    .sort((a, b) => b._s - a._s).slice(0, 30)
+    .filter((c) => c._s >= 0.5 && !isSeen(c, seen) && !desc.has(norm(c.tituloOriginal)) && !vetada(c))
+    .sort((a, b) => b._s - a._s).slice(0, Math.max(30, 4 * n)) // las más parecidas primero; si hay pocas muy parecidas, se completa con las que se le acercan
     .map((c) => ({ ...c, m: predict(c) }))
     .sort((a, b) => b._s + 1.5 * b.m.pct / 100 - (a._s + 1.5 * a.m.pct / 100))
     .slice(0, n);

@@ -69,11 +69,10 @@ function trailerHTML(p, ytId) {
   const es = `${p.titulo} ${p.anio || ""} tráiler español`.trim();
   const yt = (q) => `https://www.youtube.com/results?search_query=${encodeURIComponent(q)}`;
   const play = `<svg viewBox="0 0 24 24" aria-hidden="true"><path d="M7 4.5v15l12.5-7.5z"/></svg>`;
-  return `<div class="sub">Tráiler</div><div class="trailers">
-    <a class="trailer-v${ytId ? "" : " sin"}" href="${ytId ? `https://www.youtube.com/watch?v=${esc(ytId)}` : yt(vo)}" target="_blank" rel="noopener" title="Abrir en YouTube">
-      <span class="trailer-img">${ytId ? `<img src="https://i.ytimg.com/vi/${esc(ytId)}/hqdefault.jpg" alt="" loading="lazy">` : ""}<span class="trailer-play">${play}</span></span>
-      <span class="trailer-txt"><b>Versión original</b><small>${ytId ? "Tráiler oficial · YouTube" : "Buscar en YouTube"}</small></span></a>
-    <a class="trailer-es" href="${yt(es)}" target="_blank" rel="noopener" title="Buscar en YouTube"><span class="trailer-mini">${play}</span><b>En español</b><small>YouTube</small></a></div>`;
+  // compacto (dic-2026, petición del usuario): dos botones en una fila; el original con la miniatura si hay tráiler oficial
+  return `<div class="sub">Tráiler</div><div class="trailers tr-comp">
+    <a class="tr-b" href="${ytId ? `https://www.youtube.com/watch?v=${esc(ytId)}` : yt(vo)}" target="_blank" rel="noopener" title="${ytId ? "Tráiler oficial en versión original · YouTube" : "Buscar el tráiler en versión original en YouTube"}">${ytId ? `<span class="tr-min"><img src="https://i.ytimg.com/vi/${esc(ytId)}/mqdefault.jpg" alt="" loading="lazy"><span class="trailer-mini">${play}</span></span>` : `<span class="trailer-mini">${play}</span>`}<b>Original</b></a>
+    <a class="tr-b" href="${yt(es)}" target="_blank" rel="noopener" title="Buscar el tráiler en español en YouTube"><span class="trailer-mini">${play}</span><b>En español</b></a></div>`;
 }
 // Wikidata y Wikipedia: en la web, a través de Vercel (caché de una semana); si falla, directo
 // Wikidata y Wikipedia pasan por la pasarela: en el PC, server.py (copia en disco, data/cache/wm: lo ya

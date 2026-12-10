@@ -965,7 +965,7 @@ await prueba("Ficha: «Dónde verla» con logotipos, notas de las webs arriba y 
   assert.match(await p.textContent("#view"), new RegExp(`${n} películas?\\b`));
 });
 
-await prueba("Ficha rápida: ‹ › por la lista, taquilla y premios plegados, reparto deslizable con personajes, tu nota allí mismo, «Si te gustó esta» y el porqué del %", async (p, e) => {
+await prueba("Ficha rápida: ‹ › por la lista, taquilla y premios a la vista, cabe sin desplazarse, reparto deslizable con personajes, tu nota allí mismo, «Si te gustó esta» y el porqué del %", async (p, e) => {
   await ir(p, "#/coleccion");
   await p.waitForSelector("#view .pcard[data-open]", { timeout: 8000 });
   const ids = await p.$$eval("#view .pcard[data-open]", (x) => x.map((y) => y.dataset.open));
@@ -980,13 +980,11 @@ await prueba("Ficha rápida: ‹ › por la lista, taquilla y premios plegados, 
   assert.equal(await p.textContent(".fd-nav-n"), `2 de ${ids.length}`);
   await p.click(".fd-nav-b.ant");
   await p.waitForFunction((id) => document.getElementById("modal").dataset.film === id, ids[0], { timeout: 5000 });
-  // taquilla y premios en una línea plegada
+  // taquilla a la vista (en la tercera columna), como antes
   await p.evaluate(() => openFilm("p1"));
-  await p.waitForFunction(() => !document.querySelector(".fd-mas")?.hidden && /Taquilla/.test(document.querySelector(".fd-mas-res")?.textContent || ""), null, { timeout: 8000 });
-  assert.match(await p.textContent(".fd-mas-res"), /Taquilla \$198,1 M · ×4,4 su presupuesto/);
-  assert.equal(await p.evaluate(() => document.querySelector(".fd-mas").open), false, "plegado al abrir");
-  await p.click(".fd-mas > summary");
-  assert.ok(await p.isVisible("#fTaquilla .tq-dom"), "se abre al tocarla");
+  await p.waitForSelector("#modal .fdc-lado #fTaquilla .tq-dom", { timeout: 8000 });
+  assert.ok(await p.isVisible("#fTaquilla .tq-dom"), "taquilla a la vista, sin «Ver detalle»");
+  assert.equal(await p.$(".fd-mas"), null);
   // reparto: todo en una tira que se desliza, con el personaje de cada uno (TMDb completa lo que Wikidata no tiene)
   await p.waitForFunction(() => [...document.querySelectorAll("#fReparto .pe-pers")].some((a) => /Actriz De Tmdb/.test(a.textContent)), null, { timeout: 8000 });
   assert.ok(await p.$("#fReparto .fx-rep-wrap .fx-reparto"), "tira deslizable");
@@ -996,6 +994,9 @@ await prueba("Ficha rápida: ‹ › por la lista, taquilla y premios plegados, 
   assert.match(await p.$$eval("#fReparto .pe-pers", (L) => L.find((a) => /Actriz De Tmdb/.test(a.textContent)).textContent), /La vecina/);
   assert.equal(await p.$("#modal .fdc-pie"), null, "«También en» ya no va al final");
   assert.ok(await p.$("#modal .fdc-izq .fd-tambien"), "«También en» debajo de «Dónde verla»");
+  // todo cabe sin desplazarse (1280 × 900)
+  const cabe = await p.$eval("#modal .sheet", (sh) => [sh.scrollHeight, sh.clientHeight]);
+  assert.ok(cabe[0] <= cabe[1] + 2, `la ficha rápida cabe sin desplazarse: ${cabe}`);
   // tu nota, cambiada allí mismo
   await p.click(".fd-tu.editable");
   await p.waitForSelector(".fd-nota-ed input[type=range]");
@@ -1042,6 +1043,29 @@ await prueba("Ficha rápida en el móvil: hoja que sube desde abajo y se cierra 
     s.dispatchEvent(new TouchEvent("touchend", { touches: [], bubbles: true }));
   });
   await p.waitForFunction(() => document.getElementById("modal").hidden, null, { timeout: 3000 });
+}, 390);
+
+await prueba("Ficha rápida en el móvil: cabecera compacta y pestañas Resumen · Dónde verla · Reparto · Más", async (p) => {
+  await ir(p, "#/coleccion");
+  await p.waitForSelector('#view .pcard[data-open="p1"]', { timeout: 8000 });
+  await p.click('#view .pcard[data-open="p1"]');
+  await p.waitForSelector(".fd .fdr-tabs", { timeout: 8000 });
+  const cart = await p.$eval(".fd-rapida .fd-cartel-img", (x) => Math.round(x.getBoundingClientRect().width));
+  assert.ok(cart <= 100, `cartel pequeño junto al título (${cart} px)`);
+  await p.waitForTimeout(400); // la hoja termina de subir
+  const t = await p.$eval(".fd-rapida", (f) => { const c = f.querySelector(".fd-cartel-img").getBoundingClientRect(), x = f.querySelector(".fd-t").getBoundingClientRect(); return [Math.round(x.top - c.top), Math.round(x.left - c.right)]; });
+  assert.ok(t[0] < 30 && t[1] > 0, `el título arriba, al lado del cartel (${t})`);
+  const tabs = await p.$eval(".fdr-tabs", (n) => [n.scrollWidth, n.clientWidth]);
+  assert.ok(tabs[0] <= tabs[1] + 1, `las 4 pestañas caben (${tabs})`);
+  assert.ok(await p.isVisible('.mt[data-mt="resumen"] .sinopsis, .mt[data-mt="resumen"] #fNotas'), "Resumen abierto");
+  assert.ok(!(await p.isVisible('.mt[data-mt="donde"]')), "lo demás, en sus pestañas");
+  await p.click('.fdr-tabs [data-mtab="reparto"]');
+  await p.waitForFunction(() => document.querySelector('.mt[data-mt="reparto"] .pe-pers')?.checkVisibility(), null, { timeout: 5000 });
+  assert.ok(!(await p.isVisible('.mt[data-mt="resumen"]')));
+  await p.click('.fdr-tabs [data-mtab="mas"]');
+  assert.ok(await p.isVisible("#fTaquilla .tq-dom"), "taquilla en «Más»");
+  await p.click('.fdr-tabs [data-mtab="donde"]');
+  assert.ok(await p.isVisible('.mt[data-mt="donde"] .tr-b'), "dónde verla y tráiler");
 }, 390);
 
 await prueba("Colección ampliada: Vistas · Por ver · Todas, plataformas, premios y quitar filtros", async (p, e) => {
