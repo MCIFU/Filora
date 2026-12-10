@@ -902,7 +902,7 @@ def taquilla_al_dia(viejas=None, limite=200):
         if not imdb:
             return False
         hecho = (p.get("taquilla") or {}).get("consultado")
-        if not hecho:
+        if not hecho or "paises" not in (p.get("taquilla") or {}):  # sin países (de antes de dic-2026): una vez más
             return True
         dias = (hoy - date.fromisoformat(hecho[:10])).days
         return dias > 7 if (p.get("anio") or 0) >= hoy.year - 1 else bool(viejas and dias > viejas)

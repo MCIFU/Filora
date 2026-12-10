@@ -4,7 +4,7 @@
     python tools/taquilla.py [ruta_db] --todo  vuelve a consultar todas (cifras actualizadas)
 
 Guarda en cada película: taquilla.apertura, domestica, internacional, mundial,
-presupuesto y taquilla.fuente = "boxofficemojo" con la fecha de consulta.
+presupuesto, taquilla.paises ({país: total}) y taquilla.fuente = "boxofficemojo" con la fecha de consulta.
 """
 import html
 import json
@@ -23,8 +23,23 @@ def _num(s):
     return int(re.sub(r"[^\d]", "", s)) if s else None
 
 
+def paises_de(h):
+    """Tabla de países de la página de la película: [{p, region, total, puesto}] de más a menos."""
+    paises = []
+    for tabla in re.findall(r"<table[^>]*>(.*?)</table>", h, re.S):
+        filas = re.findall(r"<tr[^>]*>(.*?)</tr>", tabla, re.S)
+        cab = _celdas(filas[0]) if filas else []
+        if len(cab) >= 4 and cab[1:4] == ["# Releases", "Lifetime Gross", "Rank"]:
+            for f in filas[1:]:
+                c = _celdas(f)
+                if len(c) >= 4 and "$" in c[2]:
+                    paises.append({"p": c[0], "region": cab[0], "total": _num(c[2]), "puesto": _num(c[3])})
+    return sorted(paises, key=lambda x: -(x["total"] or 0))
+
+
 def consultar(imdb_id):
-    """Devuelve {apertura, domestica, internacional, mundial, presupuesto} o None si no hay ficha."""
+    """Devuelve {apertura, domestica, internacional, mundial, presupuesto, paises} o None si no hay ficha.
+    paises = {nombre en inglés de Box Office Mojo: total en dólares} (sin «Domestic», que ya es domestica)."""
     req = urllib.request.Request(f"https://www.boxofficemojo.com/title/{imdb_id}/", headers={"User-Agent": UA, "Accept-Language": "en-US"})
     try:
         with urllib.request.urlopen(req, timeout=30) as r:
@@ -42,7 +57,10 @@ def consultar(imdb_id):
         "apertura": _num(g(r"Domestic Opening (\$[\d,]+)")),
         "presupuesto": _num(g(r"Budget (\$[\d,]+)")),
     }
-    return out if any(out.values()) else None
+    if not any(out.values()):
+        return None
+    out["paises"] = {x["p"]: x["total"] for x in paises_de(h) if x["total"] and x["p"] != "Domestic"}
+    return out
 
 
 def aplicar(p, datos):
@@ -54,6 +72,7 @@ def aplicar(p, datos):
                 t[k] = datos[k]
         if datos.get("presupuesto"):
             p["presupuesto"] = datos["presupuesto"]
+    t["paises"] = (datos or {}).get("paises") or t.get("paises") or {}  # siempre, para no volver a pedirla solo por esto
     t["fuente"] = "boxofficemojo"
     t["consultado"] = date.today().isoformat()
 
@@ -142,7 +161,7 @@ def detalle(imdb_id):
         "primerEstreno": _fecha(g(r"Earliest Release Date (\w{3} \w{3} \d{1,2}, \d{4})")),
     }
     # lanzamientos (estreno original y reestrenos) y países con lo que recaudó en total
-    lanz, paises, grupo = [], [], None
+    lanz, grupo = [], None
     for tabla in re.findall(r"<table[^>]*>(.*?)</table>", h, re.S):
         filas = re.findall(r"<tr[^>]*>(.*?)</tr>", tabla, re.S)
         cab = _celdas(filas[0]) if filas else []
@@ -154,13 +173,8 @@ def detalle(imdb_id):
                     m = re.search(r'href="(/releasegroup/gr\d+/)', f)
                     if m and c[0] == "Original Release":
                         grupo = m[1]
-        elif len(cab) >= 4 and cab[1:4] == ["# Releases", "Lifetime Gross", "Rank"]:
-            for f in filas[1:]:
-                c = _celdas(f)
-                if len(c) >= 4 and "$" in c[2]:
-                    paises.append({"p": c[0], "region": cab[0], "total": _num(c[2]), "puesto": _num(c[3])})
     out["lanzamientos"] = lanz
-    out["paises"] = sorted(paises, key=lambda x: -(x["total"] or 0))
+    out["paises"] = paises_de(h)
     # estreno original: cada mercado con su fecha, apertura y total; y la ficha del estreno en EE. UU.
     rl = None
     if grupo:

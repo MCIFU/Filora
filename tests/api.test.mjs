@@ -119,7 +119,10 @@ console.log("✓ Todas las pruebas de la API pasan");
 {
   const { leerTaquilla } = await import("../lib/notas.mjs");
   const h = "<td>Domestic Opening</td><td><span>$141,067,634</span></td> <th>All Releases</th> Domestic (33%) <span>$293,144,686</span> International (67%) $595,731,065 Worldwide <b>$888,875,751</b> Budget $120,000,000";
-  assert.deepEqual(leerTaquilla(h), { domestica: 293144686, internacional: 595731065, mundial: 888875751, apertura: 141067634, presupuesto: 120000000 });
+  assert.deepEqual(leerTaquilla(h), { domestica: 293144686, internacional: 595731065, mundial: 888875751, apertura: 141067634, presupuesto: 120000000, paises: {} });
+  const conPaises = h + `<table><tr><th>EMEA</th><th># Releases</th><th>Lifetime Gross</th><th>Rank</th></tr><tr><td><a>Spain</a></td><td>1</td><td>$12,345,678</td><td>40</td></tr><tr><td>France</td><td>1</td><td>–</td><td>–</td></tr></table>
+    <table><tr><th>Domestic</th><th># Releases</th><th>Lifetime Gross</th><th>Rank</th></tr><tr><td>Domestic</td><td>1</td><td>$293,144,686</td><td>9</td></tr></table>`;
+  assert.deepEqual(leerTaquilla(conPaises).paises, { Spain: 12345678 });
   console.log("✓ Taquilla");
 }
 

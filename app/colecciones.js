@@ -38,8 +38,8 @@ VIEWS.inicio = (v, qs) => {
 };
 
 // ---------------------------------------------------------------- Colección (películas y series, con panel lateral)
-const FILTROS_P = { q: "", generos: [], decade: "", anio: "", visto: "", country: "", saga: "", min: 0, fav: false, taq: false };
-for (const [k, v] of Object.entries(FILTROS_P)) if (S.coll[k] === undefined || (k === "generos" && !Array.isArray(S.coll[k]))) S.coll[k] = Array.isArray(v) ? [] : v;
+const FILTROS_P = { q: "", generos: [], decade: "", anio: "", visto: "", country: "", saga: "", min: 0, fav: false, taq: false, temas: [], lugar: "", basada: "", prod: "", dist: "", dinero: "" };
+for (const [k, v] of Object.entries(FILTROS_P)) if (S.coll[k] === undefined || (Array.isArray(v) && !Array.isArray(S.coll[k]))) S.coll[k] = Array.isArray(v) ? [] : v;
 S.collS = { q: "", tipos: [], min: 0, country: "", sort: "nota" };
 function filtered() {
   const c = S.coll;
@@ -56,6 +56,8 @@ function filtered() {
     if (c.fav && !p.favorita) return false;
     if (c.taq && !esTaquillazo(p)) return false;
     if (S.exp && S.exp.premio && typeof enPremio === "function" && !enPremio(p)) return false;
+    if (typeof pasaClasif === "function" && !pasaClasif(p, c)) return false; // temas, productora… (colfiltros.js)
+    if (c.dinero && typeof dineroDe === "function" && dineroDe(p, c.dinero) == null) return false;
     return true;
   });
   const by = {
@@ -66,7 +68,7 @@ function filtered() {
     viejo: (a, b) => (a.anio || 0) - (b.anio || 0),
     titulo: (a, b) => a.titulo.localeCompare(b.titulo, "es"),
     duracion: (a, b) => (b.duracion || 0) - (a.duracion || 0),
-    taquilla: (a, b) => ((b.taquilla || {}).mundial || 0) - ((a.taquilla || {}).mundial || 0),
+    taquilla: c.dinero && typeof dineroDe === "function" ? (a, b) => (dineroDe(b, c.dinero) || 0) - (dineroDe(a, c.dinero) || 0) : (a, b) => ((b.taquilla || {}).mundial || 0) - ((a.taquilla || {}).mundial || 0),
     registro: (a, b) => String(b.añadido || "").localeCompare(String(a.añadido || "")) || b.id.localeCompare(a.id),
   };
   return L.sort(by[c.sort] || by.nota);
@@ -101,7 +103,8 @@ VIEWS.coleccion = (v, qs) => {
   // Colección ampliada (explorar.js): Vistas · Por ver · Todas
   if (!series) { const ver = qs.get("ver") || S.coll.ver || "vistas"; S.coll.ver = ver; if (ver !== "vistas" && typeof vistaPorVer === "function") return vistaPorVer(v, qs, ver); }
   if (!series) {
-    for (const k of ["q", "decade", "anio", "visto", "country", "saga"]) if (qs.has(k)) c[k] = qs.get(k);
+    for (const k of ["q", "decade", "anio", "visto", "country", "saga", "lugar", "basada", "prod", "dist", "dinero"]) if (qs.has(k)) c[k] = qs.get(k);
+    if (qs.has("tema")) c.temas = qs.get("tema") ? [qs.get("tema")] : [];
     if (qs.has("genre")) c.generos = qs.get("genre") ? [qs.get("genre")] : [];
     if (qs.has("min")) c.min = +qs.get("min") || 0;
   }
@@ -115,7 +118,7 @@ VIEWS.coleccion = (v, qs) => {
   const generos = [...gC].sort((a, b) => b[1] - a[1]);
   const checkG = ([g, n]) => `<label class="cl-check"><input type="checkbox" data-g="${esc(g)}" ${sel.includes(g) ? "checked" : ""}><span>${esc(g)}</span><small>${n}</small></label>`;
   const ordenes = series ? [["nota", "Mejor nota"], ["peor", "Peor nota"], ["nuevo", "Más recientes"], ["viejo", "Más antiguas"], ["titulo", "Título A–Z"]]
-    : [["nota", "Mejor nota final"], ["peor", "Peor nota final"], ["tunota", "Mejor nota tuya"], ["nuevo", "Más recientes"], ["viejo", "Más antiguas"], ["titulo", "Título A–Z"], ["duracion", "Más largas"], ["taquilla", "Mayor taquilla"], ["registro", "Últimas registradas"]];
+    : [["nota", "Mejor nota final"], ["peor", "Peor nota final"], ["tunota", "Mejor nota tuya"], ["nuevo", "Más recientes"], ["viejo", "Más antiguas"], ["titulo", "Título A–Z"], ["duracion", "Más largas"], ["taquilla", "Mayor recaudación"], ["registro", "Últimas registradas"]];
   v.innerHTML = `
   <div class="page-head${series ? "" : " ex-head"}"><div><h1 class="h1">Colección</h1>${!series && typeof pestanasColeccion === "function" ? pestanasColeccion("vistas") : ""}</div>${!series && !ro() && STATIC ? `<div id="completarBox">${botonCompletar()}</div>` : series && !ro() ? `<button class="btn btn-primary" id="sAdd">${icon("plus")}Añadir serie</button>` : ""}</div>
   <div class="col">
@@ -131,6 +134,8 @@ VIEWS.coleccion = (v, qs) => {
             <label><span>La viste en</span><select class="select" id="fvisto"><option value="">Cualquiera</option>${[...vC].sort((a, b) => b[0] - a[0]).map(([a, n]) => `<option value="${a}" ${String(c.visto) === String(a) ? "selected" : ""}>${a} (${n})</option>`).join("")}</select></label></div></div>` : ""}
         <div class="cl-grupo"><h4>País</h4><select class="select" id="fcountry"><option value="">Todos</option>${[...cC].sort((a, b) => b[1] - a[1]).map(([k, n]) => `<option value="${esc(k)}" ${c.country === k ? "selected" : ""}>${esc(k)} (${n})</option>`).join("")}</select></div>
         ${!series ? `<label class="cl-check cl-fav"><input type="checkbox" id="ffav" ${c.fav ? "checked" : ""}><span>Solo favoritas ★</span></label><label class="cl-check cl-fav"><input type="checkbox" id="ftaq" ${c.taq ? "checked" : ""}><span>Solo taquillazos</span></label>` : ""}
+        ${!series && typeof dineroSelectHTML === "function" ? `<div class="cl-grupo cl-dinero"><h4>Recaudación</h4>${dineroSelectHTML(c)}</div>` : ""}
+        ${!series ? `<div id="clExtra"></div>` : ""}
         ${!series && typeof premioFiltroHTML === "function" ? premioFiltroHTML() : ""}
         <button class="btn btn-sm btn-ghost" id="fclear">Quitar filtros</button>
       </details>
@@ -145,26 +150,28 @@ VIEWS.coleccion = (v, qs) => {
     </div>
   </div>`;
   if (!series) pintarCompletar();
-  const activos = () => (c.q ? 1 : 0) + sel.length + (c.min ? 1 : 0) + (c.country ? 1 : 0) + (!series && c.decade ? 1 : 0) + (!series && c.anio ? 1 : 0) + (!series && c.visto ? 1 : 0) + (!series && c.fav ? 1 : 0) + (!series && c.taq ? 1 : 0) + (!series && c.saga ? 1 : 0) + (!series && S.exp && S.exp.premio ? 1 : 0);
+  const activos = () => (c.q ? 1 : 0) + sel.length + (c.min ? 1 : 0) + (c.country ? 1 : 0) + (!series && c.decade ? 1 : 0) + (!series && c.anio ? 1 : 0) + (!series && c.visto ? 1 : 0) + (!series && c.fav ? 1 : 0) + (!series && c.taq ? 1 : 0) + (!series && c.saga ? 1 : 0) + (!series && S.exp && S.exp.premio ? 1 : 0) + (!series && typeof clasifCuenta === "function" ? clasifCuenta(c) : 0);
   const draw = () => {
     const n = activos();
     $("#nFiltros").textContent = n ? ` · ${n}` : "";
     const quita = (k, val, txt) => `<button class="chip on cl-quita" data-quita="${k}" ${val != null ? `data-v="${esc(val)}"` : ""}>${esc(txt)} ×</button>`;
     const chips = [...sel.map((g) => quita("g", g, g)), c.min ? quita("min", null, `desde ${fmt1(c.min)}`) : "", c.country ? quita("country", null, c.country) : "",
-      !series && c.decade ? quita("decade", null, `años ${String(c.decade).slice(2)}`) : "", !series && c.anio ? quita("anio", null, `de ${c.anio}`) : "", !series && c.visto ? quita("visto", null, `vistas en ${c.visto}`) : "", !series && c.fav ? quita("fav", null, "favoritas") : "", !series && c.taq ? quita("taq", null, "taquillazos") : "", !series && c.saga ? quita("saga", null, c.saga) : ""].join("");
+      !series && c.decade ? quita("decade", null, `años ${String(c.decade).slice(2)}`) : "", !series && c.anio ? quita("anio", null, `de ${c.anio}`) : "", !series && c.visto ? quita("visto", null, `vistas en ${c.visto}`) : "", !series && c.fav ? quita("fav", null, "favoritas") : "", !series && c.taq ? quita("taq", null, "taquillazos") : "", !series && c.saga ? quita("saga", null, c.saga) : "", !series && typeof clasifChips === "function" ? clasifChips(c, quita) : ""].join("");
     if (series) {
       const L = seriesFiltradas(), con = L.filter((x) => x.nota != null);
       $("#collRes").innerHTML = `<div class="result-line"><b>${L.length}</b> ${L.length === 1 ? "serie" : "series"}${con.length ? ` · media <b>${fmt2(mean(con.map((x) => x.nota)))}</b>` : ""}</div>${chips ? `<div class="chips cl-activos">${chips}</div>` : ""}
         ${L.length ? `<div class="posters">${L.map(serieCard).join("")}</div>` : `<div class="empty"><div class="h2">Nada por aquí</div>Prueba con otros filtros.</div>`}`;
     } else {
       const L = filtered(), shown = L.slice(0, c.limit), avg = mean(L.filter((p) => p.nota != null).map(notaFinal));
+      const dk = c.dinero && typeof dineroDe === "function" ? c.dinero : "", porDinero = dk && c.sort === "taquilla"; // carátulas con el dinero en vez de la nota
+      const dTot = dk ? L.reduce((s, p) => s + (dineroDe(p, dk) || 0), 0) : 0;
       $("#collRes").innerHTML = `
-        <div class="result-line"><b>${L.length}</b> ${L.length === 1 ? "película" : "películas"}${L.length ? ` · nota final media <b>${fmt2(avg)}</b>` : ""}</div>${chips ? `<div class="chips cl-activos">${chips}</div>` : ""}
+        <div class="result-line"><b>${L.length}</b> ${L.length === 1 ? "película" : "películas"}${dk && L.length ? ` · ${esc(dineroNombre(dk))} · en total <b>${dineroTxt(dTot, dk)}</b>` : L.length ? ` · nota final media <b>${fmt2(avg)}</b>` : ""}</div>${chips ? `<div class="chips cl-activos">${chips}</div>` : ""}
         ${!L.length ? `<div class="empty"><div class="h2">Nada por aquí</div>Prueba con otros filtros.</div>` : c.mode === "grid"
-          ? `<div class="posters">${shown.map((p) => pcard(p, { final: true })).join("")}</div>`
+          ? `<div class="posters">${shown.map((p, i) => pcard(p, dk ? { final: true, dinero: dineroTxt(dineroDe(p, dk), dk), puesto: porDinero ? i + 1 : null, dineroTip: dineroNombre(dk) } : { final: true })).join("")}</div>`
           : `<div class="list card" style="padding:6px">${shown.map((p) => `<div class="row" data-open="${p.id}"><div class="mini">${posterHTML(p)}</div>
               <div style="min-width:0"><div class="t">${esc(tit(p))}${p.favorita ? ` <span style="color:var(--gold)">★</span>` : ""}</div><div class="s">${esc([p.tituloOriginal !== p.titulo ? p.tituloOriginal : null, p.director].filter(Boolean).join(" · "))}</div></div>
-              <div class="c">${esc((p.generos || []).slice(0, 2).join(", "))}</div><div class="c">${esc(p.pais || "")}</div><div class="c num">${p.anio || ""}</div><div class="c dim num" title="Tu nota">tú ${fmt1(p.nota)}</div><span data-tip="${esc(desgloseFinal(p))}">${scoreBadge(notaFinal(p))}</span></div>`).join("")}</div>`}
+              <div class="c">${esc((p.generos || []).slice(0, 2).join(", "))}</div><div class="c">${esc(p.pais || "")}</div><div class="c num">${p.anio || ""}</div><div class="c dim num" title="Tu nota">tú ${fmt1(p.nota)}</div>${dk ? `<span class="cl-dinero-l num" title="${esc(dineroNombre(dk))}">${dineroTxt(dineroDe(p, dk), dk)}</span>` : `<span data-tip="${esc(desgloseFinal(p))}">${scoreBadge(notaFinal(p))}</span>`}</div>`).join("")}</div>`}
         ${L.length > c.limit ? `<div class="more"><button class="btn" id="fmore">Mostrar más (${L.length - c.limit})</button></div>` : ""}`;
       const fm = $("#fmore");
       if (fm) fm.onclick = () => { c.limit += 240; render._keep = true; draw(); };
@@ -175,6 +182,8 @@ VIEWS.coleccion = (v, qs) => {
       else if (k === "min") { c.min = 0; $("#fmin").value = 0; $("#minV").textContent = "cualquiera"; }
       else if (k === "fav") { c.fav = false; $("#ffav").checked = false; }
       else if (k === "taq") { c.taq = false; $("#ftaq").checked = false; }
+      else if (k === "tema") { const i = c.temas.indexOf(b.dataset.v); if (i >= 0) c.temas.splice(i, 1); const cb = v.querySelector(`[data-tema="${CSS.escape(b.dataset.v)}"]`); if (cb) cb.checked = false; }
+      else if (["lugar", "basada", "prod", "dist", "dinero"].includes(k)) { c[k] = ""; const s2 = $({ lugar: "#flugar", basada: "#fbasada", prod: "#fprod", dist: "#fdist", dinero: "#fdinero" }[k]); if (s2) s2.value = ""; }
       else { c[k] = ""; if (k === "country") $("#fcountry").value = ""; if (k === "decade") { $$("[data-dec]", v).forEach((x) => x.classList.remove("on")); $("#fanio").innerHTML = `<option value="">Todos</option>${opAnios()}`; } if (k === "anio") $("#fanio").value = ""; if (k === "visto") $("#fvisto").value = ""; }
       draw();
     }));
@@ -192,9 +201,12 @@ VIEWS.coleccion = (v, qs) => {
   const fvi = $("#fvisto"); if (fvi) fvi.onchange = () => { c.visto = fvi.value; otra(); };
   const fav = $("#ffav"); if (fav) fav.onchange = () => { c.fav = fav.checked; otra(); };
   const taq = $("#ftaq"); if (taq) taq.onchange = () => { c.taq = taq.checked; otra(); };
-  $("#fclear").onclick = () => { if (S.exp) S.exp.premio = ""; Object.assign(c, { q: "", min: 0, country: "" }, series ? { tipos: [] } : { generos: [], decade: "", anio: "", visto: "", saga: "", fav: false, taq: false }); if (location.hash !== (series ? "#/coleccion?t=series" : "#/coleccion")) location.hash = series ? "#/coleccion?t=series" : "#/coleccion"; else { render._keep = true; render(); } };
+  // recaudación: ordena por esa cifra (de más a menos) y las carátulas la enseñan
+  const fdi = $("#fdinero"); if (fdi) fdi.onchange = () => { c.dinero = fdi.value; if (c.dinero) { c.sort = "taquilla"; $("#fsort").value = "taquilla"; } otra(); };
+  $("#fclear").onclick = () => { if (S.exp) S.exp.premio = ""; Object.assign(c, { q: "", min: 0, country: "" }, series ? { tipos: [] } : { generos: [], decade: "", anio: "", visto: "", saga: "", fav: false, taq: false, temas: [], lugar: "", basada: "", prod: "", dist: "", dinero: "" }); if (location.hash !== (series ? "#/coleccion?t=series" : "#/coleccion")) location.hash = series ? "#/coleccion?t=series" : "#/coleccion"; else { render._keep = true; render(); } };
   $$("[data-mode]", v).forEach((b) => (b.onclick = () => { c.mode = b.dataset.mode; saveUI(); $$("[data-mode]", v).forEach((x) => x.classList.toggle("on", x === b)); draw(); }));
   const sa = $("#sAdd"); if (sa) sa.onclick = () => openSerieForm();
+  if (!series && typeof pintarClasif === "function") pintarClasif(v, c, otra, draw);
   if (!series && S.exp && S.exp.premio) { $("#collRes").innerHTML = `<div class="cargando"><span class="bobina"></span>Buscando las películas del premio…</div>`; conjuntoPremio().then(draw).catch(draw); } else draw();
   if (!series && typeof enlazarPremioFiltro === "function") enlazarPremioFiltro(v, () => { render._keep = true; render(); });
 };

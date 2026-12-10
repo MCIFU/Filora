@@ -1126,6 +1126,63 @@ await prueba("Colección: filtro por año concreto y por año en que la viste", 
   assert.match(await p.textContent("#collRes"), /Lo imposible/);
 });
 
+await prueba("Colección: temas, transcurre en, basada en, productora, distribuidora y recaudación con el dinero en las carátulas", async (p, e) => {
+  const [p1, p2] = e.db.peliculas;
+  p1.taquilla.paises = { Spain: 13000000, "United Kingdom": 5000000 };
+  Object.assign(p2, { ids: { wikidata: "Q21" }, taquilla: { mundial: 78000000, paises: { Spain: 25000000 }, consultado: hoy },
+    espana: { id: 7, rec: 25000000, esp: 4200000, dist: ["Warner Bros Entertainment España, S.L."], prod: [["Rodar y Rodar", 100]] } });
+  const ent = (q) => ({ value: "http://www.wikidata.org/entity/" + q }), v = (x) => ({ value: String(x) });
+  const NOM = { Q900: "película de catástrofes", Q901: "película dramática", Q902: "tsunami", Q903: "Tailandia", Q905: "Apaches Entertainment", Q906: "Warner Bros. Pictures",
+    Q907: "cine de terror", Q908: "orfanato", Q909: "Asturias", Q911: "iTunes Store" };
+  const F = [["Q20", "Q900", "g"], ["Q20", "Q901", "g"], ["Q20", "Q902", "t"], ["Q20", "Q903", "l"], ["Q20", "Q5", "b", "Q904"], ["Q20", "Q905", "p"], ["Q20", "Q906", "d"], ["Q20", "Q911", "d"],
+    ["Q21", "Q907", "g"], ["Q21", "Q908", "t"], ["Q21", "Q909", "l"], ["Q21", "Q906", "d"]];
+  await p.route("https://query.wikidata.org/**", (r) => {
+    const q = new URL(r.request().url()).searchParams.get("query") || "";
+    const B = /wdt:P921/.test(q) ? F.map(([f, x, k, o]) => ({ f: ent(f), v: ent(x), k: v(k), ...(o ? { o: ent(o) } : {}) }))
+      : /VALUES \?x/.test(q) ? Object.entries(NOM).filter(([k]) => q.includes("wd:" + k + " ") || q.includes("wd:" + k + "}")).map(([k, n]) => ({ x: ent(k), a: v(n) }))
+      : [];
+    return r.fulfill({ json: { results: { bindings: B } } });
+  });
+  await ir(p, "#/coleccion?ver=vistas");
+  await p.waitForSelector("[data-tema]", { timeout: 10000 });
+  const temas = await p.$$eval("[data-tema]", (x) => x.map((y) => y.dataset.tema));
+  assert.deepEqual(temas.sort(), ["Catástrofes", "Orfanato", "Tsunami"], "los géneros amplios (dramática, terror) no son temas");
+  await p.check('[data-tema="Orfanato"]');
+  assert.equal(await p.$$eval("#collRes .pcard", (x) => x.length), 1);
+  assert.match(await p.textContent("#collRes"), /El orfanato/);
+  await p.click('[data-quita="tema"]');
+  assert.equal(await p.$$eval("#collRes .pcard", (x) => x.length), 2);
+  // la distribuidora de Wikidata y la del ICAA son la misma; iTunes no es una distribuidora
+  const dist = await p.$$eval("#fdist option", (x) => x.map((y) => y.textContent));
+  assert.deepEqual(dist, ["Todas", "Warner Bros. Pictures (2)"]);
+  assert.match(await p.textContent("#fprod"), /Apaches Entertainment \(1\)[\s\S]*Rodar y Rodar \(1\)/);
+  await p.selectOption("#fprod", { label: "Rodar y Rodar (1)" });
+  assert.equal(await p.$$eval("#collRes .pcard", (x) => x.length), 1);
+  await p.click('[data-quita="prod"]');
+  await p.selectOption("#fbasada", { label: "Hechos reales (1)" });
+  assert.match(await p.textContent("#collRes"), /Lo imposible/);
+  assert.doesNotMatch(await p.textContent("#collRes"), /El orfanato/);
+  await p.click('[data-quita="basada"]');
+  await p.selectOption("#flugar", "Asturias");
+  assert.match(await p.textContent("#collRes"), /El orfanato/);
+  await p.click('[data-quita="lugar"]');
+  // recaudación por país: ordena de más a menos y la carátula enseña el dinero en vez de la nota
+  assert.match(await p.textContent("#fdinero"), /España \(2\)[\s\S]*Reino Unido \(1\)/);
+  await p.selectOption("#fdinero", "pais:Spain");
+  await p.waitForSelector(".pcard .pc-dinero", { timeout: 5000 });
+  assert.deepEqual(await p.$$eval("#collRes .pcard .meta .t", (x) => x.map((y) => y.textContent)), ["El orfanato", "Lo imposible"]);
+  assert.deepEqual(await p.$$eval("#collRes .pc-dinero", (x) => x.map((y) => y.textContent)), ["$25 M", "$13 M"]);
+  assert.equal(await p.$$eval("#collRes .pcard .score", (x) => x.length), 0, "sin la nota encima");
+  assert.equal(await p.inputValue("#fsort"), "taquilla");
+  assert.match(await p.textContent(".result-line"), /España · en total \$38 M/);
+  if (process.env.CAPTURAS) await p.screenshot({ path: join(process.env.CAPTURAS, "coleccion_dinero.png") });
+  await p.selectOption("#fdinero", "espEsp");
+  assert.deepEqual(await p.$$eval("#collRes .pc-dinero", (x) => x.map((y) => y.textContent)), ["4,2 M esp."]);
+  assert.equal(await p.$$eval('#fdinero option[value="apertura"]', (x) => x.length), 0, "sin datos de estreno, no se ofrece");
+  await p.click('[data-quita="dinero"]');
+  assert.equal(await p.$$eval("#collRes .pcard .score", (x) => x.length), 2, "vuelve la nota");
+});
+
 await prueba("Por ver: «No me interesa» la quita y no vuelve a salir", async (p) => {
   await ir(p, "#/coleccion?ver=porver");
   await p.waitForFunction(() => /Comedia ligera/.test(document.querySelector("#exRes")?.textContent || ""), null, { timeout: 8000 });

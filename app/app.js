@@ -1085,7 +1085,7 @@ aplicarPrefs();
 function pcard(p, opts = {}) {
   if (opts.final && prefs().notaTarjeta === "tuya") opts = { ...opts, final: false };
   return `<div class="pcard" data-open="${esc(p.id || "")}" ${opts.cat != null ? `data-cat="${opts.cat}"` : ""}>
-    <div class="frame" ${opts.final && p.nota != null ? `data-tip="Nota final · ${esc(desgloseFinal(p))}"` : ""}>${posterHTML(p)}${opts.match != null ? matchTag(opts.match) : scoreBadge(opts.final ? notaFinal(p) : p.nota)}${p.favorita ? `<span class="fav">${icon("star", true)}</span>` : ""}</div>
+    <div class="frame" ${opts.final && p.nota != null ? `data-tip="Nota final · ${esc(desgloseFinal(p))}"` : ""}>${posterHTML(p)}${opts.dinero != null ? `<span class="pc-dinero" title="${esc(opts.dineroTip || "")}">${esc(opts.dinero)}</span>${opts.puesto ? `<span class="pc-puesto">${opts.puesto}</span>` : ""}` : opts.match != null ? matchTag(opts.match) : scoreBadge(opts.final ? notaFinal(p) : p.nota)}${p.favorita ? `<span class="fav">${icon("star", true)}</span>` : ""}</div>
     <div class="meta"><div class="t">${esc(tit(p))}</div><div class="s">${esc([p.anio, splitDir(p.director)[0]].filter(Boolean).join(" · "))}</div></div>
   </div>`;
 }
