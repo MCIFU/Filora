@@ -210,6 +210,29 @@
   },
   {
    "fecha": "2026-12-25",
+   "titulo": "Oca",
+   "director": "Karla Badillo",
+   "generos": [
+    "Drama"
+   ],
+   "pais": "México",
+   "reparto": "Natalia Solián, Cecilia Suárez, Cristel Guadalupe Nuñez",
+   "sinopsis": "Rafaela es una joven monja que pertenece a una congregación precaria, casi extinta. Desde hace tiempo hay un sueño…",
+   "duracion": 109,
+   "poster": "https://pics.filmaffinity.com/oca-516552180-mmed.jpg",
+   "fa": "133597",
+   "destacado": false,
+   "faCrit": [
+    4,
+    0,
+    0
+   ],
+   "premios": [
+    "2025: Festival Internacional de Mar del Plata: Nominada a Mejor película."
+   ]
+  },
+  {
+   "fecha": "2026-12-25",
    "titulo": "Puedes verlo todo (You Can See Everything)",
    "original": "You Can See Everything",
    "director": "Nathan Fielder / Lance Oppenheim",
@@ -342,22 +365,6 @@
   },
   {
    "fecha": "2027-01-01",
-   "titulo": "Noviembre 1963",
-   "original": "November 1963",
-   "director": "Roland Joffé",
-   "generos": [
-    "Thriller"
-   ],
-   "pais": "Estados Unidos",
-   "reparto": "John Travolta, Robert Carlyle, Dermot Mulroney",
-   "sinopsis": "Recrea las 48 horas previas y posteriores al asesinato del presidente John F. Kennedy, vistas desde dentro de la mafia…",
-   "duracion": 120,
-   "poster": "https://pics.filmaffinity.com/november_1963-351003108-mmed.jpg",
-   "fa": "894798",
-   "destacado": false
-  },
-  {
-   "fecha": "2027-01-01",
    "titulo": "Perfectos conocidos",
    "original": "Perfectos conocidos",
    "director": "Javier Fesser",
@@ -388,6 +395,39 @@
   },
   {
    "fecha": "2027-01-06",
+   "titulo": "La casa de mis abuelos",
+   "original": "Ach, diese Lücke, diese entsetzliche Lücke",
+   "director": "Simon Verhoeven",
+   "generos": [
+    "Comedia"
+   ],
+   "pais": "Alemania",
+   "reparto": "Bruno Alexander, Senta Berger, Michael Wittenborn",
+   "sinopsis": "Joachim, un joven sensible y desorientado, se encuentra dividido entre la implacable presión de la escuela de arte…",
+   "duracion": 137,
+   "poster": "https://pics.filmaffinity.com/ach_diese_lucke_diese_entsetzliche_lucke-627863996-mmed.jpg",
+   "fa": "849125",
+   "destacado": false,
+   "premios": [
+    "2025: Premios Cine Alemán - Lola  (Alemania): 3 premios. 7 nominaciones"
+   ]
+  },
+  {
+   "fecha": "2027-01-08",
+   "titulo": "Carta blanca",
+   "original": "Carta blanca",
+   "director": "Gerardo Herrero",
+   "generos": [
+    "Thriller"
+   ],
+   "pais": "España",
+   "sinopsis": "En 1921, Juan Faura se alista en la Legión para ser enviado a la Guerra de Marruecos. Allí queda atrapado en la venganza personal del jefe de pelotón, el sargento Antonio Bermejo, cuyo hermano acaba de ser torturado y asesinado en el Desastre de Annual.…",
+   "poster": "https://pics.filmaffinity.com/carta_blanca-927161589-mmed.jpg",
+   "fa": "425654",
+   "destacado": false
+  },
+  {
+   "fecha": "2027-01-08",
    "titulo": "Entrega al límite",
    "original": "Runner",
    "director": "Scott Waugh",
@@ -410,89 +450,6 @@
    ]
   },
   {
-   "fecha": "2027-01-06",
-   "titulo": "La casa de mis abuelos",
-   "original": "Ach, diese Lücke, diese entsetzliche Lücke",
-   "director": "Simon Verhoeven",
-   "generos": [
-    "Comedia"
-   ],
-   "pais": "Alemania",
-   "sinopsis": "Joachim, un joven sensible y desorientado, se encuentra dividido entre la implacable presión de la escuela de arte dramático en la que acaba de ser admitido y el peculiar refugio que encuentra en el hogar de sus excéntricos abuelos en Múnich.",
-   "poster": "https://pics.filmaffinity.com/ach_diese_lucke_diese_entsetzliche_lucke-627863996-mmed.jpg",
-   "fa": "849125",
-   "destacado": false,
-   "premios": [
-    "2025: Premios Cine Alemán - Lola  (Alemania): 3 premios. 7 nominaciones"
-   ]
-  },
-  {
-   "fecha": "2027-01-06",
-   "titulo": "Las aguas",
-   "original": "As augas",
-   "director": "Ledicia Sola",
-   "generos": [
-    "Drama"
-   ],
-   "pais": "España",
-   "sinopsis": "La vida de Nora da un giro inesperado a sus 43 años: tras romper con su pareja, vuelve al manantial de su infancia con la esperanza de que sus aguas le ayuden a curar todos sus males. Sus amigas Antía y Marta no están dispuestas a dejarla sola y juntas…",
-   "poster": "https://pics.filmaffinity.com/as_augas-705421671-mmed.jpg",
-   "fa": "348233",
-   "destacado": false,
-   "premios": [
-    "2026: Festival de Valladolid - Seminci: Nominada a Premio Punto de Encuentro."
-   ]
-  },
-  {
-   "fecha": "2027-01-06",
-   "titulo": "Miss Moxy",
-   "original": "Miss Moxy",
-   "director": "Vincent Bal / Wip Vernooij",
-   "generos": [
-    "Animación"
-   ],
-   "pais": "Países Bajos (Holanda)",
-   "sinopsis": "Una gata mimada forma equipo con un perro irritante y un pájaro anciano para viajar a casa a través del sur de Europa, aprendiendo lecciones de vida y amistad por el camino.",
-   "poster": "https://pics.filmaffinity.com/miss_moxy-896962483-mmed.jpg",
-   "fa": "635839",
-   "destacado": false
-  },
-  {
-   "fecha": "2027-01-06",
-   "titulo": "¡Behemoth!",
-   "original": "Behemoth!",
-   "director": "Tony Gilroy",
-   "generos": [
-    "Drama"
-   ],
-   "pais": "Estados Unidos",
-   "reparto": "Pedro Pascal, Olivia Wilde, Eva Victor",
-   "sinopsis": "Alex Serian, un talentoso violonchelista, vuelve a Los Ángeles después de veinte años viajando por el mundo. Cuando la…",
-   "duracion": 124,
-   "poster": "https://pics.filmaffinity.com/behemoth-336337801-mmed.jpg",
-   "fa": "845337",
-   "destacado": false,
-   "faCrit": [
-    5,
-    1,
-    1
-   ]
-  },
-  {
-   "fecha": "2027-01-08",
-   "titulo": "Carta blanca",
-   "original": "Carta blanca",
-   "director": "Gerardo Herrero",
-   "generos": [
-    "Thriller"
-   ],
-   "pais": "España",
-   "sinopsis": "En 1921, Juan Faura se alista en la Legión para ser enviado a la Guerra de Marruecos. Allí queda atrapado en la venganza personal del jefe de pelotón, el sargento Antonio Bermejo, cuyo hermano acaba de ser torturado y asesinado en el Desastre de Annual.…",
-   "poster": "https://pics.filmaffinity.com/carta_blanca-927161589-mmed.jpg",
-   "fa": "425654",
-   "destacado": false
-  },
-  {
    "fecha": "2027-01-08",
    "titulo": "Licántropo",
    "original": "Werwulf",
@@ -501,7 +458,9 @@
     "Terror"
    ],
    "pais": "Estados Unidos",
-   "sinopsis": "En la Inglaterra del siglo XIII, una misteriosa criatura acecha en una zona rural envuelta en niebla, mientras el folclore local se convierte en una aterradora realidad para los aldeanos.",
+   "reparto": "Aaron Taylor-Johnson, Lily-Rose Depp, Willem Dafoe",
+   "sinopsis": "En la Inglaterra del siglo XIII, una misteriosa criatura acecha en una zona rural envuelta en niebla, mientras el…",
+   "duracion": 120,
    "poster": "https://pics.filmaffinity.com/werwulf-552595351-mmed.jpg",
    "fa": "399436",
    "destacado": false
@@ -532,6 +491,26 @@
     "2026: Festival de Cannes: Gran Premio del Jurado. 2 nominaciones",
     "2026: Premios del Cine Europeo (EFA): 2 nominaciones",
     "2026: Premios Gotham: Mejor dirección. 3 nominaciones"
+   ]
+  },
+  {
+   "fecha": "2027-01-08",
+   "titulo": "¡Behemoth!",
+   "original": "Behemoth!",
+   "director": "Tony Gilroy",
+   "generos": [
+    "Drama"
+   ],
+   "pais": "Estados Unidos",
+   "reparto": "Pedro Pascal, Olivia Wilde, Eva Victor",
+   "sinopsis": "Alex Serian, un talentoso violonchelista, vuelve a Los Ángeles después de veinte años viajando por el mundo. Cuando la música, el hilo conductor de toda su vida, lo lleva por un camino inesperado, Alex se embarca en una experiencia transformadora que cambiará…",
+   "poster": "https://pics.filmaffinity.com/behemoth-336337801-mmed.jpg",
+   "fa": "845337",
+   "destacado": false,
+   "faCrit": [
+    5,
+    1,
+    1
    ]
   },
   {
@@ -796,6 +775,21 @@
    "premios": [
     "2026: Festival de Sitges: Nominada a Mejor largometraje de animación."
    ]
+  },
+  {
+   "fecha": "2027-01-22",
+   "titulo": "North",
+   "original": "Reisen mot nordaka",
+   "director": "Bente Lohne",
+   "generos": [
+    "Animación"
+   ],
+   "pais": "Noruega",
+   "sinopsis": "La joven Gerda se adentra en lo desconocido en busca de su amigo Kai, que ha desaparecido sin más. Durante su viaje, Gerda entabla amistad con un ganso, un caballo, un reno y una bruja bondadosa, sin saber que un enemigo hostil la está observando: la malvada…",
+   "duracion": 85,
+   "poster": "https://pics.filmaffinity.com/reisen_mot_nord-450390234-mmed.jpg",
+   "fa": "524334",
+   "destacado": false
   },
   {
    "fecha": "2027-01-22",
@@ -1574,6 +1568,20 @@
    "sinopsis": "Ambientada en el despiadado mundo de la aristocracia británica, narra la implacable codicia de la familia Fairbank y sus allegados, que alimentan la traición y el asesinato en su lucha por la sucesión.",
    "poster": "https://pics.filmaffinity.com/wife_dog-969991253-mmed.jpg",
    "fa": "165410",
+   "destacado": false
+  },
+  {
+   "fecha": "2027-03-05",
+   "titulo": "El secreto de Thomas Crown",
+   "original": "The Thomas Crown Affair",
+   "director": "Michael B. Jordan",
+   "generos": [
+    "Drama"
+   ],
+   "pais": "Estados Unidos",
+   "sinopsis": "Thomas Crown es un multimillonario que roba un cuadro. Seguido por una investigadora de seguros, ambos se enamoran durante el juego del gato y el ratón.\n\nEstreno en cines: marzo 2027.",
+   "poster": "https://pics.filmaffinity.com/the_thomas_crown_affair-148726416-mmed.jpg",
+   "fa": "440720",
    "destacado": false
   },
   {
