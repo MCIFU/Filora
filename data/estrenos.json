@@ -1,301 +1,10 @@
 {
- "actualizado": "2026-12-10",
+ "actualizado": "2026-12-11",
  "fuentes": [
   "FilmAffinity (próximos estrenos en España)"
  ],
  "nota": "Fechas de estreno en cines de España. Las fechas lejanas pueden cambiar.",
  "estrenos": [
-  {
-   "fecha": "2026-12-11",
-   "titulo": "Cartas de Estado (Yellow Letters)",
-   "original": "Gelbe Briefeaka",
-   "director": "Ilker Çatak",
-   "generos": [
-    "Drama"
-   ],
-   "pais": "Alemania",
-   "reparto": "Özgü Namal, Tansu Biçer, Leyla Smyrna Cabas",
-   "sinopsis": "Derya y Aziz, una célebre pareja de artistas de Ankara, llevan una vida plena con su hija de 13 años, Ezgi, hasta que un…",
-   "duracion": 128,
-   "poster": "https://pics.filmaffinity.com/gelbe_briefe-835232639-mmed.jpg",
-   "fa": "487202",
-   "destacado": false,
-   "faNota": [
-    6.9,
-    174
-   ],
-   "faCrit": [
-    4,
-    3,
-    0
-   ],
-   "premios": [
-    "2026: Festival de Berlín: Oso de Oro - Mejor película.",
-    "2026: Premios del Cine Europeo (EFA): Nominada a Mejor montaje.",
-    "2026: Festival de Valladolid - Seminci: Nominada a Mejor Película - Espiga de Oro.",
-    "2025: Premios Cine Alemán - Lola  (Alemania): 2 premios. 9 nominaciones"
-   ]
-  },
-  {
-   "fecha": "2026-12-11",
-   "titulo": "Censurada",
-   "original": "Censurada",
-   "director": "Mario Garza",
-   "generos": [
-    "Romance"
-   ],
-   "pais": "España",
-   "reparto": "Nerea Rodríguez, Sena Ortiz de Zárate, Marta Juániz",
-   "sinopsis": "Finales de los años 60. Salomé es una joven de 18 años con talento para la música y un alma callada que, tras una…",
-   "duracion": 85,
-   "poster": "https://pics.filmaffinity.com/censurada-108588681-mmed.jpg",
-   "fa": "440626",
-   "destacado": false
-  },
-  {
-   "fecha": "2026-12-11",
-   "titulo": "Charlie, el superperro",
-   "original": "Charlie the Wonderdog",
-   "director": "Shea Wageman",
-   "generos": [
-    "Animación"
-   ],
-   "pais": "Canadá",
-   "reparto": "Owen Wilson, Anthony Bolognese",
-   "sinopsis": "Charlie es un perro muy especial: curioso, optimista y con una sensibilidad única para entender a quienes le rodean…",
-   "duracion": 95,
-   "poster": "https://pics.filmaffinity.com/charlie_the_wonderdog-139782607-mmed.jpg",
-   "fa": "459110",
-   "destacado": false,
-   "faCrit": [
-    1,
-    1,
-    3
-   ]
-  },
-  {
-   "fecha": "2026-12-11",
-   "titulo": "Dos + Dos",
-   "original": "Dos + Dosaka",
-   "director": "Gracia Querejeta",
-   "generos": [
-    "Comedia"
-   ],
-   "pais": "España",
-   "reparto": "Diego Martín, Natalia Verbeke, Marta Hazas",
-   "sinopsis": "Adrián y Julieta son un matrimonio modélico… en apariencia. Él, cirujano plástico de prestigio y de ego inflamable;…",
-   "duracion": 85,
-   "poster": "https://pics.filmaffinity.com/dos_dos-493842841-mmed.jpg",
-   "fa": "613750",
-   "destacado": false
-  },
-  {
-   "fecha": "2026-12-11",
-   "titulo": "El día que ella volvió",
-   "original": "Geunyeoga doraon nalaka",
-   "director": "Hong Sang-soo",
-   "generos": [
-    "Drama"
-   ],
-   "pais": "Corea del Sur",
-   "reparto": "Song Seon-mi, Cho Yun-hee, Park Mi-so",
-   "sinopsis": "Tras terminar el rodaje de una película independiente, una actriz tiene que dar tres entrevistas sobre ella. Después, en…",
-   "duracion": 84,
-   "poster": "https://pics.filmaffinity.com/geunyeoga_doraon_nal-434312762-mmed.jpg",
-   "fa": "752081",
-   "destacado": false,
-   "faNota": [
-    6.6,
-    47
-   ],
-   "faCrit": [
-    2,
-    1,
-    0
-   ],
-   "premios": [
-    "2026: Festival de Gijón: Nominada a Mejor película (FICX Premiere)."
-   ]
-  },
-  {
-   "fecha": "2026-12-11",
-   "titulo": "Gurú",
-   "original": "Gourou",
-   "director": "Yann Gozlan",
-   "generos": [
-    "Drama"
-   ],
-   "pais": "Francia",
-   "reparto": "Pierre Niney, Marion Barbeau, Anthony Bajon",
-   "sinopsis": "Matt Vasseur es el hombre del momento, es el exitoso fundador de su empresa de coaching personal, 'Expand'. Atrae a…",
-   "duracion": 126,
-   "poster": "https://pics.filmaffinity.com/gourou-619843359-mmed.jpg",
-   "fa": "293691",
-   "destacado": false,
-   "faNota": [
-    6.0,
-    58
-   ],
-   "faCrit": [
-    0,
-    1,
-    0
-   ]
-  },
-  {
-   "fecha": "2026-12-11",
-   "titulo": "Hansel y Gretel: Misión Bella Durmiente",
-   "original": "Ganzel i Gretel. Missiya Spyashchaya krasavitsaaka",
-   "director": "Vladimir Nikolaev",
-   "generos": [
-    "Animación"
-   ],
-   "pais": "Rusia",
-   "reparto": "Polina Avdeyenko, Irina Chumantyeva",
-   "sinopsis": "En esta ocasión, Hansel y Gretel ya no son los niños perdidos del bosque. Son dos de los mejores agentes de la Agencia…",
-   "duracion": 96,
-   "poster": "https://pics.filmaffinity.com/ganzel_i_gretel_missiya_spyashchaya_krasavitsa-115983510-mmed.jpg",
-   "fa": "789066",
-   "destacado": false
-  },
-  {
-   "fecha": "2026-12-11",
-   "titulo": "Jasmine & Jambo",
-   "original": "Jasmine & Jambo",
-   "director": "Sílvia Cortés",
-   "generos": [
-    "Animación"
-   ],
-   "pais": "España",
-   "reparto": "Anna Moliner, Alex Warner, Tomeu Penya",
-   "sinopsis": "Jasmine percibe que la música del mundo no suena bien desde que perdió a sus padres. Una partitura misteriosa la lleva a…",
-   "duracion": 85,
-   "poster": "https://pics.filmaffinity.com/jasmine_jambo-497482012-mmed.jpg",
-   "fa": "973660",
-   "destacado": false
-  },
-  {
-   "fecha": "2026-12-11",
-   "titulo": "Kiro",
-   "original": "Kiro",
-   "director": "María Yáñez",
-   "generos": [
-    "Documental"
-   ],
-   "pais": "España",
-   "reparto": "Ana Kiro, Brigitte Vasallo",
-   "sinopsis": "Rinde homenaje a Ana Kiro, una de las grandes figuras de la cultura popular gallega, y a la especial relación que…",
-   "duracion": 92,
-   "poster": "https://pics.filmaffinity.com/kiro-147281540-mmed.jpg",
-   "fa": "635674",
-   "destacado": false
-  },
-  {
-   "fecha": "2026-12-11",
-   "titulo": "Lejos de los árboles",
-   "original": "Lejos de los árboles",
-   "director": "Meritxell Colell",
-   "generos": [
-    "Drama"
-   ],
-   "pais": "España",
-   "reparto": "Angélica Castelló, José Luis López Cama, Teresita Sánchez",
-   "sinopsis": "Adela, una artista sonora mexicana, viaja desde la selva hasta los Andes peruanos junto a Lucho (guía y traductor)…",
-   "duracion": 120,
-   "poster": "https://pics.filmaffinity.com/lejos_de_los_arboles-140034754-mmed.jpg",
-   "fa": "385436",
-   "destacado": false,
-   "faNota": [
-    6.0,
-    60
-   ],
-   "faCrit": [
-    6,
-    0,
-    0
-   ],
-   "premios": [
-    "2026: Festival de San Sebastián: Nominada a Zabaltegi-Tabakalera.",
-    "2026: Festival de Locarno: Premio FIPRESCI."
-   ]
-  },
-  {
-   "fecha": "2026-12-11",
-   "titulo": "Salen las lobas",
-   "original": "Salen las lobas",
-   "director": "Claudia Estrada Tarascó",
-   "generos": [
-    "Drama"
-   ],
-   "pais": "España",
-   "reparto": "Valeria Estrada, Houda Marrouch Laamarti, Nessa Badji",
-   "sinopsis": "Luna, una adolescente de quince años, es enviada a un centro de internamiento juvenil tras ser acusada por su padre de…",
-   "duracion": 85,
-   "poster": "https://pics.filmaffinity.com/salen_las_lobas-807006984-mmed.jpg",
-   "fa": "837486",
-   "destacado": false,
-   "faNota": [
-    6.6,
-    34
-   ],
-   "premios": [
-    "2026: Festival de Valladolid - Seminci: 2 premios. 3 nominaciones"
-   ]
-  },
-  {
-   "fecha": "2026-12-11",
-   "titulo": "The Holiday (Vacaciones)",
-   "original": "The Holidayaka",
-   "director": "Nancy Meyers",
-   "generos": [
-    "Comedia"
-   ],
-   "pais": "Estados Unidos",
-   "reparto": "Cameron Diaz, Kate Winslet, Jude Law",
-   "sinopsis": "Amanda Woods (Cameron Diaz), una chica americana que posee una próspera agencia de publicidad especializada en trailers…",
-   "duracion": 138,
-   "poster": "https://pics.filmaffinity.com/the_holiday-810135804-mmed.jpg",
-   "fa": "676444",
-   "destacado": false,
-   "faNota": [
-    6.0,
-    38309
-   ],
-   "faCrit": [
-    2,
-    2,
-    3
-   ]
-  },
-  {
-   "fecha": "2026-12-11",
-   "titulo": "We Are Aliens",
-   "original": "We Are Aliensaka",
-   "director": "Kohei Kadowaki",
-   "generos": [
-    "Animación"
-   ],
-   "pais": "Japón",
-   "reparto": "Ryôta Bandô, Harumi Edo",
-   "sinopsis": "Un verano, mientras cursa tercero de primaria, un chico callado llamado Tsubasa conoce a Kyotaro, el centro de…",
-   "duracion": 116,
-   "poster": "https://pics.filmaffinity.com/we_are_aliens-599886502-mmed.jpg",
-   "fa": "357282",
-   "destacado": false,
-   "faNota": [
-    7.2,
-    98
-   ],
-   "faCrit": [
-    5,
-    1,
-    0
-   ],
-   "premios": [
-    "2026: Festival de Sitges: Mejor largometraje de animación. 2 nominaciones",
-    "2026: Festival de Annecy: Nominada a Cristal al Mejor largometraje."
-   ]
-  },
   {
    "fecha": "2026-12-17",
    "titulo": "Vengadores: Doomsday",
@@ -421,7 +130,9 @@
     "Drama"
    ],
    "pais": "Estados Unidos",
-   "sinopsis": "Una estrella se alza sobre Belén y unos sabios llegados de Oriente preguntan por el rey recién nacido. Alarmado, Herodes está dispuesto a todo para conservar su trono. Su temor desata la persecución de los inocentes, y María deberá proteger al niño que las…",
+   "reparto": "Deva Cassel, Sam Worthington, Ben Mendelsohn",
+   "sinopsis": "Una estrella se alza sobre Belén y unos sabios llegados de Oriente preguntan por el rey recién nacido. Alarmado, Herodes…",
+   "duracion": 115,
    "poster": "https://pics.filmaffinity.com/zero_a_d_the_birth_of_christ-594700299-mmed.jpg",
    "fa": "492442",
    "destacado": false
@@ -435,7 +146,9 @@
     "Romance"
    ],
    "pais": "Reino Unido",
-   "sinopsis": "Nueva York, años 50. Therese Belivet (Rooney Mara), una joven dependienta de una tienda de Manhattan que sueña con una vida mejor, conoce un día a Carol Aird (Cate Blanchett), una mujer elegante y sofisticada que se encuentra atrapada en un matrimonio…",
+   "reparto": "Cate Blanchett, Rooney Mara, Sarah Paulson",
+   "sinopsis": "Nueva York, años 50. Therese Belivet (Rooney Mara), una joven dependienta de una tienda de Manhattan que sueña con una…",
+   "duracion": 118,
    "poster": "https://pics.filmaffinity.com/carol-180515019-mmed.jpg",
    "fa": "584711",
    "destacado": false,
@@ -466,7 +179,9 @@
     "Animación"
    ],
    "pais": "Japón",
-   "sinopsis": "Se ha puesto en circulación un nuevo billete de 10 000 yenes en el que aparece la Torre de Tōtō, y el país está alborotado por la noticia. Al mismo tiempo, se ha encontrado dinero falso con ese mismo diseño en la escena de un delito en Tokio.",
+   "reparto": "Minami Takayama, Kappei Yamaguchi",
+   "sinopsis": "Se ha puesto en circulación un nuevo billete de 10 000 yenes en el que aparece la Torre de Tōtō, y el país está…",
+   "duracion": 93,
    "poster": "https://pics.filmaffinity.com/meitantei_conan_30_go_satsujin_jiken-165036263-mmed.jpg",
    "fa": "790843",
    "destacado": false,
@@ -502,7 +217,9 @@
     "Documental"
    ],
    "pais": "Estados Unidos",
-   "sinopsis": "Treinta y cuatro días antes de ingresar en prisión por fraude, Elizabeth Holmes, la famosa fundadora de la empresa tecnológica de análisis de sangre Theranos, invita a un equipo de rodaje escéptico a documentar cada uno de sus movimientos. Lo que comienza…",
+   "reparto": "Nathan Fielder, Elizabeth Holmes",
+   "sinopsis": "Treinta y cuatro días antes de ingresar once años en prisión por fraude, Elizabeth Holmes, la famosa fundadora de la…",
+   "duracion": 174,
    "poster": "https://pics.filmaffinity.com/you_can_see_everything-431870991-mmed.jpg",
    "fa": "757838",
    "destacado": false,
@@ -530,7 +247,9 @@
     "Romance"
    ],
    "pais": "Italia",
-   "sinopsis": "Una historia de amor basada en uno de los relatos del autor israelí Eshkol Nevo.\n\nEn Oslo, Matteo espera un hijo con su pareja. En la India, Greta decide abandonar al hombre que acaba de pedirle matrimonio públicamente. Sus caminos se cruzan siete años…",
+   "reparto": "Louis Garrel, Jasmine Trinca, Hippolyte Girardot",
+   "sinopsis": "Una historia de amor basada en uno de los relatos del autor israelí Eshkol Nevo. En Oslo, Matteo espera un hijo con su…",
+   "duracion": 103,
    "poster": "https://pics.filmaffinity.com/succedera_questa_notte-469009502-mmed.jpg",
    "fa": "822886",
    "destacado": false,
@@ -556,7 +275,8 @@
     "Animación"
    ],
    "pais": "Estados Unidos",
-   "sinopsis": "Un Angry Bird se enfrentará al mayor reto de su vida, la paternidad… y, de paso, salvará el mundo.\n\nEstreno en cines: 1 de enero 2027.",
+   "reparto": "Jason Sudeikis, Josh Gad",
+   "sinopsis": "Un Angry Bird se enfrentará al mayor reto de su vida, la paternidad… y, de paso, salvará el mundo. Estreno en cines: 1 de enero 2027…",
    "poster": "https://pics.filmaffinity.com/the_angry_birds_movie_3-203902740-mmed.jpg",
    "fa": "105531",
    "destacado": false
@@ -570,7 +290,9 @@
     "Drama"
    ],
    "pais": "Bélgica",
-   "sinopsis": "1916. Primera Guerra Mundial. Pierre es un joven soldado belga, recién llegado al frente, que está ansioso por demostrar su valía. Allí conoce a Francis, que decide levantar el ánimo de sus compañeros montando un espectáculo teatral. En medio de la violencia,…",
+   "reparto": "Emmanuel Macchia, Valentin Campagne, Jonas Wertz",
+   "sinopsis": "1916. Primera Guerra Mundial. Pierre es un joven soldado belga, recién llegado al frente, que está ansioso por demostrar…",
+   "duracion": 120,
    "poster": "https://pics.filmaffinity.com/coward-712973032-mmed.jpg",
    "fa": "833055",
    "destacado": false,
@@ -597,7 +319,9 @@
     "Drama"
    ],
    "pais": "Reino Unido",
-   "sinopsis": "A finales de la década de 1960, en Gran Bretaña, el magnate de los medios de comunicación Rupert Murdoch adquiere el periódico The Sun, que atravesaba dificultades, y se propone cambiar su rumbo editorial y noticioso por completo. Junto al director Larry…",
+   "reparto": "Jack O'Connell, Guy Pearce, Claire Foy",
+   "sinopsis": "A finales de la década de 1960, en Gran Bretaña, el magnate de los medios de comunicación Rupert Murdoch adquiere el…",
+   "duracion": 116,
    "poster": "https://pics.filmaffinity.com/ink-285808289-mmed.jpg",
    "fa": "527623",
    "destacado": false,
@@ -625,7 +349,9 @@
     "Thriller"
    ],
    "pais": "Estados Unidos",
-   "sinopsis": "Recrea las 48 horas previas y posteriores al asesinato del presidente John F. Kennedy, vistas desde dentro de la mafia de Chicago en lugar de a través de los registros oficiales.",
+   "reparto": "John Travolta, Robert Carlyle, Dermot Mulroney",
+   "sinopsis": "Recrea las 48 horas previas y posteriores al asesinato del presidente John F. Kennedy, vistas desde dentro de la mafia…",
+   "duracion": 120,
    "poster": "https://pics.filmaffinity.com/november_1963-351003108-mmed.jpg",
    "fa": "894798",
    "destacado": false
@@ -639,7 +365,8 @@
     "Comedia"
    ],
    "pais": "España",
-   "sinopsis": "Las tres generaciones de la familia de Ana se reúnen en un chalet de una isla canaria. Poco después de llegar, quedan aislados por la erupción de un volcán. Mientras la lava se acerca lentamente y esperan el rescate y los nervios están a flor de piel, sus…",
+   "reparto": "Ernesto Alterio, Juana Acosta, Miguel Rellán",
+   "sinopsis": "Las tres generaciones de la familia de Ana se reúnen en un chalet de una isla canaria. Poco después de llegar, quedan…",
    "poster": "https://pics.filmaffinity.com/perfectos_conocidos-285143599-mmed.jpg",
    "fa": "826748",
    "destacado": false
@@ -653,7 +380,8 @@
     "Comedia"
    ],
    "pais": "España",
-   "sinopsis": "Montse y Berto, unos padres desesperados que han probado todos los métodos educativos a su alcance con sus cuatro hijos malcriados, deciden contratar los servicios de la temible y misteriosa Teniente Martínez, una mezcla entre Mary Poppins y La Teniente…",
+   "reparto": "Alexandra Jiménez, Leo Harlem, Luna Fulgencio",
+   "sinopsis": "Montse y Berto, unos padres desesperados que han probado todos los métodos educativos a su alcance con sus cuatro hijos…",
    "poster": "https://pics.filmaffinity.com/vaya_tropa-401228805-mmed.jpg",
    "fa": "862985",
    "destacado": false
@@ -738,7 +466,9 @@
     "Drama"
    ],
    "pais": "Estados Unidos",
-   "sinopsis": "Alex Serian, un talentoso violonchelista, vuelve a Los Ángeles después de veinte años viajando por el mundo. Cuando la música, el hilo conductor de toda su vida, lo lleva por un camino inesperado, Alex se embarca en una experiencia transformadora que cambiará…",
+   "reparto": "Pedro Pascal, Olivia Wilde, Eva Victor",
+   "sinopsis": "Alex Serian, un talentoso violonchelista, vuelve a Los Ángeles después de veinte años viajando por el mundo. Cuando la…",
+   "duracion": 124,
    "poster": "https://pics.filmaffinity.com/behemoth-336337801-mmed.jpg",
    "fa": "845337",
    "destacado": false,
@@ -902,7 +632,7 @@
    ],
    "pais": "Reino Unido",
    "sinopsis": "Patrick, Shiv, Oli, Conor y Rian, cinco amigos que crecieron juntos en Birmingham, se encuentran afrontando la vida adulta: secretos que rompen relaciones, excesos autodestructivos, sueños y nuevas responsabilidades, mientras el pasado insiste en no dejarlos…",
-   "poster": "https://pics.filmaffinity.com/i_see_buildings_fall_like_lightning-447756431-mmed.jpg",
+   "poster": "https://pics.filmaffinity.com/i_see_buildings_fall_like_lightning-814341569-mmed.jpg",
    "fa": "149328",
    "destacado": false,
    "faNota": [
@@ -1402,6 +1132,26 @@
   },
   {
    "fecha": "2027-02-12",
+   "titulo": "Eternamente tú",
+   "original": "Eternal Return",
+   "director": "Yaniv Raz",
+   "generos": [
+    "Romance"
+   ],
+   "pais": "Reino Unido",
+   "sinopsis": "Cass, una joven en un punto personal de invulnerabilidad emocional, conoce a Virgil, un cartógrafo. Junto con su compañero Malcolm, la pareja intentará viajar en el tiempo para despertar a Cass al amor nuevamente.\n\nPreestreno: Festival de Toronto 2025",
+   "duracion": 115,
+   "poster": "https://pics.filmaffinity.com/eternal_return-906819185-mmed.jpg",
+   "fa": "814131",
+   "destacado": false,
+   "faCrit": [
+    3,
+    2,
+    1
+   ]
+  },
+  {
+   "fecha": "2027-02-12",
    "titulo": "Persiguiendo a Michael",
    "original": "Persiguiendo a Michael",
    "director": "Juana Macías",
@@ -1521,6 +1271,33 @@
   },
   {
    "fecha": "2027-02-19",
+   "titulo": "Sin expectativas",
+   "original": "Lave forventningeraka",
+   "director": "Eivind Landsvik",
+   "generos": [
+    "Drama"
+   ],
+   "pais": "Noruega",
+   "sinopsis": "La carrera de una joven artista exitosa se descarrila y la obliga a regresar a su ciudad natal. Mientras enseña en el instituto para llegar a fin de mes, se enfrenta a la depresión y se redescubre a sí misma de maneras inesperadas.",
+   "duracion": 105,
+   "poster": "https://pics.filmaffinity.com/lave_forventninger-257793103-mmed.jpg",
+   "fa": "562127",
+   "destacado": false,
+   "faNota": [
+    6.2,
+    25
+   ],
+   "faCrit": [
+    3,
+    0,
+    0
+   ],
+   "premios": [
+    "2026: Festival de Sevilla: Nominada a Giraldillo de Oro- Mejor película."
+   ]
+  },
+  {
+   "fecha": "2027-02-19",
    "titulo": "Slayground",
    "original": "Slayground",
    "director": "Jeremy Saulnier",
@@ -1609,6 +1386,209 @@
    "premios": [
     "2026: Festival de Valladolid - Seminci: Nominada a Mejor Película - Espiga de Oro."
    ]
+  },
+  {
+   "fecha": "2027-02-19",
+   "titulo": "Upiro",
+   "original": "Upiro",
+   "director": "Óscar Martín",
+   "generos": [
+    "Terror"
+   ],
+   "pais": "España",
+   "sinopsis": "Año 1755. Una joven es enviada a un monasterio de clausura en el que varias novicias sufren una extraña enfermedad de la sangre. Un franciscano poco convencional investiga estos inquietantes sucesos, pero sus métodos chocarán con el pensamiento científico…",
+   "poster": "https://pics.filmaffinity.com/upiro-911967115-mmed.jpg",
+   "fa": "263439",
+   "destacado": false,
+   "faNota": [
+    5.4,
+    163
+   ],
+   "premios": [
+    "2026: Festival de Sitges: Nominada a Mejor película."
+   ]
+  },
+  {
+   "fecha": "2027-02-26",
+   "titulo": "Buitres",
+   "original": "Buitres",
+   "director": "Claudia Pinto",
+   "generos": [
+    "Thriller"
+   ],
+   "pais": "España",
+   "sinopsis": "Tras ganar la lotería de Navidad en un pueblo, un vecino es acusado de asesinato y los décimos premiados desaparecen. Lola, embarazada y con carácter, luchará por demostrar la inocencia de su padre frente a la presión vecinal, contando con la caótica ayuda de…",
+   "poster": "https://pics.filmaffinity.com/buitres-307882809-mmed.jpg",
+   "fa": "251358",
+   "destacado": false
+  },
+  {
+   "fecha": "2027-02-26",
+   "titulo": "El secreto de los tres deseos",
+   "original": "Zolushka. Tayna Tryokh Zhelaniyaka",
+   "director": "Vladimir Sakov / Vitaly Shafirov",
+   "generos": [
+    "Animación"
+   ],
+   "pais": "Rusia",
+   "sinopsis": "Cenicienta tiene sueños, tareas y está enamorada de la celebridad local, el Príncipe Merliflore. Pero cuando su malvada madrastra y un montón de ropa sucia casi arruinan su noche de cuento de hadas, la ayuda llega de la fuente más improbable: su mejor amigo…",
+   "duracion": 86,
+   "poster": "https://pics.filmaffinity.com/zolushka_tayna_tryokh_zhelaniy-444174483-mmed.jpg",
+   "fa": "671318",
+   "destacado": false
+  },
+  {
+   "fecha": "2027-02-26",
+   "titulo": "K-Pop: El debut",
+   "original": "K-Pop: The Debutaka",
+   "director": "Benson Lee",
+   "generos": [
+    "Comedia"
+   ],
+   "pais": "Estados Unidos",
+   "sinopsis": "Lizzy Lee, una joven coreana-estadounidense que siempre ha vivido según los planes de su familia, tiene la oportunidad de conseguir una plaza en un concurso de televisión de alcance mundial para formar el próximo gran grupo femenino de K-pop. Decidida a…",
+   "poster": "https://pics.filmaffinity.com/k_pop_the_debut-109927368-mmed.jpg",
+   "fa": "841636",
+   "destacado": false
+  },
+  {
+   "fecha": "2027-02-26",
+   "titulo": "Love in Separate Beds",
+   "original": "2 cuori e 2 capanneaka",
+   "director": "Massimiliano Bruno",
+   "generos": [
+    "Comedia"
+   ],
+   "pais": "Italia",
+   "sinopsis": "Alessandra es profesora de italiano en un instituto clásico romano. Vive sola desde los 16 años, en un apartamento caótico y creativo en Garbatella, contiguo al de dos simpáticos traficantes de drogas. Sale a la calle para defender los derechos de las mujeres…",
+   "duracion": 108,
+   "poster": "https://pics.filmaffinity.com/2_cuori_e_2_capanne-537212026-mmed.jpg",
+   "fa": "255146",
+   "destacado": false
+  },
+  {
+   "fecha": "2027-02-26",
+   "titulo": "Mujer desconocida",
+   "original": "Kvinde Ukendtaka",
+   "director": "May el-Toukhy",
+   "generos": [
+    "Drama"
+   ],
+   "pais": "Dinamarca",
+   "sinopsis": "Marie, una joven niñera y empleada doméstica, está a punto de casarse con Christian, el viudo mayor y adinerado para el que trabaja. Pero Marie guarda un secreto vergonzoso. Durante la Segunda Guerra Mundial, mantuvo una relación íntima con un soldado alemán.…",
+   "duracion": 124,
+   "poster": "https://pics.filmaffinity.com/kvinde_ukendt-735456308-mmed.jpg",
+   "fa": "862458",
+   "destacado": false,
+   "faNota": [
+    7.0,
+    171
+   ],
+   "faCrit": [
+    7,
+    0,
+    0
+   ],
+   "premios": [
+    "2026: Festival de Venecia: León de Oro (mejor película) y Mejor actriz (Mathilde Arcel)",
+    "2026: Premios del Cine Europeo (EFA): 3 nominaciones",
+    "2026: Festival de Valladolid - Seminci: Nominada a Mejor Película - Espiga de Oro."
+   ]
+  },
+  {
+   "fecha": "2027-02-26",
+   "titulo": "Sants",
+   "original": "Sants",
+   "director": "Mikel Gurrea",
+   "generos": [
+    "Drama"
+   ],
+   "pais": "España",
+   "sinopsis": "Tras años vagando por el mundo, Lali regresa a Barcelona para cuidar de su madre, que afronta una enfermedad terminal. Pero su vida da un vuelco cuando conoce a la carismática líder de una banda de ladrones de figuras religiosas de iglesias y…",
+   "duracion": 103,
+   "poster": "https://pics.filmaffinity.com/sants-782703793-mmed.jpg",
+   "fa": "673578",
+   "destacado": false,
+   "faNota": [
+    4.6,
+    100
+   ],
+   "faCrit": [
+    0,
+    5,
+    0
+   ],
+   "premios": [
+    "2026: Festival de San Sebastián: Nominada a Concha de Oro: Mejor Película."
+   ]
+  },
+  {
+   "fecha": "2027-02-26",
+   "titulo": "The Man I Love",
+   "original": "The Man I Love",
+   "director": "Ira Sachs",
+   "generos": [
+    "Drama"
+   ],
+   "pais": "Estados Unidos",
+   "sinopsis": "En el Nueva York de finales de los años 80, un artista experimenta un momento extraordinario entre una grave enfermedad y la muerte. Un tiempo en el que la belleza y el amor aún son posibles.",
+   "duracion": 95,
+   "poster": "https://pics.filmaffinity.com/the_man_i_love-586914514-mmed.jpg",
+   "fa": "512979",
+   "destacado": false,
+   "faNota": [
+    6.3,
+    168
+   ],
+   "faCrit": [
+    5,
+    1,
+    1
+   ],
+   "premios": [
+    "2026: Festival de Cannes: Nominada a Palma de Oro: Mejor película."
+   ]
+  },
+  {
+   "fecha": "2027-02-26",
+   "titulo": "The Revenge of La Llorona",
+   "original": "The Revenge of La Llorona",
+   "director": "Santiago Menghini",
+   "generos": [
+    "Terror"
+   ],
+   "pais": "Estados Unidos",
+   "sinopsis": "La antigua maldición de una madre afligida ataca a una familia con problemas y la obliga a enfrentarse a su propio pasado oculto mientras luchan por sobrevivir a su ira sobrenatural.",
+   "fa": "200750",
+   "destacado": false
+  },
+  {
+   "fecha": "2027-02-26",
+   "titulo": "Wife & Dog",
+   "original": "Wife & Dogaka",
+   "director": "Guy Ritchie",
+   "generos": [
+    "Thriller"
+   ],
+   "pais": "Reino Unido",
+   "sinopsis": "Ambientada en el despiadado mundo de la aristocracia británica, narra la implacable codicia de la familia Fairbank y sus allegados, que alimentan la traición y el asesinato en su lucha por la sucesión.",
+   "poster": "https://pics.filmaffinity.com/wife_dog-969991253-mmed.jpg",
+   "fa": "165410",
+   "destacado": false
+  },
+  {
+   "fecha": "2027-03-18",
+   "titulo": "CoComelon: La película",
+   "original": "Cocomelon: The Movie",
+   "director": "Kathleen Thorson Good",
+   "generos": [
+    "Animación"
+   ],
+   "pais": "Estados Unidos",
+   "sinopsis": "La película sigue a JJ cuando se embarca en la mayor aventura de su vida, su primer día en preescolar. Pero JJ descubre que su querido osito de peluche Boba ha desaparecido, y él y sus amigos Cody, CeCe y Nina emprenderán una búsqueda que les llevará a un…",
+   "poster": "https://pics.filmaffinity.com/cocomelon_the_movie-897211757-mmed.jpg",
+   "fa": "708523",
+   "destacado": false
   },
   {
    "fecha": "2027-04-23",
