@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-13",
+ "actualizado": "2026-12-16",
  "fuentes": [
   "FilmAffinity (próximos estrenos en España)"
  ],
@@ -19,7 +19,12 @@
    "duracion": 150,
    "poster": "https://pics.filmaffinity.com/avengers_doomsday-108428991-mmed.jpg",
    "fa": "302450",
-   "destacado": false
+   "destacado": false,
+   "faCrit": [
+    1,
+    2,
+    4
+   ]
   },
   {
    "fecha": "2026-12-18",
@@ -38,12 +43,12 @@
    "destacado": false,
    "faNota": [
     3.3,
-    38
+    44
    ],
    "faCrit": [
-    4,
+    2,
     1,
-    3
+    4
    ]
   },
   {
@@ -62,6 +67,11 @@
    "fa": "766877",
    "saga": "Dune",
    "destacado": true,
+   "faCrit": [
+    6,
+    1,
+    0
+   ],
    "premios": [
     "2026: Premios Globos de Oro: Nominada a Mejor banda sonora original.",
     "2026: Critics Choice Awards: 11 nominaciones",
@@ -110,7 +120,7 @@
    "destacado": false,
    "faNota": [
     6.0,
-    140
+    193
    ],
    "faCrit": [
     4,
@@ -135,7 +145,12 @@
    "duracion": 115,
    "poster": "https://pics.filmaffinity.com/zero_a_d_the_birth_of_christ-594700299-mmed.jpg",
    "fa": "492442",
-   "destacado": false
+   "destacado": false,
+   "faCrit": [
+    2,
+    4,
+    2
+   ]
   },
   {
    "fecha": "2026-12-25",
@@ -247,8 +262,8 @@
    "fa": "757838",
    "destacado": false,
    "faNota": [
-    8.1,
-    1400
+    7.9,
+    2480
    ],
    "faCrit": [
     7,
@@ -256,9 +271,11 @@
     0
    ],
    "premios": [
+    "2026: Premios Globos de Oro: Nominada a Logro en taquilla.",
+    "2026: Premios Independent Spirit Awards: Nominada a Mejor largometraje documental.",
     "2026: Círculo de Críticos de Nueva York (NYFCC): Mejor película.",
-    "2026: Premios IDA de Documentales: 3 nominaciones",
-    "2026: Premios Gotham: 2 nominaciones"
+    "2026: Asociación de Críticos Norteamericanos (NBR): Nominada a Mejores películas del año (por orden alfabético).",
+    "2026: Asociación de Críticos de Los Ángeles (LAFCA): Mejor documental. 4 nominaciones"
    ]
   },
   {
@@ -278,7 +295,7 @@
    "destacado": false,
    "faNota": [
     6.3,
-    115
+    145
    ],
    "faCrit": [
     1,
@@ -320,8 +337,8 @@
    "fa": "833055",
    "destacado": false,
    "faNota": [
-    7.2,
-    313
+    7.1,
+    372
    ],
    "faCrit": [
     5,
@@ -329,8 +346,10 @@
     1
    ],
    "premios": [
+    "2026: Premios Goya (España): Nominada a Mejor película europea.",
     "2026: Festival de Cannes: Mejor actor. 2 nominaciones",
-    "2026: Premios del Cine Europeo (EFA): 2 nominaciones"
+    "2026: Premios del Cine Europeo (EFA): 2 nominaciones",
+    "2027: Prix Lumière (Francia): Nominada a Mejor coproducción internacional."
    ]
   },
   {
@@ -349,18 +368,18 @@
    "fa": "527623",
    "destacado": false,
    "faNota": [
-    6.7,
-    99
+    6.5,
+    121
    ],
    "faCrit": [
-    2,
-    4,
+    3,
+    3,
     1
    ],
    "premios": [
     "2026: Festival de Venecia: Nominada a León de Oro - Mejor película.",
     "2026: Festival Internacional de Mar del Plata: Nominada a Mejor película.",
-    "2026: Premios British Independent Film Awards (BIFA): 4 nominaciones"
+    "2026: Premios British Independent Film Awards (BIFA): Mejor diseño de producción. 4 nominaciones"
    ]
   },
   {
@@ -408,6 +427,10 @@
    "poster": "https://pics.filmaffinity.com/ach_diese_lucke_diese_entsetzliche_lucke-627863996-mmed.jpg",
    "fa": "849125",
    "destacado": false,
+   "faNota": [
+    6.9,
+    22
+   ],
    "premios": [
     "2025: Premios Cine Alemán - Lola  (Alemania): 3 premios. 7 nominaciones"
    ]
@@ -422,6 +445,7 @@
    ],
    "pais": "España",
    "sinopsis": "En 1921, Juan Faura se alista en la Legión para ser enviado a la Guerra de Marruecos. Allí queda atrapado en la venganza personal del jefe de pelotón, el sargento Antonio Bermejo, cuyo hermano acaba de ser torturado y asesinado en el Desastre de Annual.…",
+   "duracion": 90,
    "poster": "https://pics.filmaffinity.com/carta_blanca-927161589-mmed.jpg",
    "fa": "425654",
    "destacado": false
@@ -435,13 +459,14 @@
     "Thriller"
    ],
    "pais": "Estados Unidos",
-   "sinopsis": "Un ex soldado se ve inmerso en una brutal carrera contrarreloj cuando una entrega médica crítica le convierte en objetivo de un despiadado cártel. Con la traición acechándole por todos lados, debe sobrevivir a la persecución y entregar su carga antes de que a…",
+   "sinopsis": "Hank y Ben tienen tres horas para transportar un hígado y salvar a una niña que necesita un trasplante inmediato. La misión aparentemente sencilla se convierte en una peligrosa persecución cuando el líder de un sindicato del crimen se empeña en reclamar el…",
+   "duracion": 97,
    "poster": "https://pics.filmaffinity.com/runner-592918297-mmed.jpg",
    "fa": "710022",
    "destacado": false,
    "faNota": [
     5.5,
-    221
+    227
    ],
    "faCrit": [
     4,
@@ -475,12 +500,13 @@
    ],
    "pais": "Francia",
    "sinopsis": "Rusia, 2022. Gleb, un exitoso hombre de negocios, se ve acorralado por las crecientes presiones empresariales y por un mundo cada vez más inestable. Su vida, tan cuidadosamente ordenada, amenaza con desmoronarse y arrastrarle al colapso emocional y moral.…",
+   "duracion": 141,
    "poster": "https://pics.filmaffinity.com/minotaur-228478526-mmed.jpg",
    "fa": "979095",
    "destacado": false,
    "faNota": [
     7.3,
-    362
+    402
    ],
    "faCrit": [
     7,
@@ -488,8 +514,10 @@
     0
    ],
    "premios": [
+    "2026: Premios Globos de Oro: Nominada a Mejor película de habla no inglesa.",
     "2026: Festival de Cannes: Gran Premio del Jurado. 2 nominaciones",
     "2026: Premios del Cine Europeo (EFA): 2 nominaciones",
+    "2026: Asociación de Críticos Norteamericanos (NBR): Mejor film extranjero.",
     "2026: Premios Gotham: Mejor dirección. 3 nominaciones"
    ]
   },
@@ -504,13 +532,23 @@
    "pais": "Estados Unidos",
    "reparto": "Pedro Pascal, Olivia Wilde, Eva Victor",
    "sinopsis": "Alex Serian, un talentoso violonchelista, vuelve a Los Ángeles después de veinte años viajando por el mundo. Cuando la música, el hilo conductor de toda su vida, lo lleva por un camino inesperado, Alex se embarca en una experiencia transformadora que cambiará…",
+   "duracion": 124,
    "poster": "https://pics.filmaffinity.com/behemoth-336337801-mmed.jpg",
    "fa": "845337",
    "destacado": false,
+   "faNota": [
+    6.1,
+    63
+   ],
    "faCrit": [
-    5,
-    1,
+    4,
+    2,
     1
+   ],
+   "premios": [
+    "2026: Premios Globos de Oro: 3 nominaciones",
+    "2026: Asociación de Críticos de Los Ángeles (LAFCA): Mejor banda sonora.",
+    "2026: Critics Choice Awards: 4 nominaciones"
    ]
   },
   {
@@ -523,6 +561,7 @@
    ],
    "pais": "Francia",
    "sinopsis": "Astérix y los habitantes de la aldea se convierten en niños después de que un extraño elixir de la juventud caiga accidentalmente en la poción mágica. Para encontrar el antídoto y salvar la aldea de los ataques romanos, Astérix y Obélix se embarcan en una…",
+   "duracion": 86,
    "poster": "https://pics.filmaffinity.com/asterix_et_le_royaume_de_nubie-711482917-mmed.jpg",
    "fa": "626700",
    "destacado": false
@@ -551,6 +590,7 @@
    ],
    "pais": "Estados Unidos",
    "sinopsis": "Los esquiadores de alta montaña de élite Jim Morrison e Hilaree Nelson se enamoraron mientras alcanzaban la cima de su deporte. Su determinación se convirtió en un sueño compartido: escalar y esquiar la cara norte directa del Everest, la ascensión más…",
+   "duracion": 115,
    "poster": "https://pics.filmaffinity.com/everest_the_other_side-383685758-mmed.jpg",
    "fa": "296530",
    "destacado": false,
@@ -570,12 +610,13 @@
    ],
    "pais": "Rumanía",
    "sinopsis": "Los Gheorghiu, una familia rumano-noruega muy religiosa, se instala en un pueblo situado en un remoto fiordo noruego, donde entablan una estrecha relación con sus vecinos, los Halberg. Sus hijos se hacen amigos a pesar de las diferencias en su educación.…",
+   "duracion": 146,
    "poster": "https://pics.filmaffinity.com/fjord-460195010-mmed.jpg",
    "fa": "986738",
    "destacado": false,
    "faNota": [
     7.0,
-    479
+    724
    ],
    "faCrit": [
     2,
@@ -583,8 +624,11 @@
     2
    ],
    "premios": [
+    "2026: Premios Globos de Oro: 4 nominaciones",
+    "2026: Premios Goya (España): Nominada a Mejor película europea.",
     "2026: Festival de Cannes: 3 premios.",
-    "2026: Premios del Cine Europeo (EFA): 5 nominaciones"
+    "2026: Premios del Cine Europeo (EFA): 5 nominaciones",
+    "2026: Premios Independent Spirit Awards: Nominada a Mejor película extranjera."
    ]
   },
   {
@@ -611,15 +655,16 @@
    ],
    "pais": "Reino Unido",
    "sinopsis": "Patrick, Shiv, Oli, Conor y Rian, cinco amigos que crecieron juntos en Birmingham, se encuentran afrontando la vida adulta: secretos que rompen relaciones, excesos autodestructivos, sueños y nuevas responsabilidades, mientras el pasado insiste en no dejarlos…",
+   "duracion": 109,
    "poster": "https://pics.filmaffinity.com/i_see_buildings_fall_like_lightning-814341569-mmed.jpg",
    "fa": "149328",
    "destacado": false,
    "faNota": [
-    7.1,
-    48
+    7.0,
+    54
    ],
    "faCrit": [
-    6,
+    7,
     1,
     0
    ],
@@ -627,7 +672,7 @@
     "2026: Festival de Cannes: Premio del público (Quincena de realizadores).",
     "2026: Festival de Roma: 2 premios.",
     "2026: Festival de Gijón: Mejor actor. 2 nominaciones",
-    "2026: Premios British Independent Film Awards (BIFA): 8 nominaciones"
+    "2026: Premios British Independent Film Awards (BIFA): 5 premios. 8 nominaciones"
    ]
   },
   {
@@ -655,12 +700,13 @@
    ],
    "pais": "España",
    "sinopsis": "Un matrimonio en crisis decide pasar un fin de semana de turismo rural en una casa aislada en el campo. Allí se reúnen con un encargado de la agencia que les enseña la casa y les entrega las llaves. Pero antes de que los deje solos, sucede una cosa…",
+   "duracion": 92,
    "poster": "https://pics.filmaffinity.com/5_minutos_mas-355119340-mmed.jpg",
    "fa": "836838",
    "destacado": false,
    "faNota": [
-    7.3,
-    373
+    7.2,
+    406
    ],
    "faCrit": [
     4,
@@ -668,6 +714,7 @@
     1
    ],
    "premios": [
+    "2026: Premios Goya (España): 7 nominaciones",
     "2026: Festival de San Sebastián: Mejor interpretación de reparto. 2 nominaciones",
     "2026: Premios Feroz: 4 nominaciones",
     "2026: Fantastic Fest: 2 premios."
@@ -697,12 +744,16 @@
    ],
    "pais": "España",
    "sinopsis": "Bajañí es el nombre que recibe la guitarra española en caló. Partiendo de este instrumento, y en concreto, de la guitarra y el arte de Niño Josele, Fernando Trueba invita a los espectadores a escuchar la música como nunca lo habían hecho. Se trata de un nuevo…",
+   "duracion": 112,
    "poster": "https://pics.filmaffinity.com/bajani-528334630-mmed.jpg",
    "fa": "495186",
    "destacado": false,
    "faNota": [
     7.2,
     32
+   ],
+   "premios": [
+    "2027: Premios Carmen: Nominada a Mejor canción original."
    ]
   },
   {
@@ -715,12 +766,13 @@
    ],
    "pais": "Reino Unido",
    "sinopsis": "Biopic del aclamado actor británico Ian Charleson, conocido por la oscarizada 'Carros de fuego', centrado en sus últimos años de vida y su célebre interpretación de 'Hamlet' en el National Theatre de Londres en 1989, cuando ya estaba gravemente enfermo de…",
+   "duracion": 104,
    "poster": "https://pics.filmaffinity.com/elsinore-455876715-mmed.jpg",
    "fa": "855331",
    "destacado": false,
    "faNota": [
-    7.6,
-    118
+    7.7,
+    135
    ],
    "faCrit": [
     6,
@@ -728,11 +780,11 @@
     0
    ],
    "premios": [
+    "2026: Premios Globos de Oro: Nominada a Mejor actor principal - Drama.",
     "2026: Premios del Cine Europeo (EFA): 2 nominaciones",
     "2026: Festival de Toronto (TIFF): Premio del Público (Mejor film internacional).",
     "2026: Festival de Valladolid - Seminci: Nominada a Mejor Película - Espiga de Oro.",
-    "2026: Festival Internacional de Mar del Plata: 2 premios. 3 nominaciones",
-    "2026: Premios Gotham: Nominada a Mejor interpretación protagonista."
+    "2026: Festival Internacional de Mar del Plata: 2 premios. 3 nominaciones"
    ]
   },
   {
@@ -745,6 +797,7 @@
    ],
    "pais": "Francia",
    "sinopsis": "Recién elegido, el presidente francés Paul Archambault es convocado de urgencia al búnker antiatómico Júpiter, situado bajo el Palacio del Elíseo. Debe hacer frente a una crisis internacional desatada tras el intento de asesinato de su homólogo ruso. Tras…",
+   "duracion": 87,
    "poster": "https://pics.filmaffinity.com/jupiter-889956777-mmed.jpg",
    "fa": "234898",
    "destacado": false,
@@ -764,6 +817,7 @@
    ],
    "pais": "Alemania",
    "sinopsis": "Mia, una estudiante expulsada, y su rata mascota Quentin llegan a la Academia Rotwood, donde ella es la única humana entre sus compañeros monstruosos. Debido al odio del director Van Vlad hacia los humanos, Mia deberá formar equipo con los monstruos para…",
+   "duracion": 81,
    "poster": "https://pics.filmaffinity.com/monster_mia-511572125-mmed.jpg",
    "fa": "960631",
    "destacado": false,
@@ -773,7 +827,8 @@
     0
    ],
    "premios": [
-    "2026: Festival de Sitges: Nominada a Mejor largometraje de animación."
+    "2026: Festival de Sitges: Nominada a Mejor largometraje de animación.",
+    "2026: Premios Gaudí  (Academia del Cine Catalán): Nominada a Mejor película de animación."
    ]
   },
   {
@@ -801,13 +856,14 @@
    ],
    "pais": "Estados Unidos",
    "sinopsis": "Sylvester Stallone (Ippolito) sueña con ser actor, pero creció en la pobreza, yendo de una casa a otra, e incluso llegó a vivir en la calle. Ahora, con veintitantos años, lo más cerca que ha estado de la gran pantalla es actuando en una película porno y…",
+   "duracion": 127,
    "poster": "https://pics.filmaffinity.com/i_play_rocky-517507994-mmed.jpg",
    "fa": "416737",
    "saga": "Rocky / Creed",
    "destacado": false,
    "faNota": [
     7.6,
-    202
+    289
    ],
    "faCrit": [
     5,
@@ -815,8 +871,11 @@
     1
    ],
    "premios": [
+    "2026: Premios Globos de Oro: 2 nominaciones",
     "2026: Festival de Toronto (TIFF): Nominada a Premio del Público (Mejor película).",
-    "2026: Festival de Gijón: Nominada a Mejor película (sección Albar)."
+    "2026: Asociación de Críticos Norteamericanos (NBR): Mejor intérprete revelación. 2 nominaciones",
+    "2026: Festival de Gijón: Nominada a Mejor película (sección Albar).",
+    "2026: Critics Choice Awards: 4 nominaciones"
    ],
    "ids": {
     "wikidata": "Q136524973",
@@ -838,12 +897,13 @@
    ],
    "pais": "España",
    "sinopsis": "Un policía veterano y su joven confidente son dos hombres enfrentados por sus principios pero unidos por la soledad en sus trabajos, la lealtad y el sentimiento de abandono. En medio de una peligrosa operación policial, ambos cruzarán límites que los…",
+   "duracion": 108,
    "poster": "https://pics.filmaffinity.com/el_confidente-689260841-mmed.jpg",
    "fa": "366729",
    "destacado": false,
    "faNota": [
-    6.3,
-    43
+    6.2,
+    45
    ],
    "faCrit": [
     2,
@@ -851,7 +911,8 @@
     0
    ],
    "premios": [
-    "2026: Festival de Valladolid - Seminci: Nominada a Mejor Película - Espiga de Oro."
+    "2026: Festival de Valladolid - Seminci: Nominada a Mejor Película - Espiga de Oro.",
+    "2027: Premios Carmen: Nominada a Mejor interpretación masculina de reparto."
    ]
   },
   {
@@ -1060,20 +1121,6 @@
    "destacado": false
   },
   {
-   "fecha": "2027-02-11",
-   "titulo": "Narnia: El sobrino del mago",
-   "original": "Narnia: The Magician's Nephew",
-   "director": "Greta Gerwig",
-   "generos": [
-    "Fantasía"
-   ],
-   "pais": "Reino Unido",
-   "sinopsis": "Nueva adaptación de la serie de novelas Las crónicas de Narnia.\n\nEstreno mundial en cines: febrero de 2027\nEstreno en Netflix: abril 2027",
-   "poster": "https://pics.filmaffinity.com/narnia_the_magician_s_nephew-636391134-mmed.jpg",
-   "fa": "152335",
-   "destacado": false
-  },
-  {
    "fecha": "2027-02-12",
    "titulo": "Artificial",
    "original": "Artificial",
@@ -1146,21 +1193,7 @@
   },
   {
    "fecha": "2027-02-12",
-   "titulo": "Persiguiendo a Michael",
-   "original": "Persiguiendo a Michael",
-   "director": "Juana Macías",
-   "generos": [
-    "Comedia"
-   ],
-   "pais": "España",
-   "sinopsis": "Sonia es una joven a la que le diagnostican parkinson y, lejos de venirse abajo, descubre cómo la enfermedad le impulsa a vivir de otra manera. Junto con su grupo de musicoterapia, todos enfermos, y el profesor, Pedro, buscará la forma de llegar hasta un…",
-   "poster": "https://pics.filmaffinity.com/persiguiendo_a_michael-273413302-mmed.jpg",
-   "fa": "223101",
-   "destacado": false
-  },
-  {
-   "fecha": "2027-02-12",
-   "titulo": "Unstoppable",
+   "titulo": "Imparable (Unstoppable)",
    "original": "Ustoppeligaka",
    "director": "Martin Lund",
    "generos": [
@@ -1171,6 +1204,34 @@
    "duracion": 86,
    "poster": "https://pics.filmaffinity.com/ustoppelig-109706836-mmed.jpg",
    "fa": "887002",
+   "destacado": false
+  },
+  {
+   "fecha": "2027-02-12",
+   "titulo": "Narnia: El sobrino del mago",
+   "original": "Narnia: The Magician's Nephew",
+   "director": "Greta Gerwig",
+   "generos": [
+    "Fantasía"
+   ],
+   "pais": "Reino Unido",
+   "sinopsis": "Nueva adaptación de la serie de novelas Las crónicas de Narnia.\n\nEstreno mundial en cines: febrero de 2027\nEstreno en Netflix: abril 2027",
+   "poster": "https://pics.filmaffinity.com/narnia_the_magician_s_nephew-792577424-mmed.jpg",
+   "fa": "152335",
+   "destacado": false
+  },
+  {
+   "fecha": "2027-02-12",
+   "titulo": "Persiguiendo a Michael",
+   "original": "Persiguiendo a Michael",
+   "director": "Juana Macías",
+   "generos": [
+    "Comedia"
+   ],
+   "pais": "España",
+   "sinopsis": "Sonia es una joven a la que le diagnostican parkinson y, lejos de venirse abajo, descubre cómo la enfermedad le impulsa a vivir de otra manera. Junto con su grupo de musicoterapia, todos enfermos, y el profesor, Pedro, buscará la forma de llegar hasta un…",
+   "poster": "https://pics.filmaffinity.com/persiguiendo_a_michael-273413302-mmed.jpg",
+   "fa": "223101",
    "destacado": false
   },
   {
@@ -1636,7 +1697,7 @@
    ],
    "pais": "Estados Unidos",
    "sinopsis": "Un enigmático forastero establece vínculo con una camarera que acaba de perder al amor de su vida. Este encuentro provoca que sus destinos se entrelacen de manera inesperada.",
-   "poster": "https://pics.filmaffinity.com/day_drinker-985360344-mmed.jpg",
+   "poster": "https://pics.filmaffinity.com/day_drinker-738462884-mmed.jpg",
    "fa": "915467",
    "destacado": false
   },
