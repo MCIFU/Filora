@@ -6,27 +6,6 @@
  "nota": "Fechas de estreno en cines de España. Las fechas lejanas pueden cambiar.",
  "estrenos": [
   {
-   "fecha": "2026-12-17",
-   "titulo": "Vengadores: Doomsday",
-   "original": "Avengers: Doomsday",
-   "director": "Anthony Russo / Joe Russo",
-   "generos": [
-    "Acción"
-   ],
-   "pais": "Estados Unidos",
-   "reparto": "Robert Downey Jr., Chris Evans, Chris Hemsworth",
-   "sinopsis": "Primera de las dos películas de Los Vengadores para la Fase 6 del MCU. Se desconoce el argumento pero, por los cómics en…",
-   "duracion": 150,
-   "poster": "https://pics.filmaffinity.com/avengers_doomsday-108428991-mmed.jpg",
-   "fa": "302450",
-   "destacado": false,
-   "faCrit": [
-    1,
-    2,
-    4
-   ]
-  },
-  {
    "fecha": "2026-12-18",
    "titulo": "Desmadre en la granja",
    "original": "Animal Farm",
@@ -1654,6 +1633,20 @@
    "sinopsis": "Thomas Crown es un multimillonario que roba un cuadro. Seguido por una investigadora de seguros, ambos se enamoran durante el juego del gato y el ratón.\n\nEstreno en cines: marzo 2027.",
    "poster": "https://pics.filmaffinity.com/the_thomas_crown_affair-148726416-mmed.jpg",
    "fa": "440720",
+   "destacado": false
+  },
+  {
+   "fecha": "2027-03-05",
+   "titulo": "Gatto",
+   "original": "Gatto",
+   "director": "Enrico Casarosa",
+   "generos": [
+    "Animación"
+   ],
+   "pais": "Estados Unidos",
+   "sinopsis": "Después de años moviéndose por la supersticiosa ciudad de Venecia, llena de canales, el gato Nero comienza a preguntarse si ha vivido la vida correcta. En deuda con Rocco, el jefe de la mafia felina local, Nero se encuentra en un dilema y se ve obligado a…",
+   "poster": "https://pics.filmaffinity.com/gatto-906731567-mmed.jpg",
+   "fa": "145331",
    "destacado": false
   },
   {
