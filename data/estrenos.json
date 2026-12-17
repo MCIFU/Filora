@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-16",
+ "actualizado": "2026-12-17",
  "fuentes": [
   "FilmAffinity (próximos estrenos en España)"
  ],
@@ -510,7 +510,7 @@
    ],
    "pais": "Estados Unidos",
    "reparto": "Pedro Pascal, Olivia Wilde, Eva Victor",
-   "sinopsis": "Alex Serian, un talentoso violonchelista, vuelve a Los Ángeles después de veinte años viajando por el mundo. Cuando la música, el hilo conductor de toda su vida, lo lleva por un camino inesperado, Alex se embarca en una experiencia transformadora que cambiará…",
+   "sinopsis": "Alex Serian, un talentoso violonchelista, vuelve a Los Ángeles después de veinte años viajando por el mundo. Cuando la…",
    "duracion": 124,
    "poster": "https://pics.filmaffinity.com/behemoth-336337801-mmed.jpg",
    "fa": "845337",
@@ -1106,6 +1106,7 @@
    ],
    "pais": "Japón",
    "sinopsis": "Película anime basada en la aclamada novela gráfica \"Witch on the Holy Night\".  Aoko Aozaki, una estudiante normal de secundaria, es realmente una bruja que vive en el mundo moderno... aunque aún es solo una aprendiz. Mientras, pasa los días junto con su…",
+   "duracion": 125,
    "poster": "https://pics.filmaffinity.com/mahotsukai_no_yoru-715995509-mmed.jpg",
    "fa": "759894",
    "destacado": false
@@ -1609,7 +1610,7 @@
   },
   {
    "fecha": "2027-02-26",
-   "titulo": "Wife & Dog",
+   "titulo": "Wife & Dog. El clan de los Fairbank",
    "original": "Wife & Dogaka",
    "director": "Guy Ritchie",
    "generos": [

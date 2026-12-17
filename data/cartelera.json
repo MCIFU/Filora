@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-16T23:27",
+ "actualizado": "2026-12-17T11:44",
  "fuente": "FilmAffinity",
  "cines": [
   {
@@ -8,6 +8,79 @@
    "nombre": "Yelmo Cines Ocimax",
    "ciudad": "Gijón",
    "peliculas": [
+    {
+     "generos": [
+      "Aventura",
+      "Fantasía"
+     ],
+     "fa": "592449",
+     "titulo": "Jumanji: Mundo abierto",
+     "anio": 2026,
+     "pais": "Estados Unidos",
+     "director": "Jake Kasdan",
+     "reparto": "Dwayne Johnson, Jack Black, Kevin Hart",
+     "poster": "https://pics.filmaffinity.com/jumanji_open_world-888781720-mmed.jpg",
+     "sinopsis": "Continuación de \"Jumanji: Siguiente nivel\" (2019). Nuestros héroes ya han logrado escapar de las peligrosas selvas de Jumanji, pero esta vez Jumanji se libera de su consola y desata el caos en nuestro mundo.",
+     "duracion": 126,
+     "versiones": [
+      {
+       "nombre": "Jumanji: Mundo abierto (Digital)",
+       "dias": {
+        "2026-12-25": [
+         {
+          "hora": "17:00",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39205%2Fjumanji-mundo-abierto%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "19:40",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39206%2Fjumanji-mundo-abierto%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "22:30",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39207%2Fjumanji-mundo-abierto%3Fmode%3Dwidget%26change%3D0"
+         }
+        ],
+        "2026-12-26": [
+         {
+          "hora": "17:00",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39210%2Fjumanji-mundo-abierto%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "19:40",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39209%2Fjumanji-mundo-abierto%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "22:30",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39208%2Fjumanji-mundo-abierto%3Fmode%3Dwidget%26change%3D0"
+         }
+        ],
+        "2026-12-27": [
+         {
+          "hora": "17:00",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39217%2Fjumanji-mundo-abierto%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "19:40",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39218%2Fjumanji-mundo-abierto%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "22:30",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39219%2Fjumanji-mundo-abierto%3Fmode%3Dwidget%26change%3D0"
+         }
+        ]
+       }
+      }
+     ]
+    },
     {
      "generos": [
       "Ciencia ficción",
@@ -78,6 +151,48 @@
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38706%2Fdune-parte-tres%3Fmode%3Dwidget%26change%3D0"
          }
+        ],
+        "2026-12-19": [
+         {
+          "hora": "16:00",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39076%2Fdune-parte-tres%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "16:45",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38709%2Fdune-parte-tres%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "17:40",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39072%2Fdune-parte-tres%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "19:00",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F36816%2Fdune-parte-tres%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "20:00",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38708%2Fdune-parte-tres%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "20:45",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39071%2Fdune-parte-tres%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "22:10",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F36815%2Fdune-parte-tres%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "23:00",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38707%2Fdune-parte-tres%3Fmode%3Dwidget%26change%3D0"
+         }
         ]
        }
       },
@@ -90,6 +205,13 @@
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39057%2Fdune-parte-tres%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
          }
+        ],
+        "2026-12-19": [
+         {
+          "hora": "17:00",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39074%2Fdune-parte-tres%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
+         }
         ]
        }
       },
@@ -101,6 +223,13 @@
           "hora": "21:15",
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39017%2Fdune-parte-tres%3Fmode%3Dwidget%26change%3D0"
+         }
+        ],
+        "2026-12-19": [
+         {
+          "hora": "21:15",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39018%2Fdune-parte-tres%3Fmode%3Dwidget%26change%3D0"
          }
         ]
        }
@@ -233,6 +362,48 @@
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F36494%2Fvengadores-doomsday%3Fmode%3Dwidget%26change%3D0"
          }
+        ],
+        "2026-12-19": [
+         {
+          "hora": "16:15",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F36456%2Fvengadores-doomsday%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "17:15",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F36454%2Fvengadores-doomsday%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "18:30",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F36455%2Fvengadores-doomsday%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "19:30",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F36452%2Fvengadores-doomsday%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "20:30",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F36450%2Fvengadores-doomsday%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "21:05",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39063%2Fvengadores-doomsday%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "21:45",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F36451%2Fvengadores-doomsday%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "22:45",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F36495%2Fvengadores-doomsday%3Fmode%3Dwidget%26change%3D0"
+         }
         ]
        }
       },
@@ -276,6 +447,33 @@
           "hora": "22:00",
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38725%2Fvengadores-doomsday%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
+         }
+        ],
+        "2026-12-19": [
+         {
+          "hora": "16:45",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39073%2Fvengadores-doomsday%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
+         },
+         {
+          "hora": "18:00",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39064%2Fvengadores-doomsday%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
+         },
+         {
+          "hora": "19:00",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39070%2Fvengadores-doomsday%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
+         },
+         {
+          "hora": "20:00",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F36453%2Fvengadores-doomsday%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
+         },
+         {
+          "hora": "22:00",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38730%2Fvengadores-doomsday%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
          }
         ]
        }
@@ -325,6 +523,23 @@
           "hora": "22:15",
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39062%2Fvengadores-doomsday%3Fmode%3Dwidget%26change%3D0"
+         }
+        ],
+        "2026-12-19": [
+         {
+          "hora": "16:00",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38728%2Fvengadores-doomsday%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "18:50",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38729%2Fvengadores-doomsday%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "22:15",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39069%2Fvengadores-doomsday%3Fmode%3Dwidget%26change%3D0"
          }
         ]
        }
@@ -376,13 +591,6 @@
       {
        "nombre": "Charlie, el superperro (Digital)",
        "dias": {
-        "2026-12-16": [
-         {
-          "hora": "18:10",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38912%2Fcharlie-el-superperro%3Fmode%3Dwidget%26change%3D0"
-         }
-        ],
         "2026-12-17": [
          {
           "hora": "17:00",
@@ -396,136 +604,12 @@
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39031%2Fcharlie-el-superperro%3Fmode%3Dwidget%26change%3D0"
          }
-        ]
-       }
-      }
-     ]
-    },
-    {
-     "generos": [
-      "Comedia",
-      "Romance"
-     ],
-     "fa": "613750",
-     "titulo": "Dos + Dos",
-     "anio": 2026,
-     "pais": "España",
-     "director": "Gracia Querejeta",
-     "reparto": "Diego Martín, Natalia Verbeke, Marta Hazas",
-     "poster": "https://pics.filmaffinity.com/dos_dos-493842841-mmed.jpg",
-     "sinopsis": "Adrián y Julieta son un matrimonio modélico… en apariencia. Él, cirujano plástico de prestigio y de ego inflamable; ella, presentadora del tiempo que lleva años prediciendo tormentas emocionales en casa. Después de diecisiete años juntos, sus conversaciones…",
-     "duracion": 85,
-     "faCrit": [
-      1,
-      3,
-      0
-     ],
-     "versiones": [
-      {
-       "nombre": "Dos + Dos (Digital)",
-       "dias": {
-        "2026-12-16": [
-         {
-          "hora": "17:45",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38900%2F2-2%3Fmode%3Dwidget%26change%3D0"
-         },
-         {
-          "hora": "21:00",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38920%2F2-2%3Fmode%3Dwidget%26change%3D0"
-         }
-        ]
-       }
-      }
-     ]
-    },
-    {
-     "generos": [
-      "Comedia",
-      "Romance"
-     ],
-     "fa": "676444",
-     "titulo": "The Holiday (Vacaciones)",
-     "anio": 2006,
-     "pais": "Estados Unidos",
-     "director": "Nancy Meyers",
-     "reparto": "Cameron Diaz, Kate Winslet, Jude Law",
-     "poster": "https://pics.filmaffinity.com/the_holiday-810135804-mmed.jpg",
-     "sinopsis": "Amanda Woods (Cameron Diaz), una chica americana que posee una próspera agencia de publicidad especializada en trailers de películas, vive en el sur de California y acaba de romper con su novio (Edward Burns). Por su parte, Iris Simpkins (Kate Winslet),…",
-     "duracion": 138,
-     "faNota": [
-      6.0,
-      38435
-     ],
-     "faCrit": [
-      3,
-      1,
-      3
-     ],
-     "versiones": [
-      {
-       "nombre": "The Holiday (Vacaciones) (Digital)",
-       "dias": {
-        "2026-12-16": [
-         {
-          "hora": "17:15",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38919%2Fthe-holiday-vacaciones-20-aniversario%3Fmode%3Dwidget%26change%3D0"
-         }
-        ]
-       }
-      }
-     ]
-    },
-    {
-     "generos": [
-      "Comedia"
-     ],
-     "fa": "201639",
-     "titulo": "Desposados",
-     "anio": 2026,
-     "pais": "España",
-     "director": "Vicente Villanueva",
-     "reparto": "Pablo Chiapella, Patricia Conde, Salva Reina",
-     "poster": "https://pics.filmaffinity.com/desposados-570159762-mmed.jpg",
-     "sinopsis": "La historia de cuatro matrimonios en diferentes etapas de su relación. Cuando la Iglesia descubre que un impostor ha estado suplantando al sacerdote de una parroquia durante nueve años, los enlaces celebrados por él quedan anulados. Las parejas afectadas…",
-     "duracion": 83,
-     "faNota": [
-      3.9,
-      113
-     ],
-     "faCrit": [
-      0,
-      0,
-      1
-     ],
-     "versiones": [
-      {
-       "nombre": "Desposados (Digital)",
-       "dias": {
-        "2026-12-16": [
-         {
-          "hora": "18:10",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38902%2Fdesposados%3Fmode%3Dwidget%26change%3D0"
-         },
-         {
-          "hora": "20:20",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38903%2Fdesposados%3Fmode%3Dwidget%26change%3D0"
-         },
-         {
-          "hora": "22:30",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38918%2Fdesposados%3Fmode%3Dwidget%26change%3D0"
-         }
         ],
-        "2026-12-17": [
+        "2026-12-19": [
          {
-          "hora": "22:45",
+          "hora": "16:30",
           "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38971%2Fdesposados%3Fmode%3Dwidget%26change%3D0"
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39065%2Fcharlie-el-superperro%3Fmode%3Dwidget%26change%3D0"
          }
         ]
        }
@@ -566,18 +650,6 @@
       {
        "nombre": "Club Kid (Digital)",
        "dias": {
-        "2026-12-16": [
-         {
-          "hora": "19:45",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38905%2Fclub-kid%3Fmode%3Dwidget%26change%3D0"
-         },
-         {
-          "hora": "22:20",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38906%2Fclub-kid%3Fmode%3Dwidget%26change%3D0"
-         }
-        ],
         "2026-12-17": [
          {
           "hora": "20:20",
@@ -591,84 +663,35 @@
     },
     {
      "generos": [
-      "Comedia",
-      "Romance"
-     ],
-     "fa": "774585",
-     "titulo": "Burundanga",
-     "anio": 2026,
-     "pais": "España",
-     "director": "José Corbacho",
-     "reparto": "Adriana Torrebejano, Marcel Borrás, Carol Rovira",
-     "poster": "https://pics.filmaffinity.com/burundanga-747626032-mmed.jpg",
-     "sinopsis": "Berta descubre que está embarazada y no sabe qué hacer, porque duda del amor de su pareja, Manel. Aconsejada por su amiga Sílvia, decide administrarle burundanga, la llamada droga de la verdad. Pero cuando empieza a hacer efecto, Manel confiesa algo mucho más…",
-     "duracion": 88,
-     "faNota": [
-      3.1,
-      130
-     ],
-     "faCrit": [
-      2,
-      1,
-      0
-     ],
-     "versiones": [
-      {
-       "nombre": "Burundanga (Digital)",
-       "dias": {
-        "2026-12-16": [
-         {
-          "hora": "20:15",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38914%2Fburundanga%3Fmode%3Dwidget%26change%3D0"
-         },
-         {
-          "hora": "22:15",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38915%2Fburundanga%3Fmode%3Dwidget%26change%3D0"
-         }
-        ]
-       }
-      }
-     ]
-    },
-    {
-     "generos": [
-      "Thriller",
       "Comedia"
      ],
-     "fa": "808270",
-     "titulo": "Noche de paz 2",
+     "fa": "201639",
+     "titulo": "Desposados",
      "anio": 2026,
-     "pais": "Estados Unidos",
-     "director": "Tommy Wirkola",
-     "reparto": "David Harbour, Kristen Bell, Daniela Melchior",
-     "poster": "https://pics.filmaffinity.com/violent_night_2-783079018-mmed.jpg",
-     "sinopsis": "Continuación de 'Noche de paz' (2022). El no tan simpático Papá Noel vuelve a enfundarse su traje para medirse con un despiadado gánster que se dedica a aterrorizar a las tiendas del centro comercial Silver Bell. Pero Santa Claus olvida el verdadero…",
-     "duracion": 110,
+     "pais": "España",
+     "director": "Vicente Villanueva",
+     "reparto": "Pablo Chiapella, Patricia Conde, Salva Reina",
+     "poster": "https://pics.filmaffinity.com/desposados-570159762-mmed.jpg",
+     "sinopsis": "La historia de cuatro matrimonios en diferentes etapas de su relación. Cuando la Iglesia descubre que un impostor ha estado suplantando al sacerdote de una parroquia durante nueve años, los enlaces celebrados por él quedan anulados. Las parejas afectadas…",
+     "duracion": 83,
      "faNota": [
-      5.4,
-      170
+      3.9,
+      113
      ],
      "faCrit": [
-      3,
-      3,
+      0,
+      0,
       1
      ],
      "versiones": [
       {
-       "nombre": "Noche de paz 2 (Digital)",
+       "nombre": "Desposados (Digital)",
        "dias": {
-        "2026-12-16": [
+        "2026-12-17": [
          {
-          "hora": "20:00",
+          "hora": "22:45",
           "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38917%2Fnoche-de-paz-2%3Fmode%3Dwidget%26change%3D0"
-         },
-         {
-          "hora": "22:30",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38916%2Fnoche-de-paz-2%3Fmode%3Dwidget%26change%3D0"
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38971%2Fdesposados%3Fmode%3Dwidget%26change%3D0"
          }
         ]
        }
@@ -708,13 +731,6 @@
       {
        "nombre": "Fatherland (Digital)",
        "dias": {
-        "2026-12-16": [
-         {
-          "hora": "18:15",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38904%2Ffatherland%3Fmode%3Dwidget%26change%3D0"
-         }
-        ],
         "2026-12-17": [
          {
           "hora": "20:00",
@@ -754,23 +770,6 @@
       {
        "nombre": "Hechizo: Bienvenidos a Hexe (Digital)",
        "dias": {
-        "2026-12-16": [
-         {
-          "hora": "18:00",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38927%2Fhechizo-bienvenidos-a-hexe%3Fmode%3Dwidget%26change%3D0"
-         },
-         {
-          "hora": "18:30",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38926%2Fhechizo-bienvenidos-a-hexe%3Fmode%3Dwidget%26change%3D0"
-         },
-         {
-          "hora": "21:00",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38925%2Fhechizo-bienvenidos-a-hexe%3Fmode%3Dwidget%26change%3D0"
-         }
-        ],
         "2026-12-17": [
          {
           "hora": "17:45",
@@ -798,6 +797,23 @@
           "hora": "19:45",
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39056%2Fhechizo-bienvenidos-a-hexe%3Fmode%3Dwidget%26change%3D0"
+         }
+        ],
+        "2026-12-19": [
+         {
+          "hora": "16:15",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39067%2Fhechizo-bienvenidos-a-hexe%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "17:00",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39077%2Fhechizo-bienvenidos-a-hexe%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "19:45",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39075%2Fhechizo-bienvenidos-a-hexe%3Fmode%3Dwidget%26change%3D0"
          }
         ]
        }
@@ -830,23 +846,6 @@
       {
        "nombre": "Ahora los suegros son ellos (Digital)",
        "dias": {
-        "2026-12-16": [
-         {
-          "hora": "17:30",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38907%2Fahora-los-suegros-son-ellos%3Fmode%3Dwidget%26change%3D0"
-         },
-         {
-          "hora": "19:45",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38909%2Fahora-los-suegros-son-ellos%3Fmode%3Dwidget%26change%3D0"
-         },
-         {
-          "hora": "22:00",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38908%2Fahora-los-suegros-son-ellos%3Fmode%3Dwidget%26change%3D0"
-         }
-        ],
         "2026-12-17": [
          {
           "hora": "16:10",
@@ -859,6 +858,13 @@
           "hora": "16:15",
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39023%2Fahora-los-suegros-son-ellos%3Fmode%3Dwidget%26change%3D0"
+         }
+        ],
+        "2026-12-19": [
+         {
+          "hora": "16:15",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39068%2Fahora-los-suegros-son-ellos%3Fmode%3Dwidget%26change%3D0"
          }
         ]
        }
@@ -892,28 +898,6 @@
       {
        "nombre": "Los juegos del hambre: Amanecer en la cosecha (Digital)",
        "dias": {
-        "2026-12-16": [
-         {
-          "hora": "17:30",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38922%2Flos-juegos-del-hambre-amanecer-en-la-cosecha%3Fmode%3Dwidget%26change%3D0"
-         },
-         {
-          "hora": "18:30",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38923%2Flos-juegos-del-hambre-amanecer-en-la-cosecha%3Fmode%3Dwidget%26change%3D0"
-         },
-         {
-          "hora": "20:45",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38921%2Flos-juegos-del-hambre-amanecer-en-la-cosecha%3Fmode%3Dwidget%26change%3D0"
-         },
-         {
-          "hora": "21:30",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38924%2Flos-juegos-del-hambre-amanecer-en-la-cosecha%3Fmode%3Dwidget%26change%3D0"
-         }
-        ],
         "2026-12-17": [
          {
           "hora": "18:35",
@@ -932,47 +916,12 @@
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39042%2Flos-juegos-del-hambre-amanecer-en-la-cosecha%3Fmode%3Dwidget%26change%3D0"
          }
-        ]
-       }
-      }
-     ]
-    },
-    {
-     "generos": [
-      "Drama"
-     ],
-     "fa": "247502",
-     "titulo": "El director",
-     "anio": 2026,
-     "pais": "España",
-     "director": "Dani de la Orden",
-     "reparto": "David Verdaguer, Alberto San Juan, Joan Carreras",
-     "poster": "https://pics.filmaffinity.com/el_director-562682472-mmed.jpg",
-     "sinopsis": "Tras más de dos décadas cubriendo guerras y conflictos, el corresponsal David Jiménez es nombrado director de uno de los principales diarios del país. Su defensa de un periodismo riguroso choca desde el principio con los intereses ocultos del diario,…",
-     "duracion": 115,
-     "faNota": [
-      6.8,
-      1943
-     ],
-     "faCrit": [
-      4,
-      4,
-      0
-     ],
-     "premios": [
-      "2026: Premios Goya (España): 3 nominaciones",
-      "2026: Festival de Sevilla: Mejor guión. 2 nominaciones",
-      "2026: Premios Gaudí  (Academia del Cine Catalán): 8 nominaciones"
-     ],
-     "versiones": [
-      {
-       "nombre": "El director (Digital)",
-       "dias": {
-        "2026-12-16": [
+        ],
+        "2026-12-19": [
          {
-          "hora": "19:30",
+          "hora": "18:30",
           "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38928%2Fel-director%3Fmode%3Dwidget%26change%3D0"
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39078%2Flos-juegos-del-hambre-amanecer-en-la-cosecha%3Fmode%3Dwidget%26change%3D0"
          }
         ]
        }
@@ -1007,6 +956,13 @@
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39196%2Fratones-al-ataque-operacion-navidad%3Fmode%3Dwidget%26change%3D0"
          }
+        ],
+        "2026-12-19": [
+         {
+          "hora": "16:15",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39197%2Fratones-al-ataque-operacion-navidad%3Fmode%3Dwidget%26change%3D0"
+         }
         ]
        }
       }
@@ -1040,66 +996,11 @@
       {
        "nombre": "Scrooge y los fantasmas de la Navidad (Digital)",
        "dias": {
-        "2026-12-16": [
-         {
-          "hora": "17:00",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38910%2Fscrooge-y-los-fantasmas-de-la-navidad%3Fmode%3Dwidget%26change%3D0"
-         },
-         {
-          "hora": "22:00",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38929%2Fscrooge-y-los-fantasmas-de-la-navidad%3Fmode%3Dwidget%26change%3D0"
-         }
-        ],
         "2026-12-17": [
          {
           "hora": "16:10",
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38988%2Fscrooge-y-los-fantasmas-de-la-navidad%3Fmode%3Dwidget%26change%3D0"
-         }
-        ]
-       }
-      }
-     ]
-    },
-    {
-     "generos": [
-      "Drama"
-     ],
-     "fa": "999787",
-     "titulo": "Ruega por nosotras",
-     "anio": 2026,
-     "pais": "España",
-     "director": "Daniel Monzón",
-     "reparto": "Zoe Bonafonte, Manuela Calle, Adelfa Calvo",
-     "poster": "https://pics.filmaffinity.com/ruega_por_nosotras-406628296-mmed.jpg",
-     "sinopsis": "Año 1974. Ana tiene 19 años, vive en Barcelona y es -a ojos de su acomodada familia- una chica rebelde. Tras una fuga nocturna, su padre decide ponerla en manos del Patronato de Protección a la Mujer, institución especializada en “chicas descarriadas”.…",
-     "duracion": 136,
-     "faNota": [
-      6.9,
-      2409
-     ],
-     "faCrit": [
-      5,
-      1,
-      1
-     ],
-     "premios": [
-      "2026: Premios Goya (España): 3 nominaciones",
-      "2026: Premios Gaudí  (Academia del Cine Catalán): 6 nominaciones",
-      "2026: Premios Feroz: Nominada a Mejor actriz de reparto.",
-      "2027: Premios Carmen: 2 nominaciones"
-     ],
-     "versiones": [
-      {
-       "nombre": "Ruega por nosotras (Digital)",
-       "dias": {
-        "2026-12-16": [
-         {
-          "hora": "18:00",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38901%2Fruega-por-nosotras%3Fmode%3Dwidget%26change%3D0"
          }
         ]
        }
@@ -1140,13 +1041,6 @@
       {
        "nombre": "La bola negra (Digital)",
        "dias": {
-        "2026-12-16": [
-         {
-          "hora": "17:15",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38930%2Fla-bola-negra%3Fmode%3Dwidget%26change%3D0"
-         }
-        ],
         "2026-12-17": [
          {
           "hora": "17:10",
@@ -1160,50 +1054,12 @@
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39030%2Fla-bola-negra%3Fmode%3Dwidget%26change%3D0"
          }
-        ]
-       }
-      }
-     ]
-    },
-    {
-     "generos": [
-      "Aventura",
-      "Fantasía"
-     ],
-     "fa": "546833",
-     "titulo": "La odisea",
-     "anio": 2026,
-     "pais": "Reino Unido",
-     "director": "Christopher Nolan",
-     "reparto": "Matt Damon, Tom Holland, Anne Hathaway",
-     "poster": "https://pics.filmaffinity.com/the_odyssey-225588139-mmed.jpg",
-     "sinopsis": "Tras la guerra de Troya, el legendario Odiseo emprende el largo y peligroso regreso a su hogar en Ítaca, donde su esposa Penélope y su hijo Telémaco lo esperan desde hace mucho tiempo mientras resguardan el reino de los numerosos pretendientes que acechan el…",
-     "duracion": 172,
-     "faNota": [
-      7.5,
-      33826
-     ],
-     "faCrit": [
-      5,
-      2,
-      0
-     ],
-     "premios": [
-      "2026: Premios Globos de Oro: 9 nominaciones",
-      "2026: Asociación de Críticos Norteamericanos (NBR): Mejor fotografía. 2 nominaciones",
-      "2026: Asociación de Críticos de Los Ángeles (LAFCA): Nominada a Mejor interpretación de reparto.",
-      "2026: Critics Choice Awards: 19 nominaciones",
-      "2026: American Film Institute (AFI): Nominada a Top 10 - Mejores películas del año (por orden alfabético)."
-     ],
-     "versiones": [
-      {
-       "nombre": "La odisea (Digital)",
-       "dias": {
-        "2026-12-16": [
+        ],
+        "2026-12-19": [
          {
-          "hora": "20:45",
+          "hora": "21:30",
           "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38911%2Fla-odisea%3Fmode%3Dwidget%26change%3D0"
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39066%2Fla-bola-negra%3Fmode%3Dwidget%26change%3D0"
          }
         ]
        }
@@ -1377,6 +1233,23 @@
           "sala": "Sala 5",
           "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=62963&peli=10773&sala=5"
          }
+        ],
+        "2026-12-19": [
+         {
+          "hora": "16:00",
+          "sala": "Sala 5",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=62965&peli=10773&sala=5"
+         },
+         {
+          "hora": "19:00",
+          "sala": "Sala 5",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=62966&peli=10773&sala=5"
+         },
+         {
+          "hora": "22:00",
+          "sala": "Sala 5",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=62967&peli=10773&sala=5"
+         }
         ]
        }
       },
@@ -1394,6 +1267,18 @@
           "sala": "Sala 6",
           "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64838&peli=10775&sala=6"
          }
+        ],
+        "2026-12-19": [
+         {
+          "hora": "20:15",
+          "sala": "Sala 3",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=62983&peli=10775&sala=3"
+         },
+         {
+          "hora": "22:30",
+          "sala": "Sala 6",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64842&peli=10775&sala=6"
+         }
         ]
        }
       },
@@ -1410,6 +1295,18 @@
           "hora": "23:20",
           "sala": "Sala 3",
           "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=62992&peli=10770&sala=3"
+         }
+        ],
+        "2026-12-19": [
+         {
+          "hora": "17:00",
+          "sala": "Sala 3",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=62982&peli=10770&sala=3"
+         },
+         {
+          "hora": "23:20",
+          "sala": "Sala 3",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=62993&peli=10770&sala=3"
          }
         ]
        }
@@ -1502,6 +1399,33 @@
           "sala": "Sala 1",
           "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=62707&peli=10916&sala=1"
          }
+        ],
+        "2026-12-19": [
+         {
+          "hora": "16:00",
+          "sala": "Sala 4",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=62677&peli=10916&sala=4"
+         },
+         {
+          "hora": "19:15",
+          "sala": "Sala 4",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=62678&peli=10916&sala=4"
+         },
+         {
+          "hora": "20:00",
+          "sala": "Sala 1",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=62697&peli=10916&sala=1"
+         },
+         {
+          "hora": "22:30",
+          "sala": "Sala 4",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=62679&peli=10916&sala=4"
+         },
+         {
+          "hora": "23:15",
+          "sala": "Sala 1",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=62709&peli=10916&sala=1"
+         }
         ]
        }
       },
@@ -1525,6 +1449,11 @@
           "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=62663&peli=10901&sala=7"
          },
          {
+          "hora": "18:30",
+          "sala": "Sala 6",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64930&peli=10901&sala=6"
+         },
+         {
           "hora": "20:30",
           "sala": "Sala 3",
           "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64591&peli=10901&sala=3"
@@ -1533,6 +1462,11 @@
           "hora": "21:15",
           "sala": "Sala 7",
           "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64730&peli=10901&sala=7"
+         },
+         {
+          "hora": "21:30",
+          "sala": "Sala 6",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64931&peli=10901&sala=6"
          }
         ],
         "2026-12-18": [
@@ -1550,6 +1484,23 @@
           "hora": "20:45",
           "sala": "Sala 8",
           "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64875&peli=10901&sala=8"
+         }
+        ],
+        "2026-12-19": [
+         {
+          "hora": "17:45",
+          "sala": "Sala 8",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64877&peli=10901&sala=8"
+         },
+         {
+          "hora": "18:15",
+          "sala": "Sala 7",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=62665&peli=10901&sala=7"
+         },
+         {
+          "hora": "20:45",
+          "sala": "Sala 8",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64878&peli=10901&sala=8"
          }
         ]
        }
@@ -1570,6 +1521,13 @@
           "sala": "Sala 7",
           "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64861&peli=10904&sala=7"
          }
+        ],
+        "2026-12-19": [
+         {
+          "hora": "21:15",
+          "sala": "Sala 7",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64863&peli=10904&sala=7"
+         }
         ]
        }
       },
@@ -1588,6 +1546,13 @@
           "hora": "16:45",
           "sala": "Sala 1",
           "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=62694&peli=10918&sala=1"
+         }
+        ],
+        "2026-12-19": [
+         {
+          "hora": "16:45",
+          "sala": "Sala 1",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=62696&peli=10918&sala=1"
          }
         ]
        }
@@ -1622,23 +1587,6 @@
       {
        "nombre": "Charlie el superperro",
        "dias": {
-        "2026-12-16": [
-         {
-          "hora": "16:15",
-          "sala": "Sala 3",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64666&peli=11288&sala=3"
-         },
-         {
-          "hora": "18:10",
-          "sala": "Sala 3",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64667&peli=11288&sala=3"
-         },
-         {
-          "hora": "20:00",
-          "sala": "Sala 3",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64668&peli=11288&sala=3"
-         }
-        ],
         "2026-12-18": [
          {
           "hora": "16:00",
@@ -1649,6 +1597,18 @@
           "hora": "17:45",
           "sala": "Sala 9",
           "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64893&peli=11288&sala=9"
+         }
+        ],
+        "2026-12-19": [
+         {
+          "hora": "16:00",
+          "sala": "Sala 9",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64896&peli=11288&sala=9"
+         },
+         {
+          "hora": "17:45",
+          "sala": "Sala 9",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64897&peli=11288&sala=9"
          }
         ]
        }
@@ -1682,73 +1642,11 @@
       {
        "nombre": "Gurú",
        "dias": {
-        "2026-12-16": [
-         {
-          "hora": "17:00",
-          "sala": "Sala 7",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64724&peli=11297&sala=7"
-         },
-         {
-          "hora": "20:10",
-          "sala": "Sala 9",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64782&peli=11297&sala=9"
-         },
-         {
-          "hora": "22:30",
-          "sala": "Sala 9",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64783&peli=11297&sala=9"
-         }
-        ],
         "2026-12-17": [
          {
           "hora": "22:30",
           "sala": "Sala 9",
           "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64787&peli=11297&sala=9"
-         }
-        ]
-       }
-      }
-     ]
-    },
-    {
-     "generos": [
-      "Comedia",
-      "Romance"
-     ],
-     "fa": "676444",
-     "titulo": "The Holiday (Vacaciones)",
-     "anio": 2006,
-     "pais": "Estados Unidos",
-     "director": "Nancy Meyers",
-     "reparto": "Cameron Diaz, Kate Winslet, Jude Law",
-     "poster": "https://pics.filmaffinity.com/the_holiday-810135804-mmed.jpg",
-     "sinopsis": "Amanda Woods (Cameron Diaz), una chica americana que posee una próspera agencia de publicidad especializada en trailers de películas, vive en el sur de California y acaba de romper con su novio (Edward Burns). Por su parte, Iris Simpkins (Kate Winslet),…",
-     "duracion": 138,
-     "faNota": [
-      6.0,
-      38435
-     ],
-     "faCrit": [
-      3,
-      1,
-      3
-     ],
-     "versiones": [
-      {
-       "nombre": "The holiday",
-       "dias": {
-        "2026-12-16": [
-         {
-          "hora": "20:45",
-          "sala": "Sala 6",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64809&peli=11301&sala=6"
-         }
-        ],
-        "2026-12-17": [
-         {
-          "hora": "20:45",
-          "sala": "Sala 6",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64810&peli=11301&sala=6"
          }
         ]
        }
@@ -1781,23 +1679,6 @@
       {
        "nombre": "Desposados",
        "dias": {
-        "2026-12-16": [
-         {
-          "hora": "16:30",
-          "sala": "Sala 2",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64636&peli=11193&sala=2"
-         },
-         {
-          "hora": "18:15",
-          "sala": "Sala 2",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64637&peli=11193&sala=2"
-         },
-         {
-          "hora": "22:40",
-          "sala": "Sala 8",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64754&peli=11193&sala=8"
-         }
-        ],
         "2026-12-17": [
          {
           "hora": "16:30",
@@ -1815,6 +1696,13 @@
           "hora": "16:00",
           "sala": "Sala 8",
           "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64873&peli=11193&sala=8"
+         }
+        ],
+        "2026-12-19": [
+         {
+          "hora": "16:00",
+          "sala": "Sala 8",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64876&peli=11193&sala=8"
          }
         ]
        }
@@ -1855,13 +1743,6 @@
       {
        "nombre": "CLUB KID",
        "dias": {
-        "2026-12-16": [
-         {
-          "hora": "17:45",
-          "sala": "Sala 9",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64781&peli=11255&sala=9"
-         }
-        ],
         "2026-12-17": [
          {
           "hora": "17:45",
@@ -1874,6 +1755,13 @@
           "hora": "16:00",
           "sala": "Sala 7",
           "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64860&peli=11255&sala=7"
+         }
+        ],
+        "2026-12-19": [
+         {
+          "hora": "16:00",
+          "sala": "Sala 7",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64862&peli=11255&sala=7"
          }
         ]
        }
@@ -1907,99 +1795,11 @@
       {
        "nombre": "Noche de paz 2",
        "dias": {
-        "2026-12-16": [
-         {
-          "hora": "16:20",
-          "sala": "Sala 6",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64797&peli=11012&sala=6"
-         }
-        ],
         "2026-12-17": [
          {
           "hora": "16:20",
           "sala": "Sala 6",
           "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64799&peli=11012&sala=6"
-         }
-        ]
-       }
-      }
-     ]
-    },
-    {
-     "generos": [
-      "Fantasía",
-      "Acción",
-      "Ciencia ficción"
-     ],
-     "fa": "437038",
-     "titulo": "Spider-Man: Brand New Day",
-     "anio": 2026,
-     "pais": "Estados Unidos",
-     "director": "Destin Daniel Cretton",
-     "reparto": "Tom Holland, Zendaya, Sadie Sink",
-     "poster": "https://pics.filmaffinity.com/spider_man_brand_new_day-237020817-mmed.jpg",
-     "sinopsis": "Han pasado cuatro años desde los acontecimientos de No Way Home, y Peter Parker ahora es un adulto que vive completamente solo, ha desaparecido voluntariamente de las vidas y recuerdos de quienes ama. Combatiendo el crimen en una Nueva York que ya no conoce…",
-     "duracion": 145,
-     "faNota": [
-      7.0,
-      17011
-     ],
-     "faCrit": [
-      1,
-      6,
-      0
-     ],
-     "premios": [
-      "2026: Premios Globos de Oro: Nominada a Logro en taquilla.",
-      "2026: Critics Choice Awards: Nominada a Mejores dobles de acción."
-     ],
-     "versiones": [
-      {
-       "nombre": "Spider-man: Brand New Day",
-       "dias": {
-        "2026-12-16": [
-         {
-          "hora": "21:50",
-          "sala": "Sala 3",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64669&peli=11238&sala=3"
-         }
-        ]
-       }
-      }
-     ]
-    },
-    {
-     "generos": [
-      "Comedia",
-      "Romance"
-     ],
-     "fa": "774585",
-     "titulo": "Burundanga",
-     "anio": 2026,
-     "pais": "España",
-     "director": "José Corbacho",
-     "reparto": "Adriana Torrebejano, Marcel Borrás, Carol Rovira",
-     "poster": "https://pics.filmaffinity.com/burundanga-747626032-mmed.jpg",
-     "sinopsis": "Berta descubre que está embarazada y no sabe qué hacer, porque duda del amor de su pareja, Manel. Aconsejada por su amiga Sílvia, decide administrarle burundanga, la llamada droga de la verdad. Pero cuando empieza a hacer efecto, Manel confiesa algo mucho más…",
-     "duracion": 88,
-     "faNota": [
-      3.1,
-      130
-     ],
-     "faCrit": [
-      2,
-      1,
-      0
-     ],
-     "versiones": [
-      {
-       "nombre": "Burundanga",
-       "dias": {
-        "2026-12-16": [
-         {
-          "hora": "16:30",
-          "sala": "Sala 8",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64751&peli=11009&sala=8"
          }
         ]
        }
@@ -2034,20 +1834,6 @@
       {
        "nombre": "Hechizo: Bienvenidos a Hexe",
        "dias": {
-        "2026-12-16": [
-         {
-          "hora": "18:30",
-          "sala": "Sala 6",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64798&peli=10899&sala=6"
-         }
-        ],
-        "2026-12-17": [
-         {
-          "hora": "18:30",
-          "sala": "Sala 6",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64800&peli=10899&sala=6"
-         }
-        ],
         "2026-12-18": [
          {
           "hora": "16:00",
@@ -2059,22 +1845,17 @@
           "sala": "Sala 6",
           "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64836&peli=10899&sala=6"
          }
-        ]
-       }
-      },
-      {
-       "nombre": "Hechizo: Bienvenidos a Hexe (ATMOS)",
-       "dias": {
-        "2026-12-16": [
+        ],
+        "2026-12-19": [
          {
           "hora": "16:00",
-          "sala": "Sala 4",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64683&peli=11172&sala=4"
+          "sala": "Sala 6",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64839&peli=10899&sala=6"
          },
          {
-          "hora": "17:00",
-          "sala": "Sala 5",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64701&peli=11172&sala=5"
+          "hora": "18:10",
+          "sala": "Sala 6",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64840&peli=10899&sala=6"
          }
         ]
        }
@@ -2107,18 +1888,6 @@
       {
        "nombre": "Ahora los suegros son ellos",
        "dias": {
-        "2026-12-16": [
-         {
-          "hora": "18:15",
-          "sala": "Sala 8",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64752&peli=11142&sala=8"
-         },
-         {
-          "hora": "20:30",
-          "sala": "Sala 8",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64753&peli=11142&sala=8"
-         }
-        ],
         "2026-12-17": [
          {
           "hora": "20:10",
@@ -2131,6 +1900,13 @@
           "hora": "20:20",
           "sala": "Sala 6",
           "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64837&peli=11142&sala=6"
+         }
+        ],
+        "2026-12-19": [
+         {
+          "hora": "20:20",
+          "sala": "Sala 6",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64841&peli=11142&sala=6"
          }
         ]
        }
@@ -2175,37 +1951,29 @@
           "sala": "Sala 9",
           "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64895&peli=10873&sala=9"
          }
+        ],
+        "2026-12-19": [
+         {
+          "hora": "19:30",
+          "sala": "Sala 9",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64898&peli=10873&sala=9"
+         },
+         {
+          "hora": "22:30",
+          "sala": "Sala 9",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64899&peli=10873&sala=9"
+         }
         ]
        }
       },
       {
        "nombre": "Los juegos del hambre: Amanecer en la cosecha (ATMOS)",
        "dias": {
-        "2026-12-16": [
+        "2026-12-20": [
          {
-          "hora": "17:00",
-          "sala": "Sala 1",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64609&peli=11049&sala=1"
-         },
-         {
-          "hora": "18:15",
-          "sala": "Sala 4",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64684&peli=11049&sala=4"
-         },
-         {
-          "hora": "19:15",
+          "hora": "12:00",
           "sala": "Sala 5",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64702&peli=11049&sala=5"
-         },
-         {
-          "hora": "20:00",
-          "sala": "Sala 1",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64610&peli=11049&sala=1"
-         },
-         {
-          "hora": "22:15",
-          "sala": "Sala 5",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64703&peli=11049&sala=5"
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64834&peli=11049&sala=5"
          }
         ]
        }
@@ -2243,13 +2011,6 @@
       {
        "nombre": "El director",
        "dias": {
-        "2026-12-16": [
-         {
-          "hora": "22:15",
-          "sala": "Sala 7",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64726&peli=11209&sala=7"
-         }
-        ],
         "2026-12-17": [
          {
           "hora": "16:00",
@@ -2262,6 +2023,13 @@
           "hora": "22:45",
           "sala": "Sala 2",
           "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64814&peli=11209&sala=2"
+         }
+        ],
+        "2026-12-19": [
+         {
+          "hora": "22:45",
+          "sala": "Sala 2",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64817&peli=11209&sala=2"
          }
         ]
        }
@@ -2290,13 +2058,6 @@
       {
        "nombre": "Ratones al ataque: Operación Navidad",
        "dias": {
-        "2026-12-16": [
-         {
-          "hora": "16:00",
-          "sala": "Sala 9",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64780&peli=11154&sala=9"
-         }
-        ],
         "2026-12-17": [
          {
           "hora": "16:00",
@@ -2340,18 +2101,6 @@
       {
        "nombre": "Ruega por nosotras",
        "dias": {
-        "2026-12-16": [
-         {
-          "hora": "20:00",
-          "sala": "Sala 2",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64638&peli=11120&sala=2"
-         },
-         {
-          "hora": "22:40",
-          "sala": "Sala 2",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64639&peli=11120&sala=2"
-         }
-        ],
         "2026-12-17": [
          {
           "hora": "20:00",
@@ -2369,6 +2118,13 @@
           "hora": "17:00",
           "sala": "Sala 2",
           "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64812&peli=11120&sala=2"
+         }
+        ],
+        "2026-12-19": [
+         {
+          "hora": "17:00",
+          "sala": "Sala 2",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64815&peli=11120&sala=2"
          }
         ]
        }
@@ -2409,30 +2165,18 @@
       {
        "nombre": "La Bola Negra",
        "dias": {
-        "2026-12-16": [
-         {
-          "hora": "19:20",
-          "sala": "Sala 7",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64725&peli=10761&sala=7"
-         }
-        ],
         "2026-12-18": [
          {
           "hora": "19:45",
           "sala": "Sala 2",
           "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64813&peli=10761&sala=2"
          }
-        ]
-       }
-      },
-      {
-       "nombre": "La Bola Negra (ATMOS)",
-       "dias": {
-        "2026-12-16": [
+        ],
+        "2026-12-19": [
          {
-          "hora": "21:15",
-          "sala": "Sala 4",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64685&peli=10840&sala=4"
+          "hora": "19:45",
+          "sala": "Sala 2",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64816&peli=10761&sala=2"
          }
         ]
        }
@@ -2447,6 +2191,136 @@
    "nombre": "Cinesa Parque Principado",
    "ciudad": "Oviedo",
    "peliculas": [
+    {
+     "generos": [
+      "Aventura",
+      "Fantasía"
+     ],
+     "fa": "592449",
+     "titulo": "Jumanji: Mundo abierto",
+     "anio": 2026,
+     "pais": "Estados Unidos",
+     "director": "Jake Kasdan",
+     "reparto": "Dwayne Johnson, Jack Black, Kevin Hart",
+     "poster": "https://pics.filmaffinity.com/jumanji_open_world-888781720-mmed.jpg",
+     "sinopsis": "Continuación de \"Jumanji: Siguiente nivel\" (2019). Nuestros héroes ya han logrado escapar de las peligrosas selvas de Jumanji, pero esta vez Jumanji se libera de su consola y desata el caos en nuestro mundo.",
+     "duracion": 126,
+     "versiones": [
+      {
+       "nombre": "Jumanji: Mundo Abierto",
+       "dias": {
+        "2026-12-25": [
+         {
+          "hora": "17:30",
+          "sala": "Sala 6",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60323"
+         },
+         {
+          "hora": "19:00",
+          "sala": "Sala 2",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60306"
+         },
+         {
+          "hora": "20:20",
+          "sala": "Sala 6",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60324"
+         },
+         {
+          "hora": "22:15",
+          "sala": "Sala 2",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60307"
+         }
+        ],
+        "2026-12-26": [
+         {
+          "hora": "12:00",
+          "sala": "Sala 1 XL",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60331"
+         },
+         {
+          "hora": "15:45",
+          "sala": "Sala 6",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60315"
+         },
+         {
+          "hora": "16:45",
+          "sala": "Sala 2",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60308"
+         },
+         {
+          "hora": "18:35",
+          "sala": "Sala 6",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60316"
+         },
+         {
+          "hora": "19:40",
+          "sala": "Sala 2",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60310"
+         },
+         {
+          "hora": "21:25",
+          "sala": "Sala 6",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60317"
+         },
+         {
+          "hora": "22:30",
+          "sala": "Sala 2",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60312"
+         }
+        ],
+        "2026-12-27": [
+         {
+          "hora": "12:00",
+          "sala": "Sala 1 XL",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60332"
+         },
+         {
+          "hora": "15:45",
+          "sala": "Sala 6",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60336"
+         },
+         {
+          "hora": "16:45",
+          "sala": "Sala 2",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60340"
+         },
+         {
+          "hora": "18:35",
+          "sala": "Sala 6",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60342"
+         },
+         {
+          "hora": "19:40",
+          "sala": "Sala 2",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60348"
+         },
+         {
+          "hora": "21:25",
+          "sala": "Sala 6",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60350"
+         },
+         {
+          "hora": "22:30",
+          "sala": "Sala 2",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60354"
+         }
+        ]
+       }
+      },
+      {
+       "nombre": "Jumanji: Mundo Abierto (VIP Bed)",
+       "dias": {
+        "2026-12-30": [
+         {
+          "hora": "12:00",
+          "sala": "Sala 3",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60387"
+         }
+        ]
+       }
+      }
+     ]
+    },
     {
      "generos": [
       "Ciencia ficción",
@@ -2507,6 +2381,53 @@
           "sala": "Sala 5",
           "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-58126"
          }
+        ],
+        "2026-12-19": [
+         {
+          "hora": "12:10",
+          "sala": "Sala 5",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-58173"
+         },
+         {
+          "hora": "15:20",
+          "sala": "Sala 6",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-58172"
+         },
+         {
+          "hora": "16:20",
+          "sala": "Sala 5",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-58133"
+         },
+         {
+          "hora": "17:40",
+          "sala": "Sala 2",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-58131"
+         },
+         {
+          "hora": "18:40",
+          "sala": "Sala 6",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-58129"
+         },
+         {
+          "hora": "19:40",
+          "sala": "Sala 5",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-58134"
+         },
+         {
+          "hora": "21:00",
+          "sala": "Sala 2",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-58132"
+         },
+         {
+          "hora": "22:00",
+          "sala": "Sala 6",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-58130"
+         },
+         {
+          "hora": "23:00",
+          "sala": "Sala 5",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-58135"
+         }
         ]
        }
       },
@@ -2523,6 +2444,18 @@
           "hora": "20:30",
           "sala": "Sala 10",
           "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-58128"
+         }
+        ],
+        "2026-12-19": [
+         {
+          "hora": "12:25",
+          "sala": "Sala 10",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-58170"
+         },
+         {
+          "hora": "17:10",
+          "sala": "Sala 10",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-58136"
          }
         ]
        }
@@ -2561,35 +2494,6 @@
       4
      ],
      "versiones": [
-      {
-       "nombre": "Vengadores: Doomsday (Infinity Vision)",
-       "dias": {
-        "2026-12-17": [
-         {
-          "hora": "18:00",
-          "sala": "Sala 1 XL",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-57418"
-         },
-         {
-          "hora": "21:45",
-          "sala": "Sala 1 XL",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-57421"
-         }
-        ],
-        "2026-12-18": [
-         {
-          "hora": "18:00",
-          "sala": "Sala 1 XL",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-57431"
-         },
-         {
-          "hora": "21:45",
-          "sala": "Sala 1 XL",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-57436"
-         }
-        ]
-       }
-      },
       {
        "nombre": "Vengadores: Doomsday (Infinity Vision) (VIP Bed)",
        "dias": {
@@ -2645,6 +2549,84 @@
           "hora": "22:45",
           "sala": "Sala 4",
           "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-57437"
+         }
+        ],
+        "2026-12-19": [
+         {
+          "hora": "12:30",
+          "sala": "Sala 3",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60388"
+         },
+         {
+          "hora": "15:15",
+          "sala": "Sala 4",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-57448"
+         },
+         {
+          "hora": "17:00",
+          "sala": "Sala 3",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-57439"
+         },
+         {
+          "hora": "19:00",
+          "sala": "Sala 4",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-57442"
+         },
+         {
+          "hora": "20:45",
+          "sala": "Sala 3",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-57444"
+         },
+         {
+          "hora": "22:45",
+          "sala": "Sala 4",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-57447"
+         }
+        ]
+       }
+      },
+      {
+       "nombre": "Vengadores: Doomsday (Infinity Vision)",
+       "dias": {
+        "2026-12-17": [
+         {
+          "hora": "18:00",
+          "sala": "Sala 1 XL",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-57418"
+         },
+         {
+          "hora": "21:45",
+          "sala": "Sala 1 XL",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-57421"
+         }
+        ],
+        "2026-12-18": [
+         {
+          "hora": "18:00",
+          "sala": "Sala 1 XL",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-57431"
+         },
+         {
+          "hora": "21:45",
+          "sala": "Sala 1 XL",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-57436"
+         }
+        ],
+        "2026-12-19": [
+         {
+          "hora": "12:00",
+          "sala": "Sala 1 XL",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-57449"
+         },
+         {
+          "hora": "18:00",
+          "sala": "Sala 1 XL",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-57441"
+         },
+         {
+          "hora": "21:45",
+          "sala": "Sala 1 XL",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-57446"
          }
         ]
        }
@@ -2750,6 +2732,38 @@
           "sala": "Sala 8",
           "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60391"
          }
+        ],
+        "2026-12-19": [
+         {
+          "hora": "14:25",
+          "sala": "Sala 2",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60417"
+         },
+         {
+          "hora": "16:15",
+          "sala": "Sala 9",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-57438"
+         },
+         {
+          "hora": "19:15",
+          "sala": "Sala 8",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60393"
+         },
+         {
+          "hora": "20:00",
+          "sala": "Sala 9",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-57443"
+         },
+         {
+          "hora": "20:30",
+          "sala": "Sala 10",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60382"
+         },
+         {
+          "hora": "22:30",
+          "sala": "Sala 8",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60394"
+         }
         ]
        }
       },
@@ -2794,6 +2808,23 @@
           "sala": "Sala 7",
           "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-57435"
          }
+        ],
+        "2026-12-19": [
+         {
+          "hora": "12:15",
+          "sala": "Sala 9",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-57450"
+         },
+         {
+          "hora": "17:30",
+          "sala": "Sala 7",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-57440"
+         },
+         {
+          "hora": "21:15",
+          "sala": "Sala 7",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-57445"
+         }
         ]
        }
       },
@@ -2805,13 +2836,6 @@
           "hora": "11:55",
           "sala": "Sala 4",
           "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60412"
-         }
-        ],
-        "2026-12-20": [
-         {
-          "hora": "11:55",
-          "sala": "Sala 4",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60411"
          }
         ]
        }
@@ -2846,99 +2870,23 @@
       {
        "nombre": "Charlie el Superperro",
        "dias": {
-        "2026-12-16": [
-         {
-          "hora": "16:00",
-          "sala": "Sala 5",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60169"
-         },
-         {
-          "hora": "18:05",
-          "sala": "Sala 5",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60175"
-         }
-        ],
         "2026-12-18": [
          {
           "hora": "15:50",
           "sala": "Sala 1 XL",
           "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60400"
          }
-        ]
-       }
-      }
-     ]
-    },
-    {
-     "generos": [
-      "Drama",
-      "Thriller"
-     ],
-     "fa": "293691",
-     "titulo": "Gurú",
-     "anio": 2026,
-     "pais": "Francia",
-     "director": "Yann Gozlan",
-     "reparto": "Pierre Niney, Marion Barbeau, Anthony Bajon",
-     "poster": "https://pics.filmaffinity.com/gourou-619843359-mmed.jpg",
-     "sinopsis": "Matt Vasseur es el hombre del momento, es el exitoso fundador de su empresa de coaching personal, 'Expand'. Atrae a grandes multitudes que esperan cada palabra suya, deseosas de recuperar el control de sus vidas. Con su impresionante trabajo, su novia…",
-     "duracion": 126,
-     "faNota": [
-      5.8,
-      131
-     ],
-     "faCrit": [
-      1,
-      4,
-      1
-     ],
-     "versiones": [
-      {
-       "nombre": "GURÚ",
-       "dias": {
-        "2026-12-16": [
+        ],
+        "2026-12-19": [
          {
-          "hora": "22:15",
-          "sala": "Sala 7",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60192"
-         }
-        ]
-       }
-      }
-     ]
-    },
-    {
-     "generos": [
-      "Comedia",
-      "Romance"
-     ],
-     "fa": "676444",
-     "titulo": "The Holiday (Vacaciones)",
-     "anio": 2006,
-     "pais": "Estados Unidos",
-     "director": "Nancy Meyers",
-     "reparto": "Cameron Diaz, Kate Winslet, Jude Law",
-     "poster": "https://pics.filmaffinity.com/the_holiday-810135804-mmed.jpg",
-     "sinopsis": "Amanda Woods (Cameron Diaz), una chica americana que posee una próspera agencia de publicidad especializada en trailers de películas, vive en el sur de California y acaba de romper con su novio (Edward Burns). Por su parte, Iris Simpkins (Kate Winslet),…",
-     "duracion": 138,
-     "faNota": [
-      6.0,
-      38435
-     ],
-     "faCrit": [
-      3,
-      1,
-      3
-     ],
-     "versiones": [
-      {
-       "nombre": "The Holiday (Vacaciones)(re)",
-       "dias": {
-        "2026-12-16": [
+          "hora": "12:10",
+          "sala": "Sala 2",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60418"
+         },
          {
-          "hora": "20:30",
-          "sala": "Sala 9",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60282"
+          "hora": "15:50",
+          "sala": "Sala 1 XL",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60402"
          }
         ]
        }
@@ -2971,171 +2919,11 @@
       {
        "nombre": "Desposados",
        "dias": {
-        "2026-12-16": [
+        "2026-12-24": [
          {
-          "hora": "16:15",
-          "sala": "Sala 2",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60197"
-         },
-         {
-          "hora": "18:20",
-          "sala": "Sala 2",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60177"
-         },
-         {
-          "hora": "20:25",
-          "sala": "Sala 2",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60185"
-         },
-         {
-          "hora": "22:40",
-          "sala": "Sala 2",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60194"
-         }
-        ]
-       }
-      }
-     ]
-    },
-    {
-     "generos": [
-      "Thriller",
-      "Comedia"
-     ],
-     "fa": "808270",
-     "titulo": "Noche de paz 2",
-     "anio": 2026,
-     "pais": "Estados Unidos",
-     "director": "Tommy Wirkola",
-     "reparto": "David Harbour, Kristen Bell, Daniela Melchior",
-     "poster": "https://pics.filmaffinity.com/violent_night_2-783079018-mmed.jpg",
-     "sinopsis": "Continuación de 'Noche de paz' (2022). El no tan simpático Papá Noel vuelve a enfundarse su traje para medirse con un despiadado gánster que se dedica a aterrorizar a las tiendas del centro comercial Silver Bell. Pero Santa Claus olvida el verdadero…",
-     "duracion": 110,
-     "faNota": [
-      5.4,
-      170
-     ],
-     "faCrit": [
-      3,
-      3,
-      1
-     ],
-     "versiones": [
-      {
-       "nombre": "Noche de paz",
-       "dias": {
-        "2026-12-16": [
-         {
-          "hora": "20:10",
-          "sala": "Sala 5",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60184"
-         }
-        ]
-       }
-      },
-      {
-       "nombre": "Noche de paz  (VIP Bed)",
-       "dias": {
-        "2026-12-16": [
-         {
-          "hora": "22:45",
-          "sala": "Sala 4",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60195"
-         }
-        ]
-       }
-      }
-     ]
-    },
-    {
-     "generos": [
-      "Drama",
-      "Comedia"
-     ],
-     "fa": "525057",
-     "titulo": "Club Kid",
-     "anio": 2026,
-     "pais": "Estados Unidos",
-     "director": "Jordan Firstman",
-     "reparto": "Jordan Firstman, Reggie Absolom, Cara Delevigne",
-     "poster": "https://pics.filmaffinity.com/club_kid-180771256-mmed.jpg",
-     "sinopsis": "La vida de Peter, un promotor de fiestas underground en decadencia, da un giro cuando tiene que hacerse cargo de un hijo de 10 años cuya existencia desconocía.",
-     "duracion": 126,
-     "faNota": [
-      7.4,
-      2082
-     ],
-     "faCrit": [
-      7,
-      0,
-      0
-     ],
-     "premios": [
-      "2026: Premios Globos de Oro: Nominada a Mejor película - Drama.",
-      "2026: Festival de Cannes: Nominada a Un Certain Regard: Mejor película.",
-      "2026: Premios Independent Spirit Awards: 3 nominaciones",
-      "2026: Asociación de Críticos Norteamericanos (NBR): Mejor dirección novel. 2 nominaciones",
-      "2026: Premios Gotham: 2 nominaciones"
-     ],
-     "versiones": [
-      {
-       "nombre": "Club Kid",
-       "dias": {
-        "2026-12-16": [
-         {
-          "hora": "21:25",
+          "hora": "15:50",
           "sala": "Sala 10",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60188"
-         }
-        ]
-       }
-      },
-      {
-       "nombre": "Club Kid (VOSE)",
-       "dias": {
-        "2026-12-16": [
-         {
-          "hora": "16:10",
-          "sala": "Sala 10",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60196"
-         }
-        ]
-       }
-      }
-     ]
-    },
-    {
-     "generos": [
-      "Comedia",
-      "Romance"
-     ],
-     "fa": "774585",
-     "titulo": "Burundanga",
-     "anio": 2026,
-     "pais": "España",
-     "director": "José Corbacho",
-     "reparto": "Adriana Torrebejano, Marcel Borrás, Carol Rovira",
-     "poster": "https://pics.filmaffinity.com/burundanga-747626032-mmed.jpg",
-     "sinopsis": "Berta descubre que está embarazada y no sabe qué hacer, porque duda del amor de su pareja, Manel. Aconsejada por su amiga Sílvia, decide administrarle burundanga, la llamada droga de la verdad. Pero cuando empieza a hacer efecto, Manel confiesa algo mucho más…",
-     "duracion": 88,
-     "faNota": [
-      3.1,
-      130
-     ],
-     "faCrit": [
-      2,
-      1,
-      0
-     ],
-     "versiones": [
-      {
-       "nombre": "Burundanga",
-       "dias": {
-        "2026-12-16": [
-         {
-          "hora": "16:40",
-          "sala": "Sala 7",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60171"
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60461"
          }
         ]
        }
@@ -3170,40 +2958,23 @@
       {
        "nombre": "Hechizo: Bienvenidos a Hexe",
        "dias": {
-        "2026-12-16": [
-         {
-          "hora": "16:45",
-          "sala": "Sala 6",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60172"
-         },
-         {
-          "hora": "19:20",
-          "sala": "Sala 6",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60181"
-         }
-        ],
         "2026-12-18": [
          {
           "hora": "16:10",
           "sala": "Sala 6",
           "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60401"
          }
-        ]
-       }
-      },
-      {
-       "nombre": "Hechizo: Bienvenidos a Hexe (VIP Bed)",
-       "dias": {
-        "2026-12-16": [
+        ],
+        "2026-12-19": [
          {
-          "hora": "15:45",
-          "sala": "Sala 3",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60167"
+          "hora": "12:45",
+          "sala": "Sala 8",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60407"
          },
          {
-          "hora": "18:15",
-          "sala": "Sala 3",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60176"
+          "hora": "16:45",
+          "sala": "Sala 8",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60404"
          }
         ]
        }
@@ -3236,21 +3007,18 @@
       {
        "nombre": "Ahora los suegros son ellos",
        "dias": {
-        "2026-12-16": [
+        "2026-12-20": [
          {
-          "hora": "15:45",
-          "sala": "Sala 9",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60280"
-         },
+          "hora": "22:30",
+          "sala": "Sala 8",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60422"
+         }
+        ],
+        "2026-12-22": [
          {
-          "hora": "19:00",
-          "sala": "Sala 10",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60180"
-         },
-         {
-          "hora": "21:50",
+          "hora": "16:10",
           "sala": "Sala 6",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60189"
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60449"
          }
         ]
        }
@@ -3284,87 +3052,11 @@
       {
        "nombre": "Los juegos del hambre: Amanecer en la cosecha",
        "dias": {
-        "2026-12-16": [
+        "2026-12-19": [
          {
-          "hora": "18:30",
-          "sala": "Sala 1 XL",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60178"
-         },
-         {
-          "hora": "22:00",
-          "sala": "Sala 1 XL",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60190"
-         }
-        ]
-       }
-      },
-      {
-       "nombre": "Los juegos del hambre: Amanecer en la cosecha (VIP Bed)",
-       "dias": {
-        "2026-12-16": [
-         {
-          "hora": "16:15",
-          "sala": "Sala 4",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60170"
-         },
-         {
-          "hora": "19:25",
-          "sala": "Sala 4",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60182"
-         }
-        ]
-       }
-      },
-      {
-       "nombre": "Los juegos del hambre: Amanecer en la cosecha (VIP Bed) (VOSE)",
-       "dias": {
-        "2026-12-16": [
-         {
-          "hora": "20:45",
-          "sala": "Sala 3",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60187"
-         }
-        ]
-       }
-      }
-     ]
-    },
-    {
-     "generos": [
-      "Drama"
-     ],
-     "fa": "247502",
-     "titulo": "El director",
-     "anio": 2026,
-     "pais": "España",
-     "director": "Dani de la Orden",
-     "reparto": "David Verdaguer, Alberto San Juan, Joan Carreras",
-     "poster": "https://pics.filmaffinity.com/el_director-562682472-mmed.jpg",
-     "sinopsis": "Tras más de dos décadas cubriendo guerras y conflictos, el corresponsal David Jiménez es nombrado director de uno de los principales diarios del país. Su defensa de un periodismo riguroso choca desde el principio con los intereses ocultos del diario,…",
-     "duracion": 115,
-     "faNota": [
-      6.8,
-      1943
-     ],
-     "faCrit": [
-      4,
-      4,
-      0
-     ],
-     "premios": [
-      "2026: Premios Goya (España): 3 nominaciones",
-      "2026: Festival de Sevilla: Mejor guión. 2 nominaciones",
-      "2026: Premios Gaudí  (Academia del Cine Catalán): 8 nominaciones"
-     ],
-     "versiones": [
-      {
-       "nombre": "El Director",
-       "dias": {
-        "2026-12-16": [
-         {
-          "hora": "22:30",
-          "sala": "Sala 5",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60193"
+          "hora": "12:00",
+          "sala": "Sala 6",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60419"
          }
         ]
        }
@@ -3399,161 +3091,23 @@
       {
        "nombre": "SCROOGE Y LOS FANTASMAS DE LA NAVIDAD",
        "dias": {
-        "2026-12-16": [
-         {
-          "hora": "15:50",
-          "sala": "Sala 1 XL",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60168"
-         },
-         {
-          "hora": "18:00",
-          "sala": "Sala 9",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60281"
-         }
-        ],
         "2026-12-18": [
          {
           "hora": "16:05",
           "sala": "Sala 8",
           "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60399"
          }
-        ]
-       }
-      }
-     ]
-    },
-    {
-     "generos": [
-      "Drama",
-      "Romance"
-     ],
-     "fa": "161036",
-     "titulo": "La bola negra",
-     "anio": 2026,
-     "pais": "España",
-     "director": "Los Javis",
-     "reparto": "Guitarricadelafuente, Miguel Bernardeau, Carlos González",
-     "poster": "https://pics.filmaffinity.com/la_bola_negra-140630574-mmed.jpg",
-     "sinopsis": "Las vidas interconectadas de tres hombres en tres épocas distintas. Tres existencias íntimamente ligadas por la sexualidad y el deseo, el dolor y la herencia, y por una de las últimas obras, inacabada, de Federico García Lorca.\n\nEn Netflix en Estados Unidos y…",
-     "duracion": 158,
-     "faNota": [
-      7.8,
-      28906
-     ],
-     "faCrit": [
-      7,
-      0,
-      0
-     ],
-     "premios": [
-      "2026: Premios Globos de Oro: 7 nominaciones",
-      "2026: Premios Goya (España): 20 nominaciones",
-      "2026: Festival de Cannes: Mejor dirección. 2 nominaciones",
-      "2026: Festival de San Sebastián: Premio del Público.",
-      "2026: Premios del Cine Europeo (EFA): 10 nominaciones"
-     ],
-     "versiones": [
-      {
-       "nombre": "La Bola Negra",
-       "dias": {
-        "2026-12-16": [
+        ],
+        "2026-12-19": [
          {
-          "hora": "18:50",
+          "hora": "12:15",
           "sala": "Sala 7",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60179"
-         }
-        ]
-       }
-      }
-     ]
-    },
-    {
-     "generos": [
-      "Animación",
-      "Aventura",
-      "Fantasía"
-     ],
-     "fa": "689118",
-     "titulo": "Polar Express",
-     "anio": 2004,
-     "pais": "Estados Unidos",
-     "director": "Robert Zemeckis",
-     "reparto": "Tom Hanks, Nona Gaye, Michael Jeter",
-     "poster": "https://pics.filmaffinity.com/the_polar_express-375183738-mmed.jpg",
-     "sinopsis": "En una nevada noche de Navidad, un niño emprende un extraordinario viaje en tren hacia el Polo Norte. A partir de ese momento empieza una aventura que le servirá para conocerse a sí mismo y que le enseñará que la magia puede estar siempre presente en la vida…",
-     "duracion": 97,
-     "faNota": [
-      5.8,
-      19804
-     ],
-     "faCrit": [
-      3,
-      2,
-      2
-     ],
-     "premios": [
-      "2004: 3 nominaciones al Oscar: Mejor canción original, sonido, efectos de sonido",
-      "2004: Globos de Oro: Nominada Mejor canción original",
-      "2004: BAFTA: Mejor película infantil",
-      "2004: 2 nominaciones Critics' Choice Awards: Mejor largometraje de animación, canción",
-      "2004: Premios Annie: Nominada a Mejores efectos animados.",
-      "2004: Saturn Awards: 2 nominaciones"
-     ],
-     "versiones": [
-      {
-       "nombre": "POLAR EXPRESS",
-       "dias": {
-        "2026-12-16": [
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60408"
+         },
          {
-          "hora": "17:25",
-          "sala": "Sala 8",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60173"
-         }
-        ]
-       }
-      }
-     ]
-    },
-    {
-     "generos": [
-      "Romance",
-      "Comedia"
-     ],
-     "fa": "727857",
-     "titulo": "El diario de Bridget Jones",
-     "anio": 2001,
-     "pais": "Reino Unido",
-     "director": "Sharon Maguire",
-     "reparto": "Renée Zellweger, Hugh Grant, Colin Firth",
-     "poster": "https://pics.filmaffinity.com/bridget_jones_s_diary-433337590-mmed.jpg",
-     "sinopsis": "Bridget Jones es una treintañera soltera y llena de complejos, cuya vida sentimental es un desastre. Tiene sólo dos ambiciones: adelgazar y encontrar el amor verdadero. El día de Año Nuevo toma dos decisiones: perder peso y escribir un diario. Pero muy pronto…",
-     "duracion": 100,
-     "faNota": [
-      6.3,
-      98209
-     ],
-     "faCrit": [
-      5,
-      1,
-      1
-     ],
-     "premios": [
-      "2001: Nominada al Oscar: Mejor actriz (Renée Zellweger)",
-      "2001: Globos de Oro: Nominada Mejor film comedia - musical y actriz (Zellweger)",
-      "2001: 4 nominaciones Premios BAFTA, inc.mejor film británico y actriz (Zellweger)",
-      "2001: Premios del Cine Europeo: Premio del público mejor actor (Firth)",
-      "2001: Nominada al Goya: Mejor película europea",
-      "2001: Critics' Choice Awards: Nominada a mejor actriz (Zellweger)"
-     ],
-     "versiones": [
-      {
-       "nombre": "EL DIARIO DE BRIDGET JONES",
-       "dias": {
-        "2026-12-16": [
-         {
-          "hora": "22:15",
-          "sala": "Sala 8",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60191"
+          "hora": "15:00",
+          "sala": "Sala 7",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60416"
          }
         ]
        }
@@ -3568,6 +3122,79 @@
    "nombre": "Yelmo Cines Los Prados",
    "ciudad": "Oviedo",
    "peliculas": [
+    {
+     "generos": [
+      "Aventura",
+      "Fantasía"
+     ],
+     "fa": "592449",
+     "titulo": "Jumanji: Mundo abierto",
+     "anio": 2026,
+     "pais": "Estados Unidos",
+     "director": "Jake Kasdan",
+     "reparto": "Dwayne Johnson, Jack Black, Kevin Hart",
+     "poster": "https://pics.filmaffinity.com/jumanji_open_world-888781720-mmed.jpg",
+     "sinopsis": "Continuación de \"Jumanji: Siguiente nivel\" (2019). Nuestros héroes ya han logrado escapar de las peligrosas selvas de Jumanji, pero esta vez Jumanji se libera de su consola y desata el caos en nuestro mundo.",
+     "duracion": 126,
+     "versiones": [
+      {
+       "nombre": "Jumanji: Mundo abierto (Digital)",
+       "dias": {
+        "2026-12-25": [
+         {
+          "hora": "17:00",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38422%2Fjumanji-mundo-abierto%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "19:40",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38423%2Fjumanji-mundo-abierto%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "22:30",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38424%2Fjumanji-mundo-abierto%3Fmode%3Dwidget%26change%3D0"
+         }
+        ],
+        "2026-12-26": [
+         {
+          "hora": "17:00",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38427%2Fjumanji-mundo-abierto%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "19:40",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38426%2Fjumanji-mundo-abierto%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "22:30",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38425%2Fjumanji-mundo-abierto%3Fmode%3Dwidget%26change%3D0"
+         }
+        ],
+        "2026-12-27": [
+         {
+          "hora": "17:00",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38428%2Fjumanji-mundo-abierto%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "19:40",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38429%2Fjumanji-mundo-abierto%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "22:30",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38430%2Fjumanji-mundo-abierto%3Fmode%3Dwidget%26change%3D0"
+         }
+        ]
+       }
+      }
+     ]
+    },
     {
      "generos": [
       "Ciencia ficción",
@@ -3633,6 +3260,43 @@
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38051%2Fdune-parte-tres%3Fmode%3Dwidget%26change%3D0"
          }
+        ],
+        "2026-12-19": [
+         {
+          "hora": "16:55",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38054%2Fdune-parte-tres%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "17:55",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38313%2Fdune-parte-tres%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "19:00",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F36236%2Fdune-parte-tres%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "20:00",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38053%2Fdune-parte-tres%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "20:55",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38316%2Fdune-parte-tres%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "22:15",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F36235%2Fdune-parte-tres%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "23:05",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38052%2Fdune-parte-tres%3Fmode%3Dwidget%26change%3D0"
+         }
         ]
        }
       },
@@ -3654,6 +3318,23 @@
           "hora": "21:15",
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38273%2Fdune-parte-tres%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
+         }
+        ],
+        "2026-12-19": [
+         {
+          "hora": "18:10",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38314%2Fdune-parte-tres%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
+         },
+         {
+          "hora": "19:20",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38315%2Fdune-parte-tres%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
+         },
+         {
+          "hora": "21:15",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38274%2Fdune-parte-tres%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
          }
         ]
        }
@@ -3696,6 +3377,13 @@
           "hora": "18:45",
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38307%2Ftalento-para-matar%3Fmode%3Dwidget%26change%3D0"
+         }
+        ],
+        "2026-12-19": [
+         {
+          "hora": "18:45",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38318%2Ftalento-para-matar%3Fmode%3Dwidget%26change%3D0"
          }
         ]
        }
@@ -3823,6 +3511,53 @@
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F35952%2Fvengadores-doomsday%3Fmode%3Dwidget%26change%3D0"
          }
+        ],
+        "2026-12-19": [
+         {
+          "hora": "16:15",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F35905%2Fvengadores-doomsday%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "17:15",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F35907%2Fvengadores-doomsday%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "18:00",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38323%2Fvengadores-doomsday%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "18:30",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F35906%2Fvengadores-doomsday%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "19:30",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F35910%2Fvengadores-doomsday%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "20:30",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F35911%2Fvengadores-doomsday%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "21:00",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38322%2Fvengadores-doomsday%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "21:45",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F35909%2Fvengadores-doomsday%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "22:45",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F35953%2Fvengadores-doomsday%3Fmode%3Dwidget%26change%3D0"
+         }
         ]
        }
       },
@@ -3882,6 +3617,23 @@
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38034%2Fvengadores-doomsday%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
          }
+        ],
+        "2026-12-19": [
+         {
+          "hora": "16:45",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F35908%2Fvengadores-doomsday%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
+         },
+         {
+          "hora": "20:00",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F35912%2Fvengadores-doomsday%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
+         },
+         {
+          "hora": "22:00",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38039%2Fvengadores-doomsday%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
+         }
         ]
        }
       },
@@ -3926,6 +3678,23 @@
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38304%2Fvengadores-doomsday%3Fmode%3Dwidget%26change%3D0"
          }
+        ],
+        "2026-12-19": [
+         {
+          "hora": "15:45",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38037%2Fvengadores-doomsday%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "18:50",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38038%2Fvengadores-doomsday%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "22:20",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38311%2Fvengadores-doomsday%3Fmode%3Dwidget%26change%3D0"
+         }
         ]
        }
       }
@@ -3959,18 +3728,6 @@
       {
        "nombre": "Charlie, el superperro (Digital)",
        "dias": {
-        "2026-12-16": [
-         {
-          "hora": "18:15",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38238%2Fcharlie-el-superperro%3Fmode%3Dwidget%26change%3D0"
-         },
-         {
-          "hora": "20:20",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38239%2Fcharlie-el-superperro%3Fmode%3Dwidget%26change%3D0"
-         }
-        ],
         "2026-12-17": [
          {
           "hora": "17:00",
@@ -3984,43 +3741,12 @@
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38296%2Fcharlie-el-superperro%3Fmode%3Dwidget%26change%3D0"
          }
-        ]
-       }
-      }
-     ]
-    },
-    {
-     "generos": [
-      "Comedia",
-      "Romance"
-     ],
-     "fa": "676444",
-     "titulo": "The Holiday (Vacaciones)",
-     "anio": 2006,
-     "pais": "Estados Unidos",
-     "director": "Nancy Meyers",
-     "reparto": "Cameron Diaz, Kate Winslet, Jude Law",
-     "poster": "https://pics.filmaffinity.com/the_holiday-810135804-mmed.jpg",
-     "sinopsis": "Amanda Woods (Cameron Diaz), una chica americana que posee una próspera agencia de publicidad especializada en trailers de películas, vive en el sur de California y acaba de romper con su novio (Edward Burns). Por su parte, Iris Simpkins (Kate Winslet),…",
-     "duracion": 138,
-     "faNota": [
-      6.0,
-      38435
-     ],
-     "faCrit": [
-      3,
-      1,
-      3
-     ],
-     "versiones": [
-      {
-       "nombre": "The Holiday (Vacaciones) (Digital)",
-       "dias": {
-        "2026-12-16": [
+        ],
+        "2026-12-19": [
          {
-          "hora": "17:45",
+          "hora": "16:00",
           "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38237%2Fthe-holiday-vacaciones-20-aniversario%3Fmode%3Dwidget%26change%3D0"
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38319%2Fcharlie-el-superperro%3Fmode%3Dwidget%26change%3D0"
          }
         ]
        }
@@ -4053,71 +3779,11 @@
       {
        "nombre": "Desposados (Digital)",
        "dias": {
-        "2026-12-16": [
-         {
-          "hora": "18:35",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38247%2Fdesposados%3Fmode%3Dwidget%26change%3D0"
-         },
-         {
-          "hora": "20:35",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38248%2Fdesposados%3Fmode%3Dwidget%26change%3D0"
-         },
-         {
-          "hora": "22:35",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38249%2Fdesposados%3Fmode%3Dwidget%26change%3D0"
-         }
-        ],
         "2026-12-17": [
          {
           "hora": "22:45",
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38259%2Fdesposados%3Fmode%3Dwidget%26change%3D0"
-         }
-        ]
-       }
-      }
-     ]
-    },
-    {
-     "generos": [
-      "Thriller",
-      "Comedia"
-     ],
-     "fa": "808270",
-     "titulo": "Noche de paz 2",
-     "anio": 2026,
-     "pais": "Estados Unidos",
-     "director": "Tommy Wirkola",
-     "reparto": "David Harbour, Kristen Bell, Daniela Melchior",
-     "poster": "https://pics.filmaffinity.com/violent_night_2-783079018-mmed.jpg",
-     "sinopsis": "Continuación de 'Noche de paz' (2022). El no tan simpático Papá Noel vuelve a enfundarse su traje para medirse con un despiadado gánster que se dedica a aterrorizar a las tiendas del centro comercial Silver Bell. Pero Santa Claus olvida el verdadero…",
-     "duracion": 110,
-     "faNota": [
-      5.4,
-      170
-     ],
-     "faCrit": [
-      3,
-      3,
-      1
-     ],
-     "versiones": [
-      {
-       "nombre": "Noche de paz 2 (Digital)",
-       "dias": {
-        "2026-12-16": [
-         {
-          "hora": "20:30",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38251%2Fnoche-de-paz-2%3Fmode%3Dwidget%26change%3D0"
-         },
-         {
-          "hora": "22:45",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38250%2Fnoche-de-paz-2%3Fmode%3Dwidget%26change%3D0"
          }
         ]
        }
@@ -4158,13 +3824,6 @@
       {
        "nombre": "Club Kid (Digital)",
        "dias": {
-        "2026-12-16": [
-         {
-          "hora": "19:45",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38244%2Fclub-kid%3Fmode%3Dwidget%26change%3D0"
-         }
-        ],
         "2026-12-17": [
          {
           "hora": "20:20",
@@ -4209,13 +3868,6 @@
       {
        "nombre": "Fatherland (Digital)",
        "dias": {
-        "2026-12-16": [
-         {
-          "hora": "18:10",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38245%2Ffatherland%3Fmode%3Dwidget%26change%3D0"
-         }
-        ],
         "2026-12-17": [
          {
           "hora": "16:50",
@@ -4229,74 +3881,49 @@
     },
     {
      "generos": [
-      "Comedia",
-      "Romance"
+      "Comedia"
      ],
-     "fa": "774585",
-     "titulo": "Burundanga",
+     "fa": "580952",
+     "titulo": "Ahora los suegros son ellos",
      "anio": 2026,
-     "pais": "España",
-     "director": "José Corbacho",
-     "reparto": "Adriana Torrebejano, Marcel Borrás, Carol Rovira",
-     "poster": "https://pics.filmaffinity.com/burundanga-747626032-mmed.jpg",
-     "sinopsis": "Berta descubre que está embarazada y no sabe qué hacer, porque duda del amor de su pareja, Manel. Aconsejada por su amiga Sílvia, decide administrarle burundanga, la llamada droga de la verdad. Pero cuando empieza a hacer efecto, Manel confiesa algo mucho más…",
-     "duracion": 88,
+     "pais": "Estados Unidos",
+     "director": "John Hamburg",
+     "reparto": "Ben Stiller, Robert De Niro, Ariana Grande",
+     "poster": "https://pics.filmaffinity.com/focker_in_law-431643787-mmed.jpg",
+     "sinopsis": "Diez años después de los últimos eventos, los papeles se invierten y Greg Focker (Ben Stiller) se enfrenta a su mayor reto: ser el suegro. Cuando su hijo Henry anuncia su compromiso, Greg intenta ser el patriarca comprensivo que nunca tuvo, pero la presión…",
+     "duracion": 105,
      "faNota": [
-      3.1,
-      130
+      5.7,
+      538
      ],
      "faCrit": [
-      2,
-      1,
-      0
+      0,
+      5,
+      2
      ],
      "versiones": [
       {
-       "nombre": "Burundanga (Digital)",
+       "nombre": "Ahora los suegros son ellos (Digital)",
        "dias": {
-        "2026-12-16": [
+        "2026-12-17": [
          {
-          "hora": "22:25",
+          "hora": "16:15",
           "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38252%2Fburundanga%3Fmode%3Dwidget%26change%3D0"
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38254%2Fahora-los-suegros-son-ellos%3Fmode%3Dwidget%26change%3D0"
          }
-        ]
-       }
-      }
-     ]
-    },
-    {
-     "generos": [
-      "Western",
-      "Aventura"
-     ],
-     "fa": "688376",
-     "titulo": "Trinidad",
-     "anio": 2026,
-     "pais": "España",
-     "director": "Laura Alvea / José F. Ortuño",
-     "reparto": "Gabriela Andrada, Karla Sofía Gascón, Paz Vega",
-     "poster": "https://pics.filmaffinity.com/trinidad-312295503-mmed.jpg",
-     "sinopsis": "A finales del siglo XIX una joven española llamada Trinidad (Gabriela Andrada) llega al Salvaje Oeste acompañada de su madre (Paz Vega) y de su hermana (Sofía Allepuz) huyendo de la justicia que la persigue en su país. Desafiando los roles que la sociedad de…",
-     "duracion": 115,
-     "faNota": [
-      4.0,
-      114
-     ],
-     "faCrit": [
-      4,
-      1,
-      1
-     ],
-     "versiones": [
-      {
-       "nombre": "Trinidad (Digital)",
-       "dias": {
-        "2026-12-16": [
+        ],
+        "2026-12-18": [
          {
-          "hora": "22:40",
+          "hora": "16:25",
           "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38243%2Ftrinidad%3Fmode%3Dwidget%26change%3D0"
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38298%2Fahora-los-suegros-son-ellos%3Fmode%3Dwidget%26change%3D0"
+         }
+        ],
+        "2026-12-19": [
+         {
+          "hora": "16:25",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38320%2Fahora-los-suegros-son-ellos%3Fmode%3Dwidget%26change%3D0"
          }
         ]
        }
@@ -4331,23 +3958,6 @@
       {
        "nombre": "Hechizo: Bienvenidos a Hexe (Digital)",
        "dias": {
-        "2026-12-16": [
-         {
-          "hora": "17:25",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38234%2Fhechizo-bienvenidos-a-hexe%3Fmode%3Dwidget%26change%3D0"
-         },
-         {
-          "hora": "18:40",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38224%2Fhechizo-bienvenidos-a-hexe%3Fmode%3Dwidget%26change%3D0"
-         },
-         {
-          "hora": "21:05",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38226%2Fhechizo-bienvenidos-a-hexe%3Fmode%3Dwidget%26change%3D0"
-         }
-        ],
         "2026-12-17": [
          {
           "hora": "17:30",
@@ -4361,107 +3971,12 @@
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38301%2Fhechizo-bienvenidos-a-hexe%3Fmode%3Dwidget%26change%3D0"
          }
-        ]
-       }
-      }
-     ]
-    },
-    {
-     "generos": [
-      "Comedia"
-     ],
-     "fa": "580952",
-     "titulo": "Ahora los suegros son ellos",
-     "anio": 2026,
-     "pais": "Estados Unidos",
-     "director": "John Hamburg",
-     "reparto": "Ben Stiller, Robert De Niro, Ariana Grande",
-     "poster": "https://pics.filmaffinity.com/focker_in_law-431643787-mmed.jpg",
-     "sinopsis": "Diez años después de los últimos eventos, los papeles se invierten y Greg Focker (Ben Stiller) se enfrenta a su mayor reto: ser el suegro. Cuando su hijo Henry anuncia su compromiso, Greg intenta ser el patriarca comprensivo que nunca tuvo, pero la presión…",
-     "duracion": 105,
-     "faNota": [
-      5.7,
-      538
-     ],
-     "faCrit": [
-      0,
-      5,
-      2
-     ],
-     "versiones": [
-      {
-       "nombre": "Ahora los suegros son ellos (Digital)",
-       "dias": {
-        "2026-12-16": [
-         {
-          "hora": "17:35",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38232%2Fahora-los-suegros-son-ellos%3Fmode%3Dwidget%26change%3D0"
-         },
-         {
-          "hora": "19:55",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38231%2Fahora-los-suegros-son-ellos%3Fmode%3Dwidget%26change%3D0"
-         },
-         {
-          "hora": "22:15",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38233%2Fahora-los-suegros-son-ellos%3Fmode%3Dwidget%26change%3D0"
-         }
         ],
-        "2026-12-17": [
+        "2026-12-19": [
          {
-          "hora": "16:15",
+          "hora": "16:05",
           "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38254%2Fahora-los-suegros-son-ellos%3Fmode%3Dwidget%26change%3D0"
-         }
-        ],
-        "2026-12-18": [
-         {
-          "hora": "16:25",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38298%2Fahora-los-suegros-son-ellos%3Fmode%3Dwidget%26change%3D0"
-         }
-        ]
-       }
-      }
-     ]
-    },
-    {
-     "generos": [
-      "Aventura",
-      "Drama"
-     ],
-     "fa": "796217",
-     "titulo": "Oro sin ley",
-     "anio": 2026,
-     "pais": "Estados Unidos",
-     "director": "Padraic McKinley",
-     "reparto": "Ethan Hawke, Russell Crowe, Julia Jones",
-     "poster": "https://pics.filmaffinity.com/the_weight-365193323-mmed.jpg",
-     "sinopsis": "Oregón, 1933. Samuel Murphy (Ethan Hawke) es separado de su hija y enviado a un campo de trabajo. Un día, el alcaide Clancy (Russell Crowe) le ofrece la posibilidad de liberarlo si consigue pasar oro de contrabando a través de una peligrosa senda salvaje.…",
-     "duracion": 115,
-     "faNota": [
-      6.3,
-      614
-     ],
-     "faCrit": [
-      5,
-      2,
-      0
-     ],
-     "premios": [
-      "2026: Festival de Valladolid - Seminci: Nominada a Mejor Película - Espiga de Oro."
-     ],
-     "versiones": [
-      {
-       "nombre": "Oro sin ley (Digital)",
-       "dias": {
-        "2026-12-16": [
-         {
-          "hora": "22:30",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38246%2Foro-sin-ley%3Fmode%3Dwidget%26change%3D0"
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38324%2Fhechizo-bienvenidos-a-hexe%3Fmode%3Dwidget%26change%3D0"
          }
         ]
        }
@@ -4495,28 +4010,6 @@
       {
        "nombre": "Los juegos del hambre: Amanecer en la cosecha (Digital)",
        "dias": {
-        "2026-12-16": [
-         {
-          "hora": "17:10",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38227%2Flos-juegos-del-hambre-amanecer-en-la-cosecha%3Fmode%3Dwidget%26change%3D0"
-         },
-         {
-          "hora": "18:45",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38228%2Flos-juegos-del-hambre-amanecer-en-la-cosecha%3Fmode%3Dwidget%26change%3D0"
-         },
-         {
-          "hora": "20:25",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38230%2Flos-juegos-del-hambre-amanecer-en-la-cosecha%3Fmode%3Dwidget%26change%3D0"
-         },
-         {
-          "hora": "21:50",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38229%2Flos-juegos-del-hambre-amanecer-en-la-cosecha%3Fmode%3Dwidget%26change%3D0"
-         }
-        ],
         "2026-12-17": [
          {
           "hora": "19:00",
@@ -4535,47 +4028,12 @@
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38300%2Flos-juegos-del-hambre-amanecer-en-la-cosecha%3Fmode%3Dwidget%26change%3D0"
          }
-        ]
-       }
-      }
-     ]
-    },
-    {
-     "generos": [
-      "Drama"
-     ],
-     "fa": "247502",
-     "titulo": "El director",
-     "anio": 2026,
-     "pais": "España",
-     "director": "Dani de la Orden",
-     "reparto": "David Verdaguer, Alberto San Juan, Joan Carreras",
-     "poster": "https://pics.filmaffinity.com/el_director-562682472-mmed.jpg",
-     "sinopsis": "Tras más de dos décadas cubriendo guerras y conflictos, el corresponsal David Jiménez es nombrado director de uno de los principales diarios del país. Su defensa de un periodismo riguroso choca desde el principio con los intereses ocultos del diario,…",
-     "duracion": 115,
-     "faNota": [
-      6.8,
-      1943
-     ],
-     "faCrit": [
-      4,
-      4,
-      0
-     ],
-     "premios": [
-      "2026: Premios Goya (España): 3 nominaciones",
-      "2026: Festival de Sevilla: Mejor guión. 2 nominaciones",
-      "2026: Premios Gaudí  (Academia del Cine Catalán): 8 nominaciones"
-     ],
-     "versiones": [
-      {
-       "nombre": "El director (Digital)",
-       "dias": {
-        "2026-12-16": [
+        ],
+        "2026-12-19": [
          {
-          "hora": "20:05",
+          "hora": "21:10",
           "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38225%2Fel-director%3Fmode%3Dwidget%26change%3D0"
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38317%2Flos-juegos-del-hambre-amanecer-en-la-cosecha%3Fmode%3Dwidget%26change%3D0"
          }
         ]
        }
@@ -4610,18 +4068,6 @@
       {
        "nombre": "Scrooge y los fantasmas de la Navidad (Digital)",
        "dias": {
-        "2026-12-16": [
-         {
-          "hora": "17:15",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38235%2Fscrooge-y-los-fantasmas-de-la-navidad%3Fmode%3Dwidget%26change%3D0"
-         },
-         {
-          "hora": "22:20",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38236%2Fscrooge-y-los-fantasmas-de-la-navidad%3Fmode%3Dwidget%26change%3D0"
-         }
-        ],
         "2026-12-17": [
          {
           "hora": "19:50",
@@ -4634,6 +4080,13 @@
           "hora": "16:35",
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38297%2Fscrooge-y-los-fantasmas-de-la-navidad%3Fmode%3Dwidget%26change%3D0"
+         }
+        ],
+        "2026-12-19": [
+         {
+          "hora": "16:35",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38321%2Fscrooge-y-los-fantasmas-de-la-navidad%3Fmode%3Dwidget%26change%3D0"
          }
         ]
        }
@@ -4668,44 +4121,12 @@
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38310%2Fratones-al-ataque-operacion-navidad%3Fmode%3Dwidget%26change%3D0"
          }
-        ]
-       }
-      }
-     ]
-    },
-    {
-     "generos": [
-      "Animación",
-      "Fantasía",
-      "Familiar"
-     ],
-     "fa": "373516",
-     "titulo": "El gato con sombrero",
-     "anio": 2026,
-     "pais": "Estados Unidos",
-     "director": "Alessandro Carloni / Erica Rivinoja",
-     "reparto": "Bill Hader, Giancarlo Esposito, Matt Berry",
-     "poster": "https://pics.filmaffinity.com/the_cat_in_the_hat-251267191-mmed.jpg",
-     "sinopsis": "Un astuto gato lleva el caos con sus travesuras a la vida de un par de hermanos que lidian con su mudanza a una nueva ciudad.",
-     "duracion": 105,
-     "faNota": [
-      6.2,
-      359
-     ],
-     "faCrit": [
-      2,
-      4,
-      1
-     ],
-     "versiones": [
-      {
-       "nombre": "El gato con sombrero (Digital)",
-       "dias": {
-        "2026-12-16": [
+        ],
+        "2026-12-19": [
          {
-          "hora": "17:00",
+          "hora": "16:10",
           "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38223%2Fel-gato-con-sombrero%3Fmode%3Dwidget%26change%3D0"
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38325%2Fratones-al-ataque-operacion-navidad%3Fmode%3Dwidget%26change%3D0"
          }
         ]
        }
@@ -4746,18 +4167,6 @@
       {
        "nombre": "La bola negra (Digital)",
        "dias": {
-        "2026-12-16": [
-         {
-          "hora": "17:30",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38240%2Fla-bola-negra%3Fmode%3Dwidget%26change%3D0"
-         },
-         {
-          "hora": "20:40",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38241%2Fla-bola-negra%3Fmode%3Dwidget%26change%3D0"
-         }
-        ],
         "2026-12-17": [
          {
           "hora": "17:10",
@@ -4771,50 +4180,12 @@
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38299%2Fla-bola-negra%3Fmode%3Dwidget%26change%3D0"
          }
-        ]
-       }
-      }
-     ]
-    },
-    {
-     "generos": [
-      "Aventura",
-      "Fantasía"
-     ],
-     "fa": "546833",
-     "titulo": "La odisea",
-     "anio": 2026,
-     "pais": "Reino Unido",
-     "director": "Christopher Nolan",
-     "reparto": "Matt Damon, Tom Holland, Anne Hathaway",
-     "poster": "https://pics.filmaffinity.com/the_odyssey-225588139-mmed.jpg",
-     "sinopsis": "Tras la guerra de Troya, el legendario Odiseo emprende el largo y peligroso regreso a su hogar en Ítaca, donde su esposa Penélope y su hijo Telémaco lo esperan desde hace mucho tiempo mientras resguardan el reino de los numerosos pretendientes que acechan el…",
-     "duracion": 172,
-     "faNota": [
-      7.5,
-      33826
-     ],
-     "faCrit": [
-      5,
-      2,
-      0
-     ],
-     "premios": [
-      "2026: Premios Globos de Oro: 9 nominaciones",
-      "2026: Asociación de Críticos Norteamericanos (NBR): Mejor fotografía. 2 nominaciones",
-      "2026: Asociación de Críticos de Los Ángeles (LAFCA): Nominada a Mejor interpretación de reparto.",
-      "2026: Critics Choice Awards: 19 nominaciones",
-      "2026: American Film Institute (AFI): Nominada a Top 10 - Mejores películas del año (por orden alfabético)."
-     ],
-     "versiones": [
-      {
-       "nombre": "La odisea (Digital)",
-       "dias": {
-        "2026-12-16": [
+        ],
+        "2026-12-19": [
          {
-          "hora": "19:20",
+          "hora": "16:15",
           "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38242%2Fla-odisea%3Fmode%3Dwidget%26change%3D0"
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38312%2Fla-bola-negra%3Fmode%3Dwidget%26change%3D0"
          }
         ]
        }
