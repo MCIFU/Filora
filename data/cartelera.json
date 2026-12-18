@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-18T11:24",
+ "actualizado": "2026-12-18T18:58",
  "fuente": "FilmAffinity",
  "cines": [
   {
@@ -8,6 +8,50 @@
    "nombre": "Yelmo Cines Ocimax",
    "ciudad": "Gijón",
    "peliculas": [
+    {
+     "generos": [
+      "Drama"
+     ],
+     "fa": "986738",
+     "titulo": "Fjord",
+     "anio": 2026,
+     "pais": "Rumanía",
+     "director": "Cristian Mungiu",
+     "reparto": "Renate Reinsve, Sebastian Stan, Lisa Carlehed",
+     "poster": "https://pics.filmaffinity.com/fjord-460195010-mmed.jpg",
+     "sinopsis": "Los Gheorghiu, una familia rumano-noruega muy religiosa, se instala en un pueblo situado en un remoto fiordo noruego, donde entablan una estrecha relación con sus vecinos, los Halberg. Sus hijos se hacen amigos a pesar de las diferencias en su educación.…",
+     "duracion": 146,
+     "faNota": [
+      7.0,
+      724
+     ],
+     "faCrit": [
+      2,
+      3,
+      2
+     ],
+     "premios": [
+      "2026: Premios Globos de Oro: 4 nominaciones",
+      "2026: Premios Goya (España): Nominada a Mejor película europea.",
+      "2026: Festival de Cannes: 3 premios.",
+      "2026: Premios del Cine Europeo (EFA): 5 nominaciones",
+      "2026: Premios Independent Spirit Awards: Nominada a Mejor película extranjera."
+     ],
+     "versiones": [
+      {
+       "nombre": "Fjord (Digital) (VOS)",
+       "dias": {
+        "2027-01-07": [
+         {
+          "hora": "20:10",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39320%2Ffjord%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
+         }
+        ]
+       }
+      }
+     ]
+    },
     {
      "generos": [
       "Aventura",
@@ -1768,13 +1812,6 @@
           "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64860&peli=11255&sala=7"
          }
         ],
-        "2026-12-19": [
-         {
-          "hora": "16:00",
-          "sala": "Sala 7",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64862&peli=11255&sala=7"
-         }
-        ],
         "2026-12-20": [
          {
           "hora": "16:00",
@@ -2020,20 +2057,6 @@
       {
        "nombre": "El director",
        "dias": {
-        "2026-12-18": [
-         {
-          "hora": "22:45",
-          "sala": "Sala 2",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64814&peli=11209&sala=2"
-         }
-        ],
-        "2026-12-19": [
-         {
-          "hora": "22:45",
-          "sala": "Sala 2",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64817&peli=11209&sala=2"
-         }
-        ],
         "2026-12-20": [
          {
           "hora": "22:45",
@@ -2110,20 +2133,6 @@
       {
        "nombre": "Ruega por nosotras",
        "dias": {
-        "2026-12-18": [
-         {
-          "hora": "17:00",
-          "sala": "Sala 2",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64812&peli=11120&sala=2"
-         }
-        ],
-        "2026-12-19": [
-         {
-          "hora": "17:00",
-          "sala": "Sala 2",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64815&peli=11120&sala=2"
-         }
-        ],
         "2026-12-20": [
          {
           "hora": "12:00",
@@ -2174,20 +2183,6 @@
       {
        "nombre": "La Bola Negra",
        "dias": {
-        "2026-12-18": [
-         {
-          "hora": "19:45",
-          "sala": "Sala 2",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64813&peli=10761&sala=2"
-         }
-        ],
-        "2026-12-19": [
-         {
-          "hora": "19:45",
-          "sala": "Sala 2",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64816&peli=10761&sala=2"
-         }
-        ],
         "2026-12-20": [
          {
           "hora": "19:45",
