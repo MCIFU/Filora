@@ -987,7 +987,11 @@
 "Drama"
 ],
 "poster": "https://pics.filmaffinity.com/persiguiendo_a_michael-273413302-mmed.jpg",
-"nota_t": "2026-12-04"
+"nota_t": "2026-12-18",
+"nota": [
+4.8,
+22
+]
 },
 "377127": {
 "director": "Olivier Clert",
@@ -2697,7 +2701,10 @@
 ],
 "poster": "https://pics.filmaffinity.com/changer_l_eau_des_fleurs-943572463-mmed.jpg",
 "duracion": 132,
-"nota_t": "2026-12-04"
+"nota_t": "2026-12-18",
+"premios": [
+"2027: Prix Lumière (Francia): Nominada a Mejor actriz."
+]
 },
 "399436": {
 "director": "Robert Eggers",
@@ -2750,7 +2757,7 @@
 "duracion": 115,
 "nota": [
 6.9,
-119
+198
 ],
 "crit": [
 5,
@@ -2764,7 +2771,7 @@
 "2026: Premios Gotham: 2 nominaciones",
 "2026: Festival de Gijón: Nominada a Mejor película (sección Albar)."
 ],
-"nota_t": "2026-12-04"
+"nota_t": "2026-12-18"
 },
 "425654": {
 "director": "Gerardo Herrero",
@@ -3594,14 +3601,14 @@
 "duracion": 232,
 "nota": [
 6.8,
-75
+84
 ],
 "crit": [
 7,
 0,
 0
 ],
-"nota_t": "2026-12-04"
+"nota_t": "2026-12-18"
 },
 "800506": {
 "director": "Josh Greenbaum",
@@ -3655,7 +3662,7 @@
 "Documental"
 ],
 "poster": "https://pics.filmaffinity.com/un_tal_karlos-837585769-mmed.jpg",
-"nota_t": "2026-12-04"
+"nota_t": "2026-12-18"
 },
 "414429": {
 "director": "Luca Guadagnino",
@@ -3674,21 +3681,24 @@
 0
 ],
 "premios": [
-"2026: Premios Gotham: Nominada a Mejor interpretación de reparto."
+"2026: Premios Globos de Oro: 3 nominaciones",
+"2026: Asociación de Críticos de Los Ángeles (LAFCA): Nominada a Mejor banda sonora.",
+"2026: Premios Gotham: Nominada a Mejor interpretación de reparto.",
+"2026: Critics Choice Awards: 2 nominaciones"
 ],
-"nota_t": "2026-12-04"
+"nota_t": "2026-12-18"
 },
 "152335": {
 "director": "Greta Gerwig",
 "pais": "Reino Unido",
-"sinopsis": "Nueva adaptación de la serie de novelas Las crónicas de Narnia.\n\nEstreno mundial en cines: febrero de 2027\nEstreno en Netflix: abril 2027",
+"sinopsis": "Nueva adaptación de la serie de novelas Las crónicas de Narnia. Digory Kirke es un niño solitario que se traslada a Londres para vivir con su tía y su excéntrico tío mientras su madre, Flora, se encuentra gravemente enferma. En la casa de al lado vive Polly…",
 "original": "Narnia: The Magician's Nephew",
 "generos": [
 "Fantasía",
 "Aventura"
 ],
-"poster": "https://pics.filmaffinity.com/narnia_the_magician_s_nephew-636391134-mmed.jpg",
-"nota_t": "2026-12-04"
+"poster": "https://pics.filmaffinity.com/narnia_the_magician_s_nephew-792577424-mmed.jpg",
+"nota_t": "2026-12-18"
 },
 "870640": {
 "director": "Florian Zeller",
@@ -3702,19 +3712,19 @@
 ],
 "poster": "https://pics.filmaffinity.com/bunker-671580485-mmed.jpg",
 "nota": [
-5.7,
-21
+5.6,
+22
 ],
 "crit": [
-1,
-5,
+2,
+4,
 1
 ],
 "premios": [
 "2026: Festival de Venecia: Nominada a León de Oro - Mejor película.",
 "2026: Premios del Cine Europeo (EFA): 2 nominaciones"
 ],
-"nota_t": "2026-12-04"
+"nota_t": "2026-12-18"
 },
 "887002": {
 "director": "Martin Lund",
@@ -3728,7 +3738,7 @@
 "Familiar"
 ],
 "poster": "https://pics.filmaffinity.com/ustoppelig-109706836-mmed.jpg",
-"nota_t": "2026-12-04"
+"nota_t": "2026-12-18"
 },
 "518313": {
 "director": "Álvaro Fernández Armero",
@@ -3739,7 +3749,7 @@
 "Comedia"
 ],
 "poster": "https://pics.filmaffinity.com/matar_a_ramon-626524834-mmed.jpg",
-"nota_t": "2026-12-04"
+"nota_t": "2026-12-18"
 },
 "127461": {
 "director": "Jeremy Saulnier",
@@ -3751,8 +3761,9 @@
 "Terror",
 "Acción"
 ],
-"poster": "https://pics.filmaffinity.com/slayground-352297877-mmed.jpg",
-"nota_t": "2026-12-04"
+"poster": "https://pics.filmaffinity.com/slayground-676201360-mmed.jpg",
+"nota_t": "2026-12-18",
+"duracion": 130
 },
 "982123": {
 "director": "Ryûsuke Hamaguchi",
@@ -3766,7 +3777,7 @@
 "poster": "https://pics.filmaffinity.com/soudain-698609542-mmed.jpg",
 "nota": [
 7.6,
-201
+265
 ],
 "crit": [
 4,
@@ -3774,13 +3785,13 @@
 0
 ],
 "premios": [
+"2026: Premios Globos de Oro: 5 nominaciones",
 "2026: Festival de Cannes: Mejor actriz. 2 nominaciones",
 "2026: Premios Independent Spirit Awards: Nominada a Mejor película extranjera.",
 "2026: Círculo de Críticos de Nueva York (NYFCC): Mejor película extranjera.",
-"2026: Premios Gotham: 4 nominaciones",
-"2026: Premios British Independent Film Awards (BIFA): Nominada a Mejor película internacional independiente."
+"2026: Asociación de Críticos de Los Ángeles (LAFCA): 2 premios. 5 nominaciones"
 ],
-"nota_t": "2026-12-04"
+"nota_t": "2026-12-18"
 },
 "226257": {
 "director": "Andrew Haigh",
@@ -3794,7 +3805,7 @@
 "poster": "https://pics.filmaffinity.com/a_long_winter-376357278-mmed.jpg",
 "nota": [
 6.3,
-50
+51
 ],
 "crit": [
 5,
@@ -3803,9 +3814,9 @@
 ],
 "premios": [
 "2026: Festival de Sevilla: Nominada a Giraldillo de Oro- Mejor película.",
-"2026: Premios British Independent Film Awards (BIFA): 4 nominaciones"
+"2026: Premios British Independent Film Awards (BIFA): Mejor fotografía. 4 nominaciones"
 ],
-"nota_t": "2026-12-04"
+"nota_t": "2026-12-18"
 },
 "829244": {
 "director": "Ricardo Gómez",
@@ -3819,12 +3830,12 @@
 "poster": "https://pics.filmaffinity.com/una_familia-891125159-mmed.jpg",
 "nota": [
 6.1,
-74
+75
 ],
 "premios": [
 "2026: Festival de Valladolid - Seminci: Nominada a Mejor Película - Espiga de Oro."
 ],
-"nota_t": "2026-12-04"
+"nota_t": "2026-12-18"
 },
 "404930": {
 "director": "Ignacio Salazar-Simpson",
@@ -3834,8 +3845,8 @@
 "generos": [
 "Thriller"
 ],
-"poster": "https://pics.filmaffinity.com/atrapado_aka_carcoma-512334109-mmed.jpg",
-"nota_t": "2026-12-04"
+"poster": "https://pics.filmaffinity.com/atrapado-800779045-mmed.jpg",
+"nota_t": "2026-12-18"
 },
 "578687": {
 "director": "Maria Martínez Bayona",
@@ -3850,7 +3861,7 @@
 "poster": "https://pics.filmaffinity.com/the_end_of_it-941956090-mmed.jpg",
 "nota": [
 5.7,
-96
+102
 ],
 "crit": [
 5,
@@ -3858,9 +3869,10 @@
 2
 ],
 "premios": [
-"2026: Festival de Sitges: Nominada a Mejor película."
+"2026: Festival de Sitges: Nominada a Mejor película.",
+"2026: Premios Gaudí  (Academia del Cine Catalán): 2 nominaciones"
 ],
-"nota_t": "2026-12-04"
+"nota_t": "2026-12-18"
 },
 "727857": {
 "director": "Sharon Maguire",
@@ -4280,5 +4292,54 @@
 ],
 "poster": "https://pics.filmaffinity.com/animal_friends-340076725-mmed.jpg",
 "nota_t": "2026-12-17"
+},
+"483992": {
+"director": "Hirokazu Koreeda",
+"pais": "Japón",
+"sinopsis": "Fujino, una adolescente con talento y decidida, confía plenamente en su talento como aspirante a dibujante de manga, mientras que la solitaria Kyomoto apenas sale de su habitación y se dedica por completo al dibujo. Unidas por su pasión común, estas dos…",
+"original": "Look Back",
+"duracion": 100,
+"generos": [
+"Drama"
+],
+"poster": "https://pics.filmaffinity.com/look_back-571989479-mmed.jpg",
+"crit": [
+5,
+2,
+0
+],
+"premios": [
+"2026: Festival de Venecia: Nominada a León de Oro - Mejor película."
+],
+"nota_t": "2026-12-18"
+},
+"643244": {
+"director": "Gonzalo Bendala",
+"pais": "España",
+"sinopsis": "Jaime, un joven abogado atrapado en una vida que le asfixia, descubre los sueños lúcidos inducidos cuando conoce a Clara, una mujer enigmática que le introduce en un método que permite controlar por completo el mundo onírico. Juntos comparten sueños y el…",
+"original": "Lucidez",
+"generos": [
+"Thriller",
+"Drama"
+],
+"poster": "https://pics.filmaffinity.com/lucidez-935739159-mmed.jpg",
+"nota_t": "2026-12-18"
+},
+"882992": {
+"director": "Jake Allyn",
+"pais": "Estados Unidos",
+"sinopsis": "El sargento Kevin Simmers dirige un grupo de trabajo dedicado a la lucha contra las drogas. Mientras, en su vida privada, es un padre desesperado que se enfrenta a la creciente adicción de su hija Brooke, de 19 años, que ha pasado de los analgésicos a la…",
+"original": "Clean Hands",
+"duracion": 108,
+"generos": [
+"Drama"
+],
+"poster": "https://pics.filmaffinity.com/clean_hands-551802714-mmed.jpg",
+"crit": [
+0,
+1,
+0
+],
+"nota_t": "2026-12-18"
 }
 }
