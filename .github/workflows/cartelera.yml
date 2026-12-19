@@ -2,7 +2,10 @@ name: Actualizar cartelera y estrenos
 
 on:
   schedule:
-    - cron: "17 5-20/3 * * *"  # cada 3 horas de 07:17 a 22:17 (hora de España en verano); en el minuto 0 GitHub se salta muchas
+    # GitHub retrasa o se salta muchas ejecuciones programadas (dic-2026: 3 al día de 6), así que se le pide dos veces
+    # por hora y el paso «¿Toca?» solo descarga si la cartelera tiene más de 2 h 20 min: sigue siendo ~cada 3 horas
+    - cron: "17 5-21 * * *"
+    - cron: "47 5-21 * * *"
   workflow_dispatch:            # a mano, o desde la web cuando alguien elige un cine nuevo
     inputs:
       cines:
@@ -26,11 +29,30 @@ jobs:
       - uses: actions/setup-python@v5
         with:
           python-version: "3.12"
+      - name: ¿Toca? (las programadas solo si la cartelera tiene más de 2 h 20 min; a mano, siempre)
+        id: toca
+        run: |
+          python - <<'PY' >> "$GITHUB_OUTPUT"
+          import json, os
+          from datetime import datetime, timezone
+          si = True
+          if os.environ.get("EVENTO") == "schedule":
+              try:
+                  t = datetime.fromisoformat(json.load(open("data/cartelera.json"))["actualizado"]).replace(tzinfo=timezone.utc)
+                  si = (datetime.now(timezone.utc) - t).total_seconds() > 140 * 60
+              except Exception:
+                  pass
+          print("si=" + ("true" if si else "false"))
+          PY
+        env:
+          EVENTO: ${{ github.event_name }}
       - name: Descargar sesiones y estrenos de FilmAffinity
+        if: steps.toca.outputs.si == 'true'
         run: python tools/cartelera.py
         env:
           FILORA_CINES_NUEVOS: ${{ inputs.cines }}
       - name: Guardar cambios (la web los lee directamente de GitHub)
+        if: steps.toca.outputs.si == 'true'
         run: |
           git config user.name "cartelera-bot"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"

@@ -240,19 +240,24 @@ def c_icaa():
     return "ok", f"Encuentra {REF['titulo']} (ficha {i})"
 
 
+# Wikimedia responde 429 («We suspect this request is automated») a los programas que se hacen pasar por un navegador:
+# la comprobación tiene que identificarse como Filora, igual que tools/wmcache.py (lo que usa la app de verdad)
+UA_WM = "Filora/1.0 (https://github.com/MCIFU/Filora; cine personal)"
+
+
 def c_wikidata():
     q = 'SELECT ?i WHERE { ?i wdt:P345 "%s" }' % REF["tt"]
-    _, h = _get("https://query.wikidata.org/sparql?format=json&query=" + urllib.parse.quote(q), timeout=30, cabeceras={"Accept": "application/sparql-results+json"})
+    _, h = _get("https://query.wikidata.org/sparql?format=json&query=" + urllib.parse.quote(q), timeout=30, cabeceras={"Accept": "application/sparql-results+json", "User-Agent": UA_WM})
     b = json.loads(h)["results"]["bindings"]
     if not b:
         return "fallo", "Las consultas responden vacías"
     t0 = time.time()
-    _, h2 = _get("https://www.wikidata.org/w/api.php?action=wbgetentities&format=json&props=labels&languages=es&ids=" + b[0]["i"]["value"].rsplit("/", 1)[-1])
+    _, h2 = _get("https://www.wikidata.org/wiki/Special:EntityData/%s.json" % b[0]["i"]["value"].rsplit("/", 1)[-1], cabeceras={"User-Agent": UA_WM})
     return "ok", f"Consultas y fichas responden ({(time.time() - t0) * 1000:.0f} ms la ficha)"
 
 
 def c_wikipedia():
-    _, h = _get("https://es.wikipedia.org/api/rest_v1/page/summary/Madrid", cabeceras={"Accept": "application/json"})
+    _, h = _get("https://es.wikipedia.org/api/rest_v1/page/summary/Madrid", cabeceras={"Accept": "application/json", "User-Agent": UA_WM})
     if not json.loads(h).get("extract"):
         return "fallo", "Responde sin texto"
     return "ok", "Responde con resúmenes"

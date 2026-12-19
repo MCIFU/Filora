@@ -24,7 +24,9 @@ def _num(s):
 
 
 def paises_de(h):
-    """Tabla de países de la página de la película: [{p, region, total, puesto}] de más a menos."""
+    """Tabla de países de la página de la película: [{p, region, total, puesto}] de más a menos.
+    Formato nuevo (dic-2026): una tabla «Area | Region | # Releases | Lifetime Gross | % | All-Time Rank»;
+    antiguo: una tabla por región «<Región> | # Releases | Lifetime Gross | Rank»."""
     paises = []
     for tabla in re.findall(r"<table[^>]*>(.*?)</table>", h, re.S):
         filas = re.findall(r"<tr[^>]*>(.*?)</tr>", tabla, re.S)
@@ -34,7 +36,47 @@ def paises_de(h):
                 c = _celdas(f)
                 if len(c) >= 4 and "$" in c[2]:
                     paises.append({"p": c[0], "region": cab[0], "total": _num(c[2]), "puesto": _num(c[3])})
+        elif cab[:1] == ["Area"] and "Lifetime Gross" in cab:
+            iG = cab.index("Lifetime Gross")
+            iR = cab.index("Region") if "Region" in cab else None
+            iP = next((i for i, x in enumerate(cab) if x.startswith("All-Time Rank") or x == "Rank"), None)
+            for f in filas[1:]:
+                c = _celdas(f)
+                if len(c) > iG and "$" in c[iG]:
+                    reg = c[iR].split(" ")[0] if iR is not None and len(c) > iR else ""
+                    paises.append({"p": c[0], "region": reg, "total": _num(c[iG]), "puesto": _num(c[iP]) if iP is not None and len(c) > iP else None})
     return sorted(paises, key=lambda x: -(x["total"] or 0))
+
+
+def _cifras(t):
+    """Cifras de la página de la película, en el formato nuevo (dic-2026) o el antiguo."""
+    g = lambda *rxs: next((m[1] for rx in rxs for m in [re.search(rx, t)] if m), None)
+    pc = r"(?:\( ?[\d.<–-]+% ?\) )?"
+    return {
+        "domestica": _num(g(r"All Releases Domestic " + pc + r"(\$[\d,]+)", r"Worldwide \(all releases\) \$[\d,]+ Domestic " + pc + r"(\$[\d,]+)")),
+        "internacional": _num(g(r"International " + pc + r"(\$[\d,]+)")),
+        "mundial": _num(g(r"Worldwide \(all releases\) (\$[\d,]+)", r"Worldwide (\$[\d,]+)")),
+        "apertura": _num(g(r"Domestic Opening (\$[\d,]+)")),
+        "presupuesto": _num(g(r"Budget:? (\$[\d,]+)")),
+    }
+
+
+def _grupo_original(h):
+    """Enlace al grupo «Original Release» (el primero de la tabla de lanzamientos)."""
+    for tabla in re.findall(r"<table[^>]*>(.*?)</table>", h, re.S):
+        filas = re.findall(r"<tr[^>]*>(.*?)</tr>", tabla, re.S)
+        if filas and _celdas(filas[0])[:2] == ["Release Group", "Rollout"]:
+            for f in filas[1:]:
+                m = re.search(r'href="(/releasegroup/gr\d+/)', f)
+                if m and _celdas(f)[:1] == ["Original Release"]:
+                    return m[1]
+    return None
+
+
+def _apertura_grupo(hg):
+    """Apertura en EE. UU. desde la página del estreno original: «Opening Weekend (domestic) $X»."""
+    m = re.search(r"Opening Weekend \(domestic\) (\$[\d,]+)", _texto(hg))
+    return _num(m[1]) if m else None
 
 
 def consultar(imdb_id):
@@ -48,15 +90,14 @@ def consultar(imdb_id):
         if e.code == 404:
             return None
         raise
-    t = re.sub(r"\s+", " ", html.unescape(re.sub(r"<[^>]+>", " ", h)))
-    g = lambda rx: (re.search(rx, t) or [None, None])[1]
-    out = {
-        "domestica": _num(g(r"All Releases Domestic (?:\( ?[\d.<–-]+% ?\) )?(\$[\d,]+)")),
-        "internacional": _num(g(r"International (?:\( ?[\d.<–-]+% ?\) )?(\$[\d,]+)")),
-        "mundial": _num(g(r"Worldwide (\$[\d,]+)")),
-        "apertura": _num(g(r"Domestic Opening (\$[\d,]+)")),
-        "presupuesto": _num(g(r"Budget (\$[\d,]+)")),
-    }
+    out = _cifras(_texto(h))
+    if out["apertura"] is None and any(out.values()):  # la página nueva ya no la trae: está en el estreno original
+        gr = _grupo_original(h)
+        if gr:
+            try:
+                out["apertura"] = _apertura_grupo(_bajar(gr))
+            except Exception:
+                pass
     if not any(out.values()):
         return None
     out["paises"] = {x["p"]: x["total"] for x in paises_de(h) if x["total"] and x["p"] != "Domestic"}
@@ -149,17 +190,13 @@ def detalle(imdb_id):
             return {}
         raise
     t = _texto(h)
-    g = lambda rx: (re.search(rx, t) or [None, None])[1]
-    out = {
-        "domestica": _num(g(r"All Releases Domestic (?:\( ?[\d.<–-]+% ?\) )?(\$[\d,]+)")),
-        "internacional": _num(g(r"International (?:\( ?[\d.<–-]+% ?\) )?(\$[\d,]+)")),
-        "mundial": _num(g(r"Worldwide (\$[\d,]+)")),
-        "apertura": _num(g(r"Domestic Opening (\$[\d,]+)")),
-        "presupuesto": _num(g(r"Budget (\$[\d,]+)")),
-        "distribuidora": g(r"Domestic Distributor (.+?) See full company"),
-        "mpa": g(r"MPA ([A-Z0-9-]+) "),
-        "primerEstreno": _fecha(g(r"Earliest Release Date (\w{3} \w{3} \d{1,2}, \d{4})")),
-    }
+    g = lambda *rxs: next((m[1] for rx in rxs for m in [re.search(rx, t)] if m), None)
+    out = _cifras(t)
+    out.update({
+        "distribuidora": g(r"Domestic Distributor:? (.+?) See (?:full company|more on IMDbPro)"),
+        "mpa": g(r"MPAA? ([A-Z0-9-]+) ", r"\(\d{4}\) (G|PG|PG-13|R|NC-17|NR) \d+ hr"),
+        "primerEstreno": _fecha(g(r"Earliest Release Date (?:\([^)]*\) )?(\w{3} \w{3} \d{1,2}, \d{4})")),
+    })
     # lanzamientos (estreno original y reestrenos) y países con lo que recaudó en total
     lanz, grupo = [], None
     for tabla in re.findall(r"<table[^>]*>(.*?)</table>", h, re.S):
@@ -171,7 +208,7 @@ def detalle(imdb_id):
                 if len(c) >= 6:
                     lanz.append({"n": c[0], "fechas": c[1], "areas": c[2], "dom": _num(c[3]) if "$" in c[3] else None, "int": _num(c[4]) if "$" in c[4] else None, "total": _num(c[5]) if "$" in c[5] else None})
                     m = re.search(r'href="(/releasegroup/gr\d+/)', f)
-                    if m and c[0] == "Original Release":
+                    if m and c[0] == "Original Release" and not grupo:  # el primero (puede haber varios)
                         grupo = m[1]
     out["lanzamientos"] = lanz
     out["paises"] = paises_de(h)
@@ -181,20 +218,30 @@ def detalle(imdb_id):
         try:
             hg = _bajar(grupo)
             mercados = []
+            if not out.get("apertura"):
+                out["apertura"] = _apertura_grupo(hg)
+            # columnas: antiguo «Area | Release Date | Opening | Gross»; nuevo (dic-2026) «Area | Region | Release Date | Opening Weekend | Gross | %»
+            col = {"fecha": 1, "ap": 2, "tot": 3}
             for f in re.findall(r"<tr[^>]*>(.*?)</tr>", hg, re.S):
                 c = _celdas(f)
-                if len(c) >= 4 and _fecha(c[1]):
-                    mercados.append({"p": c[0], "fecha": _fecha(c[1]), "apertura": _num(c[2]) if "$" in c[2] else None, "total": _num(c[3]) if "$" in c[3] else None})
-                    m = re.search(r'href="(/release/rl\d+/)', f)
-                    if c[0] == "Domestic" and m:
-                        rl = m[1]
+                if c[:1] == ["Area"]:
+                    i = lambda *n: next((k for k, x in enumerate(c) if x in n), None)
+                    col = {"fecha": i("Release Date"), "ap": i("Opening", "Opening Weekend"), "tot": i("Gross")}
+                    continue
+                if None in col.values() or len(c) <= max(col.values()) or not _fecha(c[col["fecha"]]):
+                    continue
+                ap, tot = c[col["ap"]], c[col["tot"]]
+                mercados.append({"p": c[0], "fecha": _fecha(c[col["fecha"]]), "apertura": _num(ap) if "$" in ap else None, "total": _num(tot) if "$" in tot else None})
+                m = re.search(r'href="(/release/rl\d+/)', f)
+                if c[0] == "Domestic" and m:
+                    rl = m[1]
             out["mercados"] = mercados
         except Exception:
             pass
     if rl:
         try:
             hr = _texto(_bajar(rl))
-            out["cinesMax"] = _num((re.search(r"Widest Release ([\d,]+) theaters", hr) or [None, None])[1])
+            out["cinesMax"] = _num((re.search(r"Widest [Rr]elease:? ([\d,]+) theaters", hr) or [None, None])[1])
             fechas = re.search(r"Release Date (\w{3} \w{3} \d{1,2}, \d{4})(?: - (\w{3} \w{3} \d{1,2}, \d{4}))?", hr)
             if fechas:
                 out["enCartel"] = [_fecha(fechas[1]), _fecha(fechas[2]) if fechas[2] else None]
