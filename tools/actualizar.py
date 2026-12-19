@@ -66,6 +66,17 @@ def pedir_a_la_app(nivel):
         return False
 
 
+def existe_tarea():
+    """True/False si se puede saber; None si no se puede preguntar (no es Windows o schtasks falla raro)."""
+    if os.name != "nt":
+        return None
+    try:
+        r = subprocess.run(["schtasks", "/query", "/tn", CARPETA + TAREA], capture_output=True, text=True, timeout=20, creationflags=SIN_VENTANA)
+        return r.returncode == 0
+    except Exception:
+        return None
+
+
 def programar():
     """Crea la tarea de Windows (cada día a las 15:13 y, si el PC estaba apagado, en cuanto se encienda)."""
     if os.name != "nt":

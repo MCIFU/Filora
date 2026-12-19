@@ -104,6 +104,9 @@ def limpio(n):
     return n
 
 
+ERRORES = []
+
+
 def buscar(titulo, anio=None, director=None, original=None):
     """Id del ICAA de la película (o None): por título y, si no, por el original; año ±1 y director."""
     mejor, pmejor = None, 0
@@ -114,7 +117,8 @@ def buscar(titulo, anio=None, director=None, original=None):
         vistos.add(_norm(t))
         try:
             L = json.loads(_get(f"{BASE}/Buscador/GetPeliculasPreview?" + urllib.parse.urlencode({"T_general": t})) or "[]")
-        except Exception:
+        except Exception as e:
+            ERRORES.append(e)  # para que el panel «Estado de Filora» diga si no respondió en vez de «no la encuentra»
             continue
         for x in L or []:
             if str(x.get("Metraje") or "").lower().startswith("short"):

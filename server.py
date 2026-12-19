@@ -989,6 +989,11 @@ SALUD_PATH = CFG_PATH.parent / "salud.json"
 def comprobar_salud(solo=None):
     """Estado de Filora (tools/salud.py): prueba cada web con una película de referencia y guarda el resultado."""
     cfg = read_json(CFG_PATH, {}) or {}
+    if os.name == "nt" and STATE.get("tarea") != "programada":  # «Comprobar ahora» vuelve a intentar crear la tarea diaria
+        try:
+            programar_tarea()
+        except Exception:
+            pass
     try:
         salud.relanzar_robot(ROOT, cfg, SALUD_PATH)
     except Exception:
@@ -1267,11 +1272,19 @@ def programar_tarea():
     if os.name != "nt":
         return False
     cfg = read_json(CFG_PATH, {}) or {}
-    if cfg.get("tarea_programada") == 1:
-        return True
     try:
         import actualizar as act
+    except Exception as e:
+        STATE["tarea"] = f"sin programar: {e}"[:300]
+        return False
+    # dic-2026: se apuntaba como creada una vez y no se volvía a mirar; si alguien (o Windows) la borra, se rehace
+    if cfg.get("tarea_programada") == 1 and act.existe_tarea() is not False:
+        STATE["tarea"] = "programada"
+        return True
+    try:
         ok, msg = act.programar()
+        if ok and act.existe_tarea() is False:
+            ok, msg = False, "Windows dice que la ha creado pero no aparece"
     except Exception as e:
         ok, msg = False, str(e)
     if ok:

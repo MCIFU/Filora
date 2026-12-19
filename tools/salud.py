@@ -234,7 +234,13 @@ def c_boxofficemojo():
 
 def c_icaa():
     import icaa
+    icaa.ERRORES.clear()
     i = icaa.buscar(REF["titulo"], REF["anio"], REF["director"], REF["original"])
+    if not i and icaa.ERRORES:  # no es que no la encuentre: el catálogo no respondió
+        e = icaa.ERRORES[-1]
+        cod = getattr(e, "code", None)
+        txt = f"error {cod}" if cod else ("tarda demasiado en responder" if "timed out" in str(e).lower() else type(e).__name__ + ": " + str(e)[:120])
+        return ("aviso" if cod in (429, 502, 503, 504) or "timed out" in str(e).lower() else "fallo"), "El catálogo del Ministerio no responde (" + txt + ")"
     if not i:
         return "fallo", "El catálogo no encuentra la película de prueba: puede haber cambiado"
     return "ok", f"Encuentra {REF['titulo']} (ficha {i})"
@@ -331,7 +337,9 @@ def _hace(h):
     return f"{round(h / 24)} días"
 
 
-def c_actualizacion(act):
+def c_actualizacion(act, tarea=None):
+    if tarea and str(tarea).startswith("sin programar"):
+        return "fallo", "La tarea de Windows no se ha podido crear: " + str(tarea)[15:].strip(": ")[:220]
     u = (act or {}).get("ultima") or {}
     h = _horas((act or {}).get("diaria"))
     if h is None:
@@ -387,7 +395,7 @@ def comprobar(raiz, cfg, act, estado, web, ruta, solo=None):
         "imdb": c_imdb, "imdb_datos": lambda: c_imdb_datos(raiz), "filmaffinity": c_filmaffinity, "letterboxd": c_letterboxd,
         "sensacine": c_sensacine, "metacritic": c_metacritic, "tmdb": c_tmdb, "justwatch": c_justwatch, "boxofficemojo": c_boxofficemojo, "icaa": c_icaa,
         "wikidata": c_wikidata, "wikipedia": c_wikipedia, "cartelera": lambda: c_cartelera(raiz, cfg),
-        "actualizacion": lambda: c_actualizacion(act), "github": lambda: c_github(cfg), "vercel": lambda: c_vercel(cfg, web),
+        "actualizacion": lambda: c_actualizacion(act, (estado or {}).get("tarea")), "github": lambda: c_github(cfg), "vercel": lambda: c_vercel(cfg, web),
         "excel": lambda: c_excel(estado),
     }
     if solo:
