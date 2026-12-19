@@ -513,6 +513,48 @@ class Servidor(ThreadingHTTPServer):
     # Filora y las que no caben se rechazan («No carga descubrir.js…»). Con 128 caben todas.
     request_queue_size = 128
     daemon_threads = True
+    # En Windows, SO_REUSEADDR deja que DOS Filoras escuchen a la vez en el mismo puerto (dic-2026: tras volver a abrir
+    # Iniciar.bat seguía contestando la versión vieja y el panel decía que Box Office Mojo fallaba ya arreglado)
+    allow_reuse_address = os.name != "nt"
+
+    def server_bind(self):
+        if os.name == "nt":
+            import socket
+            try:
+                self.socket.setsockopt(socket.SOL_SOCKET, socket.SO_EXCLUSIVEADDRUSE, 1)
+            except (AttributeError, OSError):
+                pass
+        super().server_bind()
+
+
+VERSION_ARRANQUE = ""
+
+
+def cerrar_filora_vieja():
+    """Si ya hay una Filora en el puerto, se le pide que se cierre (las de antes de dic-2026 no saben: se avisa)."""
+    def responde():
+        try:
+            with urllib.request.urlopen(f"http://127.0.0.1:{PORT}/api/version", timeout=2) as r:
+                return r.headers.get("Server", "").startswith("Filora")
+        except urllib.error.HTTPError as e:
+            return (e.headers.get("Server") or "").startswith("Filora")
+        except Exception:
+            return False
+    if not responde():
+        return True
+    print("  Ya había una Filora abierta: la cierro para abrir la versión nueva...")
+    try:
+        urllib.request.urlopen(urllib.request.Request(f"http://127.0.0.1:{PORT}/api/apagar", data=b"{}", method="POST",
+                                                      headers={"Content-Type": "application/json"}), timeout=5).read()
+    except Exception:
+        pass
+    for _ in range(20):
+        time.sleep(0.3)
+        if not responde():
+            return True
+    print("\n  Hay otra ventana de Filora abierta con una versión anterior y no se deja cerrar sola.")
+    print("  Cierra esa ventana (o el proceso python en el Administrador de tareas) y vuelve a abrir Iniciar.bat.\n")
+    return False
 
 
 class Handler(BaseHTTPRequestHandler):
@@ -647,7 +689,9 @@ class Handler(BaseHTTPRequestHandler):
             if parts[1:] == ["salud"]:  # Estado de Filora: cada web de la que depende y desde cuándo falla
                 r = salud.resumen(SALUD_PATH)
                 v = version()
-                return self.send_json({**r, "version": v, "informe": salud.informe(r, v)})
+                return self.send_json({**r, "version": v, "arrancada": VERSION_ARRANQUE, "informe": salud.informe(r, v)})
+            if parts[1:] == ["version"]:  # la versión con la que arrancó este servidor y la que hay en disco
+                return self.send_json({"arrancada": VERSION_ARRANQUE, "disco": version()})
             if parts[1:] == ["estrenos"]:
                 return self.send_json(read_json(EST_PATH, {"estrenos": [], "cines": []}))
             if parts[1:] == ["cartelera"]:
@@ -733,7 +777,15 @@ class Handler(BaseHTTPRequestHandler):
                 comprobar_salud(solo if isinstance(solo, list) else None)
                 r = salud.resumen(SALUD_PATH)
                 v = version()
-                return self.send_json({**r, "version": v, "informe": salud.informe(r, v)})
+                return self.send_json({**r, "version": v, "arrancada": VERSION_ARRANQUE, "informe": salud.informe(r, v)})
+            if parts[1:] == ["apagar"]:  # lo pide una Filora nueva al arrancar (solo desde este PC)
+                if self.client_address[0] not in ("127.0.0.1", "::1"):
+                    return self.send_json({"error": "solo desde este PC"}, 403)
+                def salir():
+                    with LOCK:  # espera a que termine de guardar lo que esté guardando
+                        os._exit(0)
+                threading.Timer(0.3, salir).start()
+                return self.send_json({"ok": True})
             if parts[1:] == ["config"]:
                 cfg = read_json(CFG_PATH, {}) or {}
                 cuerpo = self.body()
@@ -1516,6 +1568,12 @@ def main():
             stream.reconfigure(encoding="utf-8", errors="replace")
         except Exception:
             pass
+    global VERSION_ARRANQUE
+    VERSION_ARRANQUE = version()
+    if not cerrar_filora_vieja():
+        if "--no-browser" not in sys.argv:
+            webbrowser.open(f"http://localhost:{PORT}")
+        sys.exit(1)
     asegurar_db()
     if not excel.XLSX_PATH.exists():
         regenerate_excel()

@@ -287,12 +287,27 @@ def lb_por_imdb(imdb):
     """Letterboxd redirige /imdb/tt…/ a la ficha de la película: de ahí sale su identificador."""
     if not re.fullmatch(r"tt\d+", str(imdb or "")):
         return None
+    # dic-2026: Letterboxd responde 403 (control anti-robots) a /imdb/…: primero Wikidata (P6127 por P345, con su copia en disco)
+    i = lb_por_wikidata(imdb)
+    if i:
+        return i
     try:
         url, _ = _url_final(f"https://letterboxd.com/imdb/{imdb}/")
     except Exception:
         return None
     m = re.search(r"letterboxd\.com/film/([a-z0-9-]+)/?$", url)
     return m.group(1) if m else None
+
+
+def lb_por_wikidata(imdb):
+    try:
+        import wmcache
+        q = 'SELECT ?lb WHERE { ?f wdt:P345 "%s" ; wdt:P6127 ?lb } LIMIT 1' % imdb
+        code, data, _ = wmcache.leer("https://query.wikidata.org/sparql?format=json&query=" + urllib.parse.quote(q))
+        b = json.loads(data)["results"]["bindings"] if code == 200 else []
+        return b[0]["lb"]["value"] if b else None
+    except Exception:
+        return None
 
 
 # ---------------------------------------------------------------- TMDb (API oficial, con la clave gratuita de Ajustes)

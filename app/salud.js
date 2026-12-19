@@ -46,6 +46,7 @@ function saludHTML(r) {
     : mal.length ? `${mal.length === 1 ? "Hay 1 cosa que no funciona" : `Hay ${mal.length} cosas que no funcionan`}${av.length ? ` y ${av.length} con aviso` : ""}.`
     : av.length ? `Todo responde, con ${av.length} ${av.length === 1 ? "aviso" : "avisos"}.` : "Todo funciona.";
   return `<p class="sl-frase ${mal.length ? "mal" : av.length ? "av" : "bien"}">${frase}${r.comprobado ? ` <span class="dim">Comprobado ${haceRato(r.comprobado)}${r.version ? ` · versión ${esc(r.version)}` : ""}</span>` : ""}</p>
+    ${r.arrancada !== undefined && r.arrancada !== r.version ? `<p class="sl-frase mal">Filora está funcionando con una versión anterior${r.arrancada ? ` (${esc(r.arrancada)})` : ""}. Cierra todas las ventanas de Filora y vuelve a abrir Iniciar.bat: hasta entonces los arreglos nuevos no cuentan.</p>` : ""}
     <div class="acts"><button class="btn btn-primary" id="slYa">${icon("refresh")}Comprobar ahora</button><button class="btn" id="slCopia">${icon("list")}Copiar informe</button></div>
     ${mal.length + av.length ? `<ul class="sl-lista">${[...mal, ...av].map(saludFila).join("")}</ul>` : ""}
     <details class="sl-resto"><summary>${mal.length + av.length ? `Las otras ${F.length - mal.length - av.length}` : `Ver las ${F.length}`}: cada web y para qué la usa Filora</summary><ul class="sl-lista">${F.filter((f) => !["fallo", "aviso"].includes(f.estado)).map(saludFila).join("")}</ul></details>
