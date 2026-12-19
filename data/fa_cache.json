@@ -1513,7 +1513,7 @@
 "duracion": 124,
 "nota": [
 8.1,
-117416
+117437
 ],
 "crit": [
 7,
@@ -1528,7 +1528,7 @@
 "2002: Círculo de Críticos de Nueva York: Mejor película de animación",
 "2002: National Board of Review: Mejor largometraje animado"
 ],
-"nota_t": "2026-12-12"
+"nota_t": "2026-12-19"
 },
 "646631": {
 "director": "Hayao Miyazaki",
@@ -1544,14 +1544,14 @@
 "duracion": 86,
 "nota": [
 7.7,
-51735
+51752
 ],
 "crit": [
 7,
 0,
 0
 ],
-"nota_t": "2026-12-12"
+"nota_t": "2026-12-19"
 },
 "890814": {
 "director": "Hayao Miyazaki",
@@ -4353,5 +4353,20 @@
 ],
 "poster": "https://pics.filmaffinity.com/daniel_and_the_fiery_furnace-936613554-mmed.jpg",
 "nota_t": "2026-12-18"
+},
+"874625": {
+"director": "Miguel Del Arco",
+"pais": "España",
+"sinopsis": "Un hombre, tras haber cumplido condena por el asesinato de su mujer, vuelve a su pueblo natal, donde ocurrieron los hechos.",
+"original": "Los relatos",
+"duracion": 125,
+"generos": [
+"Drama"
+],
+"poster": "https://pics.filmaffinity.com/los_relatos-747166681-mmed.jpg",
+"premios": [
+"2026: Festival Internacional de Mar del Plata: Nominada a Mejor película."
+],
+"nota_t": "2026-12-19"
 }
 }

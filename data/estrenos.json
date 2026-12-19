@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-18",
+ "actualizado": "2026-12-19",
  "fuentes": [
   "FilmAffinity (próximos estrenos en España)"
  ],
@@ -1576,26 +1576,6 @@
   },
   {
    "fecha": "2027-03-05",
-   "titulo": "Contra todo pronóstico",
-   "original": "Up Against It",
-   "director": "Trudie Styler",
-   "generos": [
-    "Drama"
-   ],
-   "pais": "Reino Unido",
-   "sinopsis": "Cuando la hija de un matrimonio divorciado enferma, los médicos les dicen a su padre y a su madre que solo hay una solución para curarla: que ambos tengan otro hijo que pueda  salvar a su hermana.",
-   "duracion": 122,
-   "poster": "https://pics.filmaffinity.com/up_against_it-470781915-mmed.jpg",
-   "fa": "926284",
-   "destacado": false,
-   "faCrit": [
-    1,
-    3,
-    2
-   ]
-  },
-  {
-   "fecha": "2027-03-05",
    "titulo": "El secreto de Thomas Crown",
    "original": "The Thomas Crown Affair",
    "director": "Michael B. Jordan",
@@ -1663,6 +1643,24 @@
    "poster": "https://pics.filmaffinity.com/spaceballs_the_new_one-503340984-mmed.jpg",
    "fa": "800506",
    "destacado": false
+  },
+  {
+   "fecha": "2027-04-23",
+   "titulo": "Los relatos",
+   "original": "Los relatos",
+   "director": "Miguel Del Arco",
+   "generos": [
+    "Drama"
+   ],
+   "pais": "España",
+   "sinopsis": "Un hombre, tras haber cumplido condena por el asesinato de su mujer, vuelve a su pueblo natal, donde ocurrieron los hechos.",
+   "duracion": 125,
+   "poster": "https://pics.filmaffinity.com/los_relatos-747166681-mmed.jpg",
+   "fa": "874625",
+   "destacado": false,
+   "premios": [
+    "2026: Festival Internacional de Mar del Plata: Nominada a Mejor película."
+   ]
   },
   {
    "fecha": "2027-04-23",
