@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-20T10:53",
+ "actualizado": "2026-12-20T16:12",
  "fuente": "FilmAffinity",
  "cines": [
   {
@@ -2392,11 +2392,6 @@
        "dias": {
         "2026-12-20": [
          {
-          "hora": "12:10",
-          "sala": "Sala 5",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-58175"
-         },
-         {
           "hora": "15:20",
           "sala": "Sala 6",
           "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-58174"
@@ -2498,11 +2493,6 @@
        "dias": {
         "2026-12-20": [
          {
-          "hora": "12:25",
-          "sala": "Sala 10",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-58176"
-         },
-         {
           "hora": "17:10",
           "sala": "Sala 10",
           "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-58144"
@@ -2578,11 +2568,6 @@
        "dias": {
         "2026-12-20": [
          {
-          "hora": "12:00",
-          "sala": "Sala 1 XL",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-57451"
-         },
-         {
           "hora": "18:00",
           "sala": "Sala 1 XL",
           "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-57460"
@@ -2623,11 +2608,6 @@
        "nombre": "Vengadores: Doomsday (Infinity Vision) (VIP Bed)",
        "dias": {
         "2026-12-20": [
-         {
-          "hora": "12:30",
-          "sala": "Sala 3",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60389"
-         },
          {
           "hora": "15:15",
           "sala": "Sala 4",
@@ -2715,11 +2695,6 @@
        "dias": {
         "2026-12-20": [
          {
-          "hora": "14:20",
-          "sala": "Sala 2",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60390"
-         },
-         {
           "hora": "16:15",
           "sala": "Sala 9",
           "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-57454"
@@ -2771,11 +2746,6 @@
        "dias": {
         "2026-12-20": [
          {
-          "hora": "12:15",
-          "sala": "Sala 9",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-57452"
-         },
-         {
           "hora": "17:30",
           "sala": "Sala 7",
           "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-57458"
@@ -2815,11 +2785,11 @@
       {
        "nombre": "Vengadores: Doomsday (Infinity Vision) (VIP Bed) (VOSE)",
        "dias": {
-        "2026-12-20": [
+        "2026-12-23": [
          {
-          "hora": "11:55",
+          "hora": "12:15",
           "sala": "Sala 4",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60411"
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60430"
          }
         ]
        }
@@ -2855,11 +2825,6 @@
        "nombre": "Charlie el Superperro",
        "dias": {
         "2026-12-20": [
-         {
-          "hora": "12:00",
-          "sala": "Sala 2",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60414"
-         },
          {
           "hora": "15:50",
           "sala": "Sala 1 XL",
@@ -2950,11 +2915,6 @@
        "nombre": "Hechizo: Bienvenidos a Hexe",
        "dias": {
         "2026-12-20": [
-         {
-          "hora": "12:15",
-          "sala": "Sala 8",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60406"
-         },
          {
           "hora": "16:45",
           "sala": "Sala 8",
@@ -3050,11 +3010,23 @@
       {
        "nombre": "Los juegos del hambre: Amanecer en la cosecha",
        "dias": {
-        "2026-12-20": [
+        "2026-12-23": [
          {
           "hora": "12:00",
           "sala": "Sala 6",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60420"
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60431"
+         },
+         {
+          "hora": "15:20",
+          "sala": "Sala 6",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60438"
+         }
+        ],
+        "2026-12-24": [
+         {
+          "hora": "16:20",
+          "sala": "Sala 9",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60457"
          }
         ]
        }
@@ -3090,11 +3062,6 @@
        "nombre": "SCROOGE Y LOS FANTASMAS DE LA NAVIDAD",
        "dias": {
         "2026-12-20": [
-         {
-          "hora": "12:15",
-          "sala": "Sala 7",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60409"
-         },
          {
           "hora": "15:00",
           "sala": "Sala 7",
