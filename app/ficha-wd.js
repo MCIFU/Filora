@@ -119,6 +119,31 @@ function paginaProxima(v, f, rapida = false, qs = null) {
   if (b) b.onclick = async () => { b.disabled = true; await addPending({ ...peli, original: f.original, fecha }, fecha ? `Se estrena el ${fechaLarga(fecha)} ${fecha.slice(0, 4)}` : "Próximamente"); VIEWS.pelicula(v, qs || new URLSearchParams(location.hash.split("?")[1] || ""), rapida); };
 }
 
+// lo que pide la ficha antes de pintarse: la película y los nombres de su gente (aparte para poder adelantarlo)
+const entidadPeli = async (q) => (await entidadesWD([q], "labels|descriptions|claims|sitelinks", "enwiki|eswiki"))[q];
+function nombresPeli(e) {
+  const R = repartoWD(e, 30);
+  const otros = [...idsDe(e, "P495"), ...idsDe(e, "P136"), ...idsDe(e, "P364"), ...idsDe(e, "P170").slice(0, 4), ...idsDe(e, "P449").slice(0, 3), ...R.map((r) => r.pq).filter(Boolean)].slice(0, 60);
+  return entidadesWD([...idsDe(e, "P57"), ...R.map((r) => r.q), ...idsDe(e, "P58").slice(0, 4), ...idsDe(e, "P86").slice(0, 2), ...otros], "labels", "enwiki");
+}
+// Al dejar el ratón 150 ms sobre una película que no has visto se va pidiendo su ficha: al tocarla ya está (solo en el PC,
+// que guarda en disco lo de Wikidata; en la web gastaría consultas de Vercel)
+async function precargarPeli(q) {
+  const e = await entidadPeli(q);
+  if (!e) return;
+  const enw = e.sitelinks && e.sitelinks.enwiki && e.sitelinks.enwiki.title;
+  await Promise.all([nombresPeli(e), enw ? cartelesWiki([enw]) : null]);
+}
+if (!STATIC) {
+  let t = null, ultima = "";
+  document.addEventListener("pointerover", (ev) => {
+    const a = ev.target.closest && ev.target.closest('a[href^="#/pelicula?"]'), q = a && (/[?&]q=(Q\d+)/.exec(a.getAttribute("href")) || [])[1];
+    if (q && q === ultima) return; // sigue dentro de la misma carátula
+    clearTimeout(t); ultima = q || "";
+    if (q) t = setTimeout(() => precargarPeli(q).catch(() => {}), 150);
+  }, { passive: true });
+}
+
 // ---------------------------------------------------------------- página de una película
 VIEWS.pelicula = async (v, qs, rapida = false) => {
   // estreno de la lista de FilmAffinity
@@ -149,16 +174,15 @@ VIEWS.pelicula = async (v, qs, rapida = false) => {
     }
   }
   if (!/^Q\d+$/.test(q || "")) { v.innerHTML = `<div class="empty"><div class="h2">Película no encontrada</div></div>`; return; }
-  const e = (await entidadesWD([q], "labels|descriptions|claims|sitelinks", "enwiki|eswiki"))[q];
+  const e = await entidadPeli(q);
   if (!vivo()) return;
   if (!e) { v.innerHTML = `<div class="empty"><div class="h2">No se ha podido cargar</div>Comprueba tu conexión.</div>`; return; }
   const R = repartoWD(e, 30), dirs = idsDe(e, "P57"), reparto = R.map((r) => r.q), guion = idsDe(e, "P58").slice(0, 4), musica = idsDe(e, "P86").slice(0, 2);
   const esSerie = idsDe(e, "P31").some((t) => WD_TV.has(t)), creadores = idsDe(e, "P170").slice(0, 4), cadenas = idsDe(e, "P449").slice(0, 3);
-  const otros = [...idsDe(e, "P495"), ...idsDe(e, "P136"), ...idsDe(e, "P364"), ...creadores, ...cadenas, ...R.map((r) => r.pq).filter(Boolean)].slice(0, 60);
   if (!idsDe(e, "P31").some((t) => WD_FILM.has(t) || WD_TV.has(t))) { v.innerHTML = `<div class="empty"><div class="h2">Esto no es una película</div>${esc(etiqueta(e))}</div>`; return; }
   // solo los nombres (rápido) y, a la vez, el cartel de Wikipedia; las fotos del reparto llegan después
   const enw0 = e.sitelinks && e.sitelinks.enwiki && e.sitelinks.enwiki.title;
-  const [refs, cartW] = await Promise.all([entidadesWD([...dirs, ...reparto, ...guion, ...musica, ...otros], "labels", "enwiki"), enw0 ? cartelesWiki([enw0]).catch(() => ({})) : {}]);
+  const [refs, cartW] = await Promise.all([nombresPeli(e), enw0 ? cartelesWiki([enw0]).catch(() => ({})) : {}]);
   if (!vivo()) return;
   const titulo = etiqueta(e), original = (valores(e, "P1476")[0] || {}).text;
   const anio = anioDe(e), dur = valores(e, "P2047")[0];

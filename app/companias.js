@@ -152,7 +152,7 @@ async function datosCompania0(q) {
     fundada: fecha("P571"), cierre: fecha("P576"),
     fundadores: ents("P112"), sede: ents("P159").map((x) => x.n), pais: ents("P17").map((x) => x.n),
     matriz, duenos: ents("P127").filter((x) => !matriz.some((y) => y.q === x.q)),
-    filiales: filiales.sort((a, b) => a.n.localeCompare(b.n, "es")),
+    filiales: filiales.sort((a, b) => porEs(a.n, b.n)),
     logo: logo ? fotoCommons(decodeURIComponent(logo.v.value.split("/").pop()), 500) : null,
     web: (P("P856")[0] || { v: {} }).v.value || null,
     wikiEs: val(Y, "w1"), wikiEn: val(Y, "w2"),

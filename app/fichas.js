@@ -324,7 +324,7 @@ function vigilarRapida(root) {
   ob.takeRecords();
   // los carteles que llegan tarde cambian alturas: se vuelve a repartir
   let tc = 0;
-  root.addEventListener("load", () => { clearTimeout(tc); tc = setTimeout(() => { if (root.isConnected) { rellenarRapida(root); ob.takeRecords(); } }, 80); }, true);
+  root.addEventListener("load", () => { clearTimeout(tc); tc = setTimeout(() => { if (root.isConnected && alturasRapida(root) !== root._alturas) { rellenarRapida(root); ob.takeRecords(); } }, 80); }, true);
 }
 // Ficha rápida de tamaño fijo (dic-2026, petición del usuario: «que el cuadrado sea del mismo tamaño para todas las
 // pelis y que no queden huecos feos»): la ventana mide siempre lo mismo en el escritorio y las columnas se rellenan con
@@ -332,6 +332,8 @@ function vigilarRapida(root) {
 // columna central si allí sobra sitio (se prueban las 4 combinaciones y gana la que deja menos hueco), la sinopsis se
 // recorta a líneas enteras si no cabe (al tocarla se lee entera), el reparto crece si sobra sitio y, a la izquierda, el
 // tráiler se ve con su imagen grande si sobra y en una fila (y el cartel algo menor) si falta.
+// lo que miden las columnas: si un cartel que llega no cambia nada, no hay que volver a repartir
+const alturasRapida = (root) => [".fdr-grid", ".fdc-izq", ".fdc-der", ".fdc-lado"].map((s) => { const c = root.querySelector(s); return c ? `${c.clientHeight}/${c.scrollHeight}` : ""; }).join("|");
 const fdEscritorio = () => matchMedia("(min-width: 761px)").matches;
 function rellenarRapida(root) {
   if (!root || !root.isConnected || !root.classList.contains("fd-rapida")) return;
@@ -425,10 +427,15 @@ function rellenarRapida(root) {
   let mejor = ["lado", "lado", "lado"], min = Infinity;
   const combos = [];
   for (const [a] of A) for (const [b] of B) for (const [c] of C) if (!(a === "izq" && b === "izq" && hTq + hPr > libreIzq + 40) && !(a === "der" && c === "der")) combos.push([a, b, c]);
-  if (combos.length > 1) for (const o of combos) { const s = probar(...o); if (s < min) { min = s; mejor = o; } }
+  // con las mismas medidas gana el mismo reparto: las pruebas (cada una recoloca la ficha entera) solo se hacen si algo ha cambiado
+  const firma = [H, innerWidth, hTq, hPr, libreIzq, libreDer, ladoVisible ? sobra(lado) : "", items.length, sn ? sn.scrollHeight : 0, combos.length].join("|");
+  if (root._reparto && root._reparto.firma === firma) mejor = root._reparto.mejor;
+  else if (combos.length > 1) for (const o of combos) { const s = probar(...o); if (s < min) { min = s; mejor = o; } }
+  root._reparto = { firma, mejor };
   probar(...mejor);
   // lo que aún sobre en cada columna se reparte entre sus apartados (más aire entre ellos), no como un hueco al final
   for (const c of [izq, der, ...(ladoVisible ? [lado] : [])]) airear(c, sobra(c));
+  root._alturas = alturasRapida(root);
 }
 // apartados de una columna (los envoltorios con display: contents no cuentan, cuentan sus hijos)
 function bloquesCol(c) {

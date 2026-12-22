@@ -180,7 +180,7 @@ function filtrarLista(L) {
   if (o === "parati") P.sort((a, b) => (b.mia ? -1 : b.m ? b.m.pct : 0) - (a.mia ? -1 : a.m ? a.m.pct : 0));
   else if (o === "webs") P.sort((a, b) => web(b) - web(a));
   else if (o === "anio") P.sort((a, b) => (a.anio || 0) - (b.anio || 0));
-  else if (o === "titulo") P.sort((a, b) => a.titulo.localeCompare(b.titulo, "es"));
+  else if (o === "titulo") P.sort((a, b) => porEs(a.titulo, b.titulo));
   return P;
 }
 

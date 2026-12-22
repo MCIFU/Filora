@@ -66,7 +66,7 @@ function filtered() {
     tunota: (a, b) => (b.nota ?? -1) - (a.nota ?? -1) || (b.anio || 0) - (a.anio || 0),
     nuevo: (a, b) => (b.anio || 0) - (a.anio || 0) || (b.nota || 0) - (a.nota || 0),
     viejo: (a, b) => (a.anio || 0) - (b.anio || 0),
-    titulo: (a, b) => a.titulo.localeCompare(b.titulo, "es"),
+    titulo: (a, b) => porEs(a.titulo, b.titulo),
     duracion: (a, b) => (b.duracion || 0) - (a.duracion || 0),
     taquilla: c.dinero && typeof dineroDe === "function" ? (a, b) => (dineroDe(b, c.dinero) || 0) - (dineroDe(a, c.dinero) || 0) : (a, b) => ((b.taquilla || {}).mundial || 0) - ((a.taquilla || {}).mundial || 0),
     registro: (a, b) => String(b.añadido || "").localeCompare(String(a.añadido || "")) || b.id.localeCompare(a.id),
@@ -79,7 +79,7 @@ function seriesFiltradas() {
   const L = S.db.series.filter((s) => (!q || [s.titulo, s.tituloOriginal, s.pais].some((x) => x && norm(x).includes(q)))
     && (!c.tipos.length || c.tipos.includes(tipoSerie(s))) && (!c.country || s.pais === c.country) && (!c.min || (s.nota != null && notaFinal(s) >= c.min)));
   // como las películas: por nota final (tuya + webs); a igualdad, tu nota
-  const by = { nota: (a, b) => (notaFinal(b) ?? -1) - (notaFinal(a) ?? -1) || (b.nota ?? -1) - (a.nota ?? -1), peor: (a, b) => (notaFinal(a) ?? 99) - (notaFinal(b) ?? 99), titulo: (a, b) => a.titulo.localeCompare(b.titulo, "es"),
+  const by = { nota: (a, b) => (notaFinal(b) ?? -1) - (notaFinal(a) ?? -1) || (b.nota ?? -1) - (a.nota ?? -1), peor: (a, b) => (notaFinal(a) ?? 99) - (notaFinal(b) ?? 99), titulo: (a, b) => porEs(a.titulo, b.titulo),
     nuevo: (a, b) => String(b.anios || "").localeCompare(String(a.anios || "")), viejo: (a, b) => String(a.anios || "").localeCompare(String(b.anios || "")) };
   return L.sort(by[c.sort] || by.nota);
 }

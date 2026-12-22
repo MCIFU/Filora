@@ -368,7 +368,7 @@ VIEWS.pendientes = (v, qs) => {
     estreno: (a, b) => String(a.estreno || "9999").localeCompare(String(b.estreno || "9999")) || porAnadido(a, b),
     imdb: (a, b) => ((notaImdb(b) || [0])[0] - (notaImdb(a) || [0])[0]) || porAnadido(a, b),
     anio: (a, b) => (b.anio || 0) - (a.anio || 0) || porAnadido(a, b),
-    titulo: (a, b) => String(a.titulo).localeCompare(String(b.titulo), "es"),
+    titulo: (a, b) => porEs(String(a.titulo), String(b.titulo)),
   }[S.pend_.o] || ((a, b) => porAnadido(a, b));
   const nS = S.db.pendientes.filter(esSerieP).length, nP = S.db.pendientes.length - nS;
   const W = S.db.pendientes.filter((w) => esSerieP(w) === series).sort(ord);
@@ -625,8 +625,8 @@ VIEWS.personalizar = (v) => {
   const wc = P.pesoCritica ?? 50, pt = P.pesoTu ?? 50;
   const txtCritica = (w) => (w <= 0 ? "Solo tus gustos" : w >= 100 ? "Solo la crítica" : w === 50 ? "Mitad y mitad" : w < 50 ? `Tus gustos ${100 - w} % · crítica ${w} %` : `Crítica ${w} % · tus gustos ${100 - w} %`);
   const chipsVeto = (tipo, L) => L.map((x) => `<button type="button" class="pr-veto" data-quita-veto="${tipo}|${esc(x)}" title="Quitar">${esc(x)} ${icon("x")}</button>`).join("");
-  const dirs = [...new Set(S.db.peliculas.flatMap((p) => splitDir(p.director)))].sort((a, b) => a.localeCompare(b, "es"));
-  const paises = [...new Set(S.db.peliculas.flatMap((p) => String(p.pais || "").split(/,\s*/)).filter(Boolean))].sort((a, b) => a.localeCompare(b, "es"));
+  const dirs = [...new Set(S.db.peliculas.flatMap((p) => splitDir(p.director)))].sort((a, b) => porEs(a, b));
+  const paises = [...new Set(S.db.peliculas.flatMap((p) => String(p.pais || "").split(/,\s*/)).filter(Boolean))].sort((a, b) => porEs(a, b));
   const ocultables = NAV.filter(([k]) => !NAV_FIJOS.includes(k));
   v.innerHTML = `
   <div class="page-head"><div><h1 class="h1">Personalizar</h1><p>Cómo quieres ver Filora. Los cambios se aplican al momento.</p>

@@ -30,7 +30,7 @@ function dineroSelectHTML(c) {
   const gen = DINERO.map(([k, l, tip]) => [k, l, tip, cuenta(k)]).filter((x) => x[3]);
   const paises = new Map();
   for (const p of P) for (const [n, v] of Object.entries((p.taquilla || {}).paises || {})) if (v > 0) paises.set(n, (paises.get(n) || 0) + 1);
-  const L = [...paises].map(([n, k]) => [n, typeof paisEs === "function" ? paisEs(n) : n, k]).sort((a, b) => (a[1] === "España" ? -1 : b[1] === "España" ? 1 : b[2] - a[2] || a[1].localeCompare(b[1], "es")));
+  const L = [...paises].map(([n, k]) => [n, typeof paisEs === "function" ? paisEs(n) : n, k]).sort((a, b) => (a[1] === "España" ? -1 : b[1] === "España" ? 1 : b[2] - a[2] || porEs(a[1], b[1])));
   if (!gen.length && !L.length) return `<select class="select" id="fdinero" disabled title="Se completa sola al abrir cada película"><option value="">Sin datos todavía</option></select>`;
   return `<select class="select" id="fdinero" title="Ordena de más a menos y las carátulas enseñan esa cifra en vez de la nota"><option value="">Ninguna</option>
     ${gen.map(([k, l, tip, n]) => `<option value="${k}" title="${esc(tip)}" ${c.dinero === k ? "selected" : ""}>${esc(l)} (${n})</option>`).join("")}
@@ -142,7 +142,7 @@ function clasificar({ raw, et }) {
   }
   // el nombre que más se repite para cada empresa
   for (const rol of ["p", "d"]) for (const [k, m] of vistos[rol]) if (!nombresEmp.has(k)) nombresEmp.set(k, [...m].sort((a, b) => b[1] - a[1] || a[0].length - b[0].length)[0][0]);
-  const cuenta = (campo) => { const m = new Map(); for (const x of porPeli.values()) for (const v of x[campo]) m.set(v, (m.get(v) || 0) + 1); return [...m].sort((a, b) => b[1] - a[1] || String(a[0]).localeCompare(String(b[0]), "es")); };
+  const cuenta = (campo) => { const m = new Map(); for (const x of porPeli.values()) for (const v of x[campo]) m.set(v, (m.get(v) || 0) + 1); return [...m].sort((a, b) => b[1] - a[1] || porEs(String(a[0]), String(b[0]))); };
   return { porPeli, nombresEmp, temas: cuenta("temas"), lugares: cuenta("lugares"), basada: cuenta("basada"), prod: cuenta("prod"), dist: cuenta("dist"), conWd: [...porPeli.values()].filter((x) => x.wd).length };
 }
 const clasifActiva = (c) => !!((c.temas || []).length || c.lugar || c.basada || c.prod || c.dist);
@@ -253,7 +253,7 @@ function clasificarX(items, propias = []) {
   }
   for (const rol of ["p", "d"]) for (const [k, m] of vistos[rol]) CLX.nombres.set(k, [...m].sort((a, b) => b[1] - a[1] || a[0].length - b[0].length)[0][0]);
   const todas = [...L, ...propias]; // en Todas, también lo que has visto (de la clasificación de Vistas)
-  const cuenta = (campo) => { const m = new Map(); for (const x of todas) for (const v of x[campo]) m.set(v, (m.get(v) || 0) + 1); return [...m].sort((a, b) => b[1] - a[1] || String(a[0]).localeCompare(String(b[0]), "es")); };
+  const cuenta = (campo) => { const m = new Map(); for (const x of todas) for (const v of x[campo]) m.set(v, (m.get(v) || 0) + 1); return [...m].sort((a, b) => b[1] - a[1] || porEs(String(a[0]), String(b[0]))); };
   return { temas: cuenta("temas"), lugares: cuenta("lugares"), basada: cuenta("basada"), prod: cuenta("prod"), dist: cuenta("dist"), conWd: todas.filter((x) => x.wd).length,
     dinero: L.filter((x) => x.mundial).length + propias.filter((x) => x.mundial).length };
 }

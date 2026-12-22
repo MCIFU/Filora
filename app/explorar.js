@@ -255,7 +255,7 @@ async function vistaPorVer(v, qs, ver) {
   const hoyA = new Date().getFullYear() + 2;
   const anios = e.dec ? Array.from({ length: 10 }, (_, i) => +e.dec + 9 - i).filter((a) => a <= hoyA) : Array.from({ length: hoyA - 1919 }, (_, i) => hoyA - i);
   const IMDB_MIN = [8.5, 8, 7.5, 7, 6.5, 6, 5], PCT_MIN = [90, 80, 70, 60, 50];
-  const PAISES = Object.entries(PAIS_JW).sort((a, b) => a[1].localeCompare(b[1], "es"));
+  const PAISES = Object.entries(PAIS_JW).sort((a, b) => porEs(a[1], b[1]));
   v.innerHTML = `
   <div class="page-head ex-head"><div><h1 class="h1">Colección</h1>${pestanasColeccion(ver)}</div></div>
   <div class="col">
@@ -386,7 +386,7 @@ async function vistaPorVer(v, qs, ver) {
       porVer = porVer.filter((x) => pasaClasifX(x, e));
     }
     const orden = { parati: (a, b) => ((b.m || {}).pct ?? 0) - ((a.m || {}).pct ?? 0), imdb: (a, b) => ((b.imdbNota || [])[0] || 0) - ((a.imdbNota || [])[0] || 0),
-      nuevas: (a, b) => (b.anio || 0) - (a.anio || 0), titulo: (a, b) => a.titulo.localeCompare(b.titulo, "es"), popular: () => 0 };
+      nuevas: (a, b) => (b.anio || 0) - (a.anio || 0), titulo: (a, b) => porEs(a.titulo, b.titulo), popular: () => 0 };
     if (e.premio || e.orden !== "popular") porVer.sort(orden[e.orden] || orden.parati);
     if (e.dinero) { porVer.forEach((x) => (x._dinero = dineroX(x))); porVer.sort((a, b) => b._dinero - a._dinero); porVer.forEach((x, i) => (x._puesto = i + 1)); }
     vistaPorVer.items = porVer;

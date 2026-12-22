@@ -9,7 +9,7 @@ const MP_GENEROS = [["Animación", "Mejor película de animación"], ["Documenta
   ["Ciencia ficción", "Mejor ciencia ficción"], ["Thriller", "Mejor thriller"], ["Acción", "Mejor película de acción"], ["Romance", "Mejor película romántica"]];
 const mpAnio = (p, modo) => (modo === "estreno" ? (p.anio ? String(p.anio) : "") : String(p.fechaVisto || p["añadido"] || "").slice(0, 4));
 const mpWebs = (p) => { const w = notasWebDe(p); return w.length ? mean(w.map((x) => x[1])) : null; };
-const mpOrden = (a, b) => b.nota - a.nota || (mpWebs(b) ?? 0) - (mpWebs(a) ?? 0) || (a.titulo || "").localeCompare(b.titulo || "", "es");
+const mpOrden = (a, b) => b.nota - a.nota || (mpWebs(b) ?? 0) - (mpWebs(a) ?? 0) || porEs((a.titulo || ""), b.titulo || "");
 const mpPaises = (p) => String(p.pais || "").split(/,\s*|\s+y\s+/).map((x) => x.trim()).filter(Boolean);
 function mpEnCine(p) {
   const cines = new Set((typeof misCines === "function" ? misCines() : []).map((c) => norm(c.nombre)));

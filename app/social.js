@@ -381,7 +381,7 @@ function pintarColeccionAjena(T, P, u) {
   const st = S.pf, pinta = () => {
     const q = norm(st.q);
     let L = P.filter((p) => !q || norm(`${p.titulo} ${p.tituloOriginal || ""} ${p.director || ""}`).includes(q));
-    const o = { nota: (a, b) => (b.nota ?? -1) - (a.nota ?? -1), fecha: (a, b) => fechaPeli(b).localeCompare(fechaPeli(a)), anio: (a, b) => (b.anio || 0) - (a.anio || 0), titulo: (a, b) => a.titulo.localeCompare(b.titulo, "es"),
+    const o = { nota: (a, b) => (b.nota ?? -1) - (a.nota ?? -1), fecha: (a, b) => fechaPeli(b).localeCompare(fechaPeli(a)), anio: (a, b) => (b.anio || 0) - (a.anio || 0), titulo: (a, b) => porEs(a.titulo, b.titulo),
       distintas: (a, b) => difNota(b) - difNota(a) }[st.orden] || (() => 0);
     if (st.orden === "distintas") L = L.filter((p) => p.nota != null && vistaYa(p) && vistaYa(p).nota != null);
     L.sort(o);

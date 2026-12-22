@@ -16,6 +16,7 @@ const PREMIOS_INFO = {
   goya: ["Academia de las Artes y las Ciencias Cinematográficas de España · Madrid", "Los premios del cine español. Su estatuilla es un busto del pintor Francisco de Goya."],
 };
 S.premios = {};
+const MAS_PREMIADAS = new WeakMap();
 S.premio_ = { id: "oscar", cat: {}, anios: 12 };
 
 async function cargarPremio(id) {
@@ -64,7 +65,7 @@ function limpiarPremio(D) {
         const k = norm(x.n), y = porTitulo.get(k);
         porTitulo.set(k, y ? { ...y, ...x, g: y.g || x.g, p: y.p || x.p, i: y.i || x.i } : x);
       }
-      cats[cid] = [...porTitulo.values()].sort((a, b) => (b.g || 0) - (a.g || 0) || a.n.localeCompare(b.n, "es"));
+      cats[cid] = [...porTitulo.values()].sort((a, b) => (b.g || 0) - (a.g || 0) || porEs(a.n, b.n));
     }
   }
   return D;
@@ -88,11 +89,17 @@ function estadisticasPremio(D, mia) {
   // Para no contarlos dos veces: en una película y año, las categorías con los mismos ganadores son una sola,
   // y a una persona se le cuenta un premio por película y año.
   const nombres = Object.fromEntries(D.categorias.map((c) => [c.id, corto(c.n).toLowerCase()]));
+  // (por categoría, una sola vez: preguntarlo en cada edición eran miles de expresiones regulares)
+  const fuera = new Set(), variantes = new Set();
+  for (const [cid, n] of Object.entries(nombres)) {
+    if (/cient[ií]fic|t[eé]cnic|honor|gordon|bonner|juvenil|thalberg|humanitar|scientific|technical|honorary/i.test(n)) fuera.add(cid);
+    if (/color|blanco y negro|black.and.white|en color/i.test(n)) variantes.add(cid);
+  }
   const pelis = new Map(), personas = new Map(), porEdicion = new Map();
   for (const [anio, cats] of Object.entries(D.ediciones)) {
     const firmas = new Map(); // película -> categoría -> firma de sus ganadores/candidatos
     for (const [cid, L] of Object.entries(cats)) {
-      if (/cient[ií]fic|t[eé]cnic|honor|gordon|bonner|juvenil|thalberg|humanitar|scientific|technical|honorary/i.test(nombres[cid])) continue; // fuera de los récords
+      if (fuera.has(cid)) continue; // fuera de los récords
       const porPeli = new Map();
       for (const e of L) {
         const f = peliDe(e);
@@ -102,7 +109,7 @@ function estadisticasPremio(D, mia) {
         if (e.h) { (e.g ? x.gente : x.genteN).add(e.q); }
         porPeli.set(f.q, x);
       }
-      const variante = /color|blanco y negro|black.and.white|en color/i.test(nombres[cid]);
+      const variante = variantes.has(cid);
       for (const [fq, x] of porPeli) {
         const m = firmas.get(fq) || { f: x.f, cats: [] };
         m.cats.push({ cid, variante, g: x.g, gente: [...x.gente].sort().join(","), todos: [...x.gente, ...x.genteN].sort().join(",") });
@@ -226,7 +233,7 @@ VIEWS.premios = async (v, qs) => {
   const est = $(".pr-est-mas span", v); if (est && !local) est.textContent = D.nombre;
   const nombre = local ? PREMIOS_ORDEN.find(([k]) => k === id)[1] : D.nombre;
   const mia = indiceColeccion();
-  const E = estadisticasPremio(D, mia);
+  const masPremiadas = () => { if (!MAS_PREMIADAS.has(D)) MAS_PREMIADAS.set(D, estadisticasPremio(D, mia).masPremios); return MAS_PREMIADAS.get(D); }; // solo se calcula una vez por premio
   const cats = D.categorias;
   const cat = cats.find((c) => c.id === (qs.get("c") || st.cat[id])) || cats[0];
   st.cat[id] = cat.id;
@@ -346,7 +353,7 @@ VIEWS.premios = async (v, qs) => {
     <div class="pv-kpis">
       <div><b>${anios.length}</b><span>ediciones (${D.desde}–${D.hasta})</span></div>
       <div><b>${cats.length}</b><span>categorías</span></div>
-      <div class="oro"><b>${E.masPremios[0] ? E.masPremios[0].g : "–"}</b><span>récord: ${lista(E.masPremios.filter((x) => x.g === E.masPremios[0]?.g).slice(0, 2))}</span></div>
+      <div class="oro"><b>${masPremiadas()[0] ? masPremiadas()[0].g : "–"}</b><span>récord: ${lista(masPremiadas().filter((x) => x.g === masPremiadas()[0]?.g).slice(0, 2))}</span></div>
       <div class="coral"><b>${ganVistas.length}<small>/${ganPrincipal.length}</small></b><span>ganador${principal.persona ? "es" : "as"} de «${esc(corto(principal.n).toLowerCase())}» vist${principal.persona ? "os" : "as"}</span><div class="pv-barra"><i style="width:${pct}%"></i></div></div>
     </div>
   </section>

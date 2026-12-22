@@ -7,12 +7,25 @@
 const $ = (s, el = document) => el.querySelector(s);
 const $$ = (s, el = document) => [...el.querySelectorAll(s)];
 const esc = (s) => String(s ?? "").replace(/[&<>"']/g, (c) => ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" }[c]));
-const norm = (s) => String(s ?? "").normalize("NFKD").replace(/[̀-ͯ]/g, "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+// (norm se llama decenas de miles de veces con los mismos títulos en cada página: se recuerda el resultado)
+const NORM = new Map();
+const normSin = (s) => String(s ?? "").normalize("NFKD").replace(/[̀-ͯ]/g, "").toUpperCase().replace(/[^A-Z0-9]/g, "");
+const norm = (s) => {
+  const k = String(s ?? "");
+  let r = NORM.get(k);
+  if (r === undefined) { if (NORM.size > 60000) NORM.clear(); NORM.set(k, (r = normSin(k))); }
+  return r;
+};
 const mean = (a) => (a.length ? a.reduce((x, y) => x + y, 0) / a.length : 0);
 const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
-const fmt1 = (v) => (v == null ? "–" : Number(v).toLocaleString("es-ES", { minimumFractionDigits: 1, maximumFractionDigits: 1 }));
-const fmt2 = (v) => Number(v).toLocaleString("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
-const fmtInt = (v) => Math.round(v).toLocaleString("es-ES", { useGrouping: "always" }).replace(/,/g, ".");
+// un formateador por tipo de cifra: toLocaleString con opciones crea uno nuevo en cada llamada (~20 veces más lento)
+const NF1 = new Intl.NumberFormat("es-ES", { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+const NF2 = new Intl.NumberFormat("es-ES", { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const NF0 = new Intl.NumberFormat("es-ES", { useGrouping: "always" });
+const fmt1 = (v) => (v == null ? "–" : NF1.format(Number(v)));
+const porEs = new Intl.Collator("es").compare; // orden alfabético: localeCompare(x, "es") crea un comparador en cada comparación
+const fmt2 = (v) => NF2.format(Number(v));
+const fmtInt = (v) => NF0.format(Math.round(v)).replace(/,/g, ".");
 const money = (v) => {
   if (v == null) return "–";
   if (v >= 1e9) return `$${(v / 1e9).toLocaleString("es-ES", { maximumFractionDigits: 2 })} mil M`;
@@ -543,17 +556,18 @@ function vectorPrediccion(pr, it, f = afinidades(pr, it)) {
   const wq = c != null ? c - pr.criticaMedia : r ? r[0] - pr.imdbMedia : 0, wh = h;
   return [1, f.g, f.d, f.e, f.c, q, h, v * h, wq, wh, f.a];
 }
-// perfil sin una película (para entrenar sin que cada una «se vea» a sí misma)
+// perfil sin una película (para entrenar sin que cada una «se vea» a sí misma). Solo cambian sus claves: en vez de copiar
+// los mapas enteros (miles de actores × cada película), una capa encima; quien lo recibe solo usa .get()
 function sinPelicula(pr, p) {
   const quita = (m, keys, k) => {
-    const out = new Map(m);
+    const out = new Map();
     for (const key of keys) {
       const o = m.get(key);
       if (!o) continue;
       const n = o.n - 1, sum = o.sum - p.nota;
       out.set(key, n ? { ...o, n, sum, mean: sum / n, adj: (sum + k * pr.mu) / (n + k) - pr.mu } : { ...o, n: 0, sum: 0, mean: pr.mu, adj: 0 });
     }
-    return out;
+    return { get: (k) => (out.has(k) ? out.get(k) : m.get(k)) };
   };
   return { ...pr, genres: quita(pr.genres, p.generos || [], 6), directors: quita(pr.directors, splitDir(p.director), 2),
     decades: quita(pr.decades, p.anio ? [Math.floor(p.anio / 10) * 10] : [], 6), countries: quita(pr.countries, [p.pais], 6),

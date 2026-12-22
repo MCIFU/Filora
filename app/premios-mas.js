@@ -119,7 +119,7 @@ async function premioWD(q) {
     for (const x of L) { const a = x._a; delete x._a; ((ediciones[a] = ediciones[a] || {})[c.id] = ediciones[a][c.id] || []).push(x); }
     categorias.push({ id: c.id, n: c.n, persona: L.filter((x) => x.h).length > L.length / 2, total: L.length });
   }
-  for (const cs of Object.values(ediciones)) for (const L of Object.values(cs)) L.sort((a, b) => (b.g || 0) - (a.g || 0) || a.n.localeCompare(b.n, "es"));
+  for (const cs of Object.values(ediciones)) for (const L of Object.values(cs)) L.sort((a, b) => (b.g || 0) - (a.g || 0) || porEs(a.n, b.n));
   const anios = Object.keys(ediciones).map(Number).sort((a, b) => a - b);
   const D = { id: q, nombre, desc, wikidata: q, generico: 1, desde: anios[0] || null, hasta: anios[anios.length - 1] || null, categorias, ediciones };
   if (categorias.length && JSON.stringify(D).length < 1.5e6) cacheGuardar(k, D);
@@ -192,7 +192,13 @@ const OFICIOS = [
 const NOMBRE_OFICIO = Object.fromEntries(OFICIOS.map(([k, n]) => [k, n]));
 // los oficios de una categoría: «actriz de reparto» es interpretación y actrices; fotografía, arte, vestuario… van antes
 // que dirección para que «dirección de fotografía» no cuente como dirección
+const OFICIOS_CAT = new Map(); // se pregunta por cada candidatura: el resultado se recuerda por nombre
 function oficiosCat(nombre) {
+  let r = OFICIOS_CAT.get(nombre);
+  if (!r) OFICIOS_CAT.set(nombre, (r = oficiosCat1(nombre)));
+  return r;
+}
+function oficiosCat1(nombre) {
   const n = corto(nombre || "");
   if (/casting|mejor reparto$/i.test(n)) return ["cast"];
   if (/variedades o m[uú]sica|variety, music/i.test(n)) return []; // programas de variedades: sus productores, no compositores
@@ -209,11 +215,21 @@ function oficioPersona(C, nombres) {
   return k ? k[0] : "";
 }
 // alcance: "" (todo), "of:<oficio>" o el id de una categoría
+const RECORDS = new WeakMap(); // por premio: volver a la pestaña o cambiar de oficio no repite las cuentas
 function recordsPremio(D, alcance) {
+  let m = RECORDS.get(D);
+  if (!m) RECORDS.set(D, (m = new Map()));
+  const k = alcance || "";
+  if (!m.has(k)) m.set(k, recordsPremio1(D, k));
+  return m.get(k);
+}
+function recordsPremio1(D, alcance) {
   const nombres = Object.fromEntries(D.categorias.map((c) => [c.id, c.n]));
   const tipo = Object.fromEntries(D.categorias.map((c) => [c.id, c.persona]));
   const oficio = String(alcance || "").startsWith("of:") ? alcance.slice(3) : "";
-  const usar = (cid) => (oficio ? !NO_RECORD.test(nombres[cid] || "") && oficiosCat(nombres[cid]).includes(oficio) : alcance ? cid === alcance : !NO_RECORD.test(nombres[cid] || ""));
+  const una = (f) => { const m = new Map(); return (k) => { if (!m.has(k)) m.set(k, f(k)); return m.get(k); }; }; // cada categoría se mira una vez, no en cada edición
+  const usar = una((cid) => (oficio ? !NO_RECORD.test(nombres[cid] || "") && oficiosCat(nombres[cid]).includes(oficio) : alcance ? cid === alcance : !NO_RECORD.test(nombres[cid] || "")));
+  const baseDe = una((cid) => catBase(nombres[cid] || cid)), esVariante = una((cid) => VARIANTE.test(nombres[cid] || ""));
   // (las ediciones futuras son errores de año en las tablas de Wikipedia, como los efectos especiales del Goya)
   const anios = Object.keys(D.ediciones).map(Number).filter((a) => a <= new Date().getFullYear() && Object.keys(D.ediciones[a]).some(usar)).sort((a, b) => a - b);
   const idx = new Map(anios.map((a, i) => [a, i]));
@@ -224,12 +240,11 @@ function recordsPremio(D, alcance) {
     const pelisAnio = new Map(); // película -> {cats: Map(categoría -> ganó y con quién)}
     for (const [cid, L] of Object.entries(cats)) {
       if (!usar(cid)) continue;
-      const base = catBase(nombres[cid] || cid);
+      const base = baseDe(cid), variante = esVariante(cid);
       for (const e of L) {
         candidaturas++; if (e.g) premios++;
         if (e.h && tipo[cid] !== false) {
           const o = personas.get(e.q) || { n: e.n, q: e.q, i: e.i, f: e.f, C: new Map() };
-          const variante = VARIANTE.test(nombres[cid] || "");
           const k = `${a}|${variante ? "~" + base : base}|${(e.o && e.o.q) || ""}`;
           const c = o.C.get(k) || { a, cid, g: false, o: e.o, d: e.d, variante };
           if (e.g) c.g = true;
@@ -240,7 +255,7 @@ function recordsPremio(D, alcance) {
         const f = peliDe(e);
         if (f && f.q && (f.t || f.n)) {
           const x = pelisAnio.get(f.q) || { f, cats: new Map() };
-          const c = x.cats.get(cid) || { cid, variante: VARIANTE.test(nombres[cid] || ""), g: false, gente: new Set(), todos: new Set() };
+          const c = x.cats.get(cid) || { cid, variante, g: false, gente: new Set(), todos: new Set() };
           if (e.g) c.g = true;
           if (e.h) { c.todos.add(e.q); if (e.g) c.gente.add(e.q); }
           x.cats.set(cid, c);
@@ -264,7 +279,7 @@ function recordsPremio(D, alcance) {
   const P = [...personas.values()].map((o) => {
     // un mismo premio por varias películas a la vez (en los primeros Óscar, Janet Gaynor por tres): cuenta una vez
     const C00 = [...o.C.values()], porCat = new Map();
-    for (const x of C00) { const k = `${x.a}|${catBase(nombres[x.cid] || x.cid)}`; porCat.set(k, [...(porCat.get(k) || []), x]); }
+    for (const x of C00) { const k = `${x.a}|${baseDe(x.cid)}`; porCat.set(k, [...(porCat.get(k) || []), x]); }
     const C0 = [...porCat.values()].flatMap((L) => (L.length > 1 && L.every((x) => x.g) ? [{ ...L[0], obras: L.map((x) => x.o).filter(Boolean) }] : L));
     // fuera las variantes que repiten otra candidatura suya de ese año por la misma película
     const C = C0.filter((x) => !x.variante || !C0.some((y) => y !== x && !y.variante && y.a === x.a && ((y.o && y.o.q) || "") === ((x.o && x.o.q) || "") && (!x.g || y.g)))

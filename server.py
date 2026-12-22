@@ -84,7 +84,10 @@ def write_db(db):
     tmp = DB_PATH.with_suffix(".tmp")
     tmp.write_text(json.dumps(db, ensure_ascii=False, indent=1), encoding="utf-8")
     tmp.replace(DB_PATH)
-    regenerate_excel(db)
+    if EXCEL_FONDO:
+        programar_excel()
+    else:
+        regenerate_excel(db)
 
 
 PAIS_ALIAS = {"eeuu": "Estados Unidos", "ee uu": "Estados Unidos", "usa": "Estados Unidos", "united states": "Estados Unidos",
@@ -140,13 +143,41 @@ def save_db(db):
     SYNC_EVENT.set()  # avisa al hilo de sincronización
 
 
+# Con la app abierta, el Excel se rehace por detrás 1,5 s después del último cambio (dic-2026: rehacerlo dentro de cada
+# guardado hacía esperar a la app). db.json se guarda siempre al momento; en la terminal (pelis.py…) sigue siendo seguido.
+EXCEL_FONDO = False
+EXCEL_LOCK = threading.RLock()  # solo para escribirlo; con él cogido no se pide LOCK (evita bloqueos cruzados)
+EXCEL_PENDIENTE = threading.Event()
+EXCEL_RELOJ = {"t": None}
+
+
+def programar_excel(espera=1.5):
+    EXCEL_PENDIENTE.set()
+    if EXCEL_RELOJ["t"]:
+        EXCEL_RELOJ["t"].cancel()
+    t = EXCEL_RELOJ["t"] = threading.Timer(espera, excel_al_dia)
+    t.daemon = True
+    t.start()
+
+
+def excel_al_dia():
+    """Rehace el Excel si hay cambios sin pasar (al cerrar, al descargarlo o cuando toca)."""
+    if EXCEL_PENDIENTE.is_set():
+        regenerate_excel()
+
+
 def regenerate_excel(db=None):
-    try:
-        excel.export(db or load_db(), read_json(EST_PATH, {"estrenos": []}))
-        STATE["excel_error"], STATE["excel_at"] = None, datetime.now().isoformat(timespec="seconds")
-        STATE["excel_mtime"] = excel.XLSX_PATH.stat().st_mtime
-    except Exception as e:  # p. ej. el Excel está abierto
-        STATE["excel_error"] = str(e)
+    if db is None:
+        with LOCK:
+            EXCEL_PENDIENTE.clear()  # lo que se guarde a partir de aquí programa otra vuelta
+            db = load_db()
+    with EXCEL_LOCK:
+        try:
+            excel.export(db, read_json(EST_PATH, {"estrenos": []}))
+            STATE["excel_error"], STATE["excel_at"] = None, datetime.now().isoformat(timespec="seconds")
+            STATE["excel_mtime"] = excel.XLSX_PATH.stat().st_mtime
+        except Exception as e:  # p. ej. el Excel está abierto
+            STATE["excel_error"] = str(e)
 
 
 def next_id(items=None, prefix="p"):
@@ -275,6 +306,9 @@ def hilo_excel():
             continue
         try:
             with LOCK:
+                with EXCEL_LOCK:  # si lo acaba de escribir Filora, o tiene cambios por pasar, no es una edición tuya
+                    if EXCEL_PENDIENTE.is_set() or excel.XLSX_PATH.stat().st_mtime <= STATE["excel_mtime"] + 1:
+                        continue
                 db, res = excel.import_pro(excel.XLSX_PATH, load_db())
                 STATE["excel_mtime"] = mt
                 if res["modificadas"] or res["nuevas"]:
@@ -747,6 +781,7 @@ class Handler(BaseHTTPRequestHandler):
             if parts[1:] == ["excel"]:
                 if not excel.XLSX_PATH.exists():
                     regenerate_excel()
+                excel_al_dia()  # con lo último que has cambiado
                 data = excel.XLSX_PATH.read_bytes()
                 self.send_response(200)
                 self.send_header("Content-Type", "application/vnd.openxmlformats-officedocument.spreadsheetml.sheet")
@@ -818,6 +853,7 @@ class Handler(BaseHTTPRequestHandler):
                 if self.client_address[0] not in ("127.0.0.1", "::1"):
                     return self.send_json({"error": "solo desde este PC"}, 403)
                 def salir():
+                    excel_al_dia()
                     with LOCK:  # espera a que termine de guardar lo que esté guardando
                         os._exit(0)
                 threading.Timer(0.3, salir).start()
@@ -861,6 +897,8 @@ class Handler(BaseHTTPRequestHandler):
                 regenerate_excel()
                 return self.send_json({"ok": STATE["excel_error"] is None, **STATE})
             if parts[1:] == ["excel", "importar"]:
+                if excel.XLSX_PATH.exists() and excel.XLSX_PATH.stat().st_mtime <= STATE["excel_mtime"] + 1:
+                    excel_al_dia()  # no lo has tocado: que no vuelva atrás lo último que has cambiado en la app
                 with LOCK:
                     db, res = excel.import_pro(excel.XLSX_PATH, load_db())
                     save_db(db)
@@ -1626,10 +1664,12 @@ def main():
             webbrowser.open(f"http://localhost:{PORT}")
         sys.exit(1)
     asegurar_db()
-    if not excel.XLSX_PATH.exists():
-        regenerate_excel()
+    if not excel.XLSX_PATH.exists() or DB_PATH.stat().st_mtime > excel.XLSX_PATH.stat().st_mtime:
+        regenerate_excel()  # no existe o se cerró la ventana antes de pasarle el último cambio
     else:
         STATE["excel_mtime"] = excel.XLSX_PATH.stat().st_mtime
+    global EXCEL_FONDO
+    EXCEL_FONDO = True
     threading.Thread(target=hilo_sync, daemon=True).start()
     threading.Thread(target=completar_notas_imdb, daemon=True).start()
     threading.Thread(target=completar_notas_web, daemon=True).start()
@@ -1646,7 +1686,7 @@ def main():
     try:
         srv.serve_forever()
     except KeyboardInterrupt:
-        pass
+        excel_al_dia()
 
 
 if __name__ == "__main__":

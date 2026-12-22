@@ -51,7 +51,7 @@ function datosCart() {
     if (p.ses.length && !(st.sinVistas && p.info.vista)) L.push(p);
   }
   const crit = (p) => (p.faNota || [0])[0];
-  L.sort((a, b) => (a.info.vista ? 1 : 0) - (b.info.vista ? 1 : 0) || (st.orden === "hora" ? a.ses[0].m - b.ses[0].m : st.orden === "critica" ? crit(b) - crit(a) : st.orden === "titulo" ? a.titulo.localeCompare(b.titulo, "es") : b.info.m.pct - a.info.m.pct));
+  L.sort((a, b) => (a.info.vista ? 1 : 0) - (b.info.vista ? 1 : 0) || (st.orden === "hora" ? a.ses[0].m - b.ses[0].m : st.orden === "critica" ? crit(b) - crit(a) : st.orden === "titulo" ? porEs(a.titulo, b.titulo) : b.info.m.pct - a.info.m.pct));
   const lim = addDays(hoy, 8);
   const preventa = [...carteleraIdx().values()]
     .map((p) => ({ ...p, first: p.cines.flatMap((c) => c.versiones.flatMap((x) => Object.keys(x.dias))).sort()[0] }))
@@ -158,12 +158,13 @@ function datosEst() {
   const hoy = todayISO(), anioAct = +hoy.slice(0, 4);
   const idx = carteleraIdx();
   const anioDe = (e) => e.anio || (idx.get(e.fa) || idx.get(String(e.fa)) || {}).anio || null;
+  const vistas = seenSet(), pend = new Set(S.db.pendientes.map((w) => norm(w.titulo)));
   const all = upcoming().map((e) => {
     const anioPeli = anioDe(e);
-    return { ...e, reestreno: anioPeli && anioPeli < anioAct - 1 ? anioPeli : null, m: predict(e), pend: S.db.pendientes.some((w) => norm(w.titulo) === norm(e.titulo)),
-      vista: isSeen({ titulo: e.titulo, anio: +e.fecha.slice(0, 4), original: e.original, fecha: e.fecha }, seenSet()) };
+    return { ...e, reestreno: anioPeli && anioPeli < anioAct - 1 ? anioPeli : null, m: predict(e), pend: pend.has(norm(e.titulo)),
+      vista: isSeen({ titulo: e.titulo, anio: +e.fecha.slice(0, 4), original: e.original, fecha: e.fecha }, vistas) };
   });
-  const gens = [...new Set(all.flatMap((e) => (e.generos || []).slice(0, 2)))].sort((a, b) => a.localeCompare(b, "es"));
+  const gens = [...new Set(all.flatMap((e) => (e.generos || []).slice(0, 2)))].sort((a, b) => porEs(a, b));
   const filt = (L) => { let R = st.filter === "parami" ? L.filter((e) => e.m.pct >= 62) : st.filter === "destacados" ? L.filter((e) => e.destacado) : st.filter === "espana" ? L.filter((e) => /España/.test(e.pais || "")) : L;
     if (st.gen) R = R.filter((e) => (e.generos || []).includes(st.gen)); return R; };
   const L = filt(all);
