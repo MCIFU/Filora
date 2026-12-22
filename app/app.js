@@ -231,7 +231,17 @@ function paisBonito(s) {
     }).join(" ");
   }).join("");
 }
+// Al cargar la colección: países escritos igual y, si algo se guardó mal (un elemento vacío o sin título, una
+// nota que no es un número), que no estropee el resto de la página
 function normalizarPaises(db) {
+  if (db) {
+    for (const col of ["peliculas", "pendientes", "series"]) {
+      db[col] = (Array.isArray(db[col]) ? db[col] : []).filter((x) => x && x.titulo);
+      for (const x of db[col]) if (x.nota != null && typeof x.nota !== "number") x.nota = x.nota !== "" && Number.isFinite(+x.nota) ? +x.nota : null;
+    }
+    const pf = db.preferencias;
+    if (pf && Array.isArray(pf.cines)) pf.cines = pf.cines.filter((c) => c && c.id != null);
+  }
   for (const col of ["peliculas", "pendientes", "series"]) for (const x of (db && db[col]) || []) if (x && x.pais) x.pais = paisBonito(x.pais);
   return db;
 }

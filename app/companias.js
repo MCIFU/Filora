@@ -54,13 +54,15 @@ async function resolverCompania(nombre) {
   const k = "qcomp." + palabrasEmp(nombre).join("_"), hit = cacheLeer(k, 60);
   if (hit) return hit;
   const pruebas = [...new Set([nombre, palabrasEmp(nombre).join(" ")])].filter(Boolean);
+  let fallo = null;
   for (const t of pruebas) {
-    const s = await wdApi({ action: "wbsearchentities", search: t, language: "es", uselang: "es", type: "item", limit: "10" }).catch(() => ({}));
+    const s = await wdApi({ action: "wbsearchentities", search: t, language: "es", uselang: "es", type: "item", limit: "10" }).catch((e) => { fallo = e; return {}; });
     const L = s.search || [];
     const ok = L.find((x) => /compa[ñn][ií]a|empresa|estudio|productora|distribuidora|company|studio|film|cine|televisi|television|broadcaster|streaming|distribut|media|label/i.test(x.description || "") && mismaEmpresa(x.label || "", nombre))
       || L.find((x) => /compa[ñn][ií]a|empresa|estudio|productora|distribuidora|company|studio|distribut/i.test(x.description || ""));
     if (ok) { cacheGuardar(k, ok.id); return ok.id; }
   }
+  if (fallo) throw fallo; // no es que no exista: Wikidata no ha respondido
   return null;
 }
 
@@ -412,7 +414,7 @@ const CP = {
   },
   pelis: (M, st) => {
     if (!M.L) return `<div class="pz-cargando">Cargando sus películas…</div>`;
-    if (!M.L.length) return `<p class="dim">Wikidata no tiene películas suyas como productora ni como distribuidora.</p>`;
+    if (!M.L.length) return `<p class="dim">${M.falloF ? SIN_WIKIDATA : "Wikidata no tiene películas suyas como productora ni como distribuidora."}</p>`;
     const R = st.rol, hoy = new Date().getFullYear(), u = CP.tramo(M);
     let F = M.L.filter((x) => (!R || x.roles.includes(R)) && (!st.dec || (x.anio && Math.floor(x.anio / u) * u === st.dec))
       && (st.ver === "vistas" ? x.m : st.ver === "faltan" ? !x.m && !(x.anio > hoy) : true));
@@ -441,7 +443,7 @@ const CP = {
   },
   premios: (M) => {
     if (!M.PR) return `<div class="pz-cargando">Buscando los premios de sus películas…</div>`;
-    if (!M.PR.length) return `<p class="dim">Sin premios importantes registrados en Wikidata para sus películas.</p>`;
+    if (!M.PR.length) return `<p class="dim">${M.falloPR ? SIN_WIKIDATA : "Sin premios importantes registrados en Wikidata para sus películas."}</p>`;
     const fams = familiasPremios(M.PR).filter((g) => g.f !== "menor" && g.f !== "honor");
     const porF = new Map();
     for (const x of M.PR) { const y = porF.get(x.oq) || { q: x.oq, g: 0, n: 0, L: [] }; y.n++; if (x.g) { y.g++; y.L.push(x.n); } porF.set(x.oq, y); }
@@ -511,12 +513,13 @@ VIEWS.compania = async (v, qs) => {
   const h0 = location.hash, aqui = () => location.hash === h0 && v.isConnected;
   let q = qs.get("q");
   const nombre = qs.get("n");
-  if (!/^Q\d+$/.test(q || "") && nombre) q = await resolverCompania(nombre).catch(() => null);
+  let caida = false;
+  if (!/^Q\d+$/.test(q || "") && nombre) q = await resolverCompania(nombre).catch(() => { caida = true; return null; });
   if (!aqui()) return;
   if (!/^Q\d+$/.test(q || "")) {
     // sin Wikidata: lo que diga tu colección (ICAA)
     const E = espanaDe(nombre || "");
-    v.innerHTML = `<div class="pb pz cpb-solo"><h1 class="pz-nombre">${esc(nombre || "Compañía")}</h1><p class="dim">Wikidata no la tiene (o no con ese nombre).</p>
+    v.innerHTML = `<div class="pb pz cpb-solo"><h1 class="pz-nombre">${esc(nombre || "Compañía")}</h1><p class="dim">${caida ? SIN_WIKIDATA : "Wikidata no la tiene (o no con ese nombre)."}</p>
       ${E.length ? `<h3 class="pz-h3">En España</h3>${CP.espana({ es: E })}` : ""}<p><a class="btn btn-sm" href="#/companias">${icon("layers")}Todas las compañías</a></p></div>`;
     v.onclick = null;
     return;
@@ -628,11 +631,11 @@ VIEWS.compania = async (v, qs) => {
     programar();
     resumenCompania(I).then((r) => { M.bio = r; if (st.tab === "sobre") programar(); }).catch(() => { M.bio = null; programar(); });
   }).catch(() => { if (aqui() && !M.I) v.innerHTML = `<div class="empty"><div class="h2">No se ha podido cargar</div>Wikidata no responde ahora mismo. Prueba dentro de un rato.</div>`; });
-  premP.then((r) => { M.PR = r; calcular(); programar(); }).catch(() => { M.PR = []; programar(); });
+  premP.then((r) => { M.PR = r; calcular(); programar(); }).catch(() => { M.falloPR = true; M.PR = []; programar(); });
   // sus series (cadena o plataforma, producción, distribución): pestaña aparte, solo si tiene
   seriesP.then((L) => { M.S = L; programar(); prepararSeries(L, programar, aqui); }).catch(() => { M.S = []; programar(); });
   // todas sus películas
-  try { M.F = await filmoP; } catch (e) { M.F = M.F || { total: 0, prod: 0, dist: 0, L: [] }; }
+  try { M.F = await filmoP; } catch (e) { M.falloF = true; M.F = M.F || { total: 0, prod: 0, dist: 0, L: [] }; }
   completa = true;
   if (!aqui()) return;
   // conserva lo ya calculado de las primeras (notas de IMDb, %)

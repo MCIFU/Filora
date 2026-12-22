@@ -762,12 +762,7 @@ function openForm(p = null, preset = {}) {
           if (body.desdePendiente) S.db.pendientes = S.db.pendientes.filter((x) => x.id !== body.desdePendiente);
           renderChrome(); render._keep = true; render();
         } catch (e) { toast(`No se guardó «${body.titulo}»: ${e.message}`, "x"); }
-        return;
       }
-      await refreshDB();
-      closeModal();
-      render._keep = true;
-      render();
     } catch (e) { toast(e.message, "x"); btn.disabled = false; }
   };
 }

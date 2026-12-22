@@ -12,7 +12,6 @@ Se guarda en data/local/salud.json: por fuente {estado, detalle, error, t, ms, u
 estado: ok | aviso | fallo | off (no configurado).
 """
 import json
-import re
 import threading
 import time
 import urllib.parse

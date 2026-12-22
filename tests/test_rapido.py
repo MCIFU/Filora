@@ -106,6 +106,30 @@ class Servidor(unittest.TestCase):
             urllib.request.urlopen(req)
         self.assertEqual(e.exception.code, 304)
 
+    def _envia(self, metodo, ruta, cuerpo):
+        datos = cuerpo if isinstance(cuerpo, bytes) else json.dumps(cuerpo).encode()
+        try:
+            r = urllib.request.urlopen(urllib.request.Request(self.url(ruta), data=datos, method=metodo))
+            return r.status, json.loads(r.read())
+        except urllib.error.HTTPError as e:
+            return e.code, json.loads(e.read())
+
+    def _db(self):
+        return json.loads(urllib.request.urlopen(self.url("/api/db")).read())
+
+    def test_lo_mal_formado_no_se_guarda(self):
+        antes = len(self._db()["peliculas"])
+        for malo in ({}, [], {"titulo": " "}, {"titulo": None, "nota": 5}, {"titulo": "X", "nota": "abc"}, {"titulo": "X", "nota": 99}, b"{mal", b"\xff\xfe"):
+            self.assertEqual(self._envia("POST", "/api/peliculas", malo)[0], 400, malo)
+        self.assertEqual(len(self._db()["peliculas"]), antes)
+        cod, p = self._envia("POST", "/api/pendientes", {"titulo": "Una buena"})
+        self.assertEqual(cod, 201)
+        self.assertEqual(self._envia("PUT", f"/api/pendientes/{p['id']}", {"titulo": ""})[0], 400)
+        self.assertEqual(self._envia("PUT", f"/api/pendientes/{p['id']}", {"nota": None, "anio": 2020})[0], 200)
+        self.assertEqual(self._envia("POST", "/api/sync", {"peliculas": [None, {"id": "zz"}]}), (200, {"ok": True, "guardadas": 0}))
+        cod, pf = self._envia("PUT", "/api/preferencias", {"cines": [None, "x", {"id": 402, "nombre": "Yelmo"}]})
+        self.assertEqual((cod, [c["id"] for c in pf["cines"]]), (200, [402]))
+
     def test_imdbnotas_por_lotes(self):
         d = json.loads(urllib.request.urlopen(self.url("/api/imdbnotas?ids=tt0000001,malo,tt9999999999")).read())
         self.assertIsInstance(d, dict)

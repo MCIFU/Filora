@@ -460,7 +460,7 @@ def preferencias_validas(b):
     """Solo lo que llega y bien formado: tus cines (hasta 12) y tu test de gustos ({v, w: {clave: -2…2}, fecha})."""
     out = {}
     if isinstance(b.get("cines"), list):
-        out["cines"] = b["cines"][:12]
+        out["cines"] = [c for c in b["cines"] if isinstance(c, dict) and c.get("id")][:12]
     if isinstance(b.get("plataformas"), list):
         out["plataformas"] = [x for x in b["plataformas"] if isinstance(x, str) and re.fullmatch(r"[a-z0-9]{2,4}", x)][:20]
     g = b.get("gustos")
@@ -557,8 +557,36 @@ def cerrar_filora_vieja():
     return False
 
 
+class PeticionMala(ValueError):
+    """Lo que llega no se puede guardar (JSON roto, sin título, nota que no es de 0 a 10): 400 y no se toca la colección."""
+
+
+def validar_item(datos, nuevo):
+    """Una película, serie o pendiente: con título y con una nota de 0 a 10 (o sin nota)."""
+    if (nuevo or "titulo" in datos) and not (isinstance(datos.get("titulo"), str) and datos["titulo"].strip()):
+        raise PeticionMala("Falta el título")
+    if datos.get("nota") is not None:
+        try:
+            nota = float(datos["nota"])
+        except (TypeError, ValueError):
+            raise PeticionMala("La nota no es un número")
+        if not 0 <= nota <= 10:  # también descarta NaN
+            raise PeticionMala("La nota tiene que ir de 0 a 10")
+        datos["nota"] = nota
+    return datos
+
+
 class Handler(BaseHTTPRequestHandler):
     server_version = "Filora/1.0"
+
+    def handle_one_request(self):
+        try:
+            super().handle_one_request()
+        except ConnectionError:  # el navegador cerró antes de recibirlo (cambiar de página): no es un fallo
+            self.close_connection = True
+
+    def fallo(self, e):
+        return self.send_json({"error": str(e)}, 400 if isinstance(e, PeticionMala) else 500)
 
     def log_message(self, fmt, *args):
         if "/api/" in (args[0] if args else ""):
@@ -585,7 +613,15 @@ class Handler(BaseHTTPRequestHandler):
 
     def body(self):
         n = int(self.headers.get("Content-Length") or 0)
-        return json.loads(self.rfile.read(n).decode("utf-8")) if n else {}
+        if not n:
+            return {}
+        try:
+            d = json.loads(self.rfile.read(n).decode("utf-8"))
+        except ValueError:
+            raise PeticionMala("No es JSON válido")
+        if not isinstance(d, dict):
+            raise PeticionMala("Datos no válidos")
+        return d
 
     def parts(self):
         u = urllib.parse.urlparse(self.path)
@@ -727,7 +763,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self.wfile.write(data)
             return self.send_json({"error": "no encontrado"}, 404)
         except Exception as e:
-            return self.send_json({"error": str(e)}, 500)
+            return self.fallo(e)
 
     def static(self, parts):
         rel = "/".join(parts) or "index.html"
@@ -802,6 +838,8 @@ class Handler(BaseHTTPRequestHandler):
                         por_id = {x["id"]: x for x in db["peliculas"]}
                         n = 0
                         for nueva in lote:
+                            if not isinstance(nueva, dict):
+                                continue
                             it = por_id.get(nueva.get("id"))
                             if it is not None:
                                 it.update({k: v for k, v in nueva.items() if k != "id"})
@@ -834,7 +872,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_json({"ok": True, "estrenos": len(est.get("estrenos", []))})
             if len(parts) == 2 and parts[1] in self.COLLS:
                 key, prefix, kind = self.COLLS[parts[1]]
-                item = self.body()
+                item = validar_item(self.body(), True)
                 with LOCK:
                     db = load_db()
                     item["id"] = next_id(db[key], prefix)
@@ -856,7 +894,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_json(item, 201)
             return self.send_json({"error": "no encontrado"}, 404)
         except Exception as e:
-            return self.send_json({"error": str(e)}, 500)
+            return self.fallo(e)
 
     def do_PUT(self):
         parts, _ = self.parts()
@@ -869,7 +907,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_json(db["preferencias"])
             if len(parts) == 3 and parts[0] == "api" and parts[1] in self.COLLS:
                 key, _, kind = self.COLLS[parts[1]]
-                data = self.body()
+                data = validar_item(self.body(), False)
                 with LOCK:
                     db = load_db()
                     it = next((x for x in db[key] if x["id"] == parts[2]), None)
@@ -882,7 +920,7 @@ class Handler(BaseHTTPRequestHandler):
                 return self.send_json(it)
             return self.send_json({"error": "no encontrado"}, 404)
         except Exception as e:
-            return self.send_json({"error": str(e)}, 500)
+            return self.fallo(e)
 
     def do_DELETE(self):
         parts, _ = self.parts()

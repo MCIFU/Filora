@@ -315,6 +315,7 @@ const PZ = {
   // filmografía: papel, orden, lista o carátulas (y por décadas si se ordena por año)
   filmo: (M, st, def = "lista") => {
     if (!M.L) return `<div class="pz-cargando">Cargando sus películas…</div>`;
+    if (M.falloF) return `<p class="dim">${SIN_WIKIDATA}</p>`;
     const R = M.roles.includes(st.rol) ? st.rol : "";
     const F = M.L.filter((x) => !R || x.roles.has(R)).sort((PZ_ORDEN[st.orden] || PZ_ORDEN.anio)[1]);
     const modo = (() => { try { return localStorage.getItem("filora.persona.vista") || def; } catch (e) { return def; } })();
@@ -336,7 +337,7 @@ const PZ = {
   // todos los premios: por certamen y por año, con enlace a cada edición
   premios: (M, st) => {
     if (!M.PR) return `<div class="pz-cargando">Buscando sus premios…</div>`;
-    if (!M.PR.lista.length) return `<p class="dim">Sin premios registrados en Wikidata.</p>`;
+    if (!M.PR.lista.length) return `<p class="dim">${M.falloPR ? SIN_WIKIDATA : "Sin premios registrados en Wikidata."}</p>`;
     const F = familiasPremios(M.PR.lista), sel = F.some((g) => g.f === st.pfam) ? st.pfam : "";
     // sin elegir certamen, solo los que cuentan; los menores y las distinciones, con su botón
     const de = (x) => (sel ? x.f === sel : cuentaPremio(x));
@@ -406,10 +407,10 @@ S.persona_ = S.persona_ || {};
 VIEWS.persona = async (v, qs) => {
   v.innerHTML = `<div class="cargando"><span class="bobina"></span>Buscando su ficha…</div>`;
   if (/^nm\d+$/.test(qs.get("imdb") || "")) fotoImdb(qs.get("imdb"), qs.get("n")); // la foto empieza a llegar ya
-  let q = qs.get("q");
-  try { if (!q && qs.get("imdb")) q = await qPorImdb(qs.get("imdb")); } catch (e) { /* sin Wikidata */ }
-  try { if (!q && qs.get("n")) q = await resolverPersona(qs.get("n")); } catch (e) { /* sin conexión */ }
-  if (!q) { v.innerHTML = `<div class="empty"><div class="h2">No encuentro a ${esc(qs.get("n") || "esta persona")}</div>Puede que Wikidata no la tenga registrada.</div>`; return; }
+  let q = qs.get("q"), caida = false;
+  try { if (!q && qs.get("imdb")) q = await qPorImdb(qs.get("imdb")); } catch (e) { caida = true; }
+  try { if (!q && qs.get("n")) q = await resolverPersona(qs.get("n")); } catch (e) { caida = true; }
+  if (!q) { v.innerHTML = `<div class="empty"><div class="h2">${caida ? "No se ha podido cargar" : `No encuentro a ${esc(qs.get("n") || "esta persona")}`}</div>${caida ? SIN_WIKIDATA : "Puede que Wikidata no la tenga registrada."}</div>`; return; }
   const yo = location.hash, aqui = () => location.hash === yo;
   // en cuanto se sabe quién es, todo a la vez: sus datos, su filmografía y sus premios
   const filmoP = filmografiaRapida(q), premP = premiosPersona(q), seriesP = seriesDe(q, "persona");
@@ -520,12 +521,12 @@ VIEWS.persona = async (v, qs) => {
   pintar();
   if (P.fotoTarde) P.fotoTarde.then((u) => { if (!u || !aqui()) return; P.foto = (w) => fotoGrande(u, w); const img = new Image(); img.onload = programar; img.src = fotoGrande(u, 500); });
   biografiaPersona(P).then((bio) => { M.bio = bio || null; programar(); }).catch(() => { M.bio = false; programar(); });
-  premP.then((r) => { M.PR = r; calcular(); programar(); }).catch(() => { M.PR = { lista: [], ganados: 0, nominaciones: 0 }; programar(); });
+  premP.then((r) => { M.PR = r; calcular(); programar(); }).catch(() => { M.falloPR = true; M.PR = { lista: [], ganados: 0, nominaciones: 0 }; programar(); });
   // sus series (pestaña aparte; solo si tiene)
   seriesP.then((L) => { M.S = L; programar(); prepararSeries(L, programar, aqui); }).catch(() => { M.S = []; programar(); });
 
   // ---- filmografía
-  try { M.L = (await filmoP).map((x) => ({ ...x, roles: new Set(x.roles) })); } catch (e) { M.L = []; }
+  try { M.L = (await filmoP).map((x) => ({ ...x, roles: new Set(x.roles) })); } catch (e) { M.L = []; M.falloF = true; }
   if (!aqui()) return;
   const mia = indiceColeccion();
   for (const x of M.L) x.m = mia(x.i, x.t);

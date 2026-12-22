@@ -271,7 +271,7 @@ def actualizar_estrenos(est):
         raise RuntimeError("FilmAffinity devolvió muy pocos estrenos")
     gen, det = generos_fa(), detalles_fa()
     viejos = {norm(e["titulo"]): e for e in est.get("estrenos", [])}
-    nuevos, fichas = [], 0
+    nuevos = []
     for x in lista:
         f = ficha(x["fa"], dias=14)  # ficha (con caché): nota, crítica y premios de festivales antes del estreno
         d = det.get(x["fa"]) or f

@@ -123,8 +123,10 @@ async function preparar(pagina, estado) {
 
 const navegador = await chromium.launch(process.env.CHROMIUM_PATH ? { executablePath: process.env.CHROMIUM_PATH } : {});
 let fallos = 0;
+let turno = 0;
 async function prueba(nombre, fn, ancho = 1280) {
   if (process.env.SOLO && !nombre.includes(process.env.SOLO)) return; // una sola prueba: SOLO="parte del nombre"
+  if (process.env.PARTE) { const [n, de] = process.env.PARTE.split("/").map(Number); if (turno++ % de !== n - 1) return; } // repartidas entre varios procesos: PARTE=1/3
   const estado = { db: db0(), errores: [], puts: [], post: null };
   const pagina = await navegador.newPage({ viewport: { width: ancho, height: 900 } });
   await preparar(pagina, estado);
@@ -1438,6 +1440,36 @@ await prueba("Estrenos (PC): la nota de las webs, no solo la de FilmAffinity", a
   await p.waitForFunction(() => /7,2/.test(document.querySelector(".tke .tk-web")?.textContent || ""), null, { timeout: 8000 });
   assert.equal(JSON.parse(pedidos.find(Boolean))[0].fa, "777", "pide las notas por el id de FilmAffinity");
   assert.match(await p.getAttribute(".tke .tk-web .ex-web", "data-tip"), /IMDb 7,6 · FilmAffinity 6,8 · Letterboxd 7,2/);
+});
+
+await prueba("Datos mal guardados: un cine vacío, una película sin título o una nota rota no estropean la app", async (p, e) => {
+  e.db.preferencias.cines.unshift(null);
+  e.db.peliculas.push({ id: "malo1" }, null, { ...e.db.peliculas[0], id: "malo2", titulo: "Nota rota", nota: "abc", notasWeb: undefined });
+  for (const r of ["#/coleccion", "#/estadisticas", "#/inicio", "#/cartelera"]) {
+    await ir(p, r);
+    await p.waitForFunction(() => document.querySelector("#view").innerText.length > 80, null, { timeout: 8000 });
+    assert.doesNotMatch(await p.innerText("#view"), /NaN|undefined|Cannot read/, r);
+  }
+  assert.equal(await p.evaluate(() => S.db.peliculas.length), 3);
+});
+
+await prueba("Wikidata caída: la persona y la compañía dicen que no responde, no que no existan", async (p) => {
+  await p.route(/wikidata\.org|\/api\/wm/, (r) => r.fulfill({ status: 502, body: "" }));
+  for (const r of ["#/persona?imdb=nm7654321", "#/persona?n=Nadie%20Conocido", "#/compania?n=Productora%20Rara"]) {
+    await ir(p, r);
+    await p.waitForFunction(() => /Wikidata no responde/.test(document.querySelector("#view").innerText), null, { timeout: 8000 });
+    assert.doesNotMatch(await p.innerText("#view"), /No encuentro|no la tiene/i, r);
+  }
+});
+
+await prueba("Móvil: Listas y Añadir caben en 390 px", async (p) => {
+  await p.setViewportSize({ width: 390, height: 844 });
+  await ir(p, "#/listas");
+  await p.waitForSelector(".ls-col-i", { timeout: 8000 });
+  assert.ok(await p.evaluate(() => document.documentElement.scrollWidth) <= 390, "Listas se sale");
+  await ir(p, "#/anadir");
+  await p.waitForSelector(".rg-fecha .fv-modo", { timeout: 8000 });
+  assert.ok(await p.evaluate(() => document.querySelector(".rg-fecha .fv-modo").getBoundingClientRect().right <= document.querySelector(".rg-fecha").getBoundingClientRect().right + 1), "«Solo año» se sale");
 });
 
 await prueba("Personalizar: secciones de Inicio, acento, tamaño de texto y nota de las carátulas", async (p) => {

@@ -4616,3 +4616,8 @@ a.es-bar[href]:hover .es-bar-k { color: var(--bombilla); }
   .cd-cab .h1 { margin-bottom: 4px; } .cd-frase { font-size: 17px; }
   .cd-lg { grid-template-columns: 44px minmax(0, 1fr); gap: 8px; }
 }
+/* Repaso de pruebas (dic-2026): en el móvil nada se sale de la pantalla */
+@media (max-width: 760px) {
+  .ls-col-i:nth-child(4) { left: auto; right: 0; } /* Listas: el último cartel del montón, pegado al borde */
+  .rg-nota, .rg-fecha { grid-column: 1 / -1; } /* Añadir: «Día · Mes · Solo año» no cabía en media tarjeta */
+}

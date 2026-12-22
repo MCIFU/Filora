@@ -113,7 +113,7 @@ const B_DONDE = `<section id="fDonde" class="fx-sec dv"></section>`;
 // la afinidad de una película que no has visto, como cifra de la cabecera
 const predCifra = (m) => `${matchTag(m.pct, m.critica)}<span><small class="nivel-txt nivel-${m.nivel.cls}">${m.nivel.txt}</small><b>Para ti</b></span>`; // el porqué va debajo de las cifras (porqueHTML)
 // cifras: la nota de las webs (media sobre 10 de FilmAffinity, IMDb, Letterboxd, SensaCine, Metacritic y TMDb) y la nota final
-const cifraWebs = (v, n) => (v == null ? "" : `${scoreBadge(v)}<span><small>Nota de las webs</small><b>de ${n} webs</b></span>`);
+const cifraWebs = (v, n) => (v == null ? "" : `${scoreBadge(v)}<span><small>Nota de las webs</small><b>de ${plural(n, "web", "webs")}</b></span>`);
 const cifraFinal = (v) => (v == null ? "" : `${scoreBadge(v)}<span><small>Nota final</small><b>tuya + webs</b></span>`);
 // la nota de las webs y la final, con la MISMA fórmula que las carátulas (mediaWebs y notaFinal de app.js)
 function pintaNotaWebs(p, n) {

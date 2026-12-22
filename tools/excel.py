@@ -314,7 +314,7 @@ def export(db=None, estrenos=None, path=XLSX_PATH):
     top_dirs = sorted([(d, len(v), sum(v) / len(v)) for d, v in dirs.items() if len(v) >= 3], key=lambda x: -x[2])
     R2 = max(gend, dend) + 2
     ddata2 = [[d, n, round(a, 2)] for d, n, a in top_dirs[:20]]
-    dirend = block(R2, 2, "Tus directores (mín. 3 películas)", ["Director", "Películas", "Nota media"], ddata2, [None, "0", "0.00"])
+    block(R2, 2, "Tus directores (mín. 3 películas)", ["Director", "Películas", "Nota media"], ddata2, [None, "0", "0.00"])
 
     # top 20
     top = sorted([p for p in pelis if p.get("nota") is not None], key=lambda p: (-p["nota"], p.get("anio") or 0))[:20]

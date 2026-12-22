@@ -157,7 +157,7 @@ console.log("✓ Todas las pruebas de la API pasan");
   guardarPreferencias(db, preferenciasValidas({ gustos: { v: 2, w: { "g:Drama": 2, "g:Terror": -7, "g:Nada": 0 }, fecha: "2026-12-02" } }));
   assert.deepEqual(db.preferencias.cines, [{ id: 402 }], "los gustos no tocan los cines");
   assert.deepEqual(db.preferencias.gustos.w, { "g:Drama": 2, "g:Terror": -2 }, "de −2 a 2 y sin ceros");
-  guardarPreferencias(db, preferenciasValidas({ cines: [{ id: 1269 }] }));
+  guardarPreferencias(db, preferenciasValidas({ cines: [null, { id: 1269 }] })); // un cine vacío dejaba toda la app sin abrir
   assert.equal(db.preferencias.gustos.w["g:Drama"], 2, "los cines no tocan los gustos");
   guardarPreferencias(db, preferenciasValidas({ gustos: null }));
   assert.equal(db.preferencias.gustos, null, "borrar el test");

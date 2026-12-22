@@ -84,6 +84,8 @@ async function wmFetch(url) {
 }
 // JSON de Wikimedia con caché en memoria (la misma consulta a la vez o repetida en esta visita = una sola)
 const WM_MEM = new Map();
+// cuando Wikidata falla o limita las peticiones, se dice eso (y no que la persona o la compañía no exista)
+const SIN_WIKIDATA = "Wikidata no responde ahora mismo. Prueba dentro de un rato.";
 function wmJSON(url) {
   if (WM_MEM.has(url)) return WM_MEM.get(url);
   const p = wmFetch(url).then((r) => { if (!r.ok) throw new Error("Wikimedia no responde"); return r.json(); });

@@ -10,7 +10,6 @@ Busca los datos (año, director, país, géneros, póster, IDs) en Wikidata
 automáticamente. Funciona con la app abierta o cerrada.
 """
 import argparse
-import json
 import sys
 from datetime import date, datetime
 from pathlib import Path

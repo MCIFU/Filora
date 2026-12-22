@@ -39,7 +39,7 @@ def api(host, **params):
         try:
             with urllib.request.urlopen(urllib.request.Request(url, headers={"User-Agent": UA}), timeout=90) as r:
                 return json.loads(r.read().decode("utf-8"))
-        except Exception as e:
+        except Exception:
             time.sleep(5 * (i + 1))
     return {}
 
