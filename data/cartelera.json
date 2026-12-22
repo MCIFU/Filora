@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-22T12:45",
+ "actualizado": "2026-12-22T19:56",
  "fuente": "FilmAffinity",
  "cines": [
   {
@@ -1260,6 +1260,28 @@
       {
        "nombre": "Jumanji: Mundo abierto",
        "dias": {
+        "2026-12-25": [
+         {
+          "hora": "18:30",
+          "sala": "Sala 7",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=65099&peli=11085&sala=7"
+         },
+         {
+          "hora": "19:30",
+          "sala": "Sala 6",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=65097&peli=11085&sala=6"
+         },
+         {
+          "hora": "21:00",
+          "sala": "Sala 7",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=65100&peli=11085&sala=7"
+         },
+         {
+          "hora": "23:30",
+          "sala": "Sala 7",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=65101&peli=11085&sala=7"
+         }
+        ],
         "2026-12-26": [
          {
           "hora": "16:00",
@@ -1307,28 +1329,6 @@
           "hora": "21:00",
           "sala": "Sala 7",
           "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=65039&peli=11085&sala=7"
-         }
-        ],
-        "2026-12-28": [
-         {
-          "hora": "16:00",
-          "sala": "Sala 7",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=65040&peli=11085&sala=7"
-         },
-         {
-          "hora": "18:30",
-          "sala": "Sala 7",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=65041&peli=11085&sala=7"
-         },
-         {
-          "hora": "19:30",
-          "sala": "Sala 6",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=65023&peli=11085&sala=6"
-         },
-         {
-          "hora": "21:00",
-          "sala": "Sala 7",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=65042&peli=11085&sala=7"
          }
         ]
        }
@@ -1474,6 +1474,32 @@
        }
       },
       {
+       "nombre": "Dune Parte Tres",
+       "dias": {
+        "2026-12-22": [
+         {
+          "hora": "17:00",
+          "sala": "Sala 3",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=62988&peli=10770&sala=3"
+         }
+        ],
+        "2026-12-23": [
+         {
+          "hora": "17:00",
+          "sala": "Sala 3",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=62990&peli=10770&sala=3"
+         }
+        ],
+        "2026-12-24": [
+         {
+          "hora": "16:15",
+          "sala": "Sala 3",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64919&peli=10770&sala=3"
+         }
+        ]
+       }
+      },
+      {
        "nombre": "Dune Parte Tres (VOSE)",
        "dias": {
         "2026-12-22": [
@@ -1498,32 +1524,6 @@
           "hora": "22:30",
           "sala": "Sala 6",
           "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64858&peli=10775&sala=6"
-         }
-        ]
-       }
-      },
-      {
-       "nombre": "Dune Parte Tres",
-       "dias": {
-        "2026-12-22": [
-         {
-          "hora": "17:00",
-          "sala": "Sala 3",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=62988&peli=10770&sala=3"
-         }
-        ],
-        "2026-12-23": [
-         {
-          "hora": "17:00",
-          "sala": "Sala 3",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=62990&peli=10770&sala=3"
-         }
-        ],
-        "2026-12-24": [
-         {
-          "hora": "16:15",
-          "sala": "Sala 3",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64919&peli=10770&sala=3"
          }
         ]
        }
