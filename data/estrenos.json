@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-22",
+ "actualizado": "2026-12-23",
  "fuentes": [
   "FilmAffinity (próximos estrenos en España)"
  ],
@@ -20,9 +20,13 @@
    "poster": "https://pics.filmaffinity.com/zero_a_d_the_birth_of_christ-594700299-mmed.jpg",
    "fa": "492442",
    "destacado": false,
+   "faNota": [
+    6.5,
+    22
+   ],
    "faCrit": [
     2,
-    4,
+    3,
     2
    ]
   },
@@ -95,7 +99,12 @@
    "poster": "https://pics.filmaffinity.com/jumanji_open_world-888781720-mmed.jpg",
    "fa": "592449",
    "saga": "Jumanji",
-   "destacado": true
+   "destacado": true,
+   "faCrit": [
+    1,
+    3,
+    3
+   ]
   },
   {
    "fecha": "2026-12-25",
@@ -137,7 +146,7 @@
    "destacado": false,
    "faNota": [
     7.9,
-    2480
+    2819
    ],
    "faCrit": [
     7,
@@ -194,7 +203,12 @@
    "duracion": 98,
    "poster": "https://pics.filmaffinity.com/the_angry_birds_movie_3-203902740-mmed.jpg",
    "fa": "105531",
-   "destacado": false
+   "destacado": false,
+   "faCrit": [
+    3,
+    2,
+    2
+   ]
   },
   {
    "fecha": "2027-01-01",
@@ -494,7 +508,7 @@
    "destacado": false,
    "faNota": [
     7.0,
-    724
+    818
    ],
    "faCrit": [
     2,
