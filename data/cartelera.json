@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-23T12:24",
+ "actualizado": "2026-12-23T19:20",
  "fuente": "FilmAffinity",
  "cines": [
   {
@@ -2250,11 +2250,6 @@
        "dias": {
         "2026-12-23": [
          {
-          "hora": "12:10",
-          "sala": "Sala 5",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60014"
-         },
-         {
           "hora": "16:20",
           "sala": "Sala 5",
           "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-58166"
@@ -2319,11 +2314,6 @@
        "dias": {
         "2026-12-23": [
          {
-          "hora": "12:25",
-          "sala": "Sala 10",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60016"
-         },
-         {
           "hora": "17:10",
           "sala": "Sala 10",
           "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-58168"
@@ -2386,11 +2376,6 @@
        "dias": {
         "2026-12-23": [
          {
-          "hora": "12:30",
-          "sala": "Sala 3",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60429"
-         },
-         {
           "hora": "15:45",
           "sala": "Sala 4",
           "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60426"
@@ -2452,11 +2437,6 @@
        "dias": {
         "2026-12-23": [
          {
-          "hora": "12:00",
-          "sala": "Sala 1 XL",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60013"
-         },
-         {
           "hora": "18:00",
           "sala": "Sala 1 XL",
           "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-57484"
@@ -2493,11 +2473,6 @@
        "dias": {
         "2026-12-23": [
          {
-          "hora": "14:25",
-          "sala": "Sala 2",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60439"
-         },
-         {
           "hora": "16:15",
           "sala": "Sala 9",
           "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-57481"
@@ -2532,11 +2507,6 @@
        "dias": {
         "2026-12-23": [
          {
-          "hora": "12:15",
-          "sala": "Sala 9",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60015"
-         },
-         {
           "hora": "17:30",
           "sala": "Sala 7",
           "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-57483"
@@ -2566,11 +2536,18 @@
       {
        "nombre": "Vengadores: Doomsday (Infinity Vision) (VIP Bed) (VOSE)",
        "dias": {
-        "2026-12-23": [
+        "2026-12-26": [
          {
-          "hora": "12:15",
+          "hora": "12:30",
           "sala": "Sala 4",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60430"
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60484"
+         }
+        ],
+        "2026-12-27": [
+         {
+          "hora": "12:30",
+          "sala": "Sala 4",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60514"
          }
         ]
        }
@@ -2606,11 +2583,6 @@
        "nombre": "Charlie el Superperro",
        "dias": {
         "2026-12-23": [
-         {
-          "hora": "12:05",
-          "sala": "Sala 2",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60432"
-         },
          {
           "hora": "15:50",
           "sala": "Sala 1 XL",
@@ -2701,11 +2673,6 @@
        "nombre": "Hechizo: Bienvenidos a Hexe",
        "dias": {
         "2026-12-23": [
-         {
-          "hora": "12:20",
-          "sala": "Sala 8",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60433"
-         },
          {
           "hora": "16:45",
           "sala": "Sala 8",
@@ -2808,11 +2775,6 @@
        "dias": {
         "2026-12-23": [
          {
-          "hora": "12:00",
-          "sala": "Sala 6",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60431"
-         },
-         {
           "hora": "15:20",
           "sala": "Sala 6",
           "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60438"
@@ -2885,11 +2847,6 @@
        "dias": {
         "2026-12-23": [
          {
-          "hora": "12:30",
-          "sala": "Sala 7",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60441"
-         },
-         {
           "hora": "15:00",
           "sala": "Sala 7",
           "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60440"
@@ -2900,6 +2857,39 @@
           "hora": "17:15",
           "sala": "Sala 7",
           "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60459"
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "generos": [
+      "Animación",
+      "Comedia"
+     ],
+     "fa": "711767",
+     "titulo": "Ratones al ataque: Operación Navidad",
+     "anio": 2025,
+     "pais": "Noruega",
+     "director": "Henrik Martin Dahlsbakken",
+     "reparto": "Vegard Strand Eide, Pål Sverre Hagen, Sara Khorami",
+     "poster": "https://pics.filmaffinity.com/hvis_ingen_gar_i_fella-798734028-mmed.jpg",
+     "sinopsis": "Una familia acude a la casa abandonada de su tía para celebrar la Navidad en el campo, sin saber que una familia de ratones ya habita la casa y no les interesan las visitas. Así que sólo queda una cosa por hacer: poner trampas, estar atentos y defenderse.",
+     "duracion": 80,
+     "faNota": [
+      5.2,
+      62
+     ],
+     "versiones": [
+      {
+       "nombre": "Ratones al ataque: Operación Navidad",
+       "dias": {
+        "2026-12-29": [
+         {
+          "hora": "15:45",
+          "sala": "Sala 1 XL",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60633"
          }
         ]
        }
