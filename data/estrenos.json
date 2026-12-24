@@ -6,190 +6,6 @@
  "nota": "Fechas de estreno en cines de España. Las fechas lejanas pueden cambiar.",
  "estrenos": [
   {
-   "fecha": "2026-12-25",
-   "titulo": "Año cero: El nacimiento de Cristo",
-   "original": "Zero A.D.: The Birth of Christ",
-   "director": "Alejandro Monteverde",
-   "generos": [
-    "Drama"
-   ],
-   "pais": "Estados Unidos",
-   "reparto": "Deva Cassel, Sam Worthington, Ben Mendelsohn",
-   "sinopsis": "Una estrella se alza sobre Belén y unos sabios llegados de Oriente preguntan por el rey recién nacido. Alarmado, Herodes…",
-   "duracion": 115,
-   "poster": "https://pics.filmaffinity.com/zero_a_d_the_birth_of_christ-594700299-mmed.jpg",
-   "fa": "492442",
-   "destacado": false,
-   "faNota": [
-    6.5,
-    22
-   ],
-   "faCrit": [
-    2,
-    3,
-    2
-   ]
-  },
-  {
-   "fecha": "2026-12-25",
-   "titulo": "Carol",
-   "original": "Carol",
-   "director": "Todd Haynes",
-   "generos": [
-    "Romance"
-   ],
-   "pais": "Reino Unido",
-   "reparto": "Cate Blanchett, Rooney Mara, Sarah Paulson",
-   "sinopsis": "Nueva York, años 50. Therese Belivet (Rooney Mara), una joven dependienta de una tienda de Manhattan que sueña con una…",
-   "duracion": 118,
-   "poster": "https://pics.filmaffinity.com/carol-180515019-mmed.jpg",
-   "fa": "584711",
-   "destacado": false,
-   "faNota": [
-    7.0,
-    23887
-   ],
-   "faCrit": [
-    7,
-    0,
-    0
-   ],
-   "premios": [
-    "2015: Premios Oscar: 6 nominaciones incluyendo mejor actriz (Cate Blanchett)",
-    "2015: Globos de Oro: 5 nominaciones incluyendo mejor película drama y director",
-    "2015: Festival de Cannes: Mejor actriz (Rooney Mara)",
-    "2015: Premios BAFTA: 9 nominaciones, incluyendo Mejor película",
-    "2015: Premios David di Donatello: Nominado a mejor film extranjero",
-    "2015: Premios Guldbagge (Suecia): nominada a mejor película extranjera"
-   ]
-  },
-  {
-   "fecha": "2026-12-25",
-   "titulo": "Detective Conan: El caso especial número 30",
-   "original": "Meitantei Conan: 30-go Satsujin Jikenaka",
-   "director": "Nobuharu Kamanaka",
-   "generos": [
-    "Animación"
-   ],
-   "pais": "Japón",
-   "reparto": "Minami Takayama, Kappei Yamaguchi",
-   "sinopsis": "Se ha puesto en circulación un nuevo billete de 10 000 yenes en el que aparece la Torre de Tōtō, y el país está…",
-   "duracion": 93,
-   "poster": "https://pics.filmaffinity.com/meitantei_conan_30_go_satsujin_jiken-165036263-mmed.jpg",
-   "fa": "790843",
-   "destacado": false,
-   "faCrit": [
-    0,
-    0,
-    1
-   ]
-  },
-  {
-   "fecha": "2026-12-25",
-   "titulo": "Jumanji: Mundo abierto",
-   "original": "Jumanji: Open World",
-   "director": "Jake Kasdan",
-   "generos": [
-    "Aventura"
-   ],
-   "pais": "Estados Unidos",
-   "reparto": "Dwayne Johnson, Jack Black, Kevin Hart",
-   "sinopsis": "Continuación de 'Jumanji: Siguiente nivel' (2019). Nuestros héroes ya han logrado escapar de las peligrosas selvas de…",
-   "duracion": 126,
-   "poster": "https://pics.filmaffinity.com/jumanji_open_world-888781720-mmed.jpg",
-   "fa": "592449",
-   "saga": "Jumanji",
-   "destacado": true,
-   "faCrit": [
-    1,
-    3,
-    3
-   ]
-  },
-  {
-   "fecha": "2026-12-25",
-   "titulo": "Oca",
-   "director": "Karla Badillo",
-   "generos": [
-    "Drama"
-   ],
-   "pais": "México",
-   "reparto": "Natalia Solián, Cecilia Suárez, Cristel Guadalupe Nuñez",
-   "sinopsis": "Rafaela es una joven monja que pertenece a una congregación precaria, casi extinta. Desde hace tiempo hay un sueño…",
-   "duracion": 109,
-   "poster": "https://pics.filmaffinity.com/oca-516552180-mmed.jpg",
-   "fa": "133597",
-   "destacado": false,
-   "faCrit": [
-    4,
-    0,
-    0
-   ],
-   "premios": [
-    "2025: Festival Internacional de Mar del Plata: Nominada a Mejor película."
-   ]
-  },
-  {
-   "fecha": "2026-12-25",
-   "titulo": "Puedes verlo todo (You Can See Everything)",
-   "original": "You Can See Everything",
-   "director": "Nathan Fielder / Lance Oppenheim",
-   "generos": [
-    "Documental"
-   ],
-   "pais": "Estados Unidos",
-   "reparto": "Nathan Fielder, Elizabeth Holmes",
-   "sinopsis": "Treinta y cuatro días antes de ingresar once años en prisión por fraude, Elizabeth Holmes, la famosa fundadora de la…",
-   "duracion": 174,
-   "poster": "https://pics.filmaffinity.com/you_can_see_everything-431870991-mmed.jpg",
-   "fa": "757838",
-   "destacado": false,
-   "faNota": [
-    7.9,
-    2819
-   ],
-   "faCrit": [
-    7,
-    0,
-    0
-   ],
-   "premios": [
-    "2026: Premios Globos de Oro: Nominada a Logro en taquilla.",
-    "2026: Premios Independent Spirit Awards: Nominada a Mejor largometraje documental.",
-    "2026: Círculo de Críticos de Nueva York (NYFCC): Mejor película.",
-    "2026: Asociación de Críticos Norteamericanos (NBR): Nominada a Mejores películas del año (por orden alfabético).",
-    "2026: Asociación de Críticos de Los Ángeles (LAFCA): Mejor documental. 4 nominaciones"
-   ]
-  },
-  {
-   "fecha": "2026-12-25",
-   "titulo": "Sucederá esta noche",
-   "original": "Succederà questa notteaka",
-   "director": "Nanni Moretti",
-   "generos": [
-    "Romance"
-   ],
-   "pais": "Italia",
-   "reparto": "Louis Garrel, Jasmine Trinca, Hippolyte Girardot",
-   "sinopsis": "Una historia de amor basada en uno de los relatos del autor israelí Eshkol Nevo. En Oslo, Matteo espera un hijo con su…",
-   "duracion": 103,
-   "poster": "https://pics.filmaffinity.com/succedera_questa_notte-469009502-mmed.jpg",
-   "fa": "822886",
-   "destacado": false,
-   "faNota": [
-    6.2,
-    160
-   ],
-   "faCrit": [
-    2,
-    2,
-    3
-   ],
-   "premios": [
-    "2026: Festival de Venecia: Nominada a León de Oro - Mejor película."
-   ]
-  },
-  {
    "fecha": "2027-01-01",
    "titulo": "Angry Birds 3: La película",
    "original": "The Angry Birds Movie 3",
@@ -452,7 +268,8 @@
     "Animación"
    ],
    "pais": "Francia",
-   "sinopsis": "Astérix y los habitantes de la aldea se convierten en niños después de que un extraño elixir de la juventud caiga accidentalmente en la poción mágica. Para encontrar el antídoto y salvar la aldea de los ataques romanos, Astérix y Obélix se embarcan en una…",
+   "reparto": "Christian Clavier, François De Brauer, Issa Doumbia",
+   "sinopsis": "Astérix y los habitantes de la aldea se convierten en niños después de que un extraño elixir de la juventud caiga…",
    "duracion": 86,
    "poster": "https://pics.filmaffinity.com/asterix_et_le_royaume_de_nubie-711482917-mmed.jpg",
    "fa": "626700",
@@ -467,7 +284,9 @@
     "Acción"
    ],
    "pais": "Estados Unidos",
-   "sinopsis": "Ahora convertido en fugitivo, el antiguo asesino a sueldo del gobierno Adam Clay continúa su venganza contra aquellos que le hicieron daño. Secuela de \"Beekeeper: El protector\". \n\nEstreno en cines: enero 2027",
+   "reparto": "Jason Statham, Yara Shahidi, Emmy Raver-Lampman",
+   "sinopsis": "Ahora convertido en fugitivo, el antiguo asesino a sueldo del gobierno Adam Clay continúa su venganza contra aquellos…",
+   "duracion": 116,
    "poster": "https://pics.filmaffinity.com/the_beekeeper_2-353936620-mmed.jpg",
    "fa": "430889",
    "destacado": false
@@ -481,7 +300,8 @@
     "Documental"
    ],
    "pais": "Estados Unidos",
-   "sinopsis": "Los esquiadores de alta montaña de élite Jim Morrison e Hilaree Nelson se enamoraron mientras alcanzaban la cima de su deporte. Su determinación se convirtió en un sueño compartido: escalar y esquiar la cara norte directa del Everest, la ascensión más…",
+   "reparto": "Hilaree Nelson, Jim Morrison",
+   "sinopsis": "Los esquiadores de alta montaña de élite Jim Morrison e Hilaree Nelson se enamoraron mientras alcanzaban la cima de su…",
    "duracion": 115,
    "poster": "https://pics.filmaffinity.com/everest_the_other_side-383685758-mmed.jpg",
    "fa": "296530",
@@ -501,7 +321,8 @@
     "Drama"
    ],
    "pais": "Rumanía",
-   "sinopsis": "Los Gheorghiu, una familia rumano-noruega muy religiosa, se instala en un pueblo situado en un remoto fiordo noruego, donde entablan una estrecha relación con sus vecinos, los Halberg. Sus hijos se hacen amigos a pesar de las diferencias en su educación.…",
+   "reparto": "Renate Reinsve, Sebastian Stan, Lisa Carlehed",
+   "sinopsis": "Los Gheorghiu, una familia rumano-noruega muy religiosa, se instala en un pueblo situado en un remoto fiordo noruego,…",
    "duracion": 146,
    "poster": "https://pics.filmaffinity.com/fjord-460195010-mmed.jpg",
    "fa": "986738",
@@ -548,7 +369,8 @@
     "Drama"
    ],
    "pais": "Reino Unido",
-   "sinopsis": "Patrick, Shiv, Oli, Conor y Rian, cinco amigos que crecieron juntos en Birmingham, se encuentran afrontando la vida adulta: secretos que rompen relaciones, excesos autodestructivos, sueños y nuevas responsabilidades, mientras el pasado insiste en no dejarlos…",
+   "reparto": "Anthony Boyle, Lola Petticrew, Daryl McCormack",
+   "sinopsis": "Patrick, Shiv, Oli, Conor y Rian, cinco amigos que crecieron juntos en Birmingham, se encuentran afrontando la vida…",
    "duracion": 109,
    "poster": "https://pics.filmaffinity.com/i_see_buildings_fall_like_lightning-814341569-mmed.jpg",
    "fa": "149328",
@@ -578,7 +400,8 @@
     "Drama"
    ],
    "pais": "Francia",
-   "sinopsis": "Violette Toussaint, guarda de un cementerio en un pequeño pueblo de Borgoña, es una observadora singular y una oyente compasiva. Su apacible vida transcurre entre conversaciones con los peculiares trabajadores del cementerio y los numerosos visitantes que…",
+   "reparto": "Leïla Bekhti, Matthias Schoenaerts, Melvil Poupaud",
+   "sinopsis": "Violette Toussaint, guarda de un cementerio en un pequeño pueblo de Borgoña, es una observadora singular y una oyente…",
    "duracion": 132,
    "poster": "https://pics.filmaffinity.com/changer_l_eau_des_fleurs-943572463-mmed.jpg",
    "fa": "372937",
@@ -1580,6 +1403,26 @@
   },
   {
    "fecha": "2027-03-05",
+   "titulo": "Contra todo pronóstico",
+   "original": "Up Against It",
+   "director": "Trudie Styler",
+   "generos": [
+    "Drama"
+   ],
+   "pais": "Reino Unido",
+   "sinopsis": "Cuando la hija de un matrimonio divorciado enferma, los médicos les dicen a su padre y a su madre que solo hay una solución para curarla: que ambos tengan otro hijo que pueda  salvar a su hermana.",
+   "duracion": 122,
+   "poster": "https://pics.filmaffinity.com/up_against_it-470781915-mmed.jpg",
+   "fa": "926284",
+   "destacado": false,
+   "faCrit": [
+    1,
+    3,
+    2
+   ]
+  },
+  {
+   "fecha": "2027-03-05",
    "titulo": "El secreto de Thomas Crown",
    "original": "The Thomas Crown Affair",
    "director": "Michael B. Jordan",
@@ -1590,6 +1433,89 @@
    "sinopsis": "Thomas Crown es un multimillonario que roba un cuadro. Seguido por una investigadora de seguros, ambos se enamoran durante el juego del gato y el ratón.\n\nEstreno en cines: marzo 2027.",
    "poster": "https://pics.filmaffinity.com/the_thomas_crown_affair-148726416-mmed.jpg",
    "fa": "440720",
+   "destacado": false
+  },
+  {
+   "fecha": "2027-03-05",
+   "titulo": "Gatto",
+   "original": "Gatto",
+   "director": "Enrico Casarosa",
+   "generos": [
+    "Animación"
+   ],
+   "pais": "Estados Unidos",
+   "sinopsis": "Después de años moviéndose por la supersticiosa ciudad de Venecia, llena de canales, el gato Nero comienza a preguntarse si ha vivido la vida correcta. En deuda con Rocco, el jefe de la mafia felina local, Nero se encuentra en un dilema y se ve obligado a…",
+   "poster": "https://pics.filmaffinity.com/gatto-906731567-mmed.jpg",
+   "fa": "145331",
+   "destacado": false
+  },
+  {
+   "fecha": "2027-03-05",
+   "titulo": "Historias paralelas",
+   "original": "Histoires parallèlesaka",
+   "director": "Asghar Farhadi",
+   "generos": [
+    "Drama"
+   ],
+   "pais": "Francia",
+   "sinopsis": "En busca de inspiración para su nueva novela, Sylvie espía a sus vecinos de enfrente. Cuando contrata al joven Adam para ayudarla en su día a día, no imagina que él acabará trastocando su vida y su trabajo, hasta que la ficción que había creado supere la…",
+   "duracion": 139,
+   "poster": "https://pics.filmaffinity.com/histoires_paralleles-329945450-mmed.jpg",
+   "fa": "970843",
+   "destacado": false,
+   "faNota": [
+    5.6,
+    72
+   ],
+   "faCrit": [
+    1,
+    2,
+    4
+   ],
+   "premios": [
+    "2026: Festival de Cannes: Nominada a Palma de Oro: Mejor película."
+   ]
+  },
+  {
+   "fecha": "2027-03-12",
+   "titulo": "El exorcista: Mártires",
+   "original": "The Exorcist: Martyrs",
+   "director": "Mike Flanagan",
+   "generos": [
+    "Terror"
+   ],
+   "pais": "Estados Unidos",
+   "sinopsis": "Nueva película de \"El exorcista\", que no será una continuación de \"The Exorcist: Believer\" sino completamente original. Inicio de rodaje: marzo 2026\n\nEstreno en cines: marzo 2027",
+   "poster": "https://pics.filmaffinity.com/the_exorcist_martyrs-207091117-mmed.jpg",
+   "fa": "512968",
+   "destacado": false
+  },
+  {
+   "fecha": "2027-03-12",
+   "titulo": "La Roja",
+   "original": "La Roja",
+   "director": "Marcel Barrena",
+   "generos": [
+    "Comedia"
+   ],
+   "pais": "España",
+   "sinopsis": "Mario es un entrenador con una misión imposible: lograr que España triunfe en su primer europeo de cricket. Pero éste es un país sin tradición en ese deporte y el equipo nacional es un desastre… hasta que todo cambia cuando empiezan a incorporarse jugadores…",
+   "poster": "https://pics.filmaffinity.com/la_roja-660485231-mmed.jpg",
+   "fa": "633328",
+   "destacado": false
+  },
+  {
+   "fecha": "2027-03-12",
+   "titulo": "Por todos los medios",
+   "original": "Animal Friends",
+   "director": "Peter Atencio",
+   "generos": [
+    "Animación"
+   ],
+   "pais": "Estados Unidos",
+   "sinopsis": "Dos animales se vuelven amigos inesperados.",
+   "poster": "https://pics.filmaffinity.com/animal_friends-340076725-mmed.jpg",
+   "fa": "173674",
    "destacado": false
   },
   {
