@@ -2,7 +2,7 @@
 <html lang="es">
 <head>
 <meta charset="utf-8">
-<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <title>Filora</title>
 <meta name="color-scheme" content="dark light">
 <meta name="theme-color" content="#13102e" media="(prefers-color-scheme: dark)">
@@ -37,6 +37,7 @@
 <body>
 <a class="saltar" href="#view">Saltar al contenido</a>
 <header class="top">
+  <button class="icon-btn atras" type="button" data-atras aria-label="Volver"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true"><path d="m15 5-7 7 7 7"/></svg></button>
   <a class="brand" href="#/inicio" aria-label="Filora, inicio"><svg class="brand-mark" viewBox="0 0 100 100" aria-hidden="true"><path style="fill:var(--telon)" d="M0 0H82.0L67.4 14.6H14.6V85.4L0 100Z M14.6 38.2H61.8L47.2 52.8H14.6Z"/><path style="fill:var(--bombilla)" d="M91.0 9.0L100 0V100H23.6L32.6 91.0H91.0Z"/></svg><span class="brand-text">Filora</span></a>
   <nav class="nav" id="nav" aria-label="Secciones"></nav>
   <a class="icon-btn buscar" href="#/buscar" aria-label="Buscar películas y personas"><svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" aria-hidden="true"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg></a>
@@ -45,6 +46,7 @@
   <a class="btn btn-primary btn-add rw" href="#/anadir">Añadir película</a>
 </header>
 <main class="main">
+  <div id="instalar" class="inst" hidden></div>
   <div id="view" class="view"><div class="cargando"><span class="bobina"></span>Apagando las luces…</div></div>
 </main>
 <footer class="foot"><div id="sideFoot"></div></footer>
@@ -100,6 +102,7 @@ setTimeout(() => {
 <script src="colfiltros.js"></script>
 <script src="social.js"></script>
 <script src="salud.js"></script>
+<script src="movil.js"></script>
 <script src="arranque.js"></script>
 </body>
 </html>

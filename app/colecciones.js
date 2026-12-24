@@ -618,15 +618,16 @@ function modal(html, cls = "") {
   delete m.dataset.film;
   const ficha = /\bfd-sheet\b/.test(cls);
   if (!ficha || (m.hidden && Date.now() - FNAV.t > 2000)) FNAV.on = false; // otra ventana, o una ficha abierta sin tocar una lista: no hay lista que recorrer
-  m.innerHTML = `<div class="sheet ${cls}">${ficha ? `<div class="sheet-asa" aria-hidden="true"></div>` : ""}<button class="icon-btn sheet-close" data-close title="Cerrar (Esc)">${icon("x")}</button>${html}</div>${ficha ? navFichaHTML() : ""}`;
+  m.innerHTML = `<div class="sheet ${cls}">${ficha || /\bhoja\b/.test(cls) ? `<div class="sheet-asa" aria-hidden="true"></div>` : ""}<button class="icon-btn sheet-close" data-close title="Cerrar (Esc)">${icon("x")}</button>${html}</div>${ficha ? navFichaHTML() : ""}`;
   m.hidden = false;
-  if (ficha) hojaDeslizable(m.querySelector(".sheet"));
+  if (ficha || /\bhoja\b/.test(cls)) hojaDeslizable(m.querySelector(".sheet"));
+  atrasCierra(true);
   document.body.style.overflow = "hidden";
   m.onclick = (e) => { if (e.target === m) closeModal(); };
 }
 const fichaAbierta = (id) => { const m = $("#modal"); return !!m && !m.hidden && m.dataset.film === id; };
 function closeModal() {
-  const m = $("#modal"); m.hidden = true; m.innerHTML = ""; delete m.dataset.film; document.body.style.overflow = ""; FNAV.on = false;
+  const m = $("#modal"); m.hidden = true; m.innerHTML = ""; delete m.dataset.film; document.body.style.overflow = ""; FNAV.on = false; atrasCierra(false);
   // la ficha trajo notas nuevas de las webs: la lista de detrás se repinta con la nota final al día
   if (typeof guardarNotas === "function" && guardarNotas.repintar) { guardarNotas.repintar = false; datosCambiados(); }
 }

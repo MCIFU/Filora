@@ -4621,3 +4621,50 @@ a.es-bar[href]:hover .es-bar-k { color: var(--bombilla); }
   .ls-col-i:nth-child(4) { left: auto; right: 0; } /* Listas: el último cartel del montón, pegado al borde */
   .rg-nota, .rg-fecha { grid-column: 1 / -1; } /* Añadir: «Día · Mes · Solo año» no cabía en media tarjeta */
 }
+
+/* ============================================================
+   Móvil a pantalla completa (dic-2026, app/movil.js): zonas seguras del móvil (muesca, barra de gestos),
+   barra de abajo que no se duplica con la del navegador, «Más» sin repetir e instalar
+   ============================================================ */
+.inst, .top .atras { display: none; }
+@media (orientation: landscape) { :root { --margen: max(clamp(14px, calc(7vw - 20px), 160px), env(safe-area-inset-left, 0px), env(safe-area-inset-right, 0px)); } }
+.top { box-sizing: border-box; height: calc(68px + env(safe-area-inset-top, 0px)); padding-top: env(safe-area-inset-top, 0px); }
+@media (max-width: 760px) {
+  html { -webkit-tap-highlight-color: transparent; -webkit-text-size-adjust: 100%; }
+  .top { height: calc(58px + env(safe-area-inset-top, 0px)); }
+  .tabbar { grid-template-columns: none; grid-auto-flow: column; grid-auto-columns: 1fr; transition: transform .25s ease, visibility .25s; user-select: none; -webkit-user-select: none; }
+  .tabbar a { touch-action: manipulation; }
+  .tabbar.escondida { transform: translateY(100%); visibility: hidden; }
+  /* escribiendo, el teclado no lleva la barra encima */
+  body:has(:is(input:not([type="checkbox"], [type="radio"], [type="range"], [type="color"], [type="button"], [type="file"]), textarea):focus) .tabbar { visibility: hidden; transition: none; }
+  .view { padding-bottom: calc(110px + env(safe-area-inset-bottom, 0px)); }
+  .foot { padding-bottom: calc(96px + env(safe-area-inset-bottom, 0px)); }
+  .toast, .toast.toast-aviso { bottom: calc(84px + env(safe-area-inset-bottom, 0px)); }
+  /* dvh = lo que se ve de verdad con la barra del navegador puesta: la × nunca queda fuera */
+  .modal .sheet { max-height: 94vh; max-height: min(94dvh, calc(100dvh - env(safe-area-inset-top, 0px) - 12px)); overscroll-behavior: contain; }
+  .sheet-body { padding-bottom: calc(34px + env(safe-area-inset-bottom, 0px)); }
+  .sheet.hoja .sheet-body { padding-top: 18px; padding-bottom: calc(22px + env(safe-area-inset-bottom, 0px)); }
+  /* «Más»: dos columnas, a la vista sin desplazarse */
+  .sheet.hoja .more-list { grid-template-columns: 1fr 1fr; gap: 8px; }
+  .sheet.hoja .more-list a { min-width: 0; min-height: 54px; padding: 0 12px; border: 1px solid var(--linea); border-radius: 6px; font: 600 15.5px/1.2 var(--texto); text-transform: none; }
+  .sheet.hoja .more-list a.on { border-color: var(--bombilla); }
+  .inst:not([hidden]) { display: grid; grid-template-columns: 1fr auto auto; align-items: center; gap: 10px; padding: 10px var(--margen); background: var(--sala-2); border-bottom: 1px solid var(--linea); }
+  .inst-t { font-size: 13px; line-height: 1.35; color: var(--papel-2); }
+  .inst-t b { display: block; font-size: 14.5px; color: var(--papel); }
+  .inst .icon-btn { border: 0; background: none; }
+}
+.inst-pasos { margin: 18px 0; padding-left: 22px; display: grid; gap: 12px; font-size: 16px; line-height: 1.45; }
+/* abierta desde su icono */
+@media (max-width: 760px) {
+  html.como-app { overscroll-behavior-y: none; }
+  html.como-app.sub-pagina .top .atras { display: grid; margin-left: -8px; border: 0; background: none; }
+  html.como-app.sub-pagina .brand-mark { display: none; }
+  html.como-app .foot { border-top: 0; }
+  /* iPhone pinta la hora en blanco: detrás, siempre oscuro */
+  html.como-app body::before { content: ""; position: fixed; inset: 0 0 auto; height: env(safe-area-inset-top, 0px); background: #13102e; z-index: 60; }
+}
+/* iPhone amplía la página al tocar un campo con letra de menos de 16 px */
+@supports (-webkit-touch-callout: none) {
+  @media (max-width: 760px) { .input, .select, .textarea, input, select, textarea { font-size: max(16px, 1em); } }
+}
+@media (max-width: 760px) { .ia-t { overflow-wrap: anywhere; hyphens: auto; } } /* un título con una palabra muy larga no se sale */

@@ -219,8 +219,10 @@ function hoyHTML() {
 // ---------------------------------------------------------------- Menú «Más» (móvil)
 function openMore() {
   const r = route().name;
-  modal(`<div class="sheet-body"><div class="eyebrow">Filora</div><h2 class="h2" style="margin:6px 0 16px">Secciones</h2>
-    <div class="more-list">${navItems().map(([k, l, ic]) => `<a href="#/${k}" class="${r === k ? "on" : ""}" data-close>${icon(ic)}<span>${l}</span></a>`).join("")}</div>
-    ${!ro() ? `<button class="btn btn-primary" data-action="add" style="width:100%;justify-content:center;margin-top:16px">${icon("plus")}Añadir película</button>` : ""}
-    ${STATIC ? (ro() ? `<button class="btn btn-ghost" data-login style="width:100%;justify-content:center;margin-top:10px">${icon("user")}Crea tu cuenta o entra</button>` : `<button class="btn btn-ghost" data-logout style="width:100%;justify-content:center;margin-top:10px">${icon("x")}Salir</button>`) : ""}</div>`, "narrow");
+  const movil = esMovil(), tabs = tabsMovil(); // en el móvil, solo lo que no está ya en la barra de abajo
+  modal(`<div class="sheet-body"><h2 class="h2" style="margin:0 0 16px">${movil ? "Más" : "Secciones"}</h2>
+    <div class="more-list">${navItems().filter(([k]) => !movil || !tabs[k]).map(([k, l, ic]) => `<a href="#/${k}" class="${r === k ? "on" : ""}" data-close>${icon(ic)}<span>${l}</span></a>`).join("")}</div>
+    ${!ro() && !movil ? `<button class="btn btn-primary" data-action="add" style="width:100%;justify-content:center;margin-top:16px">${icon("plus")}Añadir película</button>` : ""}
+    ${sePuedeInstalar() ? `<button class="btn btn-primary" type="button" data-instalar style="width:100%;justify-content:center;margin-top:16px">Instalar a pantalla completa</button>` : ""}
+    ${STATIC ? (ro() ? `<button class="btn btn-ghost" data-login style="width:100%;justify-content:center;margin-top:10px">${icon("user")}Crea tu cuenta o entra</button>` : `<button class="btn btn-ghost" data-logout style="width:100%;justify-content:center;margin-top:10px">${icon("x")}Salir</button>`) : ""}</div>`, "narrow hoja");
 }

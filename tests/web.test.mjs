@@ -1991,6 +1991,36 @@ await prueba("Tus premios: gala del año con tus vistas, por año visto y de est
   assert.match(await p.textContent("#modal .fd-t"), /Ganadora clara/);
 });
 
+// Móvil: como una app, sin botones repetidos
+await prueba("Móvil: «Más» no repite la barra de abajo, que se esconde al bajar; instalar y atrás", async (p) => {
+  await p.setViewportSize({ width: 390, height: 844 });
+  await ir(p, "#/inicio");
+  const barra = await p.$$eval("#tabbar a[href^='#/']", (a) => a.map((x) => x.getAttribute("href")));
+  assert.equal(barra.length, 4);
+  await p.click("#tabbar [data-more]");
+  await p.waitForSelector("#modal .more-list");
+  const mas = await p.$$eval("#modal .more-list a", (a) => a.map((x) => x.getAttribute("href")));
+  assert.ok(mas.includes("#/premios"));
+  assert.deepEqual(mas.filter((h) => barra.includes(h)), [], "nada repetido");
+  assert.equal(await p.locator("#modal [data-action=add]").count(), 0);
+  assert.ok(await p.evaluate(() => { const s = document.querySelector("#modal .sheet"); return s.scrollHeight <= s.clientHeight + 1; }), "«Más» cabe sin desplazarse");
+  await p.evaluate(() => closeModal());
+  await p.evaluate(() => { document.querySelector("#view").style.minHeight = "4000px"; });
+  await p.evaluate(() => scrollTo({ top: 700, behavior: "instant" }));
+  await p.waitForSelector("#tabbar.escondida", { state: "attached" });
+  await p.evaluate(() => scrollTo({ top: 300, behavior: "instant" }));
+  await p.waitForFunction(() => !document.querySelector("#tabbar").classList.contains("escondida"));
+  await p.evaluate(() => instalar());
+  assert.equal(await p.locator("#modal .inst-pasos li").count(), 3);
+  // el «atrás» del móvil cierra la ventana y no cambia de página
+  if (await p.evaluate(() => "CloseWatcher" in window)) {
+    await p.evaluate(() => ATRAS.w.requestClose());
+    await p.waitForFunction(() => document.querySelector("#modal").hidden);
+    assert.match(p.url(), /#\/inicio$/);
+  }
+  assert.ok(await p.evaluate(() => document.documentElement.scrollWidth) <= 390);
+});
+
 await navegador.close();
 servidor.close();
 if (fallos) { console.log(`\n${fallos} ${fallos === 1 ? "prueba falla" : "pruebas fallan"}`); process.exit(1); }

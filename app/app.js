@@ -832,15 +832,18 @@ function route() {
   const [name, qs] = h.split("?");
   return { name: navItems().some((n) => n[0] === name) || ["persona", "compania", "pelicula", "buscar", "estrenos", "gustos", "anio", "series", "juntos", "test", "perfil", "restablecer"].includes(name) ? name : "inicio", qs: new URLSearchParams(qs || "") };
 }
+// barra de abajo del móvil; lo que ya está aquí no se repite en «Más»
+const tabsMovil = () => (ro() ? { inicio: "Inicio", cartelera: "Cartelera", coleccion: "Colección", listas: "Listas" }
+  : { inicio: "Inicio", anadir: "Añadir", cartelera: "Cartelera", coleccion: "Colección" });
 function renderChrome() {
   const r = route().name;
   const counts = { coleccion: S.db.peliculas.length, pendientes: S.db.pendientes.length, series: S.db.series.length };
   $("#nav").innerHTML = navItems().map(([k, l, ic]) => `<a href="#/${k}" class="${r === k ? "on" : ""}">${icon(ic)}<span>${l}</span>${counts[k] != null ? `<span class="count">${counts[k]}</span>` : ""}</a>`).join("")
     + `<a href="#" data-more class="nav-more">Más</a>`;
   if (S.salud && typeof marcarSalud === "function") marcarSalud((S.salud.fuentes || []).filter((f) => f.estado === "fallo" && (f.seguidos || 0) >= 2).length);
-  const TAB = ro() ? { inicio: "Inicio", cartelera: "Cartelera", coleccion: "Colección", estrenos: "Estrenos" }
-    : { inicio: "Inicio", anadir: "Añadir", cartelera: "Cartelera", coleccion: "Colección" };
+  const TAB = tabsMovil();
   const enTab = Object.keys(TAB).includes(r);
+  document.documentElement.classList.toggle("sub-pagina", !enTab);
   $("#tabbar").innerHTML = NAV.filter((n) => TAB[n[0]] && !oculta(n[0]))
     .map(([k, , ic]) => `<a href="#/${k}" class="${r === k ? "on" : ""}">${icon(ic)}<span>${TAB[k]}</span></a>`).join("")
     + `<a href="#" data-more class="${enTab ? "" : "on"}">${icon("list")}<span>Más</span></a>`;
