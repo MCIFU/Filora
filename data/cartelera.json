@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-26T11:44",
+ "actualizado": "2026-12-26T17:51",
  "fuente": "FilmAffinity",
  "cines": [
   {
@@ -39,13 +39,13 @@
      ],
      "versiones": [
       {
-       "nombre": "Fjord (Digital) (VOS)",
+       "nombre": "Fjord (Digital)",
        "dias": {
         "2027-01-07": [
          {
           "hora": "20:10",
           "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39320%2Ffjord%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39320%2Ffjord%3Fmode%3Dwidget%26change%3D0"
          }
         ]
        }
@@ -215,6 +215,18 @@
        }
       },
       {
+       "nombre": "Jumanji: Mundo abierto (Digital)",
+       "dias": {
+        "2026-12-28": [
+         {
+          "hora": "18:00",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39426%2Fjumanji-mundo-abierto%3Fmode%3Dwidget%26change%3D0"
+         }
+        ]
+       }
+      },
+      {
        "nombre": "Jumanji: Mundo abierto (Digital) (VOS)",
        "dias": {
         "2026-12-26": [
@@ -229,13 +241,6 @@
           "hora": "18:00",
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39386%2Fjumanji-mundo-abierto%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
-         }
-        ],
-        "2026-12-28": [
-         {
-          "hora": "18:00",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39426%2Fjumanji-mundo-abierto%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
          }
         ]
        }
@@ -405,13 +410,13 @@
        }
       },
       {
-       "nombre": "Puedes verlo todo (Digital) (VOS)",
+       "nombre": "Puedes verlo todo (Digital)",
        "dias": {
         "2026-12-29": [
          {
           "hora": "20:50",
           "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39456%2Fpuedes-verlo-todo%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39456%2Fpuedes-verlo-todo%3Fmode%3Dwidget%26change%3D0"
          }
         ]
        }
@@ -535,6 +540,18 @@
        }
       },
       {
+       "nombre": "Dune: Parte 3 (Digital)",
+       "dias": {
+        "2026-12-28": [
+         {
+          "hora": "18:20",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39423%2Fdune-parte-tres%3Fmode%3Dwidget%26change%3D0"
+         }
+        ]
+       }
+      },
+      {
        "nombre": "Dune: Parte 3 (Digital) (VOS)",
        "dias": {
         "2026-12-26": [
@@ -549,13 +566,6 @@
           "hora": "18:20",
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39374%2Fdune-parte-tres%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
-         }
-        ],
-        "2026-12-28": [
-         {
-          "hora": "18:20",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39423%2Fdune-parte-tres%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
          }
         ]
        }
@@ -744,6 +754,18 @@
        }
       },
       {
+       "nombre": "Vengadores: Doomsday (Digital)",
+       "dias": {
+        "2026-12-28": [
+         {
+          "hora": "20:45",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39424%2Fvengadores-doomsday%3Fmode%3Dwidget%26change%3D0"
+         }
+        ]
+       }
+      },
+      {
        "nombre": "Vengadores: Doomsday (Digital) (VOS)",
        "dias": {
         "2026-12-26": [
@@ -758,25 +780,6 @@
           "hora": "20:45",
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39388%2Fvengadores-doomsday%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
-         }
-        ],
-        "2026-12-28": [
-         {
-          "hora": "20:45",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39424%2Fvengadores-doomsday%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
-         }
-        ]
-       }
-      },
-      {
-       "nombre": "Vengadores: Doomsday (Digital)",
-       "dias": {
-        "2026-12-31": [
-         {
-          "hora": "16:45",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39534%2Fvengadores-doomsday%3Fmode%3Dwidget%26change%3D0"
          }
         ]
        }
@@ -1186,27 +1189,27 @@
      ],
      "versiones": [
       {
-       "nombre": "El viaje de Chihiro (Digital)",
+       "nombre": "El viaje de Chihiro (Digital) (VOS)",
        "dias": {
         "2027-02-05": [
          {
           "hora": "19:15",
           "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39191%2Fel-viaje-de-chihiro%3Fmode%3Dwidget%26change%3D0"
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39191%2Fel-viaje-de-chihiro%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
          }
         ],
         "2027-02-06": [
          {
           "hora": "19:15",
           "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39192%2Fel-viaje-de-chihiro%3Fmode%3Dwidget%26change%3D0"
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39192%2Fel-viaje-de-chihiro%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
          }
         ],
         "2027-02-07": [
          {
           "hora": "19:15",
           "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39193%2Fel-viaje-de-chihiro%3Fmode%3Dwidget%26change%3D0"
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39193%2Fel-viaje-de-chihiro%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
          }
         ]
        }
@@ -1239,27 +1242,27 @@
      ],
      "versiones": [
       {
-       "nombre": "Mi vecino Totoro (Digital)",
+       "nombre": "Mi vecino Totoro (Digital) (VOS)",
        "dias": {
         "2027-01-15": [
          {
           "hora": "19:15",
           "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39005%2Fmi-vecino-totoro%3Fmode%3Dwidget%26change%3D0"
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39005%2Fmi-vecino-totoro%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
          }
         ],
         "2027-01-16": [
          {
           "hora": "19:15",
           "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39006%2Fmi-vecino-totoro%3Fmode%3Dwidget%26change%3D0"
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39006%2Fmi-vecino-totoro%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
          }
         ],
         "2027-01-17": [
          {
           "hora": "19:15",
           "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39007%2Fmi-vecino-totoro%3Fmode%3Dwidget%26change%3D0"
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39007%2Fmi-vecino-totoro%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
          }
         ]
        }
@@ -2202,11 +2205,6 @@
        "dias": {
         "2026-12-26": [
          {
-          "hora": "12:00",
-          "sala": "Sala 1 XL",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60331"
-         },
-         {
           "hora": "15:45",
           "sala": "Sala 6",
           "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60315"
@@ -2341,13 +2339,6 @@
       {
        "nombre": "Jumanji: Mundo Abierto (VOSE)",
        "dias": {
-        "2026-12-26": [
-         {
-          "hora": "12:25",
-          "sala": "Sala 6",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60499"
-         }
-        ],
         "2026-12-27": [
          {
           "hora": "12:25",
@@ -2405,11 +2396,6 @@
        "nombre": "Puedes verlo todo (VOSE)",
        "dias": {
         "2026-12-26": [
-         {
-          "hora": "12:10",
-          "sala": "Sala 8",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60506"
-         },
          {
           "hora": "21:50",
           "sala": "Sala 8",
@@ -2525,11 +2511,6 @@
        "dias": {
         "2026-12-26": [
          {
-          "hora": "12:00",
-          "sala": "Sala 2",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60503"
-         },
-         {
           "hora": "16:30",
           "sala": "Sala 7",
           "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60487"
@@ -2605,11 +2586,6 @@
        "nombre": "Dune: Parte Tres (VOSE)",
        "dias": {
         "2026-12-26": [
-         {
-          "hora": "12:30",
-          "sala": "Sala 7",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60504"
-         },
          {
           "hora": "22:20",
           "sala": "Sala 5",
@@ -2719,11 +2695,6 @@
        "dias": {
         "2026-12-26": [
          {
-          "hora": "12:15",
-          "sala": "Sala 3",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60322"
-         },
-         {
           "hora": "16:00",
           "sala": "Sala 3",
           "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60320"
@@ -2805,11 +2776,6 @@
        "dias": {
         "2026-12-26": [
          {
-          "hora": "12:05",
-          "sala": "Sala 5",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60502"
-         },
-         {
           "hora": "19:00",
           "sala": "Sala 5",
           "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60497"
@@ -2865,13 +2831,6 @@
       {
        "nombre": "Vengadores: Doomsday (Infinity Vision) (VIP Bed) (VOSE)",
        "dias": {
-        "2026-12-26": [
-         {
-          "hora": "12:30",
-          "sala": "Sala 4",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60484"
-         }
-        ],
         "2026-12-27": [
          {
           "hora": "12:30",
@@ -2966,11 +2925,6 @@
        "dias": {
         "2026-12-26": [
          {
-          "hora": "12:25",
-          "sala": "Sala 10",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60616"
-         },
-         {
           "hora": "16:15",
           "sala": "Sala 9",
           "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60490"
@@ -3026,13 +2980,6 @@
       {
        "nombre": "Los juegos del hambre: Amanecer en la cosecha",
        "dias": {
-        "2026-12-26": [
-         {
-          "hora": "12:20",
-          "sala": "Sala 9",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60617"
-         }
-        ],
         "2026-12-27": [
          {
           "hora": "12:20",
@@ -3162,13 +3109,13 @@
      ],
      "versiones": [
       {
-       "nombre": "Fjord (Digital)",
+       "nombre": "Fjord (Digital) (VOS)",
        "dias": {
         "2027-01-07": [
          {
           "hora": "20:10",
           "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38501%2Ffjord%3Fmode%3Dwidget%26change%3D0"
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38501%2Ffjord%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
          }
         ]
        }
@@ -3338,13 +3285,13 @@
        }
       },
       {
-       "nombre": "Jumanji: Mundo abierto (Digital) (VOS)",
+       "nombre": "Jumanji: Mundo abierto (Digital)",
        "dias": {
         "2026-12-29": [
          {
           "hora": "18:40",
           "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38599%2Fjumanji-mundo-abierto%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38599%2Fjumanji-mundo-abierto%3Fmode%3Dwidget%26change%3D0"
          }
         ]
        }
@@ -3459,20 +3406,20 @@
        }
       },
       {
-       "nombre": "Puedes verlo todo (Digital) (VOS)",
+       "nombre": "Puedes verlo todo (Digital)",
        "dias": {
         "2026-12-29": [
          {
           "hora": "17:45",
           "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38585%2Fpuedes-verlo-todo%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38585%2Fpuedes-verlo-todo%3Fmode%3Dwidget%26change%3D0"
          }
         ],
         "2026-12-31": [
          {
           "hora": "16:30",
           "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38650%2Fpuedes-verlo-todo%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38650%2Fpuedes-verlo-todo%3Fmode%3Dwidget%26change%3D0"
          }
         ]
        }
@@ -3596,42 +3543,42 @@
        }
       },
       {
-       "nombre": "Dune: Parte 3 (Digital) (VOS)",
+       "nombre": "Dune: Parte 3 (Digital)",
        "dias": {
         "2026-12-26": [
          {
           "hora": "18:20",
           "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38503%2Fdune-parte-tres%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38503%2Fdune-parte-tres%3Fmode%3Dwidget%26change%3D0"
          },
          {
           "hora": "21:35",
           "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38506%2Fdune-parte-tres%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38506%2Fdune-parte-tres%3Fmode%3Dwidget%26change%3D0"
          }
         ],
         "2026-12-27": [
          {
           "hora": "18:20",
           "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38533%2Fdune-parte-tres%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38533%2Fdune-parte-tres%3Fmode%3Dwidget%26change%3D0"
          },
          {
           "hora": "21:35",
           "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38531%2Fdune-parte-tres%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38531%2Fdune-parte-tres%3Fmode%3Dwidget%26change%3D0"
          }
         ],
         "2026-12-28": [
          {
           "hora": "18:20",
           "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38560%2Fdune-parte-tres%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38560%2Fdune-parte-tres%3Fmode%3Dwidget%26change%3D0"
          },
          {
           "hora": "21:35",
           "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38562%2Fdune-parte-tres%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38562%2Fdune-parte-tres%3Fmode%3Dwidget%26change%3D0"
          }
         ]
        }
@@ -3876,27 +3823,27 @@
        }
       },
       {
-       "nombre": "Vengadores: Doomsday (Digital) (VOS)",
+       "nombre": "Vengadores: Doomsday (Digital)",
        "dias": {
         "2026-12-26": [
          {
           "hora": "20:50",
           "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38528%2Fvengadores-doomsday%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38528%2Fvengadores-doomsday%3Fmode%3Dwidget%26change%3D0"
          }
         ],
         "2026-12-27": [
          {
           "hora": "20:50",
           "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38544%2Fvengadores-doomsday%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38544%2Fvengadores-doomsday%3Fmode%3Dwidget%26change%3D0"
          }
         ],
         "2026-12-28": [
          {
           "hora": "20:50",
           "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38576%2Fvengadores-doomsday%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38576%2Fvengadores-doomsday%3Fmode%3Dwidget%26change%3D0"
          }
         ]
        }
