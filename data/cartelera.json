@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-27T11:51",
+ "actualizado": "2026-12-27T18:06",
  "fuente": "FilmAffinity",
  "cines": [
   {
@@ -2126,11 +2126,6 @@
        "dias": {
         "2026-12-27": [
          {
-          "hora": "12:00",
-          "sala": "Sala 1 XL",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60332"
-         },
-         {
           "hora": "15:45",
           "sala": "Sala 6",
           "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60336"
@@ -2265,11 +2260,11 @@
       {
        "nombre": "Jumanji: Mundo Abierto (VOSE)",
        "dias": {
-        "2026-12-27": [
+        "2026-12-30": [
          {
-          "hora": "12:25",
-          "sala": "Sala 6",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60511"
+          "hora": "12:05",
+          "sala": "Sala 10",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60573"
          }
         ]
        }
@@ -2322,11 +2317,6 @@
        "nombre": "Puedes verlo todo (VOSE)",
        "dias": {
         "2026-12-27": [
-         {
-          "hora": "12:10",
-          "sala": "Sala 8",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60510"
-         },
          {
           "hora": "21:50",
           "sala": "Sala 8",
@@ -2437,11 +2427,6 @@
        "dias": {
         "2026-12-27": [
          {
-          "hora": "12:00",
-          "sala": "Sala 2",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60508"
-         },
-         {
           "hora": "16:30",
           "sala": "Sala 7",
           "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60519"
@@ -2506,11 +2491,18 @@
       {
        "nombre": "Dune: Parte Tres (VOSE)",
        "dias": {
-        "2026-12-27": [
+        "2026-12-30": [
          {
           "hora": "12:30",
           "sala": "Sala 7",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60515"
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60576"
+         }
+        ],
+        "2026-12-31": [
+         {
+          "hora": "16:45",
+          "sala": "Sala 10",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60587"
          }
         ]
        }
@@ -2604,11 +2596,6 @@
        "dias": {
         "2026-12-27": [
          {
-          "hora": "12:15",
-          "sala": "Sala 3",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60333"
-         },
-         {
           "hora": "16:00",
           "sala": "Sala 3",
           "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60338"
@@ -2680,11 +2667,6 @@
        "dias": {
         "2026-12-27": [
          {
-          "hora": "12:05",
-          "sala": "Sala 5",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60509"
-         },
-         {
           "hora": "19:00",
           "sala": "Sala 5",
           "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60524"
@@ -2735,11 +2717,11 @@
       {
        "nombre": "Vengadores: Doomsday (Infinity Vision) (VIP Bed) (VOSE)",
        "dias": {
-        "2026-12-27": [
+        "2026-12-30": [
          {
           "hora": "12:30",
           "sala": "Sala 4",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60514"
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60577"
          }
         ]
        }
@@ -2829,11 +2811,6 @@
        "dias": {
         "2026-12-27": [
          {
-          "hora": "12:25",
-          "sala": "Sala 10",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60619"
-         },
-         {
           "hora": "16:15",
           "sala": "Sala 9",
           "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60518"
@@ -2851,44 +2828,6 @@
           "hora": "16:15",
           "sala": "Sala 9",
           "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60547"
-         }
-        ]
-       }
-      }
-     ]
-    },
-    {
-     "generos": [
-      "Ciencia ficción",
-      "Aventura"
-     ],
-     "fa": "161937",
-     "titulo": "Los juegos del hambre: Amanecer en la cosecha",
-     "anio": 2026,
-     "pais": "Estados Unidos",
-     "director": "Francis Lawrence",
-     "reparto": "Joseph Zada, Mckenna Grace, Ralph Fiennes",
-     "poster": "https://pics.filmaffinity.com/the_hunger_games_sunrise_on_the_reaping-494580326-mmed.jpg",
-     "sinopsis": "El mundo de Panem 24 años antes de los acontecimientos de la primera película, comenzando en la mañana de la cosecha de los 50º Juegos del Hambre, también denominados como el \"Segundo Vasallaje de los Veinticinco\". Allí participa un joven Haymitch Abernathy.",
-     "duracion": 158,
-     "faNota": [
-      6.4,
-      3069
-     ],
-     "faCrit": [
-      2,
-      4,
-      1
-     ],
-     "versiones": [
-      {
-       "nombre": "Los juegos del hambre: Amanecer en la cosecha",
-       "dias": {
-        "2026-12-27": [
-         {
-          "hora": "12:20",
-          "sala": "Sala 9",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60618"
          }
         ]
        }
