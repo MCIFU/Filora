@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-27",
+ "actualizado": "2026-12-28",
  "fuentes": [
   "FilmAffinity (próximos estrenos en España)"
  ],
@@ -195,7 +195,16 @@
    "duracion": 120,
    "poster": "https://pics.filmaffinity.com/werwulf-552595351-mmed.jpg",
    "fa": "399436",
-   "destacado": false
+   "destacado": false,
+   "faNota": [
+    7.6,
+    28
+   ],
+   "faCrit": [
+    5,
+    1,
+    1
+   ]
   },
   {
    "fecha": "2027-01-08",
