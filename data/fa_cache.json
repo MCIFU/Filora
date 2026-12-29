@@ -2556,7 +2556,13 @@
 "Drama"
 ],
 "poster": "https://pics.filmaffinity.com/perfectos_conocidos-285143599-mmed.jpg",
-"nota_t": "2026-12-16"
+"nota_t": "2026-12-29",
+"duracion": 112,
+"crit": [
+1,
+1,
+0
+]
 },
 "523850": {
 "director": "Tina Gharavi",
@@ -2638,7 +2644,7 @@
 "poster": "https://pics.filmaffinity.com/ink-285808289-mmed.jpg",
 "nota": [
 6.5,
-121
+144
 ],
 "crit": [
 3,
@@ -2650,7 +2656,7 @@
 "2026: Festival Internacional de Mar del Plata: Nominada a Mejor película.",
 "2026: Premios British Independent Film Awards (BIFA): Mejor diseño de producción. 4 nominaciones"
 ],
-"nota_t": "2026-12-16",
+"nota_t": "2026-12-29",
 "duracion": 116
 },
 "862985": {
@@ -2662,7 +2668,8 @@
 "Comedia"
 ],
 "poster": "https://pics.filmaffinity.com/vaya_tropa-401228805-mmed.jpg",
-"nota_t": "2026-12-16"
+"nota_t": "2026-12-29",
+"duracion": 93
 },
 "833055": {
 "director": "Lukas Dhont",
@@ -2675,13 +2682,13 @@
 ],
 "poster": "https://pics.filmaffinity.com/coward-712973032-mmed.jpg",
 "nota": [
-7.1,
-372
+7.2,
+474
 ],
 "crit": [
 5,
-1,
-1
+2,
+0
 ],
 "premios": [
 "2026: Premios Goya (España): Nominada a Mejor película europea.",
@@ -2689,7 +2696,7 @@
 "2026: Premios del Cine Europeo (EFA): 2 nominaciones",
 "2027: Prix Lumière (Francia): Nominada a Mejor coproducción internacional."
 ],
-"nota_t": "2026-12-16",
+"nota_t": "2026-12-29",
 "duracion": 120
 },
 "894798": {
@@ -3458,7 +3465,7 @@
 "poster": "https://pics.filmaffinity.com/river-701652229-mmed.jpg",
 "nota": [
 6.8,
-240
+243
 ],
 "crit": [
 5,
@@ -3468,7 +3475,7 @@
 "premios": [
 "2026: Festival de Sitges: Mejor banda sonora original. 2 nominaciones"
 ],
-"nota_t": "2026-12-16",
+"nota_t": "2026-12-29",
 "duracion": 92
 },
 "625718": {
@@ -4423,5 +4430,16 @@
 ],
 "poster": "https://pics.filmaffinity.com/la_roja-660485231-mmed.jpg",
 "nota_t": "2026-12-24"
+},
+"494245": {
+"director": "Irene Arzuaga",
+"pais": "España",
+"sinopsis": "La banda española Malamor acaba de ofrecer un exitoso concierto en Ciudad de México cuando recibe una llamada que cambiará sus vidas. Lo que parece ser una advertencia policial se convierte en una sofisticada trampa: un secuestro virtual en el que los…",
+"original": "Secuestro virtual",
+"generos": [
+"Thriller"
+],
+"poster": "https://pics.filmaffinity.com/secuestro_virtual-788484740-mmed.jpg",
+"nota_t": "2026-12-29"
 }
 }

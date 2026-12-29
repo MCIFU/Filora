@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-29T00:13",
+ "actualizado": "2026-12-29T13:38",
  "fuente": "FilmAffinity",
  "cines": [
   {
@@ -54,6 +54,99 @@
     },
     {
      "generos": [
+      "Terror"
+     ],
+     "fa": "399436",
+     "titulo": "Licántropo",
+     "anio": 2026,
+     "pais": "Estados Unidos",
+     "director": "Robert Eggers",
+     "reparto": "Aaron Taylor-Johnson, Lily-Rose Depp, Willem Dafoe",
+     "poster": "https://pics.filmaffinity.com/werwulf-552595351-mmed.jpg",
+     "sinopsis": "En la Inglaterra del siglo XIII, una misteriosa criatura acecha en una zona rural envuelta en niebla, mientras el folclore local se convierte en una aterradora realidad para los aldeanos.",
+     "duracion": 120,
+     "faNota": [
+      7.6,
+      28
+     ],
+     "faCrit": [
+      5,
+      1,
+      1
+     ],
+     "versiones": [
+      {
+       "nombre": "Licántropo (Digital)",
+       "dias": {
+        "2027-01-08": [
+         {
+          "hora": "17:30",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39535%2Flicantropo%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "20:00",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39536%2Flicantropo%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "22:30",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39537%2Flicantropo%3Fmode%3Dwidget%26change%3D0"
+         }
+        ],
+        "2027-01-09": [
+         {
+          "hora": "17:30",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39540%2Flicantropo%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "20:00",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39539%2Flicantropo%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "22:30",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39538%2Flicantropo%3Fmode%3Dwidget%26change%3D0"
+         }
+        ],
+        "2027-01-10": [
+         {
+          "hora": "17:30",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39541%2Flicantropo%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "20:00",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39542%2Flicantropo%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "22:30",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39543%2Flicantropo%3Fmode%3Dwidget%26change%3D0"
+         }
+        ]
+       }
+      },
+      {
+       "nombre": "Licántropo (Digital) (VOS)",
+       "dias": {
+        "2027-01-12": [
+         {
+          "hora": "20:00",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39553%2Flicantropo%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "generos": [
       "Animación",
       "Comedia"
      ],
@@ -77,33 +170,328 @@
        "dias": {
         "2027-01-01": [
          {
+          "hora": "17:00",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39748%2Fangry-birds-3-la-pelicula%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
           "hora": "18:00",
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39503%2Fangry-birds-3-la-pelicula%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "19:45",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39755%2Fangry-birds-3-la-pelicula%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "20:15",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39760%2Fangry-birds-3-la-pelicula%3Fmode%3Dwidget%26change%3D0"
          }
         ],
         "2027-01-02": [
          {
-          "hora": "15:45",
+          "hora": "16:00",
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39504%2Fangry-birds-3-la-pelicula%3Fmode%3Dwidget%26change%3D0"
          },
          {
-          "hora": "18:00",
+          "hora": "18:10",
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39505%2Fangry-birds-3-la-pelicula%3Fmode%3Dwidget%26change%3D0"
          }
         ],
         "2027-01-03": [
          {
-          "hora": "15:45",
+          "hora": "16:00",
           "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39507%2Fangry-birds-3-la-pelicula%3Fmode%3Dwidget%26change%3D0"
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39606%2Fangry-birds-3-la-pelicula%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "17:00",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39611%2Fangry-birds-3-la-pelicula%3Fmode%3Dwidget%26change%3D0"
          },
          {
           "hora": "18:00",
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39506%2Fangry-birds-3-la-pelicula%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "19:45",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39583%2Fangry-birds-3-la-pelicula%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "20:15",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39594%2Fangry-birds-3-la-pelicula%3Fmode%3Dwidget%26change%3D0"
+         }
+        ]
+       }
+      },
+      {
+       "nombre": "Angry Birds 3: La película (Digital) (VOS)",
+       "dias": {
+        "2027-01-05": [
+         {
+          "hora": "20:15",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39656%2Fangry-birds-3-la-pelicula%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "generos": [
+      "Comedia",
+      "Drama"
+     ],
+     "fa": "826748",
+     "titulo": "Perfectos conocidos",
+     "anio": 2027,
+     "pais": "España",
+     "director": "Javier Fesser",
+     "reparto": "Ernesto Alterio, Juana Acosta, Miguel Rellán",
+     "poster": "https://pics.filmaffinity.com/perfectos_conocidos-285143599-mmed.jpg",
+     "sinopsis": "Las tres generaciones de la familia de Ana se reúnen en un chalet de una isla canaria. Poco después de llegar, quedan aislados por la erupción de un volcán. Mientras la lava se acerca lentamente y esperan el rescate y los nervios están a flor de piel, sus…",
+     "duracion": 112,
+     "faCrit": [
+      1,
+      1,
+      0
+     ],
+     "versiones": [
+      {
+       "nombre": "Perfectos conocidos (Digital)",
+       "dias": {
+        "2027-01-01": [
+         {
+          "hora": "17:15",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39752%2Fperfectos-conocidos%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "19:45",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39751%2Fperfectos-conocidos%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "22:15",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39750%2Fperfectos-conocidos%3Fmode%3Dwidget%26change%3D0"
+         }
+        ],
+        "2027-01-03": [
+         {
+          "hora": "17:15",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39600%2Fperfectos-conocidos%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "19:45",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39599%2Fperfectos-conocidos%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "22:15",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39598%2Fperfectos-conocidos%3Fmode%3Dwidget%26change%3D0"
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "generos": [
+      "Drama",
+      "Thriller"
+     ],
+     "fa": "527623",
+     "titulo": "Ink. El escándalo es noticia",
+     "anio": 2026,
+     "pais": "Reino Unido",
+     "director": "Danny Boyle",
+     "reparto": "Jack O'Connell, Guy Pearce, Claire Foy",
+     "poster": "https://pics.filmaffinity.com/ink-285808289-mmed.jpg",
+     "sinopsis": "A finales de la década de 1960, en Gran Bretaña, el magnate de los medios de comunicación Rupert Murdoch adquiere el periódico The Sun, que atravesaba dificultades, y se propone cambiar su rumbo editorial y noticioso por completo. Junto al director Larry…",
+     "duracion": 116,
+     "faNota": [
+      6.5,
+      144
+     ],
+     "faCrit": [
+      3,
+      3,
+      1
+     ],
+     "premios": [
+      "2026: Festival de Venecia: Nominada a León de Oro - Mejor película.",
+      "2026: Festival Internacional de Mar del Plata: Nominada a Mejor película.",
+      "2026: Premios British Independent Film Awards (BIFA): Mejor diseño de producción. 4 nominaciones"
+     ],
+     "versiones": [
+      {
+       "nombre": "Ink. El escándalo es noticia (Digital)",
+       "dias": {
+        "2027-01-01": [
+         {
+          "hora": "17:00",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39754%2Fink-el-escandalo-es-noticia%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "19:30",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39753%2Fink-el-escandalo-es-noticia%3Fmode%3Dwidget%26change%3D0"
+         }
+        ],
+        "2027-01-03": [
+         {
+          "hora": "16:45",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39582%2Fink-el-escandalo-es-noticia%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "19:15",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39601%2Fink-el-escandalo-es-noticia%3Fmode%3Dwidget%26change%3D0"
+         }
+        ]
+       }
+      },
+      {
+       "nombre": "Ink. El escándalo es noticia (Digital) (VOS)",
+       "dias": {
+        "2027-01-01": [
+         {
+          "hora": "22:30",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39759%2Fink-el-escandalo-es-noticia%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
+         }
+        ],
+        "2027-01-03": [
+         {
+          "hora": "22:30",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39593%2Fink-el-escandalo-es-noticia%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "generos": [
+      "Comedia"
+     ],
+     "fa": "862985",
+     "titulo": "Vaya tropa",
+     "anio": 2027,
+     "pais": "España",
+     "director": "Curro Velázquez",
+     "reparto": "Alexandra Jiménez, Leo Harlem, Luna Fulgencio",
+     "poster": "https://pics.filmaffinity.com/vaya_tropa-401228805-mmed.jpg",
+     "sinopsis": "Montse y Berto, unos padres desesperados que han probado todos los métodos educativos a su alcance con sus cuatro hijos malcriados, deciden contratar los servicios de la temible y misteriosa Teniente Martínez, una mezcla entre Mary Poppins y La Teniente…",
+     "duracion": 93,
+     "versiones": [
+      {
+       "nombre": "Vaya tropa (Digital)",
+       "dias": {
+        "2027-01-01": [
+         {
+          "hora": "17:45",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39757%2Fvaya-tropa%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "19:55",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39756%2Fvaya-tropa%3Fmode%3Dwidget%26change%3D0"
+         }
+        ],
+        "2027-01-03": [
+         {
+          "hora": "16:00",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39586%2Fvaya-tropa%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "18:05",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39585%2Fvaya-tropa%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "20:10",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39584%2Fvaya-tropa%3Fmode%3Dwidget%26change%3D0"
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "generos": [
+      "Drama",
+      "Bélico"
+     ],
+     "fa": "833055",
+     "titulo": "Cobarde",
+     "anio": 2026,
+     "pais": "Bélgica",
+     "director": "Lukas Dhont",
+     "reparto": "Emmanuel Macchia, Valentin Campagne, Jonas Wertz",
+     "poster": "https://pics.filmaffinity.com/coward-712973032-mmed.jpg",
+     "sinopsis": "1916. Primera Guerra Mundial. Pierre es un joven soldado belga, recién llegado al frente, que está ansioso por demostrar su valía. Allí conoce a Francis, que decide levantar el ánimo de sus compañeros montando un espectáculo teatral. En medio de la violencia,…",
+     "duracion": 120,
+     "faNota": [
+      7.2,
+      474
+     ],
+     "faCrit": [
+      5,
+      2,
+      0
+     ],
+     "premios": [
+      "2026: Premios Goya (España): Nominada a Mejor película europea.",
+      "2026: Festival de Cannes: Mejor actor. 2 nominaciones",
+      "2026: Premios del Cine Europeo (EFA): 2 nominaciones",
+      "2027: Prix Lumière (Francia): Nominada a Mejor coproducción internacional."
+     ],
+     "versiones": [
+      {
+       "nombre": "Cobarde (Digital)",
+       "dias": {
+        "2027-01-01": [
+         {
+          "hora": "18:15",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39761%2Fcobarde%3Fmode%3Dwidget%26change%3D0"
+         }
+        ],
+        "2027-01-03": [
+         {
+          "hora": "18:20",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39595%2Fcobarde%3Fmode%3Dwidget%26change%3D0"
+         }
+        ]
+       }
+      },
+      {
+       "nombre": "Cobarde (Digital) (VOS)",
+       "dias": {
+        "2027-01-05": [
+         {
+          "hora": "18:20",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39657%2Fcobarde%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
          }
         ]
        }
@@ -133,38 +521,6 @@
       {
        "nombre": "Jumanji: Mundo abierto (Digital)",
        "dias": {
-        "2026-12-28": [
-         {
-          "hora": "16:00",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39428%2Fjumanji-mundo-abierto%3Fmode%3Dwidget%26change%3D0"
-         },
-         {
-          "hora": "17:00",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39222%2Fjumanji-mundo-abierto%3Fmode%3Dwidget%26change%3D0"
-         },
-         {
-          "hora": "18:40",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39415%2Fjumanji-mundo-abierto%3Fmode%3Dwidget%26change%3D0"
-         },
-         {
-          "hora": "19:40",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39221%2Fjumanji-mundo-abierto%3Fmode%3Dwidget%26change%3D0"
-         },
-         {
-          "hora": "21:15",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39414%2Fjumanji-mundo-abierto%3Fmode%3Dwidget%26change%3D0"
-         },
-         {
-          "hora": "22:30",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39220%2Fjumanji-mundo-abierto%3Fmode%3Dwidget%26change%3D0"
-         }
-        ],
         "2026-12-29": [
          {
           "hora": "16:00",
@@ -228,19 +584,19 @@
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39232%2Fjumanji-mundo-abierto%3Fmode%3Dwidget%26change%3D0"
          }
+        ],
+        "2026-12-31": [
+         {
+          "hora": "17:10",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39240%2Fjumanji-mundo-abierto%3Fmode%3Dwidget%26change%3D0"
+         }
         ]
        }
       },
       {
        "nombre": "Jumanji: Mundo abierto (Digital) (VOS)",
        "dias": {
-        "2026-12-28": [
-         {
-          "hora": "18:00",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39426%2Fjumanji-mundo-abierto%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
-         }
-        ],
         "2026-12-29": [
          {
           "hora": "18:00",
@@ -253,61 +609,6 @@
           "hora": "18:00",
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39469%2Fjumanji-mundo-abierto%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
-         }
-        ]
-       }
-      }
-     ]
-    },
-    {
-     "generos": [
-      "Romance",
-      "Drama"
-     ],
-     "fa": "822886",
-     "titulo": "Sucederá esta noche",
-     "anio": 2026,
-     "pais": "Italia",
-     "director": "Nanni Moretti",
-     "reparto": "Louis Garrel, Jasmine Trinca, Hippolyte Girardot",
-     "poster": "https://pics.filmaffinity.com/succedera_questa_notte-469009502-mmed.jpg",
-     "sinopsis": "Una historia de amor basada en uno de los relatos del autor israelí Eshkol Nevo.\n\nEn Oslo, Matteo espera un hijo con su pareja. En la India, Greta decide abandonar al hombre que acaba de pedirle matrimonio públicamente. Sus caminos se cruzan siete años…",
-     "duracion": 103,
-     "faNota": [
-      6.2,
-      160
-     ],
-     "faCrit": [
-      2,
-      2,
-      3
-     ],
-     "premios": [
-      "2026: Festival de Venecia: Nominada a León de Oro - Mejor película."
-     ],
-     "versiones": [
-      {
-       "nombre": "Sucederá esta noche (Digital)",
-       "dias": {
-        "2026-12-28": [
-         {
-          "hora": "18:50",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39499%2Fsucedera-esta-noche%3Fmode%3Dwidget%26change%3D0"
-         }
-        ],
-        "2026-12-29": [
-         {
-          "hora": "18:50",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39500%2Fsucedera-esta-noche%3Fmode%3Dwidget%26change%3D0"
-         }
-        ],
-        "2026-12-30": [
-         {
-          "hora": "18:45",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39501%2Fsucedera-esta-noche%3Fmode%3Dwidget%26change%3D0"
          }
         ]
        }
@@ -340,13 +641,6 @@
       {
        "nombre": "Año cero: El nacimiento de Cristo (Digital)",
        "dias": {
-        "2026-12-28": [
-         {
-          "hora": "18:15",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39416%2Fano-cero-el-nacimiento-de-cristo%3Fmode%3Dwidget%26change%3D0"
-         }
-        ],
         "2026-12-29": [
          {
           "hora": "18:15",
@@ -359,6 +653,13 @@
           "hora": "18:15",
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39463%2Fano-cero-el-nacimiento-de-cristo%3Fmode%3Dwidget%26change%3D0"
+         }
+        ],
+        "2026-12-31": [
+         {
+          "hora": "17:25",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39486%2Fano-cero-el-nacimiento-de-cristo%3Fmode%3Dwidget%26change%3D0"
          }
         ]
        }
@@ -398,18 +699,18 @@
       {
        "nombre": "Puedes verlo todo (Digital)",
        "dias": {
-        "2026-12-28": [
-         {
-          "hora": "20:50",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39427%2Fpuedes-verlo-todo%3Fmode%3Dwidget%26change%3D0"
-         }
-        ],
         "2026-12-30": [
          {
           "hora": "20:50",
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39468%2Fpuedes-verlo-todo%3Fmode%3Dwidget%26change%3D0"
+         }
+        ],
+        "2026-12-31": [
+         {
+          "hora": "16:15",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39488%2Fpuedes-verlo-todo%3Fmode%3Dwidget%26change%3D0"
          }
         ]
        }
@@ -422,6 +723,61 @@
           "hora": "20:50",
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39456%2Fpuedes-verlo-todo%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "generos": [
+      "Romance",
+      "Drama"
+     ],
+     "fa": "822886",
+     "titulo": "Sucederá esta noche",
+     "anio": 2026,
+     "pais": "Italia",
+     "director": "Nanni Moretti",
+     "reparto": "Louis Garrel, Jasmine Trinca, Hippolyte Girardot",
+     "poster": "https://pics.filmaffinity.com/succedera_questa_notte-469009502-mmed.jpg",
+     "sinopsis": "Una historia de amor basada en uno de los relatos del autor israelí Eshkol Nevo.\n\nEn Oslo, Matteo espera un hijo con su pareja. En la India, Greta decide abandonar al hombre que acaba de pedirle matrimonio públicamente. Sus caminos se cruzan siete años…",
+     "duracion": 103,
+     "faNota": [
+      6.2,
+      160
+     ],
+     "faCrit": [
+      2,
+      2,
+      3
+     ],
+     "premios": [
+      "2026: Festival de Venecia: Nominada a León de Oro - Mejor película."
+     ],
+     "versiones": [
+      {
+       "nombre": "Sucederá esta noche (Digital)",
+       "dias": {
+        "2026-12-29": [
+         {
+          "hora": "18:50",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39500%2Fsucedera-esta-noche%3Fmode%3Dwidget%26change%3D0"
+         }
+        ],
+        "2026-12-30": [
+         {
+          "hora": "18:45",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39501%2Fsucedera-esta-noche%3Fmode%3Dwidget%26change%3D0"
+         }
+        ],
+        "2026-12-31": [
+         {
+          "hora": "16:15",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39502%2Fsucedera-esta-noche%3Fmode%3Dwidget%26change%3D0"
          }
         ]
        }
@@ -461,33 +817,6 @@
       {
        "nombre": "Dune: Parte 3 (Digital)",
        "dias": {
-        "2026-12-28": [
-         {
-          "hora": "16:00",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39224%2Fdune-parte-tres%3Fmode%3Dwidget%26change%3D0"
-         },
-         {
-          "hora": "17:30",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39433%2Fdune-parte-tres%3Fmode%3Dwidget%26change%3D0"
-         },
-         {
-          "hora": "19:10",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39223%2Fdune-parte-tres%3Fmode%3Dwidget%26change%3D0"
-         },
-         {
-          "hora": "20:40",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39431%2Fdune-parte-tres%3Fmode%3Dwidget%26change%3D0"
-         },
-         {
-          "hora": "22:15",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39225%2Fdune-parte-tres%3Fmode%3Dwidget%26change%3D0"
-         }
-        ],
         "2026-12-29": [
          {
           "hora": "16:00",
@@ -541,19 +870,19 @@
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39483%2Fdune-parte-tres%3Fmode%3Dwidget%26change%3D0"
          }
+        ],
+        "2026-12-31": [
+         {
+          "hora": "16:50",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39239%2Fdune-parte-tres%3Fmode%3Dwidget%26change%3D0"
+         }
         ]
        }
       },
       {
        "nombre": "Dune: Parte 3 (Digital) (VOS)",
        "dias": {
-        "2026-12-28": [
-         {
-          "hora": "18:20",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39423%2Fdune-parte-tres%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
-         }
-        ],
         "2026-12-29": [
          {
           "hora": "18:20",
@@ -566,6 +895,13 @@
           "hora": "18:20",
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39472%2Fdune-parte-tres%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
+         }
+        ],
+        "2026-12-31": [
+         {
+          "hora": "16:15",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39484%2Fdune-parte-tres%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
          }
         ]
        }
@@ -599,48 +935,6 @@
       {
        "nombre": "Vengadores: Doomsday (Digital)",
        "dias": {
-        "2026-12-28": [
-         {
-          "hora": "16:10",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39292%2Fvengadores-doomsday%3Fmode%3Dwidget%26change%3D0"
-         },
-         {
-          "hora": "17:15",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39525%2Fvengadores-doomsday%3Fmode%3Dwidget%26change%3D0"
-         },
-         {
-          "hora": "18:30",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38213%2Fvengadores-doomsday%3Fmode%3Dwidget%26change%3D0"
-         },
-         {
-          "hora": "19:20",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39291%2Fvengadores-doomsday%3Fmode%3Dwidget%26change%3D0"
-         },
-         {
-          "hora": "20:20",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39526%2Fvengadores-doomsday%3Fmode%3Dwidget%26change%3D0"
-         },
-         {
-          "hora": "21:00",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39527%2Fvengadores-doomsday%3Fmode%3Dwidget%26change%3D0"
-         },
-         {
-          "hora": "21:45",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F38212%2Fvengadores-doomsday%3Fmode%3Dwidget%26change%3D0"
-         },
-         {
-          "hora": "22:30",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39290%2Fvengadores-doomsday%3Fmode%3Dwidget%26change%3D0"
-         }
-        ],
         "2026-12-29": [
          {
           "hora": "16:10",
@@ -724,19 +1018,24 @@
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39482%2Fvengadores-doomsday%3Fmode%3Dwidget%26change%3D0"
          }
+        ],
+        "2026-12-31": [
+         {
+          "hora": "16:00",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39299%2Fvengadores-doomsday%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "16:30",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39238%2Fvengadores-doomsday%3Fmode%3Dwidget%26change%3D0"
+         }
         ]
        }
       },
       {
        "nombre": "Vengadores: Doomsday (3D)",
        "dias": {
-        "2026-12-28": [
-         {
-          "hora": "17:45",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39419%2Fvengadores-doomsday%3Fmode%3Dwidget%26change%3D0"
-         }
-        ],
         "2026-12-29": [
          {
           "hora": "17:45",
@@ -750,19 +1049,19 @@
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39460%2Fvengadores-doomsday%3Fmode%3Dwidget%26change%3D0"
          }
+        ],
+        "2026-12-31": [
+         {
+          "hora": "16:15",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39485%2Fvengadores-doomsday%3Fmode%3Dwidget%26change%3D0"
+         }
         ]
        }
       },
       {
        "nombre": "Vengadores: Doomsday (Digital) (VOS)",
        "dias": {
-        "2026-12-28": [
-         {
-          "hora": "20:45",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39424%2Fvengadores-doomsday%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
-         }
-        ],
         "2026-12-29": [
          {
           "hora": "20:45",
@@ -821,13 +1120,6 @@
       {
        "nombre": "Charlie, el superperro (Digital)",
        "dias": {
-        "2026-12-28": [
-         {
-          "hora": "16:15",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39422%2Fcharlie-el-superperro%3Fmode%3Dwidget%26change%3D0"
-         }
-        ],
         "2026-12-29": [
          {
           "hora": "16:15",
@@ -874,18 +1166,6 @@
       {
        "nombre": "Hechizo: Bienvenidos a Hexe (Digital)",
        "dias": {
-        "2026-12-28": [
-         {
-          "hora": "17:05",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39421%2Fhechizo-bienvenidos-a-hexe%3Fmode%3Dwidget%26change%3D0"
-         },
-         {
-          "hora": "19:50",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39429%2Fhechizo-bienvenidos-a-hexe%3Fmode%3Dwidget%26change%3D0"
-         }
-        ],
         "2026-12-29": [
          {
           "hora": "17:05",
@@ -908,6 +1188,13 @@
           "hora": "19:45",
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39466%2Fhechizo-bienvenidos-a-hexe%3Fmode%3Dwidget%26change%3D0"
+         }
+        ],
+        "2026-12-31": [
+         {
+          "hora": "17:15",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39487%2Fhechizo-bienvenidos-a-hexe%3Fmode%3Dwidget%26change%3D0"
          }
         ]
        }
@@ -940,13 +1227,6 @@
       {
        "nombre": "Ahora los suegros son ellos (Digital)",
        "dias": {
-        "2026-12-28": [
-         {
-          "hora": "16:10",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39434%2Fahora-los-suegros-son-ellos%3Fmode%3Dwidget%26change%3D0"
-         }
-        ],
         "2026-12-29": [
          {
           "hora": "16:10",
@@ -992,13 +1272,6 @@
       {
        "nombre": "Los juegos del hambre: Amanecer en la cosecha (Digital)",
        "dias": {
-        "2026-12-28": [
-         {
-          "hora": "21:00",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39420%2Flos-juegos-del-hambre-amanecer-en-la-cosecha%3Fmode%3Dwidget%26change%3D0"
-         }
-        ],
         "2026-12-29": [
          {
           "hora": "21:00",
@@ -1011,53 +1284,6 @@
           "hora": "21:00",
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39475%2Flos-juegos-del-hambre-amanecer-en-la-cosecha%3Fmode%3Dwidget%26change%3D0"
-         }
-        ]
-       }
-      }
-     ]
-    },
-    {
-     "generos": [
-      "Animación",
-      "Comedia"
-     ],
-     "fa": "711767",
-     "titulo": "Ratones al ataque: Operación Navidad",
-     "anio": 2025,
-     "pais": "Noruega",
-     "director": "Henrik Martin Dahlsbakken",
-     "reparto": "Vegard Strand Eide, Pål Sverre Hagen, Sara Khorami",
-     "poster": "https://pics.filmaffinity.com/hvis_ingen_gar_i_fella-798734028-mmed.jpg",
-     "sinopsis": "Una familia acude a la casa abandonada de su tía para celebrar la Navidad en el campo, sin saber que una familia de ratones ya habita la casa y no les interesan las visitas. Así que sólo queda una cosa por hacer: poner trampas, estar atentos y defenderse.",
-     "duracion": 80,
-     "faNota": [
-      5.2,
-      62
-     ],
-     "versiones": [
-      {
-       "nombre": "Ratones al ataque: Operación Navidad (Digital)",
-       "dias": {
-        "2026-12-28": [
-         {
-          "hora": "16:30",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39490%2Fratones-al-ataque-operacion-navidad%3Fmode%3Dwidget%26change%3D0"
-         }
-        ],
-        "2026-12-29": [
-         {
-          "hora": "16:30",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39491%2Fratones-al-ataque-operacion-navidad%3Fmode%3Dwidget%26change%3D0"
-         }
-        ],
-        "2026-12-30": [
-         {
-          "hora": "16:25",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39492%2Fratones-al-ataque-operacion-navidad%3Fmode%3Dwidget%26change%3D0"
          }
         ]
        }
@@ -1092,13 +1318,6 @@
       {
        "nombre": "Scrooge y los fantasmas de la Navidad (Digital)",
        "dias": {
-        "2026-12-28": [
-         {
-          "hora": "16:20",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39418%2Fscrooge-y-los-fantasmas-de-la-navidad%3Fmode%3Dwidget%26change%3D0"
-         }
-        ],
         "2026-12-29": [
          {
           "hora": "16:20",
@@ -1111,6 +1330,46 @@
           "hora": "16:20",
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39461%2Fscrooge-y-los-fantasmas-de-la-navidad%3Fmode%3Dwidget%26change%3D0"
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "generos": [
+      "Animación",
+      "Comedia"
+     ],
+     "fa": "711767",
+     "titulo": "Ratones al ataque: Operación Navidad",
+     "anio": 2025,
+     "pais": "Noruega",
+     "director": "Henrik Martin Dahlsbakken",
+     "reparto": "Vegard Strand Eide, Pål Sverre Hagen, Sara Khorami",
+     "poster": "https://pics.filmaffinity.com/hvis_ingen_gar_i_fella-798734028-mmed.jpg",
+     "sinopsis": "Una familia acude a la casa abandonada de su tía para celebrar la Navidad en el campo, sin saber que una familia de ratones ya habita la casa y no les interesan las visitas. Así que sólo queda una cosa por hacer: poner trampas, estar atentos y defenderse.",
+     "duracion": 80,
+     "faNota": [
+      5.2,
+      62
+     ],
+     "versiones": [
+      {
+       "nombre": "Ratones al ataque: Operación Navidad (Digital)",
+       "dias": {
+        "2026-12-29": [
+         {
+          "hora": "16:30",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39491%2Fratones-al-ataque-operacion-navidad%3Fmode%3Dwidget%26change%3D0"
+         }
+        ],
+        "2026-12-30": [
+         {
+          "hora": "16:25",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39492%2Fratones-al-ataque-operacion-navidad%3Fmode%3Dwidget%26change%3D0"
          }
         ]
        }
@@ -1151,13 +1410,6 @@
       {
        "nombre": "La bola negra (Digital)",
        "dias": {
-        "2026-12-28": [
-         {
-          "hora": "21:30",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Fgijon%2Fyelmo-cines-ocimax%2Fevento%2F39425%2Fla-bola-negra%3Fmode%3Dwidget%26change%3D0"
-         }
-        ],
         "2026-12-29": [
          {
           "hora": "21:30",
@@ -1328,33 +1580,258 @@
           "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=65116&peli=11269&sala=3"
          },
          {
+          "hora": "17:00",
+          "sala": "Sala 6",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=65232&peli=11269&sala=6"
+         },
+         {
           "hora": "18:00",
           "sala": "Sala 3",
           "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=65117&peli=11269&sala=3"
+         },
+         {
+          "hora": "20:00",
+          "sala": "Sala 3",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=65190&peli=11269&sala=3"
          }
         ],
         "2027-01-02": [
+         {
+          "hora": "12:30",
+          "sala": "Sala 3",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=65193&peli=11269&sala=3"
+         },
          {
           "hora": "16:00",
           "sala": "Sala 3",
           "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=65118&peli=11269&sala=3"
          },
          {
+          "hora": "17:00",
+          "sala": "Sala 6",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=65235&peli=11269&sala=6"
+         },
+         {
           "hora": "18:00",
           "sala": "Sala 3",
           "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=65119&peli=11269&sala=3"
+         },
+         {
+          "hora": "20:00",
+          "sala": "Sala 3",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=65192&peli=11269&sala=3"
          }
         ],
         "2027-01-03": [
+         {
+          "hora": "12:30",
+          "sala": "Sala 3",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=65195&peli=11269&sala=3"
+         },
          {
           "hora": "16:00",
           "sala": "Sala 3",
           "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=65120&peli=11269&sala=3"
          },
          {
+          "hora": "17:00",
+          "sala": "Sala 6",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=65238&peli=11269&sala=6"
+         },
+         {
           "hora": "18:00",
           "sala": "Sala 3",
           "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=65121&peli=11269&sala=3"
+         },
+         {
+          "hora": "20:00",
+          "sala": "Sala 3",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=65196&peli=11269&sala=3"
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "generos": [
+      "Comedia",
+      "Drama"
+     ],
+     "fa": "826748",
+     "titulo": "Perfectos conocidos",
+     "anio": 2027,
+     "pais": "España",
+     "director": "Javier Fesser",
+     "reparto": "Ernesto Alterio, Juana Acosta, Miguel Rellán",
+     "poster": "https://pics.filmaffinity.com/perfectos_conocidos-285143599-mmed.jpg",
+     "sinopsis": "Las tres generaciones de la familia de Ana se reúnen en un chalet de una isla canaria. Poco después de llegar, quedan aislados por la erupción de un volcán. Mientras la lava se acerca lentamente y esperan el rescate y los nervios están a flor de piel, sus…",
+     "duracion": 112,
+     "faCrit": [
+      1,
+      1,
+      0
+     ],
+     "versiones": [
+      {
+       "nombre": "Perfectos conocidos",
+       "dias": {
+        "2027-01-01": [
+         {
+          "hora": "16:00",
+          "sala": "Sala 7",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=65257&peli=11376&sala=7"
+         },
+         {
+          "hora": "18:15",
+          "sala": "Sala 7",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=65258&peli=11376&sala=7"
+         },
+         {
+          "hora": "20:30",
+          "sala": "Sala 7",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=65259&peli=11376&sala=7"
+         },
+         {
+          "hora": "22:45",
+          "sala": "Sala 7",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=65260&peli=11376&sala=7"
+         }
+        ],
+        "2027-01-02": [
+         {
+          "hora": "12:15",
+          "sala": "Sala 7",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=65285&peli=11376&sala=7"
+         },
+         {
+          "hora": "16:00",
+          "sala": "Sala 7",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=65261&peli=11376&sala=7"
+         },
+         {
+          "hora": "18:15",
+          "sala": "Sala 7",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=65262&peli=11376&sala=7"
+         },
+         {
+          "hora": "20:30",
+          "sala": "Sala 7",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=65263&peli=11376&sala=7"
+         },
+         {
+          "hora": "22:45",
+          "sala": "Sala 7",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=65264&peli=11376&sala=7"
+         }
+        ],
+        "2027-01-03": [
+         {
+          "hora": "12:15",
+          "sala": "Sala 7",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=65286&peli=11376&sala=7"
+         },
+         {
+          "hora": "16:00",
+          "sala": "Sala 7",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=65265&peli=11376&sala=7"
+         },
+         {
+          "hora": "18:15",
+          "sala": "Sala 7",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=65266&peli=11376&sala=7"
+         },
+         {
+          "hora": "20:30",
+          "sala": "Sala 7",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=65267&peli=11376&sala=7"
+         },
+         {
+          "hora": "22:45",
+          "sala": "Sala 7",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=65268&peli=11376&sala=7"
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "generos": [
+      "Comedia"
+     ],
+     "fa": "862985",
+     "titulo": "Vaya tropa",
+     "anio": 2027,
+     "pais": "España",
+     "director": "Curro Velázquez",
+     "reparto": "Alexandra Jiménez, Leo Harlem, Luna Fulgencio",
+     "poster": "https://pics.filmaffinity.com/vaya_tropa-401228805-mmed.jpg",
+     "sinopsis": "Montse y Berto, unos padres desesperados que han probado todos los métodos educativos a su alcance con sus cuatro hijos malcriados, deciden contratar los servicios de la temible y misteriosa Teniente Martínez, una mezcla entre Mary Poppins y La Teniente…",
+     "duracion": 93,
+     "versiones": [
+      {
+       "nombre": "¡Vaya tropa!",
+       "dias": {
+        "2027-01-01": [
+         {
+          "hora": "16:00",
+          "sala": "Sala 9",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=65310&peli=11271&sala=9"
+         },
+         {
+          "hora": "18:00",
+          "sala": "Sala 9",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=65311&peli=11271&sala=9"
+         },
+         {
+          "hora": "21:30",
+          "sala": "Sala 6",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=65234&peli=11271&sala=6"
+         }
+        ],
+        "2027-01-02": [
+         {
+          "hora": "12:30",
+          "sala": "Sala 6",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=65255&peli=11271&sala=6"
+         },
+         {
+          "hora": "16:00",
+          "sala": "Sala 9",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=65313&peli=11271&sala=9"
+         },
+         {
+          "hora": "18:00",
+          "sala": "Sala 9",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=65314&peli=11271&sala=9"
+         },
+         {
+          "hora": "21:30",
+          "sala": "Sala 6",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=65237&peli=11271&sala=6"
+         }
+        ],
+        "2027-01-03": [
+         {
+          "hora": "12:30",
+          "sala": "Sala 6",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=65256&peli=11271&sala=6"
+         },
+         {
+          "hora": "16:00",
+          "sala": "Sala 9",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=65316&peli=11271&sala=9"
+         },
+         {
+          "hora": "18:00",
+          "sala": "Sala 9",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=65317&peli=11271&sala=9"
+         },
+         {
+          "hora": "21:30",
+          "sala": "Sala 6",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=65240&peli=11271&sala=6"
          }
         ]
        }
@@ -1384,28 +1861,6 @@
       {
        "nombre": "Jumanji: Mundo abierto",
        "dias": {
-        "2026-12-28": [
-         {
-          "hora": "16:00",
-          "sala": "Sala 7",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=65040&peli=11085&sala=7"
-         },
-         {
-          "hora": "18:30",
-          "sala": "Sala 7",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=65041&peli=11085&sala=7"
-         },
-         {
-          "hora": "19:30",
-          "sala": "Sala 6",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=65023&peli=11085&sala=6"
-         },
-         {
-          "hora": "21:00",
-          "sala": "Sala 7",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=65042&peli=11085&sala=7"
-         }
-        ],
         "2026-12-29": [
          {
           "hora": "16:00",
@@ -1449,29 +1904,24 @@
           "sala": "Sala 7",
           "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=65048&peli=11085&sala=7"
          }
+        ],
+        "2026-12-31": [
+         {
+          "hora": "16:15",
+          "sala": "Sala 7",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=65111&peli=11085&sala=7"
+         },
+         {
+          "hora": "17:00",
+          "sala": "Sala 6",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=65110&peli=11085&sala=6"
+         }
         ]
        }
       },
       {
        "nombre": "Jumanji: Mundo abierto (ATMOS)",
        "dias": {
-        "2026-12-28": [
-         {
-          "hora": "17:45",
-          "sala": "Sala 1",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64941&peli=11195&sala=1"
-         },
-         {
-          "hora": "20:15",
-          "sala": "Sala 1",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64942&peli=11195&sala=1"
-         },
-         {
-          "hora": "22:45",
-          "sala": "Sala 1",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64943&peli=11195&sala=1"
-         }
-        ],
         "2026-12-29": [
          {
           "hora": "17:45",
@@ -1504,6 +1954,13 @@
           "hora": "22:45",
           "sala": "Sala 1",
           "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64949&peli=11195&sala=1"
+         }
+        ],
+        "2026-12-31": [
+         {
+          "hora": "17:45",
+          "sala": "Sala 1",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64950&peli=11195&sala=1"
          }
         ]
        }
@@ -1543,23 +2000,6 @@
       {
        "nombre": "Dune Parte Tres (ATMOS)",
        "dias": {
-        "2026-12-28": [
-         {
-          "hora": "16:00",
-          "sala": "Sala 5",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=65005&peli=10773&sala=5"
-         },
-         {
-          "hora": "19:00",
-          "sala": "Sala 5",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=65006&peli=10773&sala=5"
-         },
-         {
-          "hora": "22:00",
-          "sala": "Sala 5",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=65007&peli=10773&sala=5"
-         }
-        ],
         "2026-12-29": [
          {
           "hora": "16:00",
@@ -1593,19 +2033,38 @@
           "sala": "Sala 5",
           "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=65013&peli=10773&sala=5"
          }
+        ],
+        "2026-12-31": [
+         {
+          "hora": "16:00",
+          "sala": "Sala 5",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=65109&peli=10773&sala=5"
+         }
+        ]
+       }
+      },
+      {
+       "nombre": "Dune Parte Tres (VOSE)",
+       "dias": {
+        "2026-12-29": [
+         {
+          "hora": "20:00",
+          "sala": "Sala 2",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64976&peli=10775&sala=2"
+         }
+        ],
+        "2026-12-30": [
+         {
+          "hora": "20:00",
+          "sala": "Sala 2",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64978&peli=10775&sala=2"
+         }
         ]
        }
       },
       {
        "nombre": "Dune Parte Tres",
        "dias": {
-        "2026-12-28": [
-         {
-          "hora": "17:00",
-          "sala": "Sala 2",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64973&peli=10770&sala=2"
-         }
-        ],
         "2026-12-29": [
          {
           "hora": "17:00",
@@ -1619,31 +2078,12 @@
           "sala": "Sala 2",
           "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64977&peli=10770&sala=2"
          }
-        ]
-       }
-      },
-      {
-       "nombre": "Dune Parte Tres (VOSE)",
-       "dias": {
-        "2026-12-28": [
-         {
-          "hora": "20:00",
-          "sala": "Sala 2",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64974&peli=10775&sala=2"
-         }
         ],
-        "2026-12-29": [
+        "2026-12-31": [
          {
-          "hora": "20:00",
+          "hora": "17:00",
           "sala": "Sala 2",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64976&peli=10775&sala=2"
-         }
-        ],
-        "2026-12-30": [
-         {
-          "hora": "20:00",
-          "sala": "Sala 2",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64978&peli=10775&sala=2"
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=65107&peli=10770&sala=2"
          }
         ]
        }
@@ -1677,23 +2117,6 @@
       {
        "nombre": "Vengadores: Doomsday (ATMOS)",
        "dias": {
-        "2026-12-28": [
-         {
-          "hora": "16:00",
-          "sala": "Sala 4",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=63706&peli=10916&sala=4"
-         },
-         {
-          "hora": "19:15",
-          "sala": "Sala 4",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=63707&peli=10916&sala=4"
-         },
-         {
-          "hora": "22:30",
-          "sala": "Sala 4",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=63708&peli=10916&sala=4"
-         }
-        ],
         "2026-12-29": [
          {
           "hora": "16:00",
@@ -1727,34 +2150,19 @@
           "sala": "Sala 4",
           "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=63714&peli=10916&sala=4"
          }
+        ],
+        "2026-12-31": [
+         {
+          "hora": "16:00",
+          "sala": "Sala 4",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=63738&peli=10916&sala=4"
+         }
         ]
        }
       },
       {
        "nombre": "Vengadores: Doomsday",
        "dias": {
-        "2026-12-28": [
-         {
-          "hora": "18:00",
-          "sala": "Sala 9",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=65077&peli=10901&sala=9"
-         },
-         {
-          "hora": "18:30",
-          "sala": "Sala 8",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=65059&peli=10901&sala=8"
-         },
-         {
-          "hora": "20:00",
-          "sala": "Sala 3",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64987&peli=10901&sala=3"
-         },
-         {
-          "hora": "21:00",
-          "sala": "Sala 9",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=65078&peli=10901&sala=9"
-         }
-        ],
         "2026-12-29": [
          {
           "hora": "18:00",
@@ -1798,24 +2206,19 @@
           "sala": "Sala 9",
           "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=65084&peli=10901&sala=9"
          }
+        ],
+        "2026-12-31": [
+         {
+          "hora": "17:00",
+          "sala": "Sala 3",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=65108&peli=10901&sala=3"
+         }
         ]
        }
       },
       {
        "nombre": "Vengadores: Doomsday (VOSE)",
        "dias": {
-        "2026-12-28": [
-         {
-          "hora": "16:45",
-          "sala": "Sala 3",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64986&peli=10904&sala=3"
-         },
-         {
-          "hora": "21:30",
-          "sala": "Sala 8",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=65060&peli=10904&sala=8"
-         }
-        ],
         "2026-12-29": [
          {
           "hora": "16:45",
@@ -1872,13 +2275,6 @@
       {
        "nombre": "Charlie el superperro",
        "dias": {
-        "2026-12-28": [
-         {
-          "hora": "16:00",
-          "sala": "Sala 1",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64963&peli=11288&sala=1"
-         }
-        ],
         "2026-12-29": [
          {
           "hora": "16:00",
@@ -1891,6 +2287,13 @@
           "hora": "16:00",
           "sala": "Sala 1",
           "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=64966&peli=11288&sala=1"
+         }
+        ],
+        "2026-12-31": [
+         {
+          "hora": "16:00",
+          "sala": "Sala 1",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=65106&peli=11288&sala=1"
          }
         ]
        }
@@ -1925,18 +2328,6 @@
       {
        "nombre": "Hechizo: Bienvenidos a Hexe",
        "dias": {
-        "2026-12-28": [
-         {
-          "hora": "16:15",
-          "sala": "Sala 8",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=65058&peli=10899&sala=8"
-         },
-         {
-          "hora": "17:15",
-          "sala": "Sala 6",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=65022&peli=10899&sala=6"
-         }
-        ],
         "2026-12-29": [
          {
           "hora": "16:15",
@@ -1959,6 +2350,13 @@
           "hora": "17:15",
           "sala": "Sala 6",
           "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=65028&peli=10899&sala=6"
+         }
+        ],
+        "2026-12-31": [
+         {
+          "hora": "17:15",
+          "sala": "Sala 8",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=65112&peli=10899&sala=8"
          }
         ]
        }
@@ -1991,13 +2389,6 @@
       {
        "nombre": "Ahora los suegros son ellos",
        "dias": {
-        "2026-12-28": [
-         {
-          "hora": "16:00",
-          "sala": "Sala 9",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=65076&peli=11142&sala=9"
-         }
-        ],
         "2026-12-29": [
          {
           "hora": "16:00",
@@ -2010,6 +2401,13 @@
           "hora": "16:00",
           "sala": "Sala 9",
           "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=65082&peli=11142&sala=9"
+         }
+        ],
+        "2026-12-31": [
+         {
+          "hora": "16:30",
+          "sala": "Sala 9",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=65113&peli=11142&sala=9"
          }
         ]
        }
@@ -2043,13 +2441,6 @@
       {
        "nombre": "Los juegos del hambre: Amanecer en la cosecha",
        "dias": {
-        "2026-12-28": [
-         {
-          "hora": "22:00",
-          "sala": "Sala 6",
-          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=65024&peli=10873&sala=6"
-         }
-        ],
         "2026-12-29": [
          {
           "hora": "22:00",
@@ -2067,6 +2458,58 @@
        }
       }
      ]
+    },
+    {
+     "generos": [
+      "Drama",
+      "Romance"
+     ],
+     "fa": "161036",
+     "titulo": "La bola negra",
+     "anio": 2026,
+     "pais": "España",
+     "director": "Los Javis",
+     "reparto": "Guitarricadelafuente, Miguel Bernardeau, Carlos González",
+     "poster": "https://pics.filmaffinity.com/la_bola_negra-140630574-mmed.jpg",
+     "sinopsis": "Las vidas interconectadas de tres hombres en tres épocas distintas. Tres existencias íntimamente ligadas por la sexualidad y el deseo, el dolor y la herencia, y por una de las últimas obras, inacabada, de Federico García Lorca.\n\nEn Netflix en Estados Unidos y…",
+     "duracion": 158,
+     "faNota": [
+      7.8,
+      29515
+     ],
+     "faCrit": [
+      7,
+      0,
+      0
+     ],
+     "premios": [
+      "2026: Premios Globos de Oro: 7 nominaciones",
+      "2026: Premios Goya (España): 20 nominaciones",
+      "2026: Festival de Cannes: Mejor dirección. 2 nominaciones",
+      "2026: Festival de San Sebastián: Premio del Público.",
+      "2026: Premios del Cine Europeo (EFA): 10 nominaciones"
+     ],
+     "versiones": [
+      {
+       "nombre": "La Bola Negra",
+       "dias": {
+        "2027-01-02": [
+         {
+          "hora": "12:00",
+          "sala": "Sala 8",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=65308&peli=10761&sala=8"
+         }
+        ],
+        "2027-01-03": [
+         {
+          "hora": "12:00",
+          "sala": "Sala 8",
+          "url": "https://tickets.ocinepremiumlosfresnos.es/compra/show_numerada_confirmation.php?plan=65309&peli=10761&sala=8"
+         }
+        ]
+       }
+      }
+     ]
     }
    ]
   },
@@ -2076,6 +2519,47 @@
    "nombre": "Cinesa Parque Principado",
    "ciudad": "Oviedo",
    "peliculas": [
+    {
+     "generos": [
+      "Terror",
+      "Thriller"
+     ],
+     "fa": "294617",
+     "titulo": "River",
+     "anio": 2026,
+     "pais": "Estados Unidos",
+     "director": "Joshua Giuliano",
+     "reparto": "Jane Levy, Jessica Rothe, Dane DiLiegro",
+     "poster": "https://pics.filmaffinity.com/river-701652229-mmed.jpg",
+     "sinopsis": "Tres hermanos se reencuentran tras la muerte de su padre. Pronto se dan cuenta de que les acecha un asesino sin rostro.",
+     "duracion": 92,
+     "faNota": [
+      6.8,
+      243
+     ],
+     "faCrit": [
+      5,
+      1,
+      1
+     ],
+     "premios": [
+      "2026: Festival de Sitges: Mejor banda sonora original. 2 nominaciones"
+     ],
+     "versiones": [
+      {
+       "nombre": "River",
+       "dias": {
+        "2027-01-14": [
+         {
+          "hora": "20:00",
+          "sala": "Sala 8",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60863"
+         }
+        ]
+       }
+      }
+     ]
+    },
     {
      "generos": [
       "Terror"
@@ -2238,48 +2722,6 @@
       {
        "nombre": "Jumanji: Mundo Abierto",
        "dias": {
-        "2026-12-28": [
-         {
-          "hora": "15:45",
-          "sala": "Sala 6",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60337"
-         },
-         {
-          "hora": "16:45",
-          "sala": "Sala 2",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60341"
-         },
-         {
-          "hora": "17:30",
-          "sala": "Sala 10",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60535"
-         },
-         {
-          "hora": "18:35",
-          "sala": "Sala 6",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60343"
-         },
-         {
-          "hora": "19:40",
-          "sala": "Sala 2",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60349"
-         },
-         {
-          "hora": "20:20",
-          "sala": "Sala 10",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60539"
-         },
-         {
-          "hora": "21:25",
-          "sala": "Sala 6",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60351"
-         },
-         {
-          "hora": "22:30",
-          "sala": "Sala 2",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60355"
-         }
-        ],
         "2026-12-29": [
          {
           "hora": "15:45",
@@ -2368,6 +2810,18 @@
           "sala": "Sala 2",
           "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60375"
          }
+        ],
+        "2026-12-31": [
+         {
+          "hora": "15:45",
+          "sala": "Sala 6",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60377"
+         },
+         {
+          "hora": "17:35",
+          "sala": "Sala 2",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60591"
+         }
         ]
        }
       },
@@ -2430,13 +2884,6 @@
       {
        "nombre": "Puedes verlo todo (VOSE)",
        "dias": {
-        "2026-12-28": [
-         {
-          "hora": "21:50",
-          "sala": "Sala 8",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60541"
-         }
-        ],
         "2026-12-29": [
          {
           "hora": "21:50",
@@ -2454,6 +2901,13 @@
           "hora": "21:50",
           "sala": "Sala 8",
           "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60568"
+         }
+        ],
+        "2026-12-31": [
+         {
+          "hora": "16:20",
+          "sala": "Sala 7",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60592"
          }
         ]
        }
@@ -2486,13 +2940,6 @@
       {
        "nombre": "Año cero: el nacimiento de Cristo",
        "dias": {
-        "2026-12-28": [
-         {
-          "hora": "16:30",
-          "sala": "Sala 5",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60533"
-         }
-        ],
         "2026-12-29": [
          {
           "hora": "16:30",
@@ -2505,6 +2952,13 @@
           "hora": "16:30",
           "sala": "Sala 5",
           "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60552"
+         }
+        ],
+        "2026-12-31": [
+         {
+          "hora": "17:45",
+          "sala": "Sala 9",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60593"
          }
         ]
        }
@@ -2544,23 +2998,6 @@
       {
        "nombre": "Dune: Parte Tres",
        "dias": {
-        "2026-12-28": [
-         {
-          "hora": "18:45",
-          "sala": "Sala 9",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60345"
-         },
-         {
-          "hora": "19:45",
-          "sala": "Sala 7",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60538"
-         },
-         {
-          "hora": "22:00",
-          "sala": "Sala 9",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60353"
-         }
-        ],
         "2026-12-29": [
          {
           "hora": "16:30",
@@ -2621,6 +3058,13 @@
           "sala": "Sala 7",
           "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60576"
          }
+        ],
+        "2026-12-31": [
+         {
+          "hora": "16:45",
+          "sala": "Sala 10",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60587"
+         }
         ]
        }
       },
@@ -2665,18 +3109,6 @@
       {
        "nombre": "Vengadores: Doomsday (Infinity Vision)",
        "dias": {
-        "2026-12-28": [
-         {
-          "hora": "18:00",
-          "sala": "Sala 1 XL",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-58738"
-         },
-         {
-          "hora": "21:45",
-          "sala": "Sala 1 XL",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-58739"
-         }
-        ],
         "2026-12-29": [
          {
           "hora": "18:00",
@@ -2705,34 +3137,19 @@
           "sala": "Sala 1 XL",
           "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-58743"
          }
+        ],
+        "2026-12-31": [
+         {
+          "hora": "16:00",
+          "sala": "Sala 1 XL",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60376"
+         }
         ]
        }
       },
       {
        "nombre": "Vengadores: Doomsday (Infinity Vision) (VIP Bed)",
        "dias": {
-        "2026-12-28": [
-         {
-          "hora": "16:00",
-          "sala": "Sala 3",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60339"
-         },
-         {
-          "hora": "17:00",
-          "sala": "Sala 4",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60534"
-         },
-         {
-          "hora": "19:30",
-          "sala": "Sala 3",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60347"
-         },
-         {
-          "hora": "20:30",
-          "sala": "Sala 4",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60540"
-         }
-        ],
         "2026-12-29": [
          {
           "hora": "16:00",
@@ -2776,19 +3193,19 @@
           "sala": "Sala 4",
           "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60566"
          }
+        ],
+        "2026-12-31": [
+         {
+          "hora": "17:10",
+          "sala": "Sala 3",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60588"
+         }
         ]
        }
       },
       {
        "nombre": "Vengadores: Doomsday",
        "dias": {
-        "2026-12-28": [
-         {
-          "hora": "19:00",
-          "sala": "Sala 5",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60537"
-         }
-        ],
         "2026-12-29": [
          {
           "hora": "19:00",
@@ -2818,13 +3235,6 @@
       {
        "nombre": "Vengadores: Doomsday (VOSE)",
        "dias": {
-        "2026-12-28": [
-         {
-          "hora": "22:10",
-          "sala": "Sala 5",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60542"
-         }
-        ],
         "2026-12-29": [
          {
           "hora": "22:10",
@@ -2837,6 +3247,13 @@
           "hora": "22:10",
           "sala": "Sala 5",
           "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60570"
+         }
+        ],
+        "2026-12-31": [
+         {
+          "hora": "16:30",
+          "sala": "Sala 5",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60590"
          }
         ]
        }
@@ -2883,13 +3300,6 @@
       {
        "nombre": "Charlie el Superperro",
        "dias": {
-        "2026-12-28": [
-         {
-          "hora": "16:00",
-          "sala": "Sala 8",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60543"
-         }
-        ],
         "2026-12-29": [
          {
           "hora": "16:00",
@@ -2902,6 +3312,13 @@
           "hora": "15:40",
           "sala": "Sala 1 XL",
           "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60579"
+         }
+        ],
+        "2026-12-31": [
+         {
+          "hora": "15:45",
+          "sala": "Sala 8",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60584"
          }
         ]
        }
@@ -2936,13 +3353,6 @@
       {
        "nombre": "Hechizo: Bienvenidos a Hexe",
        "dias": {
-        "2026-12-28": [
-         {
-          "hora": "16:15",
-          "sala": "Sala 9",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60531"
-         }
-        ],
         "2026-12-29": [
          {
           "hora": "16:15",
@@ -2960,6 +3370,13 @@
           "hora": "16:15",
           "sala": "Sala 9",
           "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60548"
+         }
+        ],
+        "2026-12-31": [
+         {
+          "hora": "18:00",
+          "sala": "Sala 8",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60589"
          }
         ]
        }
@@ -2994,13 +3411,6 @@
       {
        "nombre": "SCROOGE Y LOS FANTASMAS DE LA NAVIDAD (VIP Bed)",
        "dias": {
-        "2026-12-28": [
-         {
-          "hora": "22:45",
-          "sala": "Sala 3",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60545"
-         }
-        ],
         "2026-12-29": [
          {
           "hora": "22:45",
@@ -3041,18 +3451,18 @@
       {
        "nombre": "Ratones al ataque: Operación Navidad",
        "dias": {
-        "2026-12-28": [
-         {
-          "hora": "15:45",
-          "sala": "Sala 1 XL",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60635"
-         }
-        ],
         "2026-12-29": [
          {
           "hora": "15:45",
           "sala": "Sala 1 XL",
           "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60633"
+         }
+        ],
+        "2026-12-31": [
+         {
+          "hora": "15:50",
+          "sala": "Sala 9",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60636"
          }
         ]
        }
@@ -3113,6 +3523,99 @@
     },
     {
      "generos": [
+      "Terror"
+     ],
+     "fa": "399436",
+     "titulo": "Licántropo",
+     "anio": 2026,
+     "pais": "Estados Unidos",
+     "director": "Robert Eggers",
+     "reparto": "Aaron Taylor-Johnson, Lily-Rose Depp, Willem Dafoe",
+     "poster": "https://pics.filmaffinity.com/werwulf-552595351-mmed.jpg",
+     "sinopsis": "En la Inglaterra del siglo XIII, una misteriosa criatura acecha en una zona rural envuelta en niebla, mientras el folclore local se convierte en una aterradora realidad para los aldeanos.",
+     "duracion": 120,
+     "faNota": [
+      7.6,
+      28
+     ],
+     "faCrit": [
+      5,
+      1,
+      1
+     ],
+     "versiones": [
+      {
+       "nombre": "Licántropo (Digital)",
+       "dias": {
+        "2027-01-08": [
+         {
+          "hora": "17:30",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38672%2Flicantropo%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "20:00",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38673%2Flicantropo%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "22:30",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38674%2Flicantropo%3Fmode%3Dwidget%26change%3D0"
+         }
+        ],
+        "2027-01-09": [
+         {
+          "hora": "17:30",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38677%2Flicantropo%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "20:00",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38676%2Flicantropo%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "22:30",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38675%2Flicantropo%3Fmode%3Dwidget%26change%3D0"
+         }
+        ],
+        "2027-01-10": [
+         {
+          "hora": "17:30",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38690%2Flicantropo%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "20:00",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38691%2Flicantropo%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "22:30",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38692%2Flicantropo%3Fmode%3Dwidget%26change%3D0"
+         }
+        ]
+       }
+      },
+      {
+       "nombre": "Licántropo (Digital) (VOS)",
+       "dias": {
+        "2027-01-12": [
+         {
+          "hora": "20:00",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38682%2Flicantropo%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "generos": [
       "Animación",
       "Comedia"
      ],
@@ -3136,9 +3639,24 @@
        "dias": {
         "2027-01-01": [
          {
+          "hora": "17:05",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38764%2Fangry-birds-3-la-pelicula%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "17:25",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38768%2Fangry-birds-3-la-pelicula%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
           "hora": "18:15",
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38659%2Fangry-birds-3-la-pelicula%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "20:25",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38747%2Fangry-birds-3-la-pelicula%3Fmode%3Dwidget%26change%3D0"
          }
         ],
         "2027-01-02": [
@@ -3148,9 +3666,19 @@
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38660%2Fangry-birds-3-la-pelicula%3Fmode%3Dwidget%26change%3D0"
          },
          {
+          "hora": "17:05",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38712%2Fangry-birds-3-la-pelicula%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
           "hora": "18:15",
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38661%2Fangry-birds-3-la-pelicula%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "20:25",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38718%2Fangry-birds-3-la-pelicula%3Fmode%3Dwidget%26change%3D0"
          }
         ],
         "2027-01-03": [
@@ -3160,9 +3688,374 @@
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38663%2Fangry-birds-3-la-pelicula%3Fmode%3Dwidget%26change%3D0"
          },
          {
+          "hora": "17:05",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38743%2Fangry-birds-3-la-pelicula%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
           "hora": "18:15",
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38662%2Fangry-birds-3-la-pelicula%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "20:25",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38737%2Fangry-birds-3-la-pelicula%3Fmode%3Dwidget%26change%3D0"
+         }
+        ]
+       }
+      },
+      {
+       "nombre": "Angry Birds 3: La película (Digital) (VOS)",
+       "dias": {
+        "2027-01-05": [
+         {
+          "hora": "20:25",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38814%2Fangry-birds-3-la-pelicula%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "generos": [
+      "Drama",
+      "Thriller"
+     ],
+     "fa": "527623",
+     "titulo": "Ink. El escándalo es noticia",
+     "anio": 2026,
+     "pais": "Reino Unido",
+     "director": "Danny Boyle",
+     "reparto": "Jack O'Connell, Guy Pearce, Claire Foy",
+     "poster": "https://pics.filmaffinity.com/ink-285808289-mmed.jpg",
+     "sinopsis": "A finales de la década de 1960, en Gran Bretaña, el magnate de los medios de comunicación Rupert Murdoch adquiere el periódico The Sun, que atravesaba dificultades, y se propone cambiar su rumbo editorial y noticioso por completo. Junto al director Larry…",
+     "duracion": 116,
+     "faNota": [
+      6.5,
+      144
+     ],
+     "faCrit": [
+      3,
+      3,
+      1
+     ],
+     "premios": [
+      "2026: Festival de Venecia: Nominada a León de Oro - Mejor película.",
+      "2026: Festival Internacional de Mar del Plata: Nominada a Mejor película.",
+      "2026: Premios British Independent Film Awards (BIFA): Mejor diseño de producción. 4 nominaciones"
+     ],
+     "versiones": [
+      {
+       "nombre": "Ink. El escándalo es noticia (Digital)",
+       "dias": {
+        "2027-01-01": [
+         {
+          "hora": "17:45",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38757%2Fink-el-escandalo-es-noticia%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "20:15",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38756%2Fink-el-escandalo-es-noticia%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "22:40",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38755%2Fink-el-escandalo-es-noticia%3Fmode%3Dwidget%26change%3D0"
+         }
+        ],
+        "2027-01-02": [
+         {
+          "hora": "17:45",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38699%2Fink-el-escandalo-es-noticia%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "20:15",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38700%2Fink-el-escandalo-es-noticia%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "22:40",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38701%2Fink-el-escandalo-es-noticia%3Fmode%3Dwidget%26change%3D0"
+         }
+        ],
+        "2027-01-03": [
+         {
+          "hora": "17:45",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38720%2Fink-el-escandalo-es-noticia%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "20:15",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38735%2Fink-el-escandalo-es-noticia%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "22:40",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38734%2Fink-el-escandalo-es-noticia%3Fmode%3Dwidget%26change%3D0"
+         }
+        ]
+       }
+      },
+      {
+       "nombre": "Ink. El escándalo es noticia (Digital) (VOS)",
+       "dias": {
+        "2027-01-01": [
+         {
+          "hora": "21:55",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38762%2Fink-el-escandalo-es-noticia%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
+         }
+        ],
+        "2027-01-02": [
+         {
+          "hora": "21:55",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38714%2Fink-el-escandalo-es-noticia%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
+         }
+        ],
+        "2027-01-03": [
+         {
+          "hora": "21:55",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38741%2Fink-el-escandalo-es-noticia%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "generos": [
+      "Comedia"
+     ],
+     "fa": "862985",
+     "titulo": "Vaya tropa",
+     "anio": 2027,
+     "pais": "España",
+     "director": "Curro Velázquez",
+     "reparto": "Alexandra Jiménez, Leo Harlem, Luna Fulgencio",
+     "poster": "https://pics.filmaffinity.com/vaya_tropa-401228805-mmed.jpg",
+     "sinopsis": "Montse y Berto, unos padres desesperados que han probado todos los métodos educativos a su alcance con sus cuatro hijos malcriados, deciden contratar los servicios de la temible y misteriosa Teniente Martínez, una mezcla entre Mary Poppins y La Teniente…",
+     "duracion": 93,
+     "versiones": [
+      {
+       "nombre": "Vaya tropa (Digital)",
+       "dias": {
+        "2027-01-01": [
+         {
+          "hora": "18:30",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38749%2Fvaya-tropa%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "20:30",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38759%2Fvaya-tropa%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "22:35",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38758%2Fvaya-tropa%3Fmode%3Dwidget%26change%3D0"
+         }
+        ],
+        "2027-01-02": [
+         {
+          "hora": "16:25",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38695%2Fvaya-tropa%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "18:30",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38696%2Fvaya-tropa%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "20:30",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38697%2Fvaya-tropa%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "22:35",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38698%2Fvaya-tropa%3Fmode%3Dwidget%26change%3D0"
+         }
+        ],
+        "2027-01-03": [
+         {
+          "hora": "16:25",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38724%2Fvaya-tropa%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "18:30",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38723%2Fvaya-tropa%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "20:30",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38722%2Fvaya-tropa%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "22:35",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38721%2Fvaya-tropa%3Fmode%3Dwidget%26change%3D0"
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "generos": [
+      "Comedia",
+      "Drama"
+     ],
+     "fa": "826748",
+     "titulo": "Perfectos conocidos",
+     "anio": 2027,
+     "pais": "España",
+     "director": "Javier Fesser",
+     "reparto": "Ernesto Alterio, Juana Acosta, Miguel Rellán",
+     "poster": "https://pics.filmaffinity.com/perfectos_conocidos-285143599-mmed.jpg",
+     "sinopsis": "Las tres generaciones de la familia de Ana se reúnen en un chalet de una isla canaria. Poco después de llegar, quedan aislados por la erupción de un volcán. Mientras la lava se acerca lentamente y esperan el rescate y los nervios están a flor de piel, sus…",
+     "duracion": 112,
+     "faCrit": [
+      1,
+      1,
+      0
+     ],
+     "versiones": [
+      {
+       "nombre": "Perfectos conocidos (Digital)",
+       "dias": {
+        "2027-01-01": [
+         {
+          "hora": "17:00",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38761%2Fperfectos-conocidos%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "19:25",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38760%2Fperfectos-conocidos%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "22:35",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38765%2Fperfectos-conocidos%3Fmode%3Dwidget%26change%3D0"
+         }
+        ],
+        "2027-01-02": [
+         {
+          "hora": "17:00",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38715%2Fperfectos-conocidos%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "19:25",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38716%2Fperfectos-conocidos%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "22:35",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38711%2Fperfectos-conocidos%3Fmode%3Dwidget%26change%3D0"
+         }
+        ],
+        "2027-01-03": [
+         {
+          "hora": "17:00",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38740%2Fperfectos-conocidos%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "19:25",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38739%2Fperfectos-conocidos%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "22:35",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38744%2Fperfectos-conocidos%3Fmode%3Dwidget%26change%3D0"
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "generos": [
+      "Drama",
+      "Bélico"
+     ],
+     "fa": "833055",
+     "titulo": "Cobarde",
+     "anio": 2026,
+     "pais": "Bélgica",
+     "director": "Lukas Dhont",
+     "reparto": "Emmanuel Macchia, Valentin Campagne, Jonas Wertz",
+     "poster": "https://pics.filmaffinity.com/coward-712973032-mmed.jpg",
+     "sinopsis": "1916. Primera Guerra Mundial. Pierre es un joven soldado belga, recién llegado al frente, que está ansioso por demostrar su valía. Allí conoce a Francis, que decide levantar el ánimo de sus compañeros montando un espectáculo teatral. En medio de la violencia,…",
+     "duracion": 120,
+     "faNota": [
+      7.2,
+      474
+     ],
+     "faCrit": [
+      5,
+      2,
+      0
+     ],
+     "premios": [
+      "2026: Premios Goya (España): Nominada a Mejor película europea.",
+      "2026: Festival de Cannes: Mejor actor. 2 nominaciones",
+      "2026: Premios del Cine Europeo (EFA): 2 nominaciones",
+      "2027: Prix Lumière (Francia): Nominada a Mejor coproducción internacional."
+     ],
+     "versiones": [
+      {
+       "nombre": "Cobarde (Digital) (VOS)",
+       "dias": {
+        "2027-01-01": [
+         {
+          "hora": "19:15",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38763%2Fcobarde%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
+         }
+        ],
+        "2027-01-02": [
+         {
+          "hora": "19:15",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38713%2Fcobarde%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
+         }
+        ],
+        "2027-01-03": [
+         {
+          "hora": "19:15",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38742%2Fcobarde%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
+         }
+        ]
+       }
+      },
+      {
+       "nombre": "Cobarde (Digital)",
+       "dias": {
+        "2027-01-05": [
+         {
+          "hora": "19:15",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38822%2Fcobarde%3Fmode%3Dwidget%26change%3D0"
          }
         ]
        }
@@ -3192,38 +4085,6 @@
       {
        "nombre": "Jumanji: Mundo abierto (Digital)",
        "dias": {
-        "2026-12-28": [
-         {
-          "hora": "16:05",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38573%2Fjumanji-mundo-abierto%3Fmode%3Dwidget%26change%3D0"
-         },
-         {
-          "hora": "17:00",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38433%2Fjumanji-mundo-abierto%3Fmode%3Dwidget%26change%3D0"
-         },
-         {
-          "hora": "18:40",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38574%2Fjumanji-mundo-abierto%3Fmode%3Dwidget%26change%3D0"
-         },
-         {
-          "hora": "19:40",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38432%2Fjumanji-mundo-abierto%3Fmode%3Dwidget%26change%3D0"
-         },
-         {
-          "hora": "21:30",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38575%2Fjumanji-mundo-abierto%3Fmode%3Dwidget%26change%3D0"
-         },
-         {
-          "hora": "22:30",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38431%2Fjumanji-mundo-abierto%3Fmode%3Dwidget%26change%3D0"
-         }
-        ],
         "2026-12-29": [
          {
           "hora": "16:05",
@@ -3282,6 +4143,18 @@
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38437%2Fjumanji-mundo-abierto%3Fmode%3Dwidget%26change%3D0"
          }
+        ],
+        "2026-12-31": [
+         {
+          "hora": "16:25",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38657%2Fjumanji-mundo-abierto%3Fmode%3Dwidget%26change%3D0"
+         },
+         {
+          "hora": "17:25",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38440%2Fjumanji-mundo-abierto%3Fmode%3Dwidget%26change%3D0"
+         }
         ]
        }
       },
@@ -3325,13 +4198,6 @@
       {
        "nombre": "Año cero: El nacimiento de Cristo (Digital)",
        "dias": {
-        "2026-12-28": [
-         {
-          "hora": "20:10",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38556%2Fano-cero-el-nacimiento-de-cristo%3Fmode%3Dwidget%26change%3D0"
-         }
-        ],
         "2026-12-29": [
          {
           "hora": "20:10",
@@ -3344,6 +4210,13 @@
           "hora": "20:10",
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38631%2Fano-cero-el-nacimiento-de-cristo%3Fmode%3Dwidget%26change%3D0"
+         }
+        ],
+        "2026-12-31": [
+         {
+          "hora": "17:00",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38652%2Fano-cero-el-nacimiento-de-cristo%3Fmode%3Dwidget%26change%3D0"
          }
         ]
        }
@@ -3383,13 +4256,6 @@
       {
        "nombre": "Puedes verlo todo (Digital)",
        "dias": {
-        "2026-12-28": [
-         {
-          "hora": "17:45",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38568%2Fpuedes-verlo-todo%3Fmode%3Dwidget%26change%3D0"
-         }
-        ],
         "2026-12-30": [
          {
           "hora": "17:45",
@@ -3407,6 +4273,13 @@
           "hora": "17:45",
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38585%2Fpuedes-verlo-todo%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
+         }
+        ],
+        "2026-12-31": [
+         {
+          "hora": "16:30",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38650%2Fpuedes-verlo-todo%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
          }
         ]
        }
@@ -3446,33 +4319,6 @@
       {
        "nombre": "Dune: Parte 3 (Digital)",
        "dias": {
-        "2026-12-28": [
-         {
-          "hora": "16:00",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38468%2Fdune-parte-tres%3Fmode%3Dwidget%26change%3D0"
-         },
-         {
-          "hora": "17:30",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38561%2Fdune-parte-tres%3Fmode%3Dwidget%26change%3D0"
-         },
-         {
-          "hora": "19:10",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38467%2Fdune-parte-tres%3Fmode%3Dwidget%26change%3D0"
-         },
-         {
-          "hora": "20:40",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38563%2Fdune-parte-tres%3Fmode%3Dwidget%26change%3D0"
-         },
-         {
-          "hora": "22:20",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38466%2Fdune-parte-tres%3Fmode%3Dwidget%26change%3D0"
-         }
-        ],
         "2026-12-29": [
          {
           "hora": "16:00",
@@ -3526,24 +4372,19 @@
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38472%2Fdune-parte-tres%3Fmode%3Dwidget%26change%3D0"
          }
+        ],
+        "2026-12-31": [
+         {
+          "hora": "16:50",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38475%2Fdune-parte-tres%3Fmode%3Dwidget%26change%3D0"
+         }
         ]
        }
       },
       {
        "nombre": "Dune: Parte 3 (Digital) (VOS)",
        "dias": {
-        "2026-12-28": [
-         {
-          "hora": "18:20",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38560%2Fdune-parte-tres%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
-         },
-         {
-          "hora": "21:35",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38562%2Fdune-parte-tres%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
-         }
-        ],
         "2026-12-29": [
          {
           "hora": "18:20",
@@ -3566,6 +4407,13 @@
           "hora": "21:35",
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38625%2Fdune-parte-tres%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
+         }
+        ],
+        "2026-12-31": [
+         {
+          "hora": "16:25",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38649%2Fdune-parte-tres%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
          }
         ]
        }
@@ -3603,13 +4451,6 @@
       {
        "nombre": "Talento para matar (Digital)",
        "dias": {
-        "2026-12-28": [
-         {
-          "hora": "16:10",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38559%2Ftalento-para-matar%3Fmode%3Dwidget%26change%3D0"
-         }
-        ],
         "2026-12-29": [
          {
           "hora": "16:10",
@@ -3622,6 +4463,13 @@
           "hora": "16:10",
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38628%2Ftalento-para-matar%3Fmode%3Dwidget%26change%3D0"
+         }
+        ],
+        "2026-12-31": [
+         {
+          "hora": "16:10",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38653%2Ftalento-para-matar%3Fmode%3Dwidget%26change%3D0"
          }
         ]
        }
@@ -3655,48 +4503,6 @@
       {
        "nombre": "Vengadores: Doomsday (Digital)",
        "dias": {
-        "2026-12-28": [
-         {
-          "hora": "17:15",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38557%2Fvengadores-doomsday%3Fmode%3Dwidget%26change%3D0"
-         },
-         {
-          "hora": "18:25",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37563%2Fvengadores-doomsday%3Fmode%3Dwidget%26change%3D0"
-         },
-         {
-          "hora": "18:50",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38569%2Fvengadores-doomsday%3Fmode%3Dwidget%26change%3D0"
-         },
-         {
-          "hora": "19:20",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38571%2Fvengadores-doomsday%3Fmode%3Dwidget%26change%3D0"
-         },
-         {
-          "hora": "20:20",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38558%2Fvengadores-doomsday%3Fmode%3Dwidget%26change%3D0"
-         },
-         {
-          "hora": "21:45",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F37564%2Fvengadores-doomsday%3Fmode%3Dwidget%26change%3D0"
-         },
-         {
-          "hora": "22:00",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38570%2Fvengadores-doomsday%3Fmode%3Dwidget%26change%3D0"
-         },
-         {
-          "hora": "22:35",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38579%2Fvengadores-doomsday%3Fmode%3Dwidget%26change%3D0"
-         }
-        ],
         "2026-12-29": [
          {
           "hora": "17:15",
@@ -3780,19 +4586,19 @@
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38642%2Fvengadores-doomsday%3Fmode%3Dwidget%26change%3D0"
          }
+        ],
+        "2026-12-31": [
+         {
+          "hora": "16:30",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38462%2Fvengadores-doomsday%3Fmode%3Dwidget%26change%3D0"
+         }
         ]
        }
       },
       {
        "nombre": "Vengadores: Doomsday (3D)",
        "dias": {
-        "2026-12-28": [
-         {
-          "hora": "17:40",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38578%2Fvengadores-doomsday%3Fmode%3Dwidget%26change%3D0"
-         }
-        ],
         "2026-12-29": [
          {
           "hora": "17:40",
@@ -3806,19 +4612,19 @@
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38643%2Fvengadores-doomsday%3Fmode%3Dwidget%26change%3D0"
          }
+        ],
+        "2026-12-31": [
+         {
+          "hora": "16:45",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38658%2Fvengadores-doomsday%3Fmode%3Dwidget%26change%3D0"
+         }
         ]
        }
       },
       {
        "nombre": "Vengadores: Doomsday (Digital) (VOS)",
        "dias": {
-        "2026-12-28": [
-         {
-          "hora": "20:50",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38576%2Fvengadores-doomsday%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
-         }
-        ],
         "2026-12-29": [
          {
           "hora": "20:50",
@@ -3831,6 +4637,13 @@
           "hora": "20:50",
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38645%2Fvengadores-doomsday%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
+         }
+        ],
+        "2026-12-31": [
+         {
+          "hora": "16:15",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38655%2Fvengadores-doomsday%3Fmode%3Dwidget%26change%3D0%26language%3DVOSE"
          }
         ]
        }
@@ -3865,13 +4678,6 @@
       {
        "nombre": "Charlie, el superperro (Digital)",
        "dias": {
-        "2026-12-28": [
-         {
-          "hora": "16:20",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38577%2Fcharlie-el-superperro%3Fmode%3Dwidget%26change%3D0"
-         }
-        ],
         "2026-12-29": [
          {
           "hora": "16:20",
@@ -3918,18 +4724,6 @@
       {
        "nombre": "Hechizo: Bienvenidos a Hexe (Digital)",
        "dias": {
-        "2026-12-28": [
-         {
-          "hora": "16:30",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38572%2Fhechizo-bienvenidos-a-hexe%3Fmode%3Dwidget%26change%3D0"
-         },
-         {
-          "hora": "17:25",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38564%2Fhechizo-bienvenidos-a-hexe%3Fmode%3Dwidget%26change%3D0"
-         }
-        ],
         "2026-12-29": [
          {
           "hora": "16:30",
@@ -3952,6 +4746,13 @@
           "hora": "17:25",
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38641%2Fhechizo-bienvenidos-a-hexe%3Fmode%3Dwidget%26change%3D0"
+         }
+        ],
+        "2026-12-31": [
+         {
+          "hora": "17:20",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38651%2Fhechizo-bienvenidos-a-hexe%3Fmode%3Dwidget%26change%3D0"
          }
         ]
        }
@@ -3984,13 +4785,6 @@
       {
        "nombre": "Ahora los suegros son ellos (Digital)",
        "dias": {
-        "2026-12-28": [
-         {
-          "hora": "22:40",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38566%2Fahora-los-suegros-son-ellos%3Fmode%3Dwidget%26change%3D0"
-         }
-        ],
         "2026-12-29": [
          {
           "hora": "22:40",
@@ -4036,13 +4830,6 @@
       {
        "nombre": "Los juegos del hambre: Amanecer en la cosecha (Digital)",
        "dias": {
-        "2026-12-28": [
-         {
-          "hora": "21:15",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38565%2Flos-juegos-del-hambre-amanecer-en-la-cosecha%3Fmode%3Dwidget%26change%3D0"
-         }
-        ],
         "2026-12-29": [
          {
           "hora": "21:15",
@@ -4083,13 +4870,6 @@
       {
        "nombre": "Ratones al ataque: Operación Navidad (Digital)",
        "dias": {
-        "2026-12-28": [
-         {
-          "hora": "16:00",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38567%2Fratones-al-ataque-operacion-navidad%3Fmode%3Dwidget%26change%3D0"
-         }
-        ],
         "2026-12-29": [
          {
           "hora": "16:00",
@@ -4142,13 +4922,6 @@
       {
        "nombre": "La bola negra (Digital)",
        "dias": {
-        "2026-12-28": [
-         {
-          "hora": "16:15",
-          "sala": "",
-          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38516%2Fla-bola-negra%3Fmode%3Dwidget%26change%3D0"
-         }
-        ],
         "2026-12-29": [
          {
           "hora": "16:15",
@@ -4161,6 +4934,13 @@
           "hora": "16:15",
           "sala": "",
           "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38648%2Fla-bola-negra%3Fmode%3Dwidget%26change%3D0"
+         }
+        ],
+        "2026-12-31": [
+         {
+          "hora": "16:20",
+          "sala": "",
+          "url": "https://www.awin1.com/cread.php?awinmid=24761&awinaffid=1474736&ued=https%3A%2F%2Fcine.entradas.com%2Fcine%2Foviedo%2Fyelmo-cines-los-prados%2Fevento%2F38656%2Fla-bola-negra%3Fmode%3Dwidget%26change%3D0"
          }
         ]
        }

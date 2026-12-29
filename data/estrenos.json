@@ -42,13 +42,13 @@
    "fa": "833055",
    "destacado": false,
    "faNota": [
-    7.1,
-    372
+    7.2,
+    474
    ],
    "faCrit": [
     5,
-    1,
-    1
+    2,
+    0
    ],
    "premios": [
     "2026: Premios Goya (España): Nominada a Mejor película europea.",
@@ -74,7 +74,7 @@
    "destacado": false,
    "faNota": [
     6.5,
-    121
+    144
    ],
    "faCrit": [
     3,
@@ -101,7 +101,12 @@
    "duracion": 112,
    "poster": "https://pics.filmaffinity.com/perfectos_conocidos-285143599-mmed.jpg",
    "fa": "826748",
-   "destacado": false
+   "destacado": false,
+   "faCrit": [
+    1,
+    1,
+    0
+   ]
   },
   {
    "fecha": "2027-01-01",
@@ -730,7 +735,7 @@
    "destacado": false,
    "faNota": [
     6.8,
-    240
+    243
    ],
    "faCrit": [
     5,
@@ -1488,6 +1493,20 @@
    ]
   },
   {
+   "fecha": "2027-03-05",
+   "titulo": "Secuestro virtual",
+   "original": "Secuestro virtual",
+   "director": "Irene Arzuaga",
+   "generos": [
+    "Thriller"
+   ],
+   "pais": "España",
+   "sinopsis": "La banda española Malamor acaba de ofrecer un exitoso concierto en Ciudad de México cuando recibe una llamada que cambiará sus vidas. Lo que parece ser una advertencia policial se convierte en una sofisticada trampa: un secuestro virtual en el que los…",
+   "poster": "https://pics.filmaffinity.com/secuestro_virtual-788484740-mmed.jpg",
+   "fa": "494245",
+   "destacado": false
+  },
+  {
    "fecha": "2027-03-12",
    "titulo": "El exorcista: Mártires",
    "original": "The Exorcist: Martyrs",
@@ -1513,20 +1532,6 @@
    "sinopsis": "Mario es un entrenador con una misión imposible: lograr que España triunfe en su primer europeo de cricket. Pero éste es un país sin tradición en ese deporte y el equipo nacional es un desastre… hasta que todo cambia cuando empiezan a incorporarse jugadores…",
    "poster": "https://pics.filmaffinity.com/la_roja-660485231-mmed.jpg",
    "fa": "633328",
-   "destacado": false
-  },
-  {
-   "fecha": "2027-03-12",
-   "titulo": "Por todos los medios",
-   "original": "Animal Friends",
-   "director": "Peter Atencio",
-   "generos": [
-    "Animación"
-   ],
-   "pais": "Estados Unidos",
-   "sinopsis": "Dos animales se vuelven amigos inesperados.",
-   "poster": "https://pics.filmaffinity.com/animal_friends-340076725-mmed.jpg",
-   "fa": "173674",
    "destacado": false
   },
   {
