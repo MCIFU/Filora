@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-29",
+ "actualizado": "2026-12-30",
  "fuentes": [
   "FilmAffinity (próximos estrenos en España)"
  ],
@@ -20,10 +20,14 @@
    "poster": "https://pics.filmaffinity.com/the_angry_birds_movie_3-203902740-mmed.jpg",
    "fa": "105531",
    "destacado": false,
+   "faNota": [
+    5.7,
+    21
+   ],
    "faCrit": [
-    3,
     2,
-    2
+    2,
+    3
    ]
   },
   {
@@ -157,12 +161,12 @@
    "destacado": false,
    "faNota": [
     5.5,
-    227
+    268
    ],
    "faCrit": [
-    4,
     3,
-    0
+    3,
+    1
    ]
   },
   {
@@ -182,7 +186,7 @@
    "destacado": false,
    "faNota": [
     6.9,
-    22
+    25
    ],
    "premios": [
     "2025: Premios Cine Alemán - Lola  (Alemania): 3 premios. 7 nominaciones"
@@ -230,7 +234,7 @@
    "destacado": false,
    "faNota": [
     7.3,
-    402
+    469
    ],
    "faCrit": [
     7,
@@ -262,7 +266,7 @@
    "destacado": false,
    "faNota": [
     6.1,
-    63
+    87
    ],
    "faCrit": [
     4,
@@ -345,7 +349,7 @@
    "destacado": false,
    "faNota": [
     7.0,
-    818
+    919
    ],
    "faCrit": [
     2,
@@ -392,8 +396,8 @@
    "fa": "149328",
    "destacado": false,
    "faNota": [
-    7.0,
-    54
+    6.9,
+    60
    ],
    "faCrit": [
     7,
@@ -442,7 +446,7 @@
    "destacado": false,
    "faNota": [
     7.2,
-    406
+    436
    ],
    "faCrit": [
     4,
@@ -507,8 +511,8 @@
    "fa": "855331",
    "destacado": false,
    "faNota": [
-    7.7,
-    135
+    7.6,
+    141
    ],
    "faCrit": [
     6,
@@ -537,6 +541,10 @@
    "poster": "https://pics.filmaffinity.com/jupiter-889956777-mmed.jpg",
    "fa": "234898",
    "destacado": false,
+   "faNota": [
+    6.2,
+    22
+   ],
    "faCrit": [
     3,
     2,
@@ -598,8 +606,8 @@
    "saga": "Rocky / Creed",
    "destacado": false,
    "faNota": [
-    7.6,
-    289
+    7.4,
+    895
    ],
    "faCrit": [
     5,
@@ -639,7 +647,7 @@
    "destacado": false,
    "faNota": [
     6.2,
-    45
+    46
    ],
    "faCrit": [
     2,
@@ -667,7 +675,7 @@
    "destacado": false,
    "faNota": [
     7.2,
-    200
+    218
    ],
    "faCrit": [
     6,
@@ -792,7 +800,7 @@
    "destacado": false,
    "faNota": [
     7.2,
-    196
+    213
    ],
    "faCrit": [
     7,
@@ -875,8 +883,8 @@
    "fa": "782578",
    "destacado": false,
    "faNota": [
-    7.2,
-    195
+    7.1,
+    228
    ],
    "faCrit": [
     6,

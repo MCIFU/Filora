@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-29T21:36",
+ "actualizado": "2026-12-30T01:56",
  "fuente": "FilmAffinity",
  "cines": [
   {
@@ -23,7 +23,7 @@
      "duracion": 146,
      "faNota": [
       7.0,
-      818
+      919
      ],
      "faCrit": [
       2,
@@ -159,10 +159,14 @@
      "poster": "https://pics.filmaffinity.com/the_angry_birds_movie_3-203902740-mmed.jpg",
      "sinopsis": "Un Angry Bird se enfrentará al mayor reto de su vida, la paternidad… y, de paso, salvará el mundo.\n\nEstreno en cines: 1 de enero 2027.",
      "duracion": 98,
+     "faNota": [
+      5.7,
+      21
+     ],
      "faCrit": [
-      3,
       2,
-      2
+      2,
+      3
      ],
      "versiones": [
       {
@@ -501,7 +505,8 @@
     {
      "generos": [
       "Aventura",
-      "Fantasía"
+      "Fantasía",
+      "Comedia"
      ],
      "fa": "592449",
      "titulo": "Jumanji: Mundo abierto",
@@ -512,9 +517,13 @@
      "poster": "https://pics.filmaffinity.com/jumanji_open_world-888781720-mmed.jpg",
      "sinopsis": "Continuación de 'Jumanji: Siguiente nivel' (2019). Nuestros héroes ya han logrado escapar de las peligrosas selvas de Jumanji, pero esta vez Jumanji se libera de su consola y desata el caos en nuestro mundo.",
      "duracion": 126,
+     "faNota": [
+      5.1,
+      420
+     ],
      "faCrit": [
-      1,
-      3,
+      0,
+      4,
       3
      ],
      "versiones": [
@@ -629,13 +638,13 @@
      "sinopsis": "Una estrella se alza sobre Belén y unos sabios llegados de Oriente preguntan por el rey recién nacido. Alarmado, Herodes está dispuesto a todo para conservar su trono. Su temor desata la persecución de los inocentes, y María deberá proteger al niño que las…",
      "duracion": 115,
      "faNota": [
-      6.5,
-      22
+      5.7,
+      166
      ],
      "faCrit": [
-      2,
+      1,
       3,
-      2
+      3
      ],
      "versiones": [
       {
@@ -680,8 +689,8 @@
      "sinopsis": "Treinta y cuatro días antes de ingresar once años en prisión por fraude, Elizabeth Holmes, la famosa fundadora de la empresa tecnológica de análisis de sangre Theranos, invita a un equipo de rodaje escéptico a documentar cada uno de sus movimientos. Lo que…",
      "duracion": 174,
      "faNota": [
-      7.9,
-      2819
+      7.8,
+      4476
      ],
      "faCrit": [
       7,
@@ -745,12 +754,12 @@
      "duracion": 103,
      "faNota": [
       6.2,
-      160
+      323
      ],
      "faCrit": [
+      4,
       2,
-      2,
-      3
+      1
      ],
      "premios": [
       "2026: Festival de Venecia: Nominada a León de Oro - Mejor película."
@@ -800,8 +809,8 @@
      "sinopsis": "Diecisiete años después de su ascenso al trono, Paul Atreides reina como el Mesías desde Arrakis mientras la yihad librada en su nombre ha segado miles de millones de vidas. Atormentado por visiones de una extinción inevitable, debe enfrentar una conspiración…",
      "duracion": 151,
      "faNota": [
-      7.0,
-      4465
+      6.9,
+      7948
      ],
      "faCrit": [
       3,
@@ -923,8 +932,8 @@
      "sinopsis": "Primera de las dos películas de Los Vengadores para la Fase 6 del MCU. La historia sigue al Doctor Doom emergiendo como la mayor amenaza del multiverso, poniendo en jaque a todas las realidades. Los Avengers, junto a los Cuatro Fantásticos y otros héroes…",
      "duracion": 150,
      "faNota": [
-      6.2,
-      4975
+      6.1,
+      7421
      ],
      "faCrit": [
       2,
@@ -1108,8 +1117,8 @@
      "sinopsis": "Charlie es un perro muy especial: curioso, optimista y con una sensibilidad única para entender a quienes le rodean. Aunque a simple vista parece un cachorro normal, Charlie tiene un don extraordinario que le permite vivir aventuras increíbles y cambiar la…",
      "duracion": 95,
      "faNota": [
-      4.8,
-      41
+      4.6,
+      51
      ],
      "faCrit": [
       1,
@@ -1155,7 +1164,7 @@
      "duracion": 103,
      "faNota": [
       6.3,
-      788
+      886
      ],
      "faCrit": [
       3,
@@ -1216,7 +1225,7 @@
      "duracion": 105,
      "faNota": [
       5.6,
-      588
+      645
      ],
      "faCrit": [
       0,
@@ -1261,7 +1270,7 @@
      "duracion": 158,
      "faNota": [
       6.4,
-      3069
+      3269
      ],
      "faCrit": [
       2,
@@ -1306,8 +1315,8 @@
      "sinopsis": "Reimaginación del clásico literario \"Cuento de Navidad\". Una historia de fantasmas ambientada en el Londres de Dickens que sigue el viaje sobrenatural de un hombre para enfrentarse a su pasado, presente y futuro y luchar por una segunda oportunidad.",
      "duracion": 116,
      "faNota": [
-      6.7,
-      1526
+      6.6,
+      1886
      ],
      "faCrit": [
       1,
@@ -1352,7 +1361,7 @@
      "duracion": 80,
      "faNota": [
       5.2,
-      62
+      64
      ],
      "versiones": [
       {
@@ -1391,8 +1400,8 @@
      "sinopsis": "Las vidas interconectadas de tres hombres en tres épocas distintas. Tres existencias íntimamente ligadas por la sexualidad y el deseo, el dolor y la herencia, y por una de las últimas obras, inacabada, de Federico García Lorca.\n\nEn Netflix en Estados Unidos y…",
      "duracion": 158,
      "faNota": [
-      7.8,
-      29515
+      7.7,
+      30166
      ],
      "faCrit": [
       7,
@@ -1564,10 +1573,14 @@
      "poster": "https://pics.filmaffinity.com/the_angry_birds_movie_3-203902740-mmed.jpg",
      "sinopsis": "Un Angry Bird se enfrentará al mayor reto de su vida, la paternidad… y, de paso, salvará el mundo.\n\nEstreno en cines: 1 de enero 2027.",
      "duracion": 98,
+     "faNota": [
+      5.7,
+      21
+     ],
      "faCrit": [
-      3,
       2,
-      2
+      2,
+      3
      ],
      "versiones": [
       {
@@ -1841,7 +1854,8 @@
     {
      "generos": [
       "Aventura",
-      "Fantasía"
+      "Fantasía",
+      "Comedia"
      ],
      "fa": "592449",
      "titulo": "Jumanji: Mundo abierto",
@@ -1852,9 +1866,13 @@
      "poster": "https://pics.filmaffinity.com/jumanji_open_world-888781720-mmed.jpg",
      "sinopsis": "Continuación de 'Jumanji: Siguiente nivel' (2019). Nuestros héroes ya han logrado escapar de las peligrosas selvas de Jumanji, pero esta vez Jumanji se libera de su consola y desata el caos en nuestro mundo.",
      "duracion": 126,
+     "faNota": [
+      5.1,
+      420
+     ],
      "faCrit": [
-      1,
-      3,
+      0,
+      4,
       3
      ],
      "versiones": [
@@ -1983,8 +2001,8 @@
      "sinopsis": "Diecisiete años después de su ascenso al trono, Paul Atreides reina como el Mesías desde Arrakis mientras la yihad librada en su nombre ha segado miles de millones de vidas. Atormentado por visiones de una extinción inevitable, debe enfrentar una conspiración…",
      "duracion": 151,
      "faNota": [
-      7.0,
-      4465
+      6.9,
+      7948
      ],
      "faCrit": [
       3,
@@ -2105,8 +2123,8 @@
      "sinopsis": "Primera de las dos películas de Los Vengadores para la Fase 6 del MCU. La historia sigue al Doctor Doom emergiendo como la mayor amenaza del multiverso, poniendo en jaque a todas las realidades. Los Avengers, junto a los Cuatro Fantásticos y otros héroes…",
      "duracion": 150,
      "faNota": [
-      6.2,
-      4975
+      6.1,
+      7421
      ],
      "faCrit": [
       2,
@@ -2263,8 +2281,8 @@
      "sinopsis": "Charlie es un perro muy especial: curioso, optimista y con una sensibilidad única para entender a quienes le rodean. Aunque a simple vista parece un cachorro normal, Charlie tiene un don extraordinario que le permite vivir aventuras increíbles y cambiar la…",
      "duracion": 95,
      "faNota": [
-      4.8,
-      41
+      4.6,
+      51
      ],
      "faCrit": [
       1,
@@ -2317,7 +2335,7 @@
      "duracion": 103,
      "faNota": [
       6.3,
-      788
+      886
      ],
      "faCrit": [
       3,
@@ -2378,7 +2396,7 @@
      "duracion": 105,
      "faNota": [
       5.6,
-      588
+      645
      ],
      "faCrit": [
       0,
@@ -2430,7 +2448,7 @@
      "duracion": 158,
      "faNota": [
       6.4,
-      3069
+      3269
      ],
      "faCrit": [
       2,
@@ -2474,8 +2492,8 @@
      "sinopsis": "Las vidas interconectadas de tres hombres en tres épocas distintas. Tres existencias íntimamente ligadas por la sexualidad y el deseo, el dolor y la herencia, y por una de las últimas obras, inacabada, de Federico García Lorca.\n\nEn Netflix en Estados Unidos y…",
      "duracion": 158,
      "faNota": [
-      7.8,
-      29515
+      7.7,
+      30166
      ],
      "faCrit": [
       7,
@@ -2655,10 +2673,14 @@
      "poster": "https://pics.filmaffinity.com/the_angry_birds_movie_3-203902740-mmed.jpg",
      "sinopsis": "Un Angry Bird se enfrentará al mayor reto de su vida, la paternidad… y, de paso, salvará el mundo.\n\nEstreno en cines: 1 de enero 2027.",
      "duracion": 98,
+     "faNota": [
+      5.7,
+      21
+     ],
      "faCrit": [
-      3,
       2,
-      2
+      2,
+      3
      ],
      "versiones": [
       {
@@ -2702,7 +2724,8 @@
     {
      "generos": [
       "Aventura",
-      "Fantasía"
+      "Fantasía",
+      "Comedia"
      ],
      "fa": "592449",
      "titulo": "Jumanji: Mundo abierto",
@@ -2713,9 +2736,13 @@
      "poster": "https://pics.filmaffinity.com/jumanji_open_world-888781720-mmed.jpg",
      "sinopsis": "Continuación de 'Jumanji: Siguiente nivel' (2019). Nuestros héroes ya han logrado escapar de las peligrosas selvas de Jumanji, pero esta vez Jumanji se libera de su consola y desata el caos en nuestro mundo.",
      "duracion": 126,
+     "faNota": [
+      5.1,
+      420
+     ],
      "faCrit": [
-      1,
-      3,
+      0,
+      4,
       3
      ],
      "versiones": [
@@ -2865,8 +2892,8 @@
      "sinopsis": "Treinta y cuatro días antes de ingresar once años en prisión por fraude, Elizabeth Holmes, la famosa fundadora de la empresa tecnológica de análisis de sangre Theranos, invita a un equipo de rodaje escéptico a documentar cada uno de sus movimientos. Lo que…",
      "duracion": 174,
      "faNota": [
-      7.9,
-      2819
+      7.8,
+      4476
      ],
      "faCrit": [
       7,
@@ -2928,13 +2955,13 @@
      "sinopsis": "Una estrella se alza sobre Belén y unos sabios llegados de Oriente preguntan por el rey recién nacido. Alarmado, Herodes está dispuesto a todo para conservar su trono. Su temor desata la persecución de los inocentes, y María deberá proteger al niño que las…",
      "duracion": 115,
      "faNota": [
-      6.5,
-      22
+      5.7,
+      166
      ],
      "faCrit": [
-      2,
+      1,
       3,
-      2
+      3
      ],
      "versiones": [
       {
@@ -2981,8 +3008,8 @@
      "sinopsis": "Diecisiete años después de su ascenso al trono, Paul Atreides reina como el Mesías desde Arrakis mientras la yihad librada en su nombre ha segado miles de millones de vidas. Atormentado por visiones de una extinción inevitable, debe enfrentar una conspiración…",
      "duracion": 151,
      "faNota": [
-      7.0,
-      4465
+      6.9,
+      7948
      ],
      "faCrit": [
       3,
@@ -3097,8 +3124,8 @@
      "sinopsis": "Primera de las dos películas de Los Vengadores para la Fase 6 del MCU. La historia sigue al Doctor Doom emergiendo como la mayor amenaza del multiverso, poniendo en jaque a todas las realidades. Los Avengers, junto a los Cuatro Fantásticos y otros héroes…",
      "duracion": 150,
      "faNota": [
-      6.2,
-      4975
+      6.1,
+      7421
      ],
      "faCrit": [
       2,
@@ -3288,8 +3315,8 @@
      "sinopsis": "Charlie es un perro muy especial: curioso, optimista y con una sensibilidad única para entender a quienes le rodean. Aunque a simple vista parece un cachorro normal, Charlie tiene un don extraordinario que le permite vivir aventuras increíbles y cambiar la…",
      "duracion": 95,
      "faNota": [
-      4.8,
-      41
+      4.6,
+      51
      ],
      "faCrit": [
       1,
@@ -3342,7 +3369,7 @@
      "duracion": 103,
      "faNota": [
       6.3,
-      788
+      886
      ],
      "faCrit": [
       3,
@@ -3399,8 +3426,8 @@
      "sinopsis": "Reimaginación del clásico literario \"Cuento de Navidad\". Una historia de fantasmas ambientada en el Londres de Dickens que sigue el viaje sobrenatural de un hombre para enfrentarse a su pasado, presente y futuro y luchar por una segunda oportunidad.",
      "duracion": 116,
      "faNota": [
-      6.7,
-      1526
+      6.6,
+      1886
      ],
      "faCrit": [
       1,
@@ -3445,7 +3472,7 @@
      "duracion": 80,
      "faNota": [
       5.2,
-      62
+      64
      ],
      "versiones": [
       {
@@ -3492,7 +3519,7 @@
      "duracion": 146,
      "faNota": [
       7.0,
-      818
+      919
      ],
      "faCrit": [
       2,
@@ -3628,10 +3655,14 @@
      "poster": "https://pics.filmaffinity.com/the_angry_birds_movie_3-203902740-mmed.jpg",
      "sinopsis": "Un Angry Bird se enfrentará al mayor reto de su vida, la paternidad… y, de paso, salvará el mundo.\n\nEstreno en cines: 1 de enero 2027.",
      "duracion": 98,
+     "faNota": [
+      5.7,
+      21
+     ],
      "faCrit": [
-      3,
       2,
-      2
+      2,
+      3
      ],
      "versiones": [
       {
@@ -4065,7 +4096,8 @@
     {
      "generos": [
       "Aventura",
-      "Fantasía"
+      "Fantasía",
+      "Comedia"
      ],
      "fa": "592449",
      "titulo": "Jumanji: Mundo abierto",
@@ -4076,9 +4108,13 @@
      "poster": "https://pics.filmaffinity.com/jumanji_open_world-888781720-mmed.jpg",
      "sinopsis": "Continuación de 'Jumanji: Siguiente nivel' (2019). Nuestros héroes ya han logrado escapar de las peligrosas selvas de Jumanji, pero esta vez Jumanji se libera de su consola y desata el caos en nuestro mundo.",
      "duracion": 126,
+     "faNota": [
+      5.1,
+      420
+     ],
      "faCrit": [
-      1,
-      3,
+      0,
+      4,
       3
      ],
      "versiones": [
@@ -4186,13 +4222,13 @@
      "sinopsis": "Una estrella se alza sobre Belén y unos sabios llegados de Oriente preguntan por el rey recién nacido. Alarmado, Herodes está dispuesto a todo para conservar su trono. Su temor desata la persecución de los inocentes, y María deberá proteger al niño que las…",
      "duracion": 115,
      "faNota": [
-      6.5,
-      22
+      5.7,
+      166
      ],
      "faCrit": [
-      2,
+      1,
       3,
-      2
+      3
      ],
      "versiones": [
       {
@@ -4237,8 +4273,8 @@
      "sinopsis": "Treinta y cuatro días antes de ingresar once años en prisión por fraude, Elizabeth Holmes, la famosa fundadora de la empresa tecnológica de análisis de sangre Theranos, invita a un equipo de rodaje escéptico a documentar cada uno de sus movimientos. Lo que…",
      "duracion": 174,
      "faNota": [
-      7.9,
-      2819
+      7.8,
+      4476
      ],
      "faCrit": [
       7,
@@ -4302,8 +4338,8 @@
      "sinopsis": "Diecisiete años después de su ascenso al trono, Paul Atreides reina como el Mesías desde Arrakis mientras la yihad librada en su nombre ha segado miles de millones de vidas. Atormentado por visiones de una extinción inevitable, debe enfrentar una conspiración…",
      "duracion": 151,
      "faNota": [
-      7.0,
-      4465
+      6.9,
+      7948
      ],
      "faCrit": [
       3,
@@ -4437,7 +4473,7 @@
      "duracion": 106,
      "faNota": [
       6.0,
-      297
+      379
      ],
      "faCrit": [
       3,
@@ -4491,8 +4527,8 @@
      "sinopsis": "Primera de las dos películas de Los Vengadores para la Fase 6 del MCU. La historia sigue al Doctor Doom emergiendo como la mayor amenaza del multiverso, poniendo en jaque a todas las realidades. Los Avengers, junto a los Cuatro Fantásticos y otros héroes…",
      "duracion": 150,
      "faNota": [
-      6.2,
-      4975
+      6.1,
+      7421
      ],
      "faCrit": [
       2,
@@ -4666,8 +4702,8 @@
      "sinopsis": "Charlie es un perro muy especial: curioso, optimista y con una sensibilidad única para entender a quienes le rodean. Aunque a simple vista parece un cachorro normal, Charlie tiene un don extraordinario que le permite vivir aventuras increíbles y cambiar la…",
      "duracion": 95,
      "faNota": [
-      4.8,
-      41
+      4.6,
+      51
      ],
      "faCrit": [
       1,
@@ -4713,7 +4749,7 @@
      "duracion": 103,
      "faNota": [
       6.3,
-      788
+      886
      ],
      "faCrit": [
       3,
@@ -4774,7 +4810,7 @@
      "duracion": 105,
      "faNota": [
       5.6,
-      588
+      645
      ],
      "faCrit": [
       0,
@@ -4819,7 +4855,7 @@
      "duracion": 158,
      "faNota": [
       6.4,
-      3069
+      3269
      ],
      "faCrit": [
       2,
@@ -4864,7 +4900,7 @@
      "duracion": 80,
      "faNota": [
       5.2,
-      62
+      64
      ],
      "versiones": [
       {
@@ -4903,8 +4939,8 @@
      "sinopsis": "Las vidas interconectadas de tres hombres en tres épocas distintas. Tres existencias íntimamente ligadas por la sexualidad y el deseo, el dolor y la herencia, y por una de las últimas obras, inacabada, de Federico García Lorca.\n\nEn Netflix en Estados Unidos y…",
      "duracion": 158,
      "faNota": [
-      7.8,
-      29515
+      7.7,
+      30166
      ],
      "faCrit": [
       7,
