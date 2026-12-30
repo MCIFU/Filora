@@ -1,5 +1,5 @@
 {
- "actualizado": "2026-12-30T12:54",
+ "actualizado": "2026-12-30T20:17",
  "fuente": "FilmAffinity",
  "cines": [
   {
@@ -2475,30 +2475,6 @@
          }
         ]
        }
-      },
-      {
-       "nombre": "Jumanji: Mundo Abierto (VOSE)",
-       "dias": {
-        "2026-12-30": [
-         {
-          "hora": "12:05",
-          "sala": "Sala 10",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60573"
-         }
-        ]
-       }
-      },
-      {
-       "nombre": "Jumanji: Mundo Abierto (VIP Bed)",
-       "dias": {
-        "2026-12-30": [
-         {
-          "hora": "12:00",
-          "sala": "Sala 3",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60387"
-         }
-        ]
-       }
       }
      ]
     },
@@ -2588,11 +2564,6 @@
        "dias": {
         "2026-12-30": [
          {
-          "hora": "12:15",
-          "sala": "Sala 9",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60582"
-         },
-         {
           "hora": "21:50",
           "sala": "Sala 8",
           "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60568"
@@ -2651,11 +2622,6 @@
        "dias": {
         "2026-12-30": [
          {
-          "hora": "12:05",
-          "sala": "Sala 2",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60575"
-         },
-         {
           "hora": "16:30",
           "sala": "Sala 7",
           "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60550"
@@ -2703,13 +2669,6 @@
       {
        "nombre": "Dune: Parte Tres (VOSE)",
        "dias": {
-        "2026-12-30": [
-         {
-          "hora": "12:30",
-          "sala": "Sala 7",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60576"
-         }
-        ],
         "2026-12-31": [
          {
           "hora": "16:45",
@@ -2813,11 +2772,6 @@
        "dias": {
         "2026-12-30": [
          {
-          "hora": "12:15",
-          "sala": "Sala 1 XL",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60386"
-         },
-         {
           "hora": "18:00",
           "sala": "Sala 1 XL",
           "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-58742"
@@ -2852,11 +2806,25 @@
       {
        "nombre": "Vengadores: Doomsday (Infinity Vision) (VIP Bed) (VOSE)",
        "dias": {
-        "2026-12-30": [
+        "2027-01-02": [
          {
           "hora": "12:30",
           "sala": "Sala 4",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60577"
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60665"
+         }
+        ],
+        "2027-01-03": [
+         {
+          "hora": "12:30",
+          "sala": "Sala 4",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60711"
+         }
+        ],
+        "2027-01-04": [
+         {
+          "hora": "20:25",
+          "sala": "Sala 4",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60766"
          }
         ]
        }
@@ -2865,11 +2833,6 @@
        "nombre": "Vengadores: Doomsday",
        "dias": {
         "2026-12-30": [
-         {
-          "hora": "12:10",
-          "sala": "Sala 5",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60574"
-         },
          {
           "hora": "15:05",
           "sala": "Sala 8",
@@ -2979,11 +2942,6 @@
        "nombre": "Hechizo: Bienvenidos a Hexe",
        "dias": {
         "2026-12-30": [
-         {
-          "hora": "12:15",
-          "sala": "Sala 8",
-          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60581"
-         },
          {
           "hora": "16:15",
           "sala": "Sala 9",
@@ -3112,6 +3070,72 @@
           "hora": "15:50",
           "sala": "Sala 9",
           "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60636"
+         }
+        ]
+       }
+      }
+     ]
+    },
+    {
+     "generos": [
+      "Musical",
+      "Romance",
+      "Comedia"
+     ],
+     "fa": "689956",
+     "titulo": "La ciudad de las estrellas (La La Land)",
+     "anio": 2016,
+     "pais": "Estados Unidos",
+     "director": "Damien Chazelle",
+     "reparto": "Emma Stone, Ryan Gosling, John Legend",
+     "poster": "https://pics.filmaffinity.com/la_la_land-262021831-mmed.jpg",
+     "sinopsis": "Mia (Emma Stone), una joven aspirante a actriz que trabaja como camarera mientras acude a castings, y Sebastian (Ryan Gosling), un pianista de jazz que se gana la vida tocando en sórdidos tugurios, se enamoran, pero su gran ambición por llegar a la cima en…",
+     "duracion": 127,
+     "faNota": [
+      7.5,
+      63652
+     ],
+     "faCrit": [
+      7,
+      0,
+      0
+     ],
+     "premios": [
+      "2016: 6 Premios Oscar: incl. Mejor director, actriz (Stone) y fotografía. 14 nom.",
+      "2016: 7 Globos de Oro: incluyendo mejor com./musical, director, actor y actriz",
+      "2016: 5 Premios BAFTA, incluyendo mejor película y director. 11 nominaciones",
+      "2016: 8 Critics Choice Awards: incluyendo mejor película y director. 12 nominaciones",
+      "2016: Festival de Toronto: Premio del Público",
+      "2016: Festival de Venecia: Mejor actriz (Emma Stone)"
+     ],
+     "versiones": [
+      {
+       "nombre": "La La Land (VOSE)",
+       "dias": {
+        "2027-01-08": [
+         {
+          "hora": "20:30",
+          "sala": "Sala 10",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60864"
+         }
+        ],
+        "2027-01-09": [
+         {
+          "hora": "20:30",
+          "sala": "Sala 10",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60865"
+         }
+        ]
+       }
+      },
+      {
+       "nombre": "La La Land",
+       "dias": {
+        "2027-01-10": [
+         {
+          "hora": "20:30",
+          "sala": "Sala 10",
+          "url": "https://web.cinesa.es/compra/butacas/?showtimeId=022-60866"
          }
         ]
        }
