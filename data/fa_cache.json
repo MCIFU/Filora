@@ -710,14 +710,25 @@
 "574738": {
 "director": "Paul Greengrass",
 "pais": "Reino Unido",
-"sinopsis": "En la Inglaterra del siglo XIV, asolada por la peste, un campesino desencadena una rebelión contra el rey Ricardo II y se convierte involuntariamente en una leyenda de la resistencia.\n\nEstreno en cines (EE.UU.): 11 de septiembre.\nEstreno en cines (España): 30…",
+"sinopsis": "En la Inglaterra del siglo XIV, asolada por la peste, un campesino desencadena una rebelión contra el rey Ricardo II y se convierte involuntariamente en una leyenda de la resistencia.\n\nEstreno en cines (EE.UU.): 11 de septiembre.\nEstreno en cines (España):…",
 "original": "The Uprising",
 "generos": [
 "Drama",
 "Acción",
 "Bélico"
 ],
-"poster": "https://pics.filmaffinity.com/the_uprising-115987726-mmed.jpg"
+"poster": "https://pics.filmaffinity.com/the_uprising-115987726-mmed.jpg",
+"duracion": 127,
+"nota": [
+5.6,
+370
+],
+"crit": [
+2,
+3,
+2
+],
+"nota_t": "2026-12-31"
 },
 "835232": {
 "director": "Aritz Moreno",
@@ -4488,5 +4499,36 @@
 "2016: Festival de Venecia: Mejor actriz (Emma Stone)"
 ],
 "nota_t": "2026-12-30"
+},
+"977734": {
+"director": "Guillermo del Toro",
+"pais": "España",
+"sinopsis": "Año 1944, posguerra española. Ofelia (Ivana Baquero) y su madre, Carmen (Ariadna Gil), que está embarazada, se trasladan a un pequeño pueblo al que ha sido destinado el nuevo marido de Carmen, Vidal (Sergi López), un cruel capitán del ejército franquista por…",
+"original": "El laberinto del fauno",
+"duracion": 112,
+"generos": [
+"Fantasía",
+"Drama",
+"Thriller"
+],
+"poster": "https://pics.filmaffinity.com/el_laberinto_del_fauno-222302534-mmed.jpg",
+"nota": [
+7.3,
+122043
+],
+"crit": [
+7,
+0,
+0
+],
+"premios": [
+"2006: 3 Oscars: Mejor fotografía, dirección artística, maquillaje. 6 Nominaciones",
+"2006: Globos de oro: Nominada a Mejor película de habla no inglesa (México)",
+"2006: 3 Premios BAFTA: Mejor vestuario, maquillaje y película de habla no inglesa. 8 nom.",
+"2006: 7 Premios Goya, incluyendo guión original y actriz revelación (Baquero)",
+"2006: Festival de Cannes: Nominada a la Palma de Oro (mejor película)",
+"2006: Círculo de Críticos de Nueva York: Mejor fotografía"
+],
+"nota_t": "2026-12-31"
 }
 }
