@@ -1,133 +1,10 @@
 {
- "actualizado": "2026-12-31",
+ "actualizado": "2027-01-01",
  "fuentes": [
   "FilmAffinity (próximos estrenos en España)"
  ],
  "nota": "Fechas de estreno en cines de España. Las fechas lejanas pueden cambiar.",
  "estrenos": [
-  {
-   "fecha": "2027-01-01",
-   "titulo": "Angry Birds 3: La película",
-   "original": "The Angry Birds Movie 3",
-   "director": "John Rice",
-   "generos": [
-    "Animación"
-   ],
-   "pais": "Estados Unidos",
-   "reparto": "Jason Sudeikis, Josh Gad",
-   "sinopsis": "Un Angry Bird se enfrentará al mayor reto de su vida, la paternidad… y, de paso, salvará el mundo. Estreno en cines: 1 de enero 2027…",
-   "duracion": 98,
-   "poster": "https://pics.filmaffinity.com/the_angry_birds_movie_3-203902740-mmed.jpg",
-   "fa": "105531",
-   "destacado": false,
-   "faNota": [
-    5.7,
-    21
-   ],
-   "faCrit": [
-    2,
-    2,
-    3
-   ]
-  },
-  {
-   "fecha": "2027-01-01",
-   "titulo": "Cobarde",
-   "original": "Coward",
-   "director": "Lukas Dhont",
-   "generos": [
-    "Drama"
-   ],
-   "pais": "Bélgica",
-   "reparto": "Emmanuel Macchia, Valentin Campagne, Jonas Wertz",
-   "sinopsis": "1916. Primera Guerra Mundial. Pierre es un joven soldado belga, recién llegado al frente, que está ansioso por demostrar…",
-   "duracion": 120,
-   "poster": "https://pics.filmaffinity.com/coward-712973032-mmed.jpg",
-   "fa": "833055",
-   "destacado": false,
-   "faNota": [
-    7.2,
-    474
-   ],
-   "faCrit": [
-    5,
-    2,
-    0
-   ],
-   "premios": [
-    "2026: Premios Goya (España): Nominada a Mejor película europea.",
-    "2026: Festival de Cannes: Mejor actor. 2 nominaciones",
-    "2026: Premios del Cine Europeo (EFA): 2 nominaciones",
-    "2027: Prix Lumière (Francia): Nominada a Mejor coproducción internacional."
-   ]
-  },
-  {
-   "fecha": "2027-01-01",
-   "titulo": "Ink. El escándalo es noticia",
-   "original": "Ink",
-   "director": "Danny Boyle",
-   "generos": [
-    "Drama"
-   ],
-   "pais": "Reino Unido",
-   "reparto": "Jack O'Connell, Guy Pearce, Claire Foy",
-   "sinopsis": "A finales de la década de 1960, en Gran Bretaña, el magnate de los medios de comunicación Rupert Murdoch adquiere el…",
-   "duracion": 116,
-   "poster": "https://pics.filmaffinity.com/ink-285808289-mmed.jpg",
-   "fa": "527623",
-   "destacado": false,
-   "faNota": [
-    6.5,
-    144
-   ],
-   "faCrit": [
-    3,
-    3,
-    1
-   ],
-   "premios": [
-    "2026: Festival de Venecia: Nominada a León de Oro - Mejor película.",
-    "2026: Festival Internacional de Mar del Plata: Nominada a Mejor película.",
-    "2026: Premios British Independent Film Awards (BIFA): Mejor diseño de producción. 4 nominaciones"
-   ]
-  },
-  {
-   "fecha": "2027-01-01",
-   "titulo": "Perfectos conocidos",
-   "original": "Perfectos conocidos",
-   "director": "Javier Fesser",
-   "generos": [
-    "Comedia"
-   ],
-   "pais": "España",
-   "reparto": "Ernesto Alterio, Juana Acosta, Miguel Rellán",
-   "sinopsis": "Las tres generaciones de la familia de Ana se reúnen en un chalet de una isla canaria. Poco después de llegar, quedan…",
-   "duracion": 112,
-   "poster": "https://pics.filmaffinity.com/perfectos_conocidos-285143599-mmed.jpg",
-   "fa": "826748",
-   "destacado": false,
-   "faCrit": [
-    1,
-    1,
-    0
-   ]
-  },
-  {
-   "fecha": "2027-01-01",
-   "titulo": "Vaya tropa",
-   "original": "Vaya tropa",
-   "director": "Curro Velázquez",
-   "generos": [
-    "Comedia"
-   ],
-   "pais": "España",
-   "reparto": "Alexandra Jiménez, Leo Harlem, Luna Fulgencio",
-   "sinopsis": "Montse y Berto, unos padres desesperados que han probado todos los métodos educativos a su alcance con sus cuatro hijos…",
-   "duracion": 93,
-   "poster": "https://pics.filmaffinity.com/vaya_tropa-401228805-mmed.jpg",
-   "fa": "862985",
-   "destacado": false
-  },
   {
    "fecha": "2027-01-08",
    "titulo": "Carta blanca",
@@ -439,7 +316,8 @@
     "Fantasía"
    ],
    "pais": "España",
-   "sinopsis": "Un matrimonio en crisis decide pasar un fin de semana de turismo rural en una casa aislada en el campo. Allí se reúnen con un encargado de la agencia que les enseña la casa y les entrega las llaves. Pero antes de que los deje solos, sucede una cosa…",
+   "reparto": "Berto Romero, Belén Cuesta, Javier Cámara",
+   "sinopsis": "Un matrimonio en crisis decide pasar un fin de semana de turismo rural en una casa aislada en el campo. Allí se reúnen…",
    "duracion": 92,
    "poster": "https://pics.filmaffinity.com/5_minutos_mas-355119340-mmed.jpg",
    "fa": "836838",
@@ -469,7 +347,8 @@
     "Thriller"
    ],
    "pais": "España",
-   "sinopsis": "Vigo, Galicia, años 90. Deza, un policía nacional suspendido desde hace tres años, intenta rehacer su vida y recuperar a su familia. Todo cambia cuando Estrada, un agente corrupto, aprovecha la inestabilidad laboral de Deza y le propone un golpe: robar una…",
+   "reparto": "Pepe Lorente, Iván Marcos, Pepo Suevos",
+   "sinopsis": "Vigo, Galicia, años 90. Deza, un policía nacional suspendido desde hace tres años, intenta rehacer su vida y recuperar a…",
    "poster": "https://pics.filmaffinity.com/a_morte_nos_teus_ollos-788571703-mmed.jpg",
    "fa": "790547",
    "destacado": false
@@ -505,7 +384,8 @@
     "Drama"
    ],
    "pais": "Reino Unido",
-   "sinopsis": "Biopic del aclamado actor británico Ian Charleson, conocido por la oscarizada 'Carros de fuego', centrado en sus últimos años de vida y su célebre interpretación de 'Hamlet' en el National Theatre de Londres en 1989, cuando ya estaba gravemente enfermo de…",
+   "reparto": "Andrew Scott, Olivia Colman, Billie Piper",
+   "sinopsis": "Biopic del aclamado actor británico Ian Charleson, conocido por la oscarizada 'Carros de fuego', centrado en sus últimos…",
    "duracion": 104,
    "poster": "https://pics.filmaffinity.com/elsinore-455876715-mmed.jpg",
    "fa": "855331",
@@ -536,7 +416,8 @@
     "Thriller"
    ],
    "pais": "Francia",
-   "sinopsis": "Recién elegido, el presidente francés Paul Archambault es convocado de urgencia al búnker antiatómico Júpiter, situado bajo el Palacio del Elíseo. Debe hacer frente a una crisis internacional desatada tras el intento de asesinato de su homólogo ruso. Tras…",
+   "reparto": "Denis Ménochet, André Dussollier, Reda Kateb",
+   "sinopsis": "Recién elegido, el presidente francés Paul Archambault es convocado de urgencia al búnker antiatómico Júpiter, situado…",
    "duracion": 87,
    "poster": "https://pics.filmaffinity.com/jupiter-889956777-mmed.jpg",
    "fa": "234898",
@@ -599,7 +480,8 @@
     "Drama"
    ],
    "pais": "Estados Unidos",
-   "sinopsis": "Sylvester Stallone (Ippolito) sueña con ser actor, pero creció en la pobreza, yendo de una casa a otra, e incluso llegó a vivir en la calle. Ahora, con veintitantos años, lo más cerca que ha estado de la gran pantalla es actuando en una película porno y…",
+   "reparto": "Anthony Ippolito, AnnaSophia Robb, P.J. Byrne",
+   "sinopsis": "Sylvester Stallone (Ippolito) sueña con ser actor, pero creció en la pobreza, yendo de una casa a otra, e incluso llegó…",
    "duracion": 127,
    "poster": "https://pics.filmaffinity.com/i_play_rocky-517507994-mmed.jpg",
    "fa": "416737",
@@ -830,8 +712,8 @@
    "fa": "632395",
    "destacado": false,
    "faNota": [
-    6.8,
-    84
+    6.9,
+    95
    ],
    "faCrit": [
     7,
@@ -1061,8 +943,8 @@
    "fa": "982123",
    "destacado": false,
    "faNota": [
-    7.6,
-    265
+    7.5,
+    361
    ],
    "faCrit": [
     4,
@@ -1086,7 +968,7 @@
     "Comedia"
    ],
    "pais": "España",
-   "sinopsis": "Ramón, dueño de una empresa de reformas junto a su esposa Eulalia, sobrevive milagrosamente a un extraño atropello. A partir de entonces, empiezan a ocurrirle accidentes y sucesos inexplicables. La investigación queda en manos de dos guardias civiles -un…",
+   "sinopsis": "Cantoviejo, La Mancha profunda. Ramón, dueño de una empresa de reformas junto a su esposa Eulalia, sobrevive milagrosamente a un extraño atropello. A partir de entonces, empiezan a ocurrirle accidentes y sucesos inexplicables. La investigación queda en manos…",
    "poster": "https://pics.filmaffinity.com/matar_a_ramon-245550342-mmed.jpg",
    "fa": "518313",
    "destacado": false
@@ -1106,8 +988,8 @@
    "fa": "740724",
    "destacado": false,
    "faNota": [
-    6.9,
-    198
+    6.7,
+    554
    ],
    "faCrit": [
     5,
@@ -1180,7 +1062,7 @@
    "destacado": false,
    "faNota": [
     5.7,
-    102
+    104
    ],
    "faCrit": [
     5,
@@ -1208,7 +1090,7 @@
    "destacado": false,
    "faNota": [
     6.3,
-    51
+    52
    ],
    "faCrit": [
     5,
@@ -1516,6 +1398,20 @@
   },
   {
    "fecha": "2027-03-12",
+   "titulo": "Desde arriba",
+   "original": "Desde arriba",
+   "director": "Martín Cuervo",
+   "generos": [
+    "Comedia"
+   ],
+   "pais": "España",
+   "sinopsis": "Leo, un actor en crisis es obligado a convivir con su hijo adolescente, un joven muy introvertido al que apenas conoce. El conflicto estalla cuando el chico decide subirse al tejado de la casa y negarse a bajar, forzando a su padre a enfrentar sus problemas…",
+   "poster": "https://pics.filmaffinity.com/desde_arriba-916157149-mmed.jpg",
+   "fa": "640827",
+   "destacado": false
+  },
+  {
+   "fecha": "2027-03-12",
    "titulo": "El exorcista: Mártires",
    "original": "The Exorcist: Martyrs",
    "director": "Mike Flanagan",
@@ -1555,6 +1451,37 @@
   },
   {
    "fecha": "2027-03-12",
+   "titulo": "La Gradiva",
+   "original": "La Gradiva",
+   "director": "Marine Atlan",
+   "generos": [
+    "Drama"
+   ],
+   "pais": "Francia",
+   "sinopsis": "Un pequeño grupo de estudiantes de secundaria franceses se embarca en un viaje escolar a Pompeya para explorar sus ruinas y los cuerpos petrificados por el Vesubio en el año 79 d.C. En esta ciudad fantasma, de repente se ven invadidos por una sensación de…",
+   "duracion": 145,
+   "poster": "https://pics.filmaffinity.com/la_gradiva-652774603-mmed.jpg",
+   "fa": "269502",
+   "destacado": false,
+   "faNota": [
+    7.2,
+    469
+   ],
+   "faCrit": [
+    7,
+    0,
+    0
+   ],
+   "premios": [
+    "2026: Festival de Cannes: Semana de la Crítica - Gran Premio.",
+    "2026: Premios del Cine Europeo (EFA): Nominada a Mejor película.",
+    "2026: Premios Independent Spirit Awards: Nominada a Mejor ópera prima extranjera.",
+    "2026: Festival de Valladolid - Seminci: 2 premios. 3 nominaciones",
+    "2026: Asociación de Críticos Norteamericanos (NBR): Nominada a Mejores películas extranjeras del año (por orden alfabético)."
+   ]
+  },
+  {
+   "fecha": "2027-03-12",
    "titulo": "La Roja",
    "original": "La Roja",
    "director": "Marcel Barrena",
@@ -1565,6 +1492,72 @@
    "sinopsis": "Mario es un entrenador con una misión imposible: lograr que España triunfe en su primer europeo de cricket. Pero éste es un país sin tradición en ese deporte y el equipo nacional es un desastre… hasta que todo cambia cuando empiezan a incorporarse jugadores…",
    "poster": "https://pics.filmaffinity.com/la_roja-660485231-mmed.jpg",
    "fa": "633328",
+   "destacado": false
+  },
+  {
+   "fecha": "2027-03-12",
+   "titulo": "Moulin",
+   "original": "Moulin",
+   "director": "László Nemes",
+   "generos": [
+    "Drama"
+   ],
+   "pais": "Francia",
+   "sinopsis": "Jean Moulin se lanzó en paracaídas sobre la Francia ocupada para unificar a los combatientes de la Resistencia francesa bajo el mando del general De Gaulle. A pesar de sus esfuerzos por mantenerse en la clandestinidad, Moulin fue traicionado y entregado a la…",
+   "duracion": 128,
+   "poster": "https://pics.filmaffinity.com/moulin-974484777-mmed.jpg",
+   "fa": "955519",
+   "destacado": false,
+   "faNota": [
+    6.8,
+    41
+   ],
+   "faCrit": [
+    2,
+    4,
+    1
+   ],
+   "premios": [
+    "2026: Festival de Cannes: Nominada a Palma de Oro: Mejor película.",
+    "2026: Festival de Gijón: Nominada a Mejor película (sección Albar)."
+   ]
+  },
+  {
+   "fecha": "2027-03-12",
+   "titulo": "Por todos los medios",
+   "original": "By Any Means",
+   "director": "Elegance Bratton",
+   "generos": [
+    "Thriller"
+   ],
+   "pais": "Estados Unidos",
+   "sinopsis": "En el Mississippi de 1966, un joven agente negro del FBI es enviado a investigar una oleada de brutales asesinatos de líderes de los derechos civiles. Obligado a trabajar junto al famoso sicario de la mafia Greg Scarpa, se ve arrastrado a una caza mortal en…",
+   "duracion": 107,
+   "poster": "https://pics.filmaffinity.com/by_any_means-338571971-mmed.jpg",
+   "fa": "904606",
+   "destacado": false,
+   "faNota": [
+    5.9,
+    184
+   ],
+   "faCrit": [
+    5,
+    2,
+    0
+   ]
+  },
+  {
+   "fecha": "2027-03-12",
+   "titulo": "The Chosen: Crucifixion",
+   "original": "The Chosen: Crucifixion",
+   "director": "Dallas Jenkins",
+   "generos": [
+    "Drama"
+   ],
+   "pais": "Estados Unidos",
+   "sinopsis": "Basada en los acontecimientos de la Biblia y como continuación de la exitosa serie The Chosen. Cristo y sus discípulos se preparan para el acontecimiento que marcará el destino del mundo para siempre: el momento en que Cristo sea crucificado y muera por…",
+   "poster": "https://pics.filmaffinity.com/the_chosen_crucifixion-985442261-mmed.jpg",
+   "fa": "933185",
    "destacado": false
   },
   {
